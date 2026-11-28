@@ -1,0 +1,319 @@
+# Portal do Colaborador — Operação, infraestrutura e entrega contínua
+
+**Versão-alvo:** 1.0  
+**Status:** Diretrizes e runbooks planejados; infraestrutura, pipelines e procedimentos ainda não implementados ou validados.  
+**Referências normativas:** `../AGENTS.md`, `02-REQUISITOS.md`, `03-ARQUITETURA.md`, `04-SEGURANCA.md`, `05-CONTRATOS.md`, `06-TESTES.md`, `07-ROADMAP.md`.  
+**Controle de execução:** `08-PROGRESSO.md`.
+
+## 1. Objetivos e responsabilidades
+
+Garantir execução reproduzível localmente, homologação e produção, implantação rastreável, segurança operacional, diagnóstico de falhas e recuperação sem violar integridade cadastral ou segurança distribuída. Automatizar atividades repetíveis, sem conceder privilégios desnecessários nem ocultar falhas.
+
+O mentor define procedimentos e orienta o usuário; Codex implementa somente o incremento autorizado; o usuário controla commits, pushes, provisionamento, custos e deploy. Definir papéis operacionais de responsável pelo ambiente, aprovador de release, operador de recuperação e responsável por incidente antes da produção. No portfólio uma pessoa poderá exercer mais de um papel, sem alegar segregação humana inexistente; manter permissões técnicas separadas, registro de aprovação e trilha de auditoria. Não usar conta de aplicação como administrador de infraestrutura.
+
+Nenhum procedimento descrito constitui autorização para execução. Não criar recursos pagos, destruir dados, alterar offsets, revogar credenciais em produção ou executar operações excepcionais sem autorização aplicável e identificação inequívoca do ambiente. Valores iniciais abaixo são parâmetros planejados, sujeitos a ensaios e orçamento; não constituem SLA, certificação, capacidade medida nem garantia de recuperação.
+
+## 2. Ambientes, configuração e topologia
+
+| Ambiente | Profile | Infraestrutura | Finalidade |
+|---|---|---|---|
+| Desenvolvimento | `dev` | Docker Compose, aplicações locais ou conteinerizadas | Desenvolvimento e depuração |
+| Testes automatizados | Configuração de teste isolada | Testcontainers / ambiente efêmero | Testes determinísticos sem dados reais |
+| Laboratório Kubernetes | `dev` com configuração externa própria | kind, Helm, dependências locais | Exercitar manifests, DNS, probes, políticas, rollout e falhas |
+| Homologação | `staging` | AWS EKS e dependências gerenciadas | Validar release candidata, integração e recuperação |
+| Produção | `prod` | AWS EKS e dependências gerenciadas | Executar versão 1.0 autorizada |
+
+Isolar staging e prod por contas AWS preferencialmente distintas, VPC, clusters, bancos, tópicos, caches, segredos, identidades, state Terraform e observabilidade. Não compartilhar dados ou credenciais produtivas com ambientes inferiores. Se conta separada não estiver disponível, registrar restrição e validar isolamento efetivo antes de produção; não alegar equivalência ao isolamento por conta. Um ambiente desligado ou destruído não está disponível para homologação automática. Usar dados sintéticos e endereços controlados para testes. Não tornar produção dependente de serviços de desenvolvimento.
+
+Topologia-alvo:
+
+```mermaid
+flowchart LR
+    U[Browser] -->|HTTPS| A[ALB / ACM]
+    A -->|HTTPS /| F[Angular / Nginx]
+    A -->|HTTPS /api/v1| G[API Gateway]
+    G -->|TLS| C[colaborador-service]
+    G -->|TLS| I[identidade-service]
+    C -->|TLS / OAuth2 interno| I
+    C -->|TLS| P1[(PostgreSQL colaborador_db)]
+    I -->|TLS| P2[(PostgreSQL identidade_db)]
+    C -->|Outbox / TLS| K[MSK / Kafka]
+    K -->|TLS| I
+    C --> R[ElastiCache / cache]
+    G --> L[ElastiCache / limites]
+    I --> L
+    I -->|SMTP TLS| S[Amazon SES]
+```
+
+A topologia lógica não exige duas instâncias RDS inicialmente; cada domínio tem banco, usuário e permissões exclusivos. Os caches de dados e limitadores devem possuir isolamento de recursos/eviction conforme seção 6. Em produção, dependências de dados ficam em sub-redes privadas, workloads em sub-redes privadas, ALB público apenas na entrada HTTPS autorizada. DNS do portal resolve para ALB; `/api/v1` direciona ao Gateway e demais rotas de interface ao frontend, sem fallback SPA para caminhos `/internal`, `/actuator`, emissão de token de serviço ou outras rotas técnicas. Bloquear explicitamente rotas técnicas externas. O Gateway também usa allowlist de rotas, sem roteamento automático de serviços. Não publicar consoles administrativos.
+
+Configuração: defaults seguros em `application.yml`, overrides via Spring Profiles e configuração externa tipada/validada na inicialização; ConfigMap para dados não sensíveis; secrets por arquivos montados ou mecanismo protegido. `frontend` não contém segredos; consumir API por URL relativa, permitindo promover o mesmo build entre ambientes. Centralizar UTC, nomes DNS, audiences, issuer, origens permitidas, timeouts e limites por ambiente. Falta de configuração crítica em staging/prod deve impedir readiness/inicialização, não habilitar defaults de desenvolvimento.
+
+## 3. Operação local e estrutura de infraestrutura
+
+`compose.yml` na raiz e arquivos auxiliares em `infrastructure/docker/`. Fixar tags/versões verificadas, healthchecks, redes privadas e volumes nomeados. Usar PostgreSQL com bancos `colaborador_db` e `identidade_db`, usuários próprios; Kafka em KRaft quando suportado pela versão adotada, com listeners internos e externos coerentes; Redis e Mailpit. Portas de administração e dependências expostas ao host devem bindar apenas em loopback quando necessárias. Não usar senha de produção nem imagens `latest`. `.env.example` contém placeholders e valores exclusivos de laboratório; `.env` real e chaves locais ficam fora do Git. Testcontainers não usa os volumes ou serviços do Compose.
+
+Sequência planejada, depois que os arquivos existirem:
+
+```bash
+# Na raiz do repositório, verificar configuração antes de iniciar.
+docker compose config --quiet
+docker compose up -d
+docker compose ps
+# Em cada projeto backend existente:
+./mvnw -B verify
+```
+
+Os nomes dos serviços, profiles Compose, comandos de execução e URLs reais deverão ser registrados no README em M01 e incrementos seguintes. Verificar logs apenas com sanitização; diagnosticar portas, DNS, healthchecks, migrações e permissões antes de alterar configuração. `docker compose down` encerra o laboratório preservando volumes nomeados; remoção de volumes ou reset de banco somente para ambiente descartável confirmado pelo usuário. Não utilizar dados reais ou transportar dump de produção para o laboratório.
+
+Cada aplicação possui Dockerfile multi-stage, usuário não root, build reproduzível por Maven Wrapper/npm lockfile, base suportada e fixada, `.dockerignore`, encerramento gracioso e recursos suficientes. Não incluir chaves, tokens, caches de build sensíveis ou configurações de ambiente na imagem. Verificar arquitetura de CPU e compatibilidade da JVM; não presumir tamanho de heap sem medir. Nginx serve Angular com fallback apenas para rotas SPA; cache de assets com hash e revalidação de index.html; respostas de autenticação e dados pessoais não cacheáveis. Configuração TLS externa ao build.
+
+Estrutura planejada, criar somente quando usada:
+
+```text
+infrastructure/
+  docker/
+  helm/
+    charts/                     # aplicações e componentes operacionais
+    environments/               # values local, staging e prod, sem segredos
+  terraform/
+    bootstrap/                  # state, identidades iniciais e orçamento
+    modules/                    # componentes reutilizáveis
+    environments/staging/       # roots por ambiente e responsabilidade
+    environments/prod/
+.github/workflows/              # CI, imagens, deploy e IaC separados
+tests/performance/              # k6
+docs/contracts/                 # contratos executáveis
+```
+
+## 4. Kubernetes e Helm
+
+Em M10, utilizar kind para laboratório. Instalar CNI que efetivamente aplique NetworkPolicy antes de declarar isolamento validado. Em EKS, validar suporte/configuração do VPC CNI e políticas, inclusive tráfego de Pods, DNS, dependências e controladores. Não presumir que a presença de manifesto garanta enforcement.
+
+- `Deployment` por aplicação, `Service` ClusterIP, nomes DNS estáveis, `ServiceAccount` próprio, labels padronizadas, ConfigMaps e referências externas a secrets. Sem Eureka, NodePort público ou hostNetwork como atalho.
+- Charts independentes por aplicação, values versionados por ambiente, dependências e versões fixadas. Renderizar e validar manifests no CI. Não armazenar credenciais em values, releases Helm ou output de template.
+- Em produção, usar ao menos duas réplicas por aplicação, distribuídas entre zonas/nós quando capacidade permitir, e PodDisruptionBudget coerente (não bloquear manutenção em cluster insuficiente). Staging/laboratório podem começar com uma réplica, explicitando limitações. Dimensionamento final por M09–M11, não por promessa de HA.
+- Definir CPU/memória requests e limites com base em testes de inicialização, JVM, Nginx, throughput e latência. Começar ensaios com recursos conservadores e registrar valores efetivos. HPA com Metrics Server e requests válidos após baseline; não usar CPU como única evidência de capacidade, considerar DB, Kafka e Redis. Limitar pool Hikari por réplica de forma que o total não esgote o PostgreSQL; reservar conexões administrativas.
+- `startupProbe` concede janela realista para inicialização; `livenessProbe` avalia capacidade de execução local (não testar DB/Kafka/Redis remotos); `readinessProbe` avalia aptidão para receber tráfego e dependências estritamente necessárias àquele workload. Falha de Redis cache não torna todo cadastro indisponível; proteção crítica continua fail closed. Kafka indisponível não deve impedir cadastro com Outbox durável se dependências síncronas estiverem saudáveis. Definir checks por função, testar evitando cascatas.
+- RollingUpdate com `maxUnavailable: 0`, `maxSurge: 1` como ponto de partida, capacidade extra prevista; graceful shutdown e timeout de termination adequados, parar aceite de requisições, concluir trabalho seguro ou permitir retomada de leases/consumo. Não perder mensagens por encerramento prematuro. Probes e timeouts ajustados com medição.
+- `runAsNonRoot`, `allowPrivilegeEscalation: false`, capabilities drop ALL, seccomp RuntimeDefault, filesystem somente leitura quando compatível e volumes temporários mínimos; limitar token de ServiceAccount quando não necessário. Aplicar Pod Security Admission restricted aos workloads compatíveis e isolar exceções justificadas de controladores.
+- NetworkPolicy default deny ingress/egress, liberar somente fluxos necessários: ALB→Gateway/frontend, Gateway→serviços, colaborador→identidade, dependências próprias, DNS, telemetria e saídas AWS autorizadas. Security Groups complementam políticas de rede. Actuator e observabilidade somente operacional. Testar fluxos permitidos e negados.
+- Jobs dedicados para migração, bootstrap e recuperação, sem servidor web, com timeout, backoff limitado, execução idempotente, logs sanitizados e retenção controlada; não executar bootstrap automaticamente a cada deploy.
+
+Comandos de verificação após criação dos charts e cluster: `kubectl config current-context`, `kubectl get nodes`, `helm lint <chart>`, `helm template <release> <chart> -f <values>`, `kubectl -n <namespace> get pods,svc,deploy,job`, `kubectl -n <namespace> rollout status deployment/<nome>`. Placeholders não são comandos finais; selecionar contexto e namespace autorizados, não exibir secrets. Aplicação e rollback via pipeline controlado, conforme seção 9. Usar flags compatíveis com versão Helm adotada, verificar resultado de Jobs/migrações separadamente; rollback automático de manifests não desfaz efeitos persistentes.
+
+## 5. AWS, rede, IAM e segredos
+
+### 5.1. Serviços e escolhas operacionais
+
+| Serviço | Diretriz |
+|---|---|
+| VPC | Sub-redes em múltiplas AZs, públicas para ALB, privadas para nós e dados, rotas e Security Groups mínimos |
+| EKS | Kubernetes em versão suportada, managed node groups EC2 inicialmente, add-ons compatíveis, logs de control plane e API privada |
+| ECR | Repositório por aplicação, tags imutáveis, deploy por digest, scan Trivy e lifecycle que preserve releases/rollback |
+| RDS PostgreSQL | Criptografia, backups/PITR, TLS com verificação CA/hostname, acesso privado, Multi-AZ na produção-alvo conforme orçamento aprovado |
+| MSK | Kafka provisionado compatível com contratos: 3 brokers em 3 AZs na produção-alvo, RF=3, min ISR=2, TLS e SASL/SCRAM, ACLs restritas |
+| ElastiCache | Engine compatível com Redis OSS, TLS, RBAC/autenticação, isolamento cache/limitadores, failover produtivo conforme orçamento |
+| SES | Identidade/domínio verificados, DKIM/SPF/DMARC apropriados, saída SMTP TLS, tratar sandbox e quotas, bounces e reclamações |
+| ALB / ACM | Entrada HTTPS com certificado público gerenciado, redirecionamento HTTP, AWS Load Balancer Controller com IAM mínimo |
+| IAM / Secrets Manager / KMS | Papéis temporários, identidade de workload e gestão externa de credenciais, criptografia |
+| S3 | State remoto Terraform, artefatos/armazenamento operacional necessário com acesso privado e lifecycle |
+| AWS Budgets / Cost Explorer | Acompanhamento de custo real e previsto, alertas e revisão antes de novos recursos |
+| CloudTrail / CloudWatch | Auditoria de ações AWS e logs/alertas da infraestrutura, complementando stack de observabilidade da aplicação |
+
+Região, domínio, versão EKS, tipos/quantidades de nós e instâncias, tamanho de volumes, classes de storage e serviços disponíveis serão definidos em M11.01 com preços/quotas reais. Não adotar região ou dimensionamento sem validar orçamento, latência, residência de dados e disponibilidade de serviços. Preferir serviços gerenciados previstos na arquitetura; não substituir MSK por serviço diferente ou desativar segurança silenciosamente para baratear. Staging pode ser criado para janela de validação e destruído mediante aprovação, preservando evidências; não tratar como produção HA. Produção só é declarada pronta se requisitos e ensaios forem atendidos.
+
+### 5.2. Rede e deploy privado
+
+Preferir endpoint privado da API EKS. Usar runner de deploy efêmero e dedicado dentro da VPC, com conectividade controlada ao GitHub e APIs AWS; CI não privilegiado em runners hospedados. Não executar PRs não confiáveis no runner de deploy. Validar custo e modelo de acesso em M11; se indisponível, registrar bloqueio e não abrir API a `0.0.0.0/0`. Acesso operacional humano por canal aprovado (por exemplo, Systems Manager Session Manager em host autorizado), sem SSH público. DNS privado, saída por NAT ou VPC endpoints necessários, considerando custo por AZ e tráfego; não presumir que endpoint privado substitua toda saída externa. Autorizar somente comunicação necessária com ECR, S3, STS, Secrets Manager, serviços de identidade EKS, SES e telemetria conforme uso. Validar resolução DNS e conectividade real.
+
+ALB usa targets HTTPS para frontend/Gateway. O ALB não valida certificados dos targets como um cliente HTTPS comum; não tratar esse salto como autenticação mútua. Restringir targets por Security Groups e políticas de rede; clientes HTTP entre microsserviços devem validar cadeia e hostname com CA confiável. Provisionar certificados internos com CA privada e gestão de emissão/renovação (avaliar cert-manager com CA aprovada; custo de AWS Private CA não autorizado por padrão). Proteger chave da CA e distribuir trust bundle; não desativar verificação TLS em produção. Definir terminação, SANs DNS, renovação e teste antes de M11. A identidade de aplicação é validada por OAuth2 e scopes; TLS não substitui autorização. Validar `X-Forwarded-*` somente de proxies confiáveis, sem confiar em headers externos de ator.
+
+### 5.3. Identidade, credenciais e rotação
+
+Habilitar MFA e acesso humano federado/temporário, evitar root no uso diário, revisar IAM e RBAC. Roles distintas para CI de publicação, deploy staging, deploy prod, Terraform plan/apply, workloads e Jobs operacionais. GitHub Actions usa OIDC com `aud` STS e `sub` limitado a repositório/ambiente ou branch autorizada, environments protegidos, `id-token: write` apenas jobs necessários, `contents: read` por padrão; actions fixadas por SHA revisado. Acesso EKS via access entries/RBAC restrito, sem cluster-admin indiscriminado. Separar autorizações de deploy e mudança de infraestrutura.
+
+EKS Pod Identity por ServiceAccount (agent e associações validados), Secrets Store CSI Driver + AWS Secrets and Configuration Provider para montar apenas segredos necessários. Spring pode carregar configuração por arquivos montados/configtree quando aplicável. Não sincronizar para Secret Kubernetes sem necessidade; se utilizado, criptografia em repouso, RBAC e ciclo de vida controlados. Não registrar conteúdo de secret em logs, manifests, state, pipeline ou output do shell. Terraform cria referências/políticas; preferir geração/atualização de valores fora do state, inclusive segredos de aplicação e chaves privadas. Quando provedor armazenar dados sensíveis no state, restringir e tratar state como segredo.
+
+Inventário por ambiente: credenciais DB (usuários runtime/migração distintos), Kafka, Redis, SMTP, secrets OAuth2 por cliente, chave RSA de assinatura, chave de criptografia da fila de e-mail, material TLS, credenciais operacionais. Usar MSK SCRAM com secrets compatíveis e chave KMS gerenciada pelo cliente conforme exigência do serviço; ACLs Kafka por produtor/consumidor/grupo, proibir acesso anônimo e criação automática de tópico. Identidade OAuth2 não substitui autenticação Kafka. SES SMTP usa credenciais próprias, não token OIDC de deploy; Secrets Manager e TLS.
+
+Planejar rotação com versão nova e período de sobreposição somente quando seguro. Testar conectividade, atualização de pools, renovação CSI e reload/rollout; montagem atualizada não garante aplicação recarregada. JWT: publicar chave pública nova, assinar com novo `kid`, manter chave antiga apenas pelo horizonte de validade/tolerância; compartilhar chave privada entre réplicas autorizadas do identidade-service, não reinicializar por Pod. Em comprometimento, retirar confiança imediatamente via procedimento testado, revogar sessões afetadas e garantir atualização efetiva de validadores; não aguardar cache JWKS. Rotação de chave de conteúdo de e-mail preserva decriptação de pendências legítimas até descarte; em incidente invalidar/reemitir tokens afetados. Registrar datas e resultados sem material secreto. Auditar alterações AWS, acesso a secrets, deploys e Jobs operacionais.
+
+## 6. Dados, mensageria e cache
+
+### PostgreSQL
+
+Manter propriedade de dados por serviço, usuários e grants separados, schemas e migrações próprias. RDS compartilhado fisicamente é permitido inicialmente se isolamento lógico e capacidade forem comprovados; avaliar instâncias dedicadas para reduzir blast radius quando necessário. Nenhuma query ou FK entre domínios. Usuário runtime tem somente permissões necessárias; Flyway usa role de migração distinta. Configurar TLS com CA e hostname, Hikari, timeouts, limites de conexões, monitorar locks, transações longas, storage e replicação. Validação de sessão e decisões críticas na primária.
+
+No ambiente local/teste Flyway pode executar no startup; em staging/prod, preferir Job de migração por serviço, mesma versão de release, antes do rollout, credencial restrita. Executar somente uma migração por banco/ambiente de cada vez; runtime valida schema (`ddl-auto=validate`), não executa DDL. Pipeline verifica Job concluído antes de continuar. Usar expand-contract para compatibilidade entre réplicas antigas/novas e rollback: adição compatível, backfill auditável, migração de leitores/escritores, remoção em release posterior após evidência. Se não houver compatibilidade, janela de manutenção autorizada e plano explícito; nunca editar migração já aplicada ou realizar Flyway repair para esconder erro. Backup não substitui teste de migração.
+
+### Kafka
+
+Provisionar tópicos, partições, retenção e ACLs declarativamente por etapa operacional versionada. `portal.pessoas.cadastro.v1`, DLT correspondente, grupo `identidade-service-pessoas-v1`, chave pessoaId e parâmetros de `05-CONTRATOS.md`. Não alterar número de partições sem avaliar reordenação; não reduzir ISR para contornar indisponibilidade sem decisão explícita. Monitorar lag por grupo/partição, erros, ISR, armazenamento e idade do Outbox. Retentativas e quarentena obedecem ao contrato; não resetar offset ou purgar DLT como resposta padrão. Kafka não é substituto do PostgreSQL nem de backup; retenção precisa cobrir recuperação, respeitando minimização de dados.
+
+### Redis
+
+Cache de setores e rate limiting têm criticidade distinta: usar instâncias/replication groups separados em produção, ou isolamento de recursos comprovado que impeça eviction do cache de apagar contadores de segurança. Preferir separação física lógica de deployments Redis também no laboratório quando exercitar falhas. Prefixos por ambiente e função, ACLs, TLS. Cache: TTL 60 s, invalidação após commit, fallback DB, limite de memória e política de eviction adequada. Limitadores: operações atômicas/TTL, política noeviction e monitoramento de memória; falha de escrita, leitura ou perda não confirmada do estado de proteção exige fail closed nas rotas críticas, até recuperação segura conforme segurança. Validar comportamento de failover, perda de contadores e recuperação; não restaurar sessões ou permissões de Redis. Não usar `FLUSHALL`, nem compartilhar dados de sessão. Ajustar capacidade por métricas e teste.
+
+### E-mail
+
+Mailpit apenas local/teste. SES: verificar identidade de envio e restrições sandbox por região, domínio/DKIM e autorização de produção antes de enviar destinatários reais. Monitorar fila persistente de notificações, idade, retries, falhas SMTP, bounces e complaints; não logar tokens ou corpo. Reenvio controlado conforme segurança, sem gerar token por tentativa SMTP; impedir entrega de convites expirados e limpar payload criptografado após envio/expiração. Erro de entrega não é prova de falha de provisionamento nem deve criar nova conta.
+
+## 7. Terraform e governança de infraestrutura
+
+Separar bootstrap do state e acesso inicial dos roots de staging/prod. Módulos reutilizáveis de rede, identidade, EKS, dados, registry, e-mail e monitoramento; states separados por ambiente e responsabilidade, com dependências explícitas. Terraform gerencia AWS e pré-requisitos do cluster; Helm gerencia workloads e configurações Kubernetes, sem dois mecanismos concorrentes sobre o mesmo recurso. Definir claramente proprietário de cada recurso; controladores Kubernetes podem criar ALB/targets conforme Ingress e Terraform não deve disputar seu estado.
+
+Backend S3: bucket privado com bloqueio de acesso público, criptografia SSE-KMS, versionamento, acesso mínimo ao prefixo de state, proteção contra remoção e TLS. Usar locking nativo `use_lockfile = true` em Terraform compatível (não iniciar novo mecanismo de locking DynamoDB depreciado). Bootstrap autorizado cria bucket/chave/identidade antes de migrar state local para remoto; proteger cópias temporárias e confirmar migração. Nunca adicionar `*.tfstate`, planos binários, arquivos com valores reais de segredos ou credenciais ao Git. Versionar `.terraform.lock.hcl`, constraints de Terraform/providers e módulos. Não executar `force-unlock` sem confirmar que não existe execução ativa e autorização operacional.
+
+Fluxo de mudança:
+
+1. Revisar ambiente, conta AWS (`aws sts get-caller-identity`), região, identidade e root corretos. Verificar orçamento e impacto.
+2. Executar `terraform fmt -check -recursive`, `terraform init -backend=false` e `terraform validate` no CI de validação, além de Trivy config. Em ambiente autorizado, inicializar backend real e executar `terraform plan -out=<arquivo-protegido>`; plano pode conter segredos, não publicar em PR ou artefato aberto.
+3. Revisar criação/substituição/destruição, IAM, rede, criptografia, custo e impacto em dados. Obter aprovação explícita antes de aplicar plano correspondente ao código/ambiente revisado; se plano expirar, state mudar ou houver drift relevante, gerar novo plano e revisar. Não aplicar automaticamente em PR ou a partir de código não revisado.
+4. Após apply autorizado, validar outputs não sensíveis, conectividade, saúde, auditoria, configuração, custo e evidências. Registrar referência de commit e execução. Não tratar sucesso Terraform como prova de disponibilidade da aplicação.
+5. Verificar drift periodicamente durante uso do ambiente. Mudança emergencial autorizada fora do Terraform deve ser registrada e reconciliada com IaC sem sobrescrever recursos cegamente. Upgrades de providers, EKS, engines e add-ons exigem plano, compatibilidade, ensaio em staging e janela adequada. Manter versões dentro do suporte padrão, evitando custo de suporte estendido não planejado.
+
+## 8. CI/CD e governança de releases
+
+Usar GitHub Actions conforme `06-TESTES.md`; dividir workflows de validação, publicação, deploy e Terraform. Iniciar CI no M01 sem depender de AWS; habilitar CD apenas quando ambientes estiverem provisionados e autorizados. Commits Conventional Commits em inglês, revisões de diff e verificações obrigatórias em main; uso de branches/PR para implementação e mudanças de alto risco conforme fluxo do projeto. Não exigir aprovação humana inexistente; documentar limitações de plano e proteção de branch. Não desabilitar gate por conveniência.
+
+| Etapa | Gatilho e controle |
+|---|---|
+| CI | PR/push; detectar apps afetadas e impactos transitivos; build, testes reais, contratos, cobertura, Sonar, Trivy, validação IaC conforme aplicabilidade |
+| Imagens | main aprovada; construir uma vez por versão/app, scan final, publicar ECR via OIDC, capturar digest, SBOM quando ferramenta compatível, metadados de commit e execução |
+| Homologação | automática após gates, somente ambiente autorizado e ativo; executar migrações, Helm, smoke e suites afetadas; registrar resultado |
+| Produção | workflow protegido e aprovação manual explícita; promover manifesto de release homologado com mesmos digests, nunca rebuild |
+| Infraestrutura | workflow próprio; plan revisado, apply autorizado por ambiente; não executar automaticamente como consequência de deploy de app |
+
+A detecção de mudanças deve considerar alterações comuns de contratos, configurações, infraestrutura e workflows, inclusive dependências entre serviços; não pular verificações obrigatórias quando filtro de paths for inconclusivo. Gerar status agregado que falha quando job aplicável falha ou não executa indevidamente. Validar workflows e segredos em PRs não confiáveis sem credenciais de produção. OIDC somente em jobs privilegiados com trust policy limitada a origem autorizada. Usar concurrency por ambiente para impedir dois rollouts ou migrações simultâneos; não cancelar deployment em progresso de forma que deixe estado desconhecido. Usar checkout de SHA específico e proteger definição de workflows.
+
+Manifesto de release registra commit, digests de todas as aplicações (incluindo as não alteradas), versões de charts/values, versões de migrações, schema de contratos e evidências de gate. Imagens podem estar em contas ECR distintas mediante replicação/cópia com verificação do digest, sem reconstrução. Usar tags imutáveis de commit/release e pin por digest; não usar `latest` para deploy. Preservar imagens de releases ativas e anterior conhecida boa; lifecycle não pode excluir digests necessários ao rollback. Conservar relatórios sanitizados conforme testes; não publicar dumps, tokens, planos sensíveis ou logs integrais de credenciais.
+
+## 9. Runbook de implantação e rollback
+
+### 9.1. Pré-deploy
+
+- Identificar ambiente, release/digests, responsável, aprovação, alterações de infraestrutura e janela; conferir gates obrigatórios e compatibilidade de contratos/versões.
+- Verificar disponibilidade/capacidade, certificados e segredos, conectividade, backups recentes e restauração ensaiada para mudanças persistentes. Conferir mudanças Flyway e compatibilidade antiga/nova, lag, Outbox, DLT e sagas pendentes; não iniciar migração incompatível com operações em trânsito sem plano.
+- Confirmar que dashboards, alertas e contatos operacionais estão ativos. Definir rollback e critério de interrupção. Registrar estado anterior e manifesto de release conhecido bom.
+
+### 9.2. Implantação
+
+1. Aplicar mudanças de infraestrutura previamente autorizadas e verificar seus efeitos. Não acoplar apply irrestrito ao Helm.
+2. Executar Jobs de migração necessários e verificar término/resultado. Interromper em falha, sem liberar novas réplicas incompatíveis.
+3. Implantar charts por dependência e compatibilidade de contrato; alterações aditivas do consumidor antes do produtor quando pertinente. Manter compatibilidade rolling entre versões. Para primeira implantação, validar identidade e dependências antes de expor rotas protegidas; Gateway e frontend após serviços necessários. Aplicar via Helm com timeout/wait conforme versão suportada, verificar status e condições de deployments e Jobs, incluindo falhas pós-hook. Não executar bootstrap como hook recorrente.
+4. Executar smoke: DNS/HTTPS, frontend, API, health autorizado, acesso protegido/negado, usuário sintético autorizado quando disponível, integração Kafka controlada e telemetria. Em produção, somente verificações de baixo impacto previamente aprovadas; não criar registros, enviar mensagens a terceiros ou executar carga indiscriminadamente. Primeiro gerente segue seção 12.
+5. Monitorar latência, erros, readiness, consumo de recursos, falhas de validação de sessão, Outbox, consumer lag, DLT e sagas. Janela inicial de observação 15 minutos em staging e 30 minutos em produção, ajustável com tráfego/evidência. Registrar resultado, digests, horário UTC e eventual incidente. Se gate de staging falhar, bloquear produção.
+
+### 9.3. Interrupção e rollback
+
+Interromper promoção em falha de migração, indisponibilidade persistente, erro de segurança, aumento anômalo de 5xx, backlog crescente sem recuperação, perda de dados ou quebra de contrato. Em incidente de acesso indevido, conter primeiro; rollback não pode reabilitar credenciais revogadas.
+
+Confirmar se versão anterior é compatível com schema, contratos Kafka, dados e estado de segurança atuais. Quando compatível, promover o manifesto anterior por digest via pipeline ou rollback Helm autorizado, confirmar réplicas, smoke e métricas. Não reexecutar Job bootstrap, não restaurar segredos antigos comprometidos nem alterar offsets por consequência do rollback. Se migração ou evento incompatível já tiver efeito, escolher correção forward ou procedimento de recuperação planejado em vez de rollback cego. Não executar down migration destrutiva, restauração de DB sobre produção ou `terraform destroy` como rollback de aplicação. Registrar causa, ações, validações, estado final e correção posterior.
+
+## 10. Observabilidade e objetivos operacionais
+
+Usar Actuator, Micrometer, Prometheus, Grafana, Loki, OpenTelemetry e Tempo conforme arquitetura. Implementar métricas e logs desde o primeiro incremento, consolidar stack em M09. Collector OpenTelemetry quando necessário, exportação OTLP e propagação W3C Trace Context HTTP/Kafka, incluindo correlação Outbox; não propagar credenciais. Logs JSON estruturados com UTC, serviço, versão, ambiente, nível, traceId/spanId e código de erro; eventId/operationId somente em logs restritos quando necessário, nunca labels de métricas. Configurar sampling de traces ajustável sem ocultar incidentes críticos; não coletar corpos, headers de autorização, CPF, e-mail, senhas ou tokens. Loki/Tempo podem usar armazenamento de objetos S3 quando compatível, com acesso privado e lifecycle coerente. Prometheus com persistência dimensionada e alertas via Alertmanager ou Grafana Alerting, escolher uma rota principal para evitar notificações duplicadas. CloudWatch e CloudTrail complementam sinais AWS. Interfaces de observabilidade autenticadas e não públicas.
+
+Dashboards: visão geral dos quatro workloads, golden signals (latência, tráfego, erros, saturação), Hikari/PostgreSQL, Kafka/Outbox/Inbox/DLT, Redis cache/limites, identidade e segurança, e-mail, sagas e infraestrutura. Medir contagens/idade das pendências e resultado de comandos sem expor dados pessoais. Usar métricas de baixa cardinalidade e histogramas para p95. Retenção inicial de logs operacionais 14 dias, métricas 15 dias, traces 7 dias; revisar custo, finalidade, capacidade e investigação. Auditoria de segurança persistente 180 dias conforme segurança, separada de logs e sujeita a revisão LGPD. Alertas não substituem trilha de auditoria.
+
+| Sinal | Condição inicial de alerta (ajustar em M09/M11) |
+|---|---|
+| Disponibilidade | réplicas prontas abaixo do necessário por 5 min ou nenhuma pronta: urgente |
+| Erros HTTP | 5xx inesperados >= 1% por 5 min com amostra mínima útil; alertar zero disponibilidade independentemente de volume |
+| Latência | leitura p95 > 500 ms ou mutação síncrona/login > 1 s por 10 min sob tráfego representativo |
+| PostgreSQL | pool saturado, conexões/storage próximos do limite, locks prolongados, falha de backup; avisar a 80% de capacidade inicial |
+| Kafka / Outbox | lag crescente por 5 min, evento pendente > 60 s em condição normal, erro persistente de publicação, ISR insuficiente |
+| DLT / quarentena | novo registro ou partição suspensa; investigar imediatamente |
+| Saga | operação pendente > 60 s em condição normal; intervenção necessária: alerta urgente |
+| Sessões / Redis | falhas de validação, rate limiter indisponível, perda de contadores, reutilização de refresh, eventos anômalos de abuso |
+| E-mail | falhas repetidas, fila antiga, bounces/complaints acima de baseline, segredo/certificado próximo de expiração |
+| Infraestrutura | restart anômalo, OOM, CPU/memória saturados, certificados próximos de expiração (30/7 dias), mudanças de IAM não esperadas |
+
+Valores são hipóteses iniciais para alertas, não SLAs. Avaliar volume mínimo, janelas, severidade e responsáveis, testar entrega e recuperação do alerta; ajustar após testes e uso real. Correlacionar sinais antes de agir, evitar alertas que disparem para rejeições esperadas de autenticação sem evidência de abuso. Metas de carga de `06-TESTES.md` mantidas: 20 usuários virtuais, aquecimento 1 min/5 min estáveis, p95 e erros inesperados conforme documento, provisionamento p95 <= 10 s sem entrega externa; saga medida separadamente. Ensaios somente em ambiente autorizado. Antes de produção, registrar SLI de disponibilidade/latência, baseline de tráfego e dimensionamento; alvo inicial de disponibilidade 99,5% mensal para jornadas elegíveis como objetivo de engenharia a validar, não compromisso contratual. Definir medição, exclusões justificadas e orçamento de erro a partir da operação; não alegar SLO atingido sem dados.
+
+## 11. Backups, restauração e continuidade
+
+RDS com backup automatizado e PITR habilitados, retenção inicial de 7 dias (reavaliar antes de produção), snapshots criptografados antes de mudanças de alto risco, política de lifecycle e proteção contra exclusão acidental. Proteger ambos os bancos, audit trail, Outbox/Inbox, fences, estados de saga e configuração necessária. Se bancos estiverem na mesma instância, restauração física é da instância, não de um banco isolado; se separados, alinhar ponto de recuperação e reconciliar diferenças. Não depender de exportação ad hoc. Proteger acesso e inventário de backups, verificar recuperação de chaves KMS/segredos necessários sem exportar material secreto em texto puro. Kafka não é backup; retenção 7 dias, DLT 30 dias, Outbox publicado 7 dias, Inbox pelo menos 90 dias e fences conforme contratos. Nunca apagar pendentes por idade. Revisar janelas conjuntamente para incidentes que excedam retenção. Backups e dados pessoais seguem revisão de finalidade e política de descarte.
+
+Objetivos iniciais de recuperação do laboratório/staging para validar: RPO de até 15 min para dados PostgreSQL e RTO de até 4 h para restauração coordenada do serviço; não garantidos, não abrangem automaticamente e-mails já enviados nem eventos externos. Confirmar valores atingíveis com restore e reconciliar antes de usar como meta produtiva. Restauração em ambiente isolado, TLS/credenciais novas quando necessário, sem enviar e-mail ou consumir/publicar tópicos de produção. Verificar checks de integridade, schema, constraints, versões, estados pendentes, backups e auditoria; testar jornada de usuário e segurança com dados autorizados. Ensaiar antes de produção e após mudança material, com frequência inicial trimestral enquanto ambiente ativo; registrar tempo real, ponto restaurado e resultado.
+
+Restauração produtiva é operação de incidente autorizada, não rollback comum. Isolar tráfego e workers, conservar evidências, escolher ponto consistente, restaurar em recurso separado e validar antes de troca de conexão. Invalidação de sessões é obrigatória após recuperação de identidade que possa ressuscitar sessões revogadas: revogar todas as sessões restauradas, invalidar convites e provas/tokens de recuperação pendentes, rotacionar chaves quando necessário, preservar/recuperar restrições atuais de segurança e credenciais alteradas após o ponto restaurado (se não for possível comprová-las, manter contas afetadas bloqueadas e exigir recuperação controlada). Não restaurar credenciais antigas como acesso válido. Reconciliar cadastro/identidade, versões, Outbox/Inbox, fences, comandos pendentes, offsets e eventos posteriores a partir de evidência autoritativa; não usar reset global de offset sem plano. Não aumentar elegibilidade nem remover bloqueio por snapshot antigo. Reabrir acesso apenas após confirmação segura. Falha de reconciliação mantém fail closed e intervenção auditada. Cache Redis é reconstruível; rate limiting exige recuperação segura antes de liberar operações críticas, sem confiar em contadores perdidos. Registrar perda de dados efetiva, tempo de recuperação e ações corretivas.
+
+## 12. Runbooks de segurança e integração
+
+Todos os runbooks abaixo descrevem procedimentos a implementar e ensaiar, não comandos já existentes. Operações excepcionais serão rotinas administrativas/Jobs com acesso restrito, identificador de operação, parâmetros explícitos validados, resultado persistido, auditoria e modo de inspeção sem efeito quando aplicável. Não criar endpoints públicos de administração de identidade; não alterar tabelas manualmente como solução padrão.
+
+### 12.1. Bootstrap do primeiro gerente
+
+Pré-condições: ambiente confirmado, autorização do operador, bancos/migrações/Outbox/Kafka/identidade/e-mail saudáveis, nenhum bootstrap prévio válido; dados cadastrais aprovados por canal seguro. Configuração protegida de uso único, sem senha padrão ou CPF/e-mail reais em Git, command line, logs ou valores Helm. Job do colaborador-service com profile bootstrap exclusivo, `ApplicationRunner`, sem servidor web, mesma lógica de domínio e transação Outbox. Aplicar trava/registro único e idempotência; impedir bootstrap indevido após inicialização. A rotina local usa o mesmo código via Compose.
+
+Executar Job autorizado, verificar resultado e `pessoaId`/eventId sem expor dados pessoais, acompanhar publicação e consumo, confirmar conta única pendente e convite elegível. Titular recebe e-mail, ativa por fluxo normal, autentica e verifica acesso autorizado. Se Job falhar ou resultado for incerto, consultar registro persistido e retomar a mesma operação, não gerar segundo gerente; se convite expirar, usar reenvio controlado. Remover configuração temporária e acesso do Job após conclusão. Registrar auditoria e evidências sanitizadas, nunca token ou senha. Somente então habilitar operação administrativa normal.
+
+### 12.2. Recuperação excepcional de administração
+
+Abrir incidente quando não existir gerente apto por causa excepcional, após verificar identidade, situação funcional, bloqueios, pendências e evidências de comprometimento; não confundir falta de sessão com falta de gerente apto. Conter credenciais comprometidas ainda que isso temporariamente reduza contagem de gerentes a zero. Verificar identidade e legitimidade do titular por procedimento independente autorizado pelo responsável da organização; escolher gerente cadastrado e funcionalmente elegível, não criar papel/gerente arbitrário. Se não houver cadastro elegível, manter indisponibilidade administrativa e encaminhar decisão de negócio formal, não contornar bootstrap ou promover colaborador. Aprovação explícita e revisão por outro responsável quando disponível; no laboratório registrar que operador e aprovador podem coincidir.
+
+Job/rotina do identidade-service separado do bootstrap, sem web, IAM/RBAC e identidade operacional específicos, ticket, pessoaId, motivo, operationId e autorização de execução limitada. Em transação, revalidar elegibilidade administrativa e estado, locks/fences, preservar restrições independentes e revogar sessões e tokens anteriores. Não remover bloqueio cadastral, jurídico ou de segurança por simples solicitação de recuperação; somente retirar restrição operacional explicitamente autorizada após causa tratada, nunca restaurar credencial comprometida. Emitir convite/recuperação seguro de uso único para canal corporativo verificado, sem senha fixa, não devolver token ao operador. Aplicar regras de finalidade de `04-SEGURANCA.md`: conta pendente usa ativação; ativada usa recuperação após elegibilidade e tratamento do bloqueio. Se critérios não forem comprovados, abortar com auditoria e manter fail closed. Confirmar ativação/recuperação, login e pelo menos um gerente apto; revisar sessões, acesso temporário e alertas. Reexecução idempotente não multiplica contas/convites; reenvio segue fluxo controlado. Registrar encerramento e causa.
+
+### 12.3. Outbox atrasado, Kafka indisponível e DLT
+
+1. Verificar health, conectividade/TLS/ACLs, broker/ISR, lag por partição, espaço, DB e leases do Outbox. Correlacionar eventId, pessoaId, versão, operação e timestamps em acesso restrito. Não logar payload sensível.
+2. Corrigir dependência/capacidade/configuração sem relaxar acks, ISR, idempotência ou autenticação. Eventos pendentes continuam duráveis; retomar leases expiradas com controle de concorrência, preservar ordem por pessoa. ACK incerto: republicar mesmo eventId, consumidor deduplica; nunca marcar publicado manualmente por suposição.
+3. Se DLT/quarentena, identificar causa e corrigir contrato/código/dados pelo domínio responsável. Confirmar quarentena durável e mensagens posteriores retidas. Se chave ilegível, manter partição suspensa até reconciliação. Não resetar offset, purgar tópico ou gerar novo eventId para forçar processamento.
+4. Reprocessar autorizado com eventId original, schema e versão; validar estado atual, fences e resultado síncrono da saga. Processar pendências em ordem ou reconstruir snapshot somente quando comprovadamente suficiente, conforme `05-CONTRATOS.md`. Não liberar bloqueios por evento isolado. Se divergência de payload para mesma versão, tratar como incidente de integridade, não editar evento histórico para ocultar erro.
+5. Remover quarentena somente após reconciliação transacional comprovada; confirmar offsets, lag, inbox, ausência de efeitos duplicados e situação de segurança. Registrar causa, registros afetados, resultado e alerta resolvido. Preservar DLT conforme retenção; nenhuma exclusão destrutiva sem autorização.
+
+### 12.4. Saga pendente ou resposta HTTP incerta
+
+Identificar operationId, tipo, versão reservada, ator autorizado e estado local/remoto. Consultar estado pelo endpoint interno autenticado definido em contratos, não inferir falha por timeout/404 em dependência indisponível. Retomar somente mesmo comando/operationId/parâmetros idempotentes com prova de autorização anterior durável. Se autorização inicial não ocorreu e token expirou, exigir nova autorização conforme contrato; nunca persistir JWT do ator para replay. Se identidade já aplicou bloqueio/revogação, manter bloqueio e reservas; concluir cadastro e comando de conclusão apenas conforme etapas válidas. Para reativação, confirmar commit cadastral ativo antes de retirar restrição correspondente, preservando outras. E-mail só muda login após commit e confirmação; tokens anteriores não são restaurados. Se efeito parcial incompatível, marcar INTERVENCAO_NECESSARIA e preservar estado seguro; não compensar desbloqueando automaticamente. Rejeição terminal somente quando ausência de efeito parcial inseguro for comprovada. Verificar último gerente apto sob controle transacional, estado final, eventos e auditoria antes de encerrar. Não permitir acesso pela manipulação de versão ou flags no banco.
+
+### 12.5. Incidente de credencial, sessão ou Redis
+
+Conter escopo afetado com revogação/bloqueio, remover confiança em chave comprometida e rotacionar secrets conforme seção 5.3; garantir que validadores realmente apliquem revogação. Falha de identidade ou DB primário: serviços protegidos não autorizam (503 quando impossível verificar), não usar cache positivo ou ignorar filtro; restaurar disponibilidade e verificar sessões válidas/revogadas. Redis cache indisponível: fallback DB, observar saturação e limitar carga sem desabilitar autorização. Redis limitador crítico indisponível ou com estado perdido: manter rotas sensíveis fail closed até recuperação testada; restaurar controles, considerar cooldown de maior janela de limite quando contadores se perderem, sem apagar contadores arbitrariamente. Recuperação do último gerente por 12.2 se necessário. Em e-mail comprometido, invalidar convites/recuperações afetados e reemitir via fluxo autorizado após contenção. Auditar e verificar login, refresh, revogação e acesso interno após recuperação; nunca registrar tokens brutos.
+
+## 13. Gestão de incidentes e manutenção
+
+Classificar impacto: P1 (acesso indevido, comprometimento, perda de dados, indisponibilidade ampla), P2 (degradação importante, integrações pendentes sem perda confirmada), P3 (falha localizada/sem impacto crítico). Definir contatos e responsáveis por ambiente antes de produção, sem prometer plantão 24/7 não contratado. Abrir registro com início UTC, ambiente, versão, sintomas, alcance e responsável. Conter risco primeiro, preservar evidências sanitizadas, investigar métricas/logs/traces, identificar última mudança e dependências, escolher runbook, obter autorização necessária, executar e verificar. Comunicar impacto e recuperação de forma objetiva. Em incidente com dados pessoais, avaliar deveres de comunicação aplicáveis com responsável pela proteção de dados; não alegar conformidade LGPD automática. Elaborar pós-incidente com linha do tempo, causa, fatores contribuintes, ações preventivas, responsável e prazo; registrar decisões/progresso sem expor segredos. Corrigir código via fluxo normal após mitigação emergencial, com testes de regressão.
+
+Manutenção planejada: revisar alertas e custo durante cada período ativo, patches e versões suportadas mensalmente e antes de release relevante, credenciais e certificados conforme inventário/expiração, acessos operacionais e IAM periodicamente, backups e testes de restore conforme seção 11. Revisar retenção/limpeza de sessões, tokens consumidos, Outbox, DLT, Inbox e auditoria sem excluir fences ou registros necessários à segurança. Validar tarefas de limpeza concorrentes e recuperação em staging. Operações que apagam dados, alteram retenção ou versões exigem análise e autorização conforme impacto.
+
+## 14. Custos AWS, autorização e encerramento
+
+Nenhuma conta, região, domínio, orçamento ou recurso AWS é presumido configurado. Antes de M11, preferir Compose/kind. Antes de qualquer provisionamento pago, elaborar estimativa no AWS Pricing Calculator para região e horas de uso reais, incluir EKS/control plane e nós, EBS, RDS e backups, MSK brokers/storage, ElastiCache (incluindo isolamento de limitadores), ALB/LCU, NAT por AZ e tráfego, endpoints privados, ECR, logs/telemetria, S3, KMS, Secrets Manager, SES, DNS, transferência de dados, runner de deploy e impostos/câmbio aplicáveis. Comparar staging temporário e produção contínua, custo mensal e por janela de laboratório, inclusive backups, IPs e armazenamento que permanecem após desligamento. Não afirmar que Free Tier cobre a arquitetura.
+
+Criar orçamento/alertas antes dos recursos principais, após autorização do bootstrap necessário. Limites iniciais de notificação: 50%, 80% e 100% do orçamento aprovado e previsão de ultrapassagem, destinatário confirmado. AWS Budgets tem atraso de atualização e alertas não são teto rígido. Usar tags Project, Environment, Owner, CostCenter (quando aplicável), ManagedBy e Expiration quando temporário; verificar Cost Explorer e cobranças diariamente durante laboratório ativo, revisar serviços não usados e lifecycle. Não desligar automaticamente serviços de segurança/dados ao atingir orçamento. Interromper novos gastos não autorizados e decidir com usuário redução planejada ou encerramento.
+
+Encerramento autorizado: registrar ambiente, custo e dependências, congelar alterações, preservar evidências, backups/snapshots necessários, state e chaves de recuperação, desativar tráfego/CI/CD correspondente, revisar plano de destruição e impactos. Remover recursos Kubernetes/Ingress antes de remover controladores/cluster para limpar ALB e dependências; destruir roots Terraform em ordem de dependências somente após plano revisado e confirmação explícita. Não contornar deletion protection de dados sem autorização específica. Verificar recursos residuais (EBS/snapshots, ALB, NAT, EIPs, endpoints, clusters, RDS, MSK, Redis, ECR, logs, buckets, chaves e backups), custo posterior e retenção planejada. State/backend protegido por padrão, não apagar chaves necessárias a backups. Não prometer custo zero após destroy; confirmar fatura e inventário. Registrar estado de homologação/produção como indisponível/encerrado quando aplicável.
+
+## 15. Checklist de prontidão e evidências
+
+Antes de M12, validar e registrar em `08-PROGRESSO.md` e evidências sanitizadas:
+
+- RF-001 a RF-021 aceitos, jornadas backend/frontend completas, segurança e falhas concorrentes comprovadas, gates de `06-TESTES.md` aprovados.
+- Ambiente correto, custo/região/domínio autorizados, quotas e dimensionamento medidos, rede privada, IAM/RBAC, policies, TLS interno/externo, gestão/rotação de segredos, ausência de endpoints técnicos públicos.
+- ECR digests e charts/values versionados, pipeline OIDC e aprovação de produção testados, promoção idêntica a staging, migrações compatíveis e rollback ensaiado.
+- Backup/PITR e restore ensaiados, RPO/RTO medidos, runbooks de bootstrap, recuperação administrativa, Outbox/DLT, saga, incidente e Redis testados; responsáveis e canais definidos.
+- Observabilidade/alertas e limites de abuso verificados, proteção de dados/retencão revisada, SES verificado e autorizado, custos monitorados, smoke de produção aprovado.
+- README reproduzível, ADRs, diagramas, contratos executáveis, comandos operacionais reais e histórico de release atualizados. Não criar tag `v1.0.0` nem afirmar produção pronta antes dos critérios de M12. Se bloqueio de orçamento/infraestrutura, registrar D4 ou homologação efetivamente validada e pendência de produção; não falsificar evidências.
+
+### Evidências por execução operacional
+
+Registrar ambiente, conta/cluster (identificador não sensível), responsável/aprovação, commit e digests, versão de configuração, timestamps UTC, tipo de operação, verificações/resultados, impacto, rollback ou recuperação quando aplicável e próxima ação. Referenciar execução CI/artefato sanitizado. Não registrar material secreto ou dados pessoais desnecessários. Atualizar documentação e progresso no mesmo incremento; o roteiro só se torna runbook validado após implementação e ensaio observado.
+
+## 16. Referências técnicas e decisões complementares
+
+- AWS EKS — segurança: https://docs.aws.amazon.com/eks/latest/best-practices/security.html
+- AWS EKS — IAM: https://docs.aws.amazon.com/eks/latest/best-practices/identity-and-access-management.html
+- AWS EKS — Pod Identity: https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html
+- AWS Secrets Manager — CSI e Pod Identity: https://docs.aws.amazon.com/secretsmanager/latest/userguide/ascp-pod-identity-integration.html
+- AWS EKS — NetworkPolicy: https://docs.aws.amazon.com/eks/latest/userguide/cni-network-policy.html
+- Terraform — backend S3: https://developer.hashicorp.com/terraform/language/backend/s3
+- GitHub Actions — OIDC AWS: https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws
+- GitHub Actions — environments: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments
+- AWS Budgets — práticas: https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-best-practices.html
+- Kubernetes: https://kubernetes.io/docs/
+- Helm: https://helm.sh/docs/
+- AWS Pricing Calculator: https://calculator.aws/
+
+Escolhas operacionais complementares (runner privado, managed node groups, SCRAM/ACL, isolamento de limitadores, locking S3, migração por Job, métricas/retencões iniciais e objetivos de recuperação) foram definidas no escopo delegado, não alteram requisitos funcionais. Ferramentas auxiliares, versões exatas, custos, disponibilidade de serviços e parâmetros definitivos devem ser validados nos marcos correspondentes. Não presumir infraestrutura existente ou suporte sem teste. Se houver incompatibilidade com decisões anteriores, registrar e resolver conforme `AGENTS.md` antes de implementar. Este documento encerra a definição principal de operação em M00.03; ADRs e verificação final de prontidão permanecem em M00.04/M00.05.
