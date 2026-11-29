@@ -4,27 +4,27 @@
 **Última atualização:** 2026-11-28  
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit remoto verificado nesta revisão:** `36fc9057e25e362d1012101893374b6afd757549` — `docs: establish project progress tracking`.
+**Último commit remoto verificado nesta revisão:** `7c531587bada2ef1c94eabcf8111f419b097efb5` — `docs: define infrastructure and operational strategy`.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco atual | M00 — Base documental e prontidão |
-| Última tarefa concluída e versionada | M00.02 — registro de progresso (`36fc905`) |
-| Tarefa atual | M00.03 — elaborar e versionar `docs/09-OPERACAO.md` e atualizar este registro |
-| Situação de M00.03 | Documentos preparados; commit e push ainda não confirmados nesta revisão |
-| Próxima tarefa após confirmação | M00.04 — consolidar ADRs iniciais |
-| Desenvolvimento de código | Não iniciado de forma verificável na branch consultada |
+| Última tarefa concluída e versionada | M00.03 — operação e progresso (`7c53158`) |
+| Tarefa atual | M00.04 — consolidar e versionar ADRs iniciais |
+| Situação de M00.04 | 13 ADRs e índice preparados; commit e push ainda não confirmados nesta revisão |
+| Próxima tarefa após confirmação | M00.05 — revisão final de prontidão |
+| Desenvolvimento de código | Não iniciado de forma verificável; inventário completo pendente |
 | Testes, CI/CD e deploy | Não executados nem validados |
-| Impedimento atual | Nenhum bloqueio técnico identificado para continuar a documentação; versionamento da operação, ADRs e revisão final ainda pendentes |
+| Impedimento atual | Nenhum bloqueio técnico identificado para finalizar a documentação; ADRs e revisão final ainda pendentes |
 
-### Próxima tarefa concreta — M00.04
+### Próxima tarefa concreta — M00.05
 
-- Após confirmar o commit de M00.03, consultar `AGENTS.md` e documentos 01–09 na `main`.
-- Consolidar ADRs iniciais em `docs/adr/`, com contexto, decisão, alternativas, consequências, status e referência aos documentos normativos; cobrir fronteiras/persistência, Java/Spring, Kafka/Outbox, JWT/sessões/OAuth2, BCrypt, saga/último gerente, Redis, Angular e Kubernetes/AWS/Terraform. Agrupar decisões relacionadas sem duplicar especificações.
-- Atualizar este registro e orientar o usuário a versionar ADRs e progresso. Critério de conclusão: ADRs coerentes, versionados e rastreáveis; não declarar implementação.
-- Em seguida: M00.05 (verificação de prontidão), então M01.01 (verificação do ambiente e compatibilidade de versões).
+- Confirmar commit/push de `docs/adr/` e desta atualização; verificar branch, HEAD, árvore versionada, documentos 01–09 e AGENTS. Verificar localmente `git status --short --branch`, `git rev-parse HEAD` e `git ls-files`, sem presumir sincronização ou árvore limpa. Conferir ausência de conflitos críticos entre documentos e ADRs; registrar divergências e resolver conforme AGENTS antes do código afetado.
+- Confirmar que decisões, dependências, pendências e critérios de conclusão do roadmap são recuperáveis. Não antecipar contratos executáveis, configuração de infraestrutura ou versões exatas previstas para incrementos posteriores.
+- Atualizar o progresso com evidências da revisão; somente após concluir M00 selecionar M01.01 — verificação de Java 21, Git, Docker/Compose, Maven e compatibilidade Spring Boot 4/Spring Cloud e ferramentas aplicáveis nas fontes oficiais.
+- Critério de conclusão: base documental versionada e coerente, estado real/local verificado, bloqueios explícitos e próxima tarefa específica selecionada. Nenhuma funcionalidade, teste, CI ou produção presumida implementada.
 
 Não iniciar M01 antes de concluir M00 conforme `07-ROADMAP.md`. Nenhuma autorização para alterar o repositório, executar o Codex ou provisionar infraestrutura decorre deste registro.
 
@@ -40,16 +40,16 @@ Não iniciar M01 antes de concluir M00 conforme `07-ROADMAP.md`. Nenhuma autoriz
 | `05-CONTRATOS.md` | Versionado; contratos REST, internos e Kafka |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | Versionado em `36fc905`; atualização M00.03 preparada, aguardando commit/push |
-| `09-OPERACAO.md` | Preparado nesta revisão, aguardando commit/push |
-| `docs/adr/` | Consolidação inicial pendente |
+| `08-PROGRESSO.md` | Versionado em `7c53158`; atualização M00.04 preparada, aguardando commit/push |
+| `09-OPERACAO.md` | Versionado em `7c53158` |
+| `docs/adr/` | 13 ADRs e índice preparados; versionamento pendente |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
-A existência dos documentos não comprova a execução das respectivas funcionalidades. Os documentos 01 a 07 e AGENTS foram consultados na branch remota ao longo da etapa documental; a releitura de arquitetura, segurança, contratos, testes, roadmap e progresso ocorreu na preparação de M00.03; confirmação do commit `36fc905` realizada antes desta atualização. A verificação final de coerência e da árvore completa pertence a M00.05.
+A existência dos documentos não comprova a execução das respectivas funcionalidades. AGENTS e documentos 01–09 consultados no commit remoto `7c53158` para M00.04; ADRs consolidam decisões vigentes e alternativas retrospectivas. A verificação final de coerência e da árvore completa pertence a M00.05.
 
 ## 3. Estado verificável de implementação
 
-Consulta remota inicial de M00.02 em 2026-11-28: os caminhos abaixo retornaram ausência (HTTP 404) na `main`. O inventário de código não foi reconsultado integralmente em M00.03; o histórico remoto confirmado permaneceu documental. Isso registra a ausência dos arquivos esperados, não uma inspeção exaustiva da árvore nem do ambiente local.
+Consulta remota inicial de M00.02 em 2026-11-28: os caminhos abaixo retornaram ausência (HTTP 404) na `main`. O inventário de código não foi reconsultado integralmente em M00.03/M00.04; o histórico remoto confirmado permaneceu documental. Isso registra a ausência dos arquivos esperados, não uma inspeção exaustiva da árvore nem do ambiente local.
 
 | Componente / arquivo esperado | Estado |
 |---|---|
@@ -59,8 +59,8 @@ Consulta remota inicial de M00.02 em 2026-11-28: os caminhos abaixo retornaram a
 | `frontend/package.json` | Ausente; SPA a iniciar |
 | `compose.yml` | Ausente; ambiente integrado a configurar |
 | `README.md` | Ausente; instruções reproduzíveis a criar |
-| `docs/08-PROGRESSO.md` | Agora versionado (`36fc905`); atualização preparada |
-| `docs/09-OPERACAO.md` | Ausente na consulta inicial; preparado em M00.03 |
+| `docs/08-PROGRESSO.md` | Versionado (`7c53158`); atualização M00.04 preparada |
+| `docs/09-OPERACAO.md` | Versionado (`7c53158`) |
 
 Não há evidência de implementação ou execução dos RF-001 a RF-021 nesta revisão. Todos permanecem pendentes de implementação e aceite. Não há versões exatas de dependências, builds, migrações, contratos executáveis, infraestrutura, credenciais configuradas, resultados de cobertura ou deploy confirmados. A árvore completa, alterações locais não commitadas, ferramentas instaladas e branch local devem ser verificadas pelo usuário/Codex quando aplicável.
 
@@ -90,15 +90,15 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 |---|---|---|
 | M00.01 | CONCLUÍDO | AGENTS e 01–07 na main; commits na seção 7 |
 | M00.02 | CONCLUÍDO | `36fc905` confirmado na main |
-| M00.03 | EM ANDAMENTO | Operação e progresso preparados; confirmar commit/push |
-| M00.04 | PENDENTE | ADRs iniciais versionados, referenciando decisões vigentes |
+| M00.03 | CONCLUÍDO | `7c53158` confirmado na main |
+| M00.04 | EM ANDAMENTO | 13 ADRs e índice preparados; confirmar commit/push |
 | M00.05 | PENDENTE | Verificar branch, HEAD, árvore, estado local, consistência e prontidão; selecionar M01.01 |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
 
 ## 5. Decisões vigentes e pontos de atenção
 
-Esta seção é um índice para retomada, não uma nova especificação. Em caso de dúvida, consultar documentos normativos completos.
+Esta seção é um índice para retomada, não uma nova especificação. Em caso de dúvida, consultar documentos normativos completos. Consultar também o [índice dos ADRs](adr/README.md) para justificativas e alternativas.
 
 | Assunto | Fonte oficial |
 |---|---|
@@ -110,12 +110,12 @@ Esta seção é um índice para retomada, não uma nova especificação. Em caso
 | REST v1, UUID, Problem Details, ETag/If-Match e idempotência | `05-CONTRATOS.md` |
 | Angular, TypeScript, Angular Material, RxJS, Nginx | `03-ARQUITETURA.md`, `04-SEGURANCA.md` |
 | Testes JUnit Jupiter, Mockito, Testcontainers, WireMock, Vitest, Playwright, k6; qualidade JaCoCo, SonarQube Cloud e Trivy | `06-TESTES.md` |
-| Docker, GitHub Actions, Kubernetes/Helm, observabilidade, Terraform e AWS (EKS, ECR, RDS, MSK, ElastiCache, SES e serviços auxiliares) | `03-ARQUITETURA.md`, `04-SEGURANCA.md`, `07-ROADMAP.md`; detalhamento em `09-OPERACAO.md` preparado em M00.03 |
+| Docker, GitHub Actions, Kubernetes/Helm, observabilidade, Terraform e AWS (EKS, ECR, RDS, MSK, ElastiCache, SES e serviços auxiliares) | `03-ARQUITETURA.md`, `04-SEGURANCA.md`, `07-ROADMAP.md`; detalhamento em `09-OPERACAO.md` versionado |
 | Mentoria, autonomia técnica e controle de execução pelo usuário | `AGENTS.md`, `07-ROADMAP.md` |
 
 Pendências previstas, não defeitos de implementação comprovados:
 
-- Versionar operação, consolidar ADRs e verificar coerência dos documentos antes de M01.
+- Versionar ADRs, conferir árvore e estado local e verificar coerência dos documentos antes de M01.
 - Validar versões estáveis e compatíveis de Java/Spring Boot/Spring Cloud e ferramentas de build/teste em M01.01; frontend e demais dependências no incremento aplicável. Fixar versões verificadas nos builds, sem substituir stack silenciosamente.
 - Versionar OpenAPI e JSON Schema antes do código consumidor/produtor correspondente, conforme contratos e roadmap.
 - Validar parâmetros de segurança, retenção, carga e desempenho com evidências em ambiente adequado; valores documentados não são capacidade medida.
@@ -126,15 +126,16 @@ Pendências previstas, não defeitos de implementação comprovados:
 
 | Verificação | Resultado nesta revisão |
 |---|---|
-| Consulta ao histórico de commits remoto | 11 commits identificados em M00.02; `36fc905` confirmado posteriormente, 12 commits documentais conhecidos |
+| Consulta ao histórico de commits remoto | 11 commits identificados em M00.02; `36fc905` e `7c53158` confirmados posteriormente, 13 commits documentais conhecidos |
 | Releitura de roadmap e AGENTS | Concluída em M00.02; M00.03 e M00.04 identificadas no roadmap |
 | Consulta a caminhos esperados de build e documentação pendente | Concluída em M00.02; inventário histórico na seção 3 |
+| Revisão documental de M00.04 | AGENTS e 01–09 consultados no commit `7c53158`; 13 ADRs e índice preparados, referências normativas conferidas; sem execução de código/infraestrutura |
 | Revisão documental de M00.03 | Consultados documentos 03–08; elaborado 09 e atualização de progresso; referências oficiais AWS, Terraform e GitHub verificadas; nenhuma execução de infraestrutura |
 | Inspeção completa de código, árvore e alterações locais | Não realizada; acesso exclusivamente remoto na verificação |
 | Compilação, testes unitários/integração/E2E | Não executados; etapa documental |
 | CI, cobertura, análise de vulnerabilidades, Kubernetes e AWS | Não executados nem confirmados |
 
-Não registrar testes como aprovados ou coberturas estimadas. Na próxima tarefa documental, validar conteúdo e referências cruzadas; testes de código não são aplicáveis até existir código pertinente.
+Não registrar testes como aprovados ou coberturas estimadas. Em M00.05, verificar coerência e estado local; testes de código não são aplicáveis até existir código pertinente.
 
 ## 7. Histórico de avanços
 
@@ -154,7 +155,8 @@ Histórico inicial reconstruído a partir dos commits remotos efetivamente consu
 | 2026-11-28 | `1c9a7285` | `docs: define testing and quality strategy` |
 | 2026-11-28 | `986996e` | `docs: define implementation roadmap` |
 | 2026-11-28 | `36fc905` | `docs: establish project progress tracking` |
-| 2026-11-28 | A confirmar | M00.03 — operação e progresso preparados; aguardando versionamento |
+| 2026-11-28 | `7c53158` | `docs: define infrastructure and operational strategy` |
+| 2026-11-28 | A confirmar | M00.04 — 13 ADRs e índice, progresso atualizado; aguardando versionamento |
 
 O commit da própria atualização deve ser registrado após sua confirmação, na próxima atualização apropriada, sem inventar hash ou gerar commits apenas para referenciar a si mesmo.
 

@@ -1,0 +1,38 @@
+# Registro de decisões arquiteturais — Portal do Colaborador
+
+**Base:** commit `7c531587bada2ef1c94eabcf8111f419b097efb5`, branch `main`, consultado em 2026-11-28.
+
+ADRs consolidados em M00.04. Status Aceita representa escolha de arquitetura, não implementação ou validação. Alternativas foram explicitadas retrospectivamente a partir das decisões vigentes; não constituem histórico de experimentos ou benchmarks. Os documentos 01–09 e AGENTS permanecem fontes normativas; não usar ADR para redefinir requisitos silenciosamente.
+
+| ADR | Decisão | Marco(s) | Status |
+|---|---|---|---|
+| [001](ADR-001-fronteiras-e-persistencia.md) | Microsserviços por domínio e persistência isolada | M01–M07 | Aceita |
+| [002](ADR-002-stack-java-e-organizacao.md) | Java 21, Spring Boot 4 e arquitetura interna | M01 | Aceita |
+| [003](ADR-003-contratos-rest-e-gateway.md) | REST versionado, Gateway e comunicação HTTP | M02–M07 | Aceita |
+| [004](ADR-004-kafka-outbox-e-inbox.md) | Kafka, Transactional Outbox e consumo idempotente | M02–M03, M07 | Aceita |
+| [005](ADR-005-jwt-sessoes-e-oauth2.md) | JWT, sessões revogáveis e OAuth2 interno | M03–M04, M07 | Aceita |
+| [006](ADR-006-bcrypt-e-credenciais.md) | BCrypt e ciclo seguro de credenciais | M03–M04, M07 | Aceita |
+| [007](ADR-007-saga-e-continuidade-administrativa.md) | Saga Orquestrada e proteção do último gerente | M03, M07 | Aceita |
+| [008](ADR-008-redis-cache-e-rate-limiting.md) | Redis para cache e proteção contra abuso | M04, M06 | Aceita |
+| [009](ADR-009-angular-e-seguranca-do-cliente.md) | Angular SPA e armazenamento de credenciais | M04, M08 | Aceita |
+| [010](ADR-010-testes-e-quality-gates.md) | Testes automatizados e Quality Gates | M01–M12 | Aceita |
+| [011](ADR-011-observabilidade.md) | Observabilidade distribuída e diagnóstico | M01–M02, M09 | Aceita |
+| [012](ADR-012-kubernetes-aws-e-terraform.md) | Docker, Kubernetes, Helm e AWS com Terraform | M01, M10–M12 | Aceita |
+| [013](ADR-013-ci-cd-e-promocao.md) | CI/CD e promoção imutável de releases | M01, M09–M12 | Aceita |
+
+## Manutenção
+
+- Novas decisões significativas recebem próximo número disponível, título, data, status, contexto, decisão, alternativas, consequências e referências. Não criar ADR para cada parâmetro ordinário.
+- Ao substituir decisão aceita, registrar novo ADR, marcar anterior como Substituída e incluir referência cruzada; manter histórico. Proposta não aprovada permanece Proposta ou Rejeitada, conforme o caso.
+- Atualizar documentos normativos e `../08-PROGRESSO.md` no mesmo incremento; conflitos devem ser explicitados e tratados conforme `../../AGENTS.md`.
+- Validar versões, parâmetros, custos e comportamento no marco pertinente. Não registrar decisões como implementadas sem evidência. Alterações externas dependem de autorização do usuário.
+
+## Referências complementares
+
+- AWS Prescriptive Guidance — ADRs: https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/
+- AWS — Transactional Outbox: https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html
+- AWS — Saga Orchestration: https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-orchestration.html
+- Spring Boot — requisitos: https://docs.spring.io/spring-boot/system-requirements.html
+- OWASP — Password Storage: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+- AWS EKS — boas práticas: https://docs.aws.amazon.com/eks/latest/best-practices/
+- Terraform — backend S3: https://developer.hashicorp.com/terraform/language/backend/s3
