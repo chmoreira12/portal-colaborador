@@ -22,7 +22,7 @@ O projeto tem finalidade educacional e de portfólio profissional, com foco na p
 - Spring Cloud Gateway, HTTP Service Clients, RestClient e Resilience4j.
 - Angular, TypeScript, Angular Material, RxJS, npm e Nginx.
 - Spring Boot Mail, SMTP e Mailpit.
-- JUnit Jupiter, Mockito, Testcontainers, MockMvc, WireMock e JaCoCo.
+- JUnit Jupiter, Mockito, AssertJ, Spring Boot Test/Spring Test, Spring Security Test, Testcontainers, MockMvc, WebTestClient, WireMock, JaCoCo, Maven Surefire/Failsafe, Awaitility, Vitest/Angular TestBed, Playwright e Grafana k6 (OSS), conforme `docs/06-TESTES.md`.
 - OpenAPI/Swagger, Docker, Docker Compose, Kubernetes e Helm.
 - GitHub Actions, Amazon ECR, SonarQube Cloud e Trivy.
 - Spring Boot Actuator, Micrometer, Prometheus, Grafana, Loki, OpenTelemetry e Tempo.

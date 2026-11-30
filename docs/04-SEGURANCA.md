@@ -173,7 +173,7 @@ Utilizar Spring Cache e Redis para consultas de setores, inicialmente detalhes p
 ## 13. Infraestrutura, AWS e segredos
 
 - Desenvolvimento: Docker Compose com PostgreSQL, Kafka, Redis e Mailpit; credenciais locais não reutilizadas fora de desenvolvimento.
-- Produção-alvo: Amazon EKS, VPC com serviços e dados em sub-redes privadas, balanceador HTTPS (ALB), ACM, RDS PostgreSQL, MSK, ElastiCache compatível com Redis OSS e SES. Manter apenas entrada autorizada publicamente. Registry AWS ECR como destino de publicação para deploy na AWS; promover o mesmo digest de imagem aprovado. A arquitetura existente deverá ser alinhada quanto a GHCR/ECR.
+- Produção-alvo: Amazon EKS, VPC com serviços e dados em sub-redes privadas, balanceador HTTPS (ALB), ACM, RDS PostgreSQL, MSK, ElastiCache compatível com Redis OSS e SES. Manter apenas entrada autorizada publicamente. Registry AWS ECR como destino de publicação para deploy na AWS; promover o mesmo digest de imagem aprovado.
 - Utilizar Terraform para infraestrutura e Helm para recursos Kubernetes. Isolar ambientes e contas/credenciais; não utilizar dados reais de produção em testes.
 - IAM de menor privilégio, EKS Pod Identity ou mecanismo equivalente, RBAC Kubernetes restrito e GitHub Actions autenticado na AWS via OIDC, sem chaves AWS permanentes no pipeline.
 - AWS Secrets Manager e KMS para segredos e criptografia; disponibilizar secrets somente aos workloads autorizados, preferencialmente por volume CSI, e prever rotação/reload. Não versionar secrets, arquivos de configuração sensíveis ou state Terraform contendo credenciais. Proteger state remoto com criptografia, controle de acesso e locking.

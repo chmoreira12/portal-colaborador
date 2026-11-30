@@ -2,8 +2,8 @@
 
 **Versão-alvo:** 1.0  
 **Status:** Planejamento dos incrementos; nenhuma entrega de código é presumida concluída.  
-**Referências normativas:** `../AGENTS.md`, `01-VISAO-GERAL.md`, `02-REQUISITOS.md`, `03-ARQUITETURA.md`, `04-SEGURANCA.md`, `05-CONTRATOS.md`, `06-TESTES.md`, `09-OPERACAO.md` (a elaborar).  
-**Controle de execução:** `08-PROGRESSO.md` (a elaborar).
+**Referências normativas:** `../AGENTS.md`, `01-VISAO-GERAL.md`, `02-REQUISITOS.md`, `03-ARQUITETURA.md`, `04-SEGURANCA.md`, `05-CONTRATOS.md`, `06-TESTES.md`, `09-OPERACAO.md`.  
+**Controle de execução:** `08-PROGRESSO.md`.
 
 ## 1. Objetivo e estratégia
 
