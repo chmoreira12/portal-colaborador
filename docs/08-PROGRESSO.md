@@ -1,31 +1,29 @@
 # Portal do Colaborador — Progresso e continuidade
 
 **Versão-alvo:** 1.0  
-**Última atualização:** 2026-11-29  
+**Última atualização:** 2026-11-30  
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit remoto verificado nesta revisão:** `e04f5742c5db25d458118cd8b7a00b2a492d298f` — `docs: finalize architecture planning and project readiness`.
+**Último commit remoto verificado pelo mentor:** `193e67b0e0036efa4d1e09691a2efb0cf842e8a5` — `docs: define development environment and dependency versions`.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | M00.05 — fechamento da prontidão (`e04f574`) |
-| Tarefa atual | M01.01 — ambiente e versões verificados; registro aguardando versionamento |
-| Próxima tarefa após confirmação | M01.02 — inicializar `colaborador-service` |
-| Desenvolvimento de código | Não iniciado; base documental versionada |
-| Testes, CI/CD e deploy | Não executados nem validados |
-| Impedimento atual | Nenhum bloqueio identificado para iniciar M01.02; download de dependências e execução de builds ainda não testados |
+| Última tarefa concluída e versionada | M01.01 — `193e67b` confirmado no Git local |
+| Tarefa atual | M01.02 — implementação, validações e revisão técnica concluídas; fechamento documental e versionamento pendentes |
+| Próxima tarefa | Formalizar metodologia incremental no AGENTS.md; revisar alterações, realizar commit/push da M01.02 e, após confirmação, iniciar M01.03 |
+| Desenvolvimento de código | Fundação do colaborador-service criada localmente, sem commit |
+| Testes, CI/CD e deploy | Build e integração aprovados; CI/CD e deploy não implementados |
+| Impedimento atual | Nenhum impedimento técnico identificado; atualização do AGENTS.md e versionamento pendentes |
 
-### Próxima tarefa concreta — M01.02
+### Próxima ação concreta — concluir M01.02
 
-- Confirmar versionamento deste registro, ler AGENTS, arquitetura, testes, roadmap e ADR-002 e verificar estado Git local.
-- Inicializar `colaborador-service/` como aplicação Maven independente, Java 21, Spring Boot 4.1.3, Maven Wrapper 3.9.12. Definir groupId, artifactId, pacote-base e estrutura por funcionalidade antes da geração; versionar wrapper e configuração de build. Usar `spring-boot-starter-parent` e dependências gerenciadas pelo Boot.
-- Introduzir dependências previstas para M01.02: Spring MVC (`spring-boot-starter-webmvc`, não o starter web depreciado), Data JPA, PostgreSQL JDBC, Flyway (`spring-boot-starter-flyway` e módulo PostgreSQL), Validation, Actuator e ferramentas de testes compatíveis (starters de teste aplicáveis, Testcontainers). Confirmar coordenadas e versões efetivas no build, sem introduzir H2. Spring Cloud BOM será importado quando necessário, não obrigatoriamente no primeiro serviço.
-- Criar classe de entrada, convenções de configuração externa, README inicial, `.editorconfig` e ajustes de `.gitignore` somente quando necessários; não criar entidades, regras de negócio, endpoints administrativos ou credenciais reais. Não desabilitar JPA/Flyway ou segurança para obter inicialização artificial.
-- Preparar e executar validações de compilação e testes adequadas ao incremento. Se startup integrado depende do PostgreSQL, usar Testcontainers para testes de contexto ou deixar a validação de execução normal explícita para M01.03/M01.04. Não marcar startup ou CI como validado sem evidência.
-- Critério de conclusão: estrutura independente, build reproduzível por wrapper com Java 21, dependências e configurações coerentes, verificações aplicáveis executadas, README e progresso atualizados. Próxima tarefa: M01.03 conforme roadmap.
+- Revisão técnica concluída pelo mentor a partir dos arquivos e saídas fornecidos pelo usuário. O build e o teste de integração aprovados foram reportados pelo Codex; não houve nova execução independente pelo mentor.
+- Próximo passo individual: atualizar AGENTS.md para explicitar que cada tarefa do roadmap deve ser dividida em implementações pequenas, explicadas, autorizadas e verificadas individualmente. Não delegar uma tarefa inteira ao Codex de uma só vez.
+- Após revisar a alteração do AGENTS.md, conferir o estado Git e os arquivos a versionar, realizar commit/push da fundação e da documentação correspondente pelo usuário e confirmar o versionamento.
+- Somente após o fechamento da M01.02, iniciar M01.03 pelo primeiro componente da infraestrutura local (PostgreSQL), sem antecipar Kafka, Redis ou Mailpit no mesmo passo.
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
@@ -41,7 +39,7 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 | `05-CONTRATOS.md` | Versionado; contratos REST, internos e Kafka |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | Versionado em `e04f574`; atualização M01.01 preparada, aguardando commit/push |
+| `08-PROGRESSO.md` | M01.01 versionada em `193e67b`; atualização local M01.02 sem commit |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
@@ -54,16 +52,16 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 
 | Componente / arquivo esperado | Estado |
 |---|---|
-| `colaborador-service/pom.xml` | Ausente; projeto backend a iniciar |
+| `colaborador-service/pom.xml` | Criado localmente em M01.02; build independente |
 | `identidade-service/pom.xml` | Ausente; projeto backend a iniciar |
 | `api-gateway/pom.xml` | Ausente; Gateway a iniciar |
 | `frontend/package.json` | Ausente; SPA a iniciar |
 | `compose.yml` | Ausente; ambiente integrado a configurar |
-| `README.md` | Ausente; instruções reproduzíveis a criar |
-| `docs/08-PROGRESSO.md` | Versionado (`e04f574`); atualização M01.01 preparada |
+| `README.md` | Criado localmente em M01.02; pré-requisitos, build e execução |
+| `docs/08-PROGRESSO.md` | M01.01 em `193e67b`; registro M01.02 local |
 | `docs/09-OPERACAO.md` | Versionado (`7c53158`) |
 
-Não há evidência de implementação ou execução dos RF-001 a RF-021 nesta revisão. Todos permanecem pendentes de implementação e aceite. Versões-base selecionadas em M01.01 (seção 5.1), ainda não fixadas em POMs. Não há builds, migrações, contratos executáveis, infraestrutura do projeto, credenciais configuradas, resultados de cobertura ou deploy confirmados. O usuário confirmou HEAD local `e04f574` e árvore de trabalho limpa no início de M01.01. Arquivos ignorados não foram inspecionados.
+Não há evidência de implementação ou execução dos RF-001 a RF-021 nesta revisão. Todos permanecem pendentes de implementação e aceite. Versões-base selecionadas em M01.01 (seção 5.1) e fixadas no build local de M01.02. Não há migrações de negócio, contratos executáveis, infraestrutura persistente do projeto, credenciais reais, resultados de cobertura ou deploy confirmados. Os resultados locais de build e integração de M01.02 constam no registro desta tarefa abaixo. O usuário confirmou HEAD local `e04f574` e árvore de trabalho limpa no início de M01.01. Arquivos ignorados não foram inspecionados.
 
 ## 4. Controle dos marcos
 
@@ -99,8 +97,8 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 
 | Tarefa | Estado | Evidência / próximo resultado |
 |---|---|---|
-| M01.01 | EM ANDAMENTO | Ambiente e versões-base verificados; registro preparado; confirmar versionamento |
-| M01.02 | PENDENTE | Inicializar `colaborador-service` conforme seção 1 |
+| M01.01 | CONCLUÍDO | `193e67b` confirmado localmente; ambiente e versões-base registrados |
+| M01.02 | EM ANDAMENTO | Implementação, validações e revisão técnica concluídas; metodologia no AGENTS.md e versionamento pendentes |
 | M01.03 | PENDENTE | Docker Compose e dependências locais |
 | M01.04 | PENDENTE | Profiles, Hikari, Flyway, validação de schema |
 | M01.05 | PENDENTE | Dockerfile, CI e verificações iniciais |
@@ -126,8 +124,8 @@ Esta seção é um índice para retomada, não uma nova especificação. Em caso
 
 Pendências previstas, não defeitos de implementação comprovados:
 
-- Fixar versões-base no primeiro build e validar dependências adicionais no incremento correspondente; não alterar stack silenciosamente. Validar Maven Wrapper, resolução Maven Central, Testcontainers e build real em M01.02; imagem PostgreSQL e infraestrutura local em M01.03/M01.04.
-- Configurar IntelliJ com Project SDK e Maven runner JDK 21. Reaplicar JAVA_HOME/PATH em novos terminais ou configurar seleção por projeto. Java 25 permanece instalado; não houve alteração global.
+- Versões-base, Wrapper, Maven Central, Testcontainers e build integrado com PostgreSQL 18.7 validados em M01.02 (registro na seção 7). Validar infraestrutura persistente local em M01.03/M01.04 e dependências adicionais nos incrementos correspondentes; não alterar stack silenciosamente.
+- Configurar IntelliJ com Project SDK e Maven runner JDK 21 (ainda pendente de verificação). JAVA_HOME e PATH configurados no ~/.bashrc do usuário e validados no terminal em 2026-11-30. Java 25 permanece instalado. A alternativa /usr/bin/java foi selecionada para Java 21; /usr/bin/javac ainda apontava para Java 25 na última inspeção desse link, mas os executáveis efetivamente usados pelo Bash e pelo Maven Wrapper são do JDK 21.
 - Dimensionar laboratório para 8 CPUs lógicas e 7,124 GiB de memória reportada pelo Docker, iniciar apenas serviços necessários e medir consumo. Não remover contêineres ou imagens de outros projetos.
 - Versionar OpenAPI e JSON Schema antes do código consumidor/produtor correspondente, conforme contratos e roadmap.
 - Validar parâmetros de segurança, retenção, carga e desempenho com evidências em ambiente adequado; valores documentados não são capacidade medida.
@@ -159,7 +157,7 @@ Fontes oficiais consultadas em M01.01:
 
 ## 6. Validações e evidências
 
-| Verificação | Resultado nesta revisão |
+| Verificação | Resultado histórico até M01.01 |
 |---|---|
 | Consulta ao histórico de commits remoto | 11 commits identificados em M00.02; `36fc905`, `7c53158` e `4febb55` confirmados posteriormente, 15 commits documentais conhecidos, incluindo `e04f574` |
 | Releitura de roadmap e AGENTS | Concluída em M00.02; M00.03 e M00.04 identificadas no roadmap |
@@ -177,7 +175,7 @@ Fontes oficiais consultadas em M01.01:
 | Compilação, testes unitários/integração/E2E | Não executados; ainda não há aplicação; Docker info não comprova pull/run de contêineres de teste |
 | CI, cobertura, análise de vulnerabilidades, Kubernetes e AWS | Não executados nem confirmados |
 
-Não registrar testes como aprovados ou coberturas estimadas. M00.05 concluída; M01.01 teve verificações de ferramentas e compatibilidade concluídas, aguardando versionamento. Validação de build, wrapper, dependências efetivas, inicialização e testes pertence aos próximos incrementos.
+Não registrar testes como aprovados ou coberturas estimadas. A tabela preserva as evidências anteriores ao código. M00.05 concluída; M01.01 confirmada em `193e67b`. A validação posterior de build, Wrapper, dependências efetivas, inicialização e teste integrado da M01.02 está registrada na seção 7.
 
 ## 7. Histórico de avanços
 
@@ -200,9 +198,54 @@ Histórico inicial reconstruído a partir dos commits remotos efetivamente consu
 | 2026-11-28 | `7c53158` | `docs: define infrastructure and operational strategy` |
 | 2026-11-29 | `4febb55` | `docs: consolidate architecture decision records` |
 | 2026-11-30 | `e04f574` | `docs: finalize architecture planning and project readiness` (commit UTC; fechamento em 29/11 no horário local) |
-| Data UTC a confirmar no commit | A confirmar | M01.01 — ferramentas verificadas, JDK 21 selecionado na sessão, Spring Boot 4.1.3 / Cloud 2025.1.5 / Maven Wrapper 3.9.12 definidos; registro preparado |
+| 2026-11-30 (UTC; 29/11 local) | `193e67b` | `docs: define development environment and dependency versions` — conclusão da M01.01 confirmada |
 
 O commit da própria atualização deve ser registrado após sua confirmação, na próxima atualização apropriada, sem inventar hash ou gerar commits apenas para referenciar a si mesmo.
+
+### 2026-11-29 — M01.02 — Inicialização do colaborador-service
+
+- Estado: EM ANDAMENTO — implementação e validações concluídas; aguardando revisão do mentor antes do fechamento e versionamento. Nenhum commit/push executado.
+- Estado inicial verificado: branch `main`, HEAD `193e67b0e0036efa4d1e09691a2efb0cf842e8a5`, árvore de trabalho limpa. Esse commit (`docs: define development environment and dependency versions`, 2026-11-29 21:24:03 -03:00) confirma M01.01. A referência remota anterior foi preservada; não houve consulta remota do Git nesta sessão.
+- Fontes consultadas: AGENTS, requisitos transversais, arquitetura, segurança, contratos, testes, roadmap, operação e ADR-001/002/010. Inspeção confirmou ausência de código/testes antes deste incremento. RF-001 a RF-021 continuam sem implementação.
+- Base: projeto gerado pelo Spring Initializr oficial (`https://start.spring.io/starter.zip`), metadata consultada em `https://start.spring.io/metadata/client`; parent confirmado no Maven Central. Mantidos os starters e coordenadas atuais gerados para Boot 4.1.3, sem dependências legadas ou overrides de BOM.
+- Arquivos criados: `.editorconfig`, `README.md`, `colaborador-service/pom.xml`, `colaborador-service/mvnw` (permissão 0755), `colaborador-service/mvnw.cmd`, `colaborador-service/.mvn/wrapper/maven-wrapper.properties`, classe `ColaboradorServiceApplication`, `src/main/resources/application.yml` e `ColaboradorServiceApplicationIT` no pacote-base `br.com.portalcolaborador.colaborador`. Documento alterado: este progresso. `.gitignore` existente já ignora `target/` e configurações locais; permaneceu inalterado.
+- Build: aplicação Maven independente, `br.com.portalcolaborador:colaborador-service:0.0.1-SNAPSHOT`, packaging `jar`, Java 21, `spring-boot-starter-parent:4.1.3`. Wrapper oficial 3.3.4 no modo `only-script`, distribuição Maven fixada em 3.9.12; não requer JAR do wrapper. Sem Cloud BOM antes de haver dependências Cloud.
+- Configuração: `spring.application.name=colaborador-service`, Hibernate `ddl-auto=validate`, `open-in-view=false`, Flyway habilitado. Conexão externa pelas variáveis padrão `SPRING_DATASOURCE_URL/USERNAME/PASSWORD`, sem valores de credenciais versionados. Servidor em loopback `127.0.0.1` por padrão; HTTP Actuator somente health, sem detalhes/componentes; JMX sem endpoints expostos.
+- Teste: `@SpringBootTest`, `@Testcontainers`, `@Container` e `@ServiceConnection` com `postgres:18.7`; exige EntityManagerFactory e Flyway reais e valida conexão JDBC, `select 1` e versão 18.7. Sem H2, entidades, migrações artificiais ou desativação de JPA/Flyway. Surefire inclui somente `*Test`, exclui `*IT`; Failsafe inclui somente `*IT`, ligado a `integration-test` e `verify`, com falha se não encontrar testes. Não existe teste unitário artificial nesta fundação.
+- Versões efetivamente resolvidas por `./mvnw -B dependency:tree` (BUILD SUCCESS):
+
+| Componente / coordenada | Versão |
+|---|---|
+| Spring Boot e starters de produção/teste | 4.1.3 |
+| Spring Framework | 7.0.11 |
+| Spring Data JPA | 4.1.3 |
+| Hibernate ORM (`org.hibernate.orm:hibernate-core`) | 7.4.15.Final |
+| Hibernate Validator | 9.1.6.Final |
+| PostgreSQL JDBC (`org.postgresql:postgresql`) | 42.7.14 |
+| Flyway core e `org.flywaydb:flyway-database-postgresql` | 12.4.0 |
+| HikariCP | 7.0.2 |
+| JUnit Jupiter / Platform | 6.0.3 |
+| Mockito | 5.23.0 |
+| AssertJ | 3.27.7 |
+| `org.testcontainers:testcontainers-junit-jupiter` e `testcontainers-postgresql` | 2.0.5 |
+| Maven Surefire / Failsafe (gerenciados pelo parent) | 3.5.6 |
+
+- Starters de teste oficiais adicionados (escopo test): `spring-boot-starter-actuator-test`, `spring-boot-starter-data-jpa-test`, `spring-boot-starter-flyway-test`, `spring-boot-starter-validation-test`, `spring-boot-starter-webmvc-test`; `spring-boot-starter-test` vem transitivamente. Adicionado `spring-boot-testcontainers`; módulos Testcontainers usam os novos artifactIds com prefixo `testcontainers-`.
+- Ambiente: comandos Maven com `JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64` e `PATH="$JAVA_HOME/bin:$PATH"`. `./mvnw -version` confirmou Maven 3.9.12 e Java Ubuntu 21.0.13.1 nesse caminho. Docker cliente/servidor 29.6.2, API 1.55 acessível fora do sandbox.
+- Limitações observadas: sandbox sem DNS externo, sem acesso ao socket Docker e sem escrita no cache Maven; execuções necessárias foram repetidas com permissão fora do sandbox. Download inicial do Wrapper lento, mas concluído; download diagnóstico separado via curl expirou em 90 segundos, sem ser usado pelo build. A imagem PostgreSQL foi baixada e o teste integrado passou; o download inicial foi a maior parte do tempo de build. Nenhum teste foi ignorado para obter sucesso.
+- `./mvnw -B clean verify`: **BUILD SUCCESS**, duração 11min18s, término em 2026-11-29 21:49:13 -03:00. Compilação Java 21, JAR executável e integração aprovados. Surefire 3.5.6 executou a fase `test` sem testes unitários; Failsafe 3.5.6 executou `ColaboradorServiceApplicationIT` em `integration-test` e concluiu `verify`. `target/failsafe-reports/failsafe-summary.xml` e relatório da classe confirmam **1 teste, 0 falhas, 0 erros, 0 ignorados**, sem duplicação no Surefire. O contexto iniciou em 3,679s após disponibilização do contêiner; JDBC e Flyway identificaram PostgreSQL 18.7 e as assertions passaram.
+- Avisos observados sem mascaramento: Flyway informou ausência de migrações, esperada antes do domínio; não foram criadas migrações artificiais. O suporte de teste Mockito/Byte Buddy emitiu aviso do JDK sobre carregamento dinâmico de agente; não impediu o teste. Instrumentação explícita poderá ser tratada no incremento de testes/CI correspondente.
+- `./mvnw -B dependency:tree`: **BUILD SUCCESS**, duração 18,260s. Sem H2 ou Spring Security na árvore. `git diff --check`: aprovado. Permissão executável de `mvnw` conferida (0755); arquivos necessários do Wrapper estão presentes e não ignorados; `target/` permanece ignorado. Logs completos da sessão em `/tmp/portal-m01-verify.log` e `/tmp/portal-m01-dependencies.log` (temporários, não versionados); relatórios Failsafe em `colaborador-service/target/failsafe-reports/` (artefatos de build, não versionados).
+- Cobertura de negócio inaplicável: nenhuma regra de negócio neste incremento; CI, Sonar, Trivy, deploy e execução persistente local não foram validados nesta tarefa.
+- Próxima ação: revisão do mentor. Após aprovação, o usuário pode executar `git add .editorconfig README.md colaborador-service docs/08-PROGRESSO.md`, `git commit -m "build: initialize colaborador service"` e `git push origin main`. Comandos apenas sugeridos; nenhum foi executado. M01.03 somente após conclusão da M01.02 e autorização própria. Sem mudança de arquitetura, novo ADR ou implementação de outro serviço.
+
+### 2026-11-30 — M01.02 — Revisão técnica e alinhamento da mentoria
+
+- O mentor revisou a estrutura reportada por `git status --short --untracked-files=all` (nove arquivos novos e o progresso modificado), `pom.xml`, `maven-wrapper.properties`, classe principal, `application.yml`, teste de integração, README e `.editorconfig`, com base nos conteúdos fornecidos pelo usuário. Nenhuma alteração no código da fundação foi solicitada. Os scripts do Wrapper não foram revisados linha a linha; a origem oficial e a permissão executável foram reportadas pelo Codex.
+- Estudados Maven Parent/BOM/starters, escopos, plugins, Surefire/Failsafe, Wrapper, configurações de persistência e Actuator, DataSource, EntityManagerFactory, Flyway e finalidade do teste de integração.
+- O Wrapper inicialmente usava Java 25 em nova sessão. O usuário selecionou a alternativa Java 21 para `/usr/bin/java` e atualizou `~/.bashrc` com `export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64` e `export PATH="$JAVA_HOME/bin:$PATH"`. Após `source ~/.bashrc`, as saídas fornecidas confirmaram JAVA_HOME no JDK 21, `java -version` e `javac -version` em 21.0.13.1 e `./mvnw -version` em Maven 3.9.12 com Java 21.0.13.1. Não foi necessário desinstalar o JDK 25.
+- Metodologia alinhada com o usuário: uma implementação individual por vez, com explicação prévia, instrução delimitada, análise do código real e validação antes de avançar. O planejamento arquitetural permanece válido; o Codex não deve implementar uma tarefa inteira do roadmap em uma única instrução. Formalizar essa regra no AGENTS.md como próximo passo.
+- A revisão não reexecutou os builds ou testes reportados anteriormente. Nenhum commit/push da M01.02 foi confirmado; CI, execução persistente local e deploy permanecem pendentes.
 
 ## 8. Protocolo de retomada e atualização
 

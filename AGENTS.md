@@ -102,7 +102,11 @@ Não presumir que uma funcionalidade existe porque foi documentada. Se o acesso 
 
 ## 7. Regras para implementação e autonomia
 
-- Trabalhar em etapas pequenas, verificáveis e sequenciais, de acordo com o roadmap.
+- Dividir cada tarefa do roadmap em pequenas etapas de implementação, com objetivos individuais, verificáveis e sequenciais.
+- Trabalhar em apenas uma etapa por vez, sem implementar integralmente uma tarefa do roadmap em uma única instrução ao Codex.
+- Antes de cada implementação, explicar o conceito técnico, a solução escolhida e sua justificativa.
+- Após cada implementação, revisar o código produzido com o usuário e executar as validações pertinentes.
+- Aguardar autorização do usuário antes de avançar para a próxima etapa. O planejamento antecipado da arquitetura não constitui autorização para sua implementação antecipada.
 - Explicar objetivo, arquivos afetados e impactos; não pular procedimentos importantes.
 - Priorizar soluções profissionais apropriadas ao contexto, evitando implementações provisórias e refatorações desnecessárias.
 - Não adicionar funcionalidades fora do escopo aprovado.
