@@ -4,9 +4,10 @@ Plataforma corporativa educacional e de portfólio. A documentação normativa e
 em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 [08-PROGRESSO.md](docs/08-PROGRESSO.md).
 
-Nesta etapa (M01.02), existe somente a fundação do `colaborador-service`, sem
-funcionalidades de negócio. O serviço possui build Maven independente; não há
-POM agregador na raiz.
+A M01.02 foi concluída no commit `60e9977`. Existe a fundação do
+`colaborador-service`, sem funcionalidades de negócio. A M01.03 está em
+andamento, com a configuração local do PostgreSQL disponível. O serviço possui
+build Maven independente; não há POM agregador na raiz.
 
 ## Pré-requisitos e validação
 
@@ -66,10 +67,93 @@ Hibernate usa `ddl-auto=validate` e `open-in-view=false`; Flyway permanece
 habilitado. Ainda não existem entidades ou migrações de negócio: não há script
 artificial de schema e o Flyway pode informar ausência de migrações. O teste
 utiliza banco descartável gerenciado pelo Testcontainers, sem depender das
-variáveis de conexão local. Nenhuma infraestrutura persistente é criada por
-esta tarefa.
+variáveis de conexão local. O Testcontainers não utiliza o volume persistente
+do Compose.
 
-Compose (M01.03), profiles e evolução da persistência (M01.04), Dockerfile e CI
-(M01.05) permanecem nos incrementos seguintes. Não há cobertura de código de
-negócio aplicável nesta etapa. Commits e pushes dependem da revisão do mentor
-e são executados pelo usuário.
+## PostgreSQL local — M01.03 em andamento
+
+Na raiz, `compose.yml` define o projeto `portal-colaborador` e o serviço
+`postgres`, com imagem `postgres:18.7`. A configuração contém:
+
+- Volume nomeado `postgres_data`, montado em `/var/lib/postgresql` (nome físico
+  normalmente `portal-colaborador_postgres_data`).
+- Porta `127.0.0.1:${POSTGRES_PORT:-5432}:5432`, acessível ao host por loopback.
+- Credenciais externas por `.env`, ignorado pelo Git; `.env.example` é o modelo
+  versionável. Variáveis obrigatórias: `POSTGRES_ADMIN_PASSWORD`,
+  `POSTGRES_COLABORADOR_PASSWORD` e `POSTGRES_IDENTIDADE_PASSWORD`.
+  `POSTGRES_PORT` permite ajustar a porta local, com padrão 5432.
+- Diretório `infrastructure/docker/postgres/init/` montado somente para leitura
+  em `/docker-entrypoint-initdb.d`.
+- Healthcheck com `pg_isready -h 127.0.0.1 -U postgres -d postgres`, intervalo
+  de 10s, timeout de 5s, cinco tentativas e período inicial de 30s.
+  Ele verifica disponibilidade do servidor; não comprova isolamento nem
+  autenticação dos usuários de aplicação.
+
+O script `infrastructure/docker/postgres/init/01-create-databases.sh` cria
+`colaborador_db` com proprietário `colaborador_user` e `identidade_db` com
+proprietário `identidade_user`. Ambos têm LOGIN, sem SUPERUSER, CREATEDB ou
+CREATEROLE. O script revoga todos os privilégios de PUBLIC nos dois bancos;
+assim, a configuração prevê acesso exclusivo de cada usuário ao próprio banco,
+preservando a administração pelo superusuário `postgres`.
+
+O entrypoint executa esse script na primeira inicialização de um diretório de
+dados vazio. Com volume já inicializado, alterar `.env` ou o script não reaplica
+senhas ou permissões aos dados existentes. Não remover volumes para reaplicar
+configurações. As saídas de validação do isolamento e da persistência ainda não
+foram apresentadas; os comandos abaixo são procedimentos, não resultados.
+
+### Inicialização
+
+Na raiz do repositório, caso `.env` ainda não exista, copie `.env.example` para
+`.env` e preencha localmente as três senhas distintas. Preserve um `.env`
+existente e não compartilhe seu conteúdo. O Compose carrega esse arquivo;
+o Spring Boot continua exigindo sua própria configuração externa descrita acima.
+
+```bash
+docker compose -f compose.yml config --quiet
+docker compose -f compose.yml up -d --wait postgres
+docker compose -f compose.yml ps postgres
+docker compose -f compose.yml exec postgres pg_isready -h 127.0.0.1 -U postgres -d postgres
+```
+
+O resultado esperado é o serviço saudável e o servidor aceitando conexões.
+Use `config --quiet` para validar sem imprimir a configuração com segredos.
+
+### Validação de acesso e isolamento — evidência pendente
+
+Os comandos pedem a senha interativamente (`-W`), sem colocá-la na linha de
+comando. O host explícito força conexão TCP. Execute os quatro individualmente:
+
+```bash
+docker compose -f compose.yml exec postgres psql -X -h 127.0.0.1 -U colaborador_user -d colaborador_db -W -v ON_ERROR_STOP=1 -c 'SELECT current_user, current_database();'
+docker compose -f compose.yml exec postgres psql -X -h 127.0.0.1 -U identidade_user -d identidade_db -W -v ON_ERROR_STOP=1 -c 'SELECT current_user, current_database();'
+docker compose -f compose.yml exec postgres psql -X -h 127.0.0.1 -U colaborador_user -d identidade_db -W -v ON_ERROR_STOP=1 -c 'SELECT current_user, current_database();'
+docker compose -f compose.yml exec postgres psql -X -h 127.0.0.1 -U identidade_user -d colaborador_db -W -v ON_ERROR_STOP=1 -c 'SELECT current_user, current_database();'
+```
+
+Espera-se sucesso nos dois primeiros, identificando o usuário e banco corretos,
+e recusa por falta de permissão de conexão nos dois últimos. Erro de senha ou
+servidor indisponível não comprova isolamento. Registrar as saídas sanitizadas.
+
+### Validação de persistência — evidência pendente
+
+No banco local de laboratório, o procedimento abaixo grava somente um marcador
+sintético de verificação, sem criar migração ou entidade da aplicação:
+
+```bash
+docker compose -f compose.yml exec postgres psql -X -h 127.0.0.1 -U colaborador_user -d colaborador_db -W -v ON_ERROR_STOP=1 -c "CREATE TABLE IF NOT EXISTS public.m0103_persistencia (id integer PRIMARY KEY, marcador text NOT NULL); INSERT INTO public.m0103_persistencia VALUES (1, 'M01.03') ON CONFLICT (id) DO NOTHING; SELECT * FROM public.m0103_persistencia WHERE id = 1;"
+docker compose -f compose.yml restart postgres
+docker compose -f compose.yml up -d --wait postgres
+docker compose -f compose.yml exec postgres psql -X -h 127.0.0.1 -U colaborador_user -d colaborador_db -W -v ON_ERROR_STOP=1 -c 'SELECT * FROM public.m0103_persistencia WHERE id = 1;'
+```
+
+Compare o marcador antes e depois do reinício. Este roteiro verifica retenção
+após reiniciar o mesmo contêiner; não demonstra recuperação após sua recriação
+ou restauração de backup. Não há comandos de remoção de contêineres ou volumes.
+O marcador permanece no banco local; sua eventual limpeza exige etapa própria.
+
+Kafka, Redis e Mailpit permanecem pendentes na M01.03. Profiles e evolução da
+persistência (M01.04), Dockerfile e CI (M01.05) continuam nos incrementos
+seguintes. A integração da M01.02 com Testcontainers não comprova o isolamento
+ou a persistência deste Compose. Commits e pushes são realizados pelo usuário
+após revisão.

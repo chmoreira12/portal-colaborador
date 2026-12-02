@@ -1,29 +1,29 @@
 # Portal do Colaborador — Progresso e continuidade
 
 **Versão-alvo:** 1.0  
-**Última atualização:** 2026-11-30  
+**Última atualização:** 2026-12-02\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit remoto verificado pelo mentor:** `193e67b0e0036efa4d1e09691a2efb0cf842e8a5` — `docs: define development environment and dependency versions`.
+**Último commit remoto verificado pelo mentor (referência histórica):** `193e67b0e0036efa4d1e09691a2efb0cf842e8a5` — `docs: define development environment and dependency versions`.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | M01.01 — `193e67b` confirmado no Git local |
-| Tarefa atual | M01.02 — implementação, validações e revisão técnica concluídas; fechamento documental e versionamento pendentes |
-| Próxima tarefa | Formalizar metodologia incremental no AGENTS.md; revisar alterações, realizar commit/push da M01.02 e, após confirmação, iniciar M01.03 |
-| Desenvolvimento de código | Fundação do colaborador-service criada localmente, sem commit |
+| Última tarefa concluída e versionada | M01.02 — `60e9977` confirmado no Git local |
+| Tarefa atual | M01.03 — PostgreSQL concluído tecnicamente, com validações confirmadas pelo usuário; aguardando versionamento |
+| Próxima tarefa | Configurar Kafka como próxima implementação individual, mediante autorização; Redis e Mailpit pendentes |
+| Desenvolvimento de código | Fundação do colaborador-service versionada em `60e9977`; infraestrutura PostgreSQL com alterações locais não commitadas |
 | Testes, CI/CD e deploy | Build e integração aprovados; CI/CD e deploy não implementados |
-| Impedimento atual | Nenhum impedimento técnico identificado; atualização do AGENTS.md e versionamento pendentes |
+| Impedimento atual | Nenhum bloqueio técnico de PostgreSQL reportado; versionamento pendente |
 
-### Próxima ação concreta — concluir M01.02
+### Próxima ação concreta — M01.03 / Kafka
 
-- Revisão técnica concluída pelo mentor a partir dos arquivos e saídas fornecidos pelo usuário. O build e o teste de integração aprovados foram reportados pelo Codex; não houve nova execução independente pelo mentor.
-- Próximo passo individual: atualizar AGENTS.md para explicitar que cada tarefa do roadmap deve ser dividida em implementações pequenas, explicadas, autorizadas e verificadas individualmente. Não delegar uma tarefa inteira ao Codex de uma só vez.
-- Após revisar a alteração do AGENTS.md, conferir o estado Git e os arquivos a versionar, realizar commit/push da fundação e da documentação correspondente pelo usuário e confirmar o versionamento.
-- Somente após o fechamento da M01.02, iniciar M01.03 pelo primeiro componente da infraestrutura local (PostgreSQL), sem antecipar Kafka, Redis ou Mailpit no mesmo passo.
+- M01.02 concluída no commit local `60e9977`; metodologia incremental já consta no AGENTS.md. Não houve verificação remota de push nesta sessão.
+- PostgreSQL concluído tecnicamente e aguardando versionamento. Inicialização, criação dos bancos/usuários, acessos próprios, rejeições cruzadas e persistência após remoção/recriação do contêiner foram confirmados pelo usuário, sem nova execução pelo Codex.
+- Próxima implementação individual: configuração do Kafka. Explicar e delimitar essa etapa e aguardar autorização antes de implementar.
+- Manter M01.03 EM ANDAMENTO. Kafka, Redis e Mailpit permanecem pendentes e exigem etapas individuais autorizadas.
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
@@ -39,7 +39,7 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 | `05-CONTRATOS.md` | Versionado; contratos REST, internos e Kafka |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | M01.01 versionada em `193e67b`; atualização local M01.02 sem commit |
+| `08-PROGRESSO.md` | M01.02 versionada em `60e9977`; atualização documental local da M01.03 |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
@@ -52,16 +52,18 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 
 | Componente / arquivo esperado | Estado |
 |---|---|
-| `colaborador-service/pom.xml` | Criado localmente em M01.02; build independente |
+| `colaborador-service/pom.xml` | Versionado em `60e9977`; build independente |
 | `identidade-service/pom.xml` | Ausente; projeto backend a iniciar |
 | `api-gateway/pom.xml` | Ausente; Gateway a iniciar |
 | `frontend/package.json` | Ausente; SPA a iniciar |
-| `compose.yml` | Ausente; ambiente integrado a configurar |
-| `README.md` | Criado localmente em M01.02; pré-requisitos, build e execução |
-| `docs/08-PROGRESSO.md` | M01.01 em `193e67b`; registro M01.02 local |
+| `compose.yml` | Adicionado ao índice; PostgreSQL concluído tecnicamente, aguardando versionamento; inconsistência com compose.yaml corrigida |
+| `.env.example` | Modelo no índice com modificações locais posteriores |
+| `infrastructure/docker/postgres/init/01-create-databases.sh` | Script no índice com modificações locais posteriores; sintaxe Bash validada nesta sessão |
+| `README.md` | Versionado em `60e9977`; atualização local com procedimentos PostgreSQL |
+| `docs/08-PROGRESSO.md` | M01.02 em `60e9977`; registro M01.03 local |
 | `docs/09-OPERACAO.md` | Versionado (`7c53158`) |
 
-Não há evidência de implementação ou execução dos RF-001 a RF-021 nesta revisão. Todos permanecem pendentes de implementação e aceite. Versões-base selecionadas em M01.01 (seção 5.1) e fixadas no build local de M01.02. Não há migrações de negócio, contratos executáveis, infraestrutura persistente do projeto, credenciais reais, resultados de cobertura ou deploy confirmados. Os resultados locais de build e integração de M01.02 constam no registro desta tarefa abaixo. O usuário confirmou HEAD local `e04f574` e árvore de trabalho limpa no início de M01.01. Arquivos ignorados não foram inspecionados.
+Não há evidência de implementação ou execução dos RF-001 a RF-021 nesta revisão. Todos permanecem pendentes de implementação e aceite. Versões-base selecionadas em M01.01 (seção 5.1) e fixadas no build local de M01.02. Não há migrações de negócio, contratos executáveis, credenciais reais, resultados de cobertura ou deploy confirmados. A persistência do PostgreSQL local após remoção e recriação do contêiner foi confirmada pelo usuário; o Codex não repetiu essa validação. Os resultados locais de build e integração de M01.02 constam no registro desta tarefa abaixo. O usuário confirmou HEAD local `e04f574` e árvore de trabalho limpa no início de M01.01. Arquivos ignorados não foram inspecionados.
 
 ## 4. Controle dos marcos
 
@@ -98,8 +100,8 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | Tarefa | Estado | Evidência / próximo resultado |
 |---|---|---|
 | M01.01 | CONCLUÍDO | `193e67b` confirmado localmente; ambiente e versões-base registrados |
-| M01.02 | EM ANDAMENTO | Implementação, validações e revisão técnica concluídas; metodologia no AGENTS.md e versionamento pendentes |
-| M01.03 | PENDENTE | Docker Compose e dependências locais |
+| M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
+| M01.03 | EM ANDAMENTO | PostgreSQL concluído tecnicamente, aguardando versionamento; validações confirmadas pelo usuário; Kafka é a próxima implementação individual; Redis e Mailpit pendentes |
 | M01.04 | PENDENTE | Profiles, Hikari, Flyway, validação de schema |
 | M01.05 | PENDENTE | Dockerfile, CI e verificações iniciais |
 
@@ -199,6 +201,7 @@ Histórico inicial reconstruído a partir dos commits remotos efetivamente consu
 | 2026-11-29 | `4febb55` | `docs: consolidate architecture decision records` |
 | 2026-11-30 | `e04f574` | `docs: finalize architecture planning and project readiness` (commit UTC; fechamento em 29/11 no horário local) |
 | 2026-11-30 (UTC; 29/11 local) | `193e67b` | `docs: define development environment and dependency versions` — conclusão da M01.01 confirmada |
+| 2026-12-01 (UTC; 30/11 local) | `60e9977` | `build: initialize colaborador service` — conclusão da M01.02 confirmada localmente |
 
 O commit da própria atualização deve ser registrado após sua confirmação, na próxima atualização apropriada, sem inventar hash ou gerar commits apenas para referenciar a si mesmo.
 
@@ -246,6 +249,30 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - O Wrapper inicialmente usava Java 25 em nova sessão. O usuário selecionou a alternativa Java 21 para `/usr/bin/java` e atualizou `~/.bashrc` com `export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64` e `export PATH="$JAVA_HOME/bin:$PATH"`. Após `source ~/.bashrc`, as saídas fornecidas confirmaram JAVA_HOME no JDK 21, `java -version` e `javac -version` em 21.0.13.1 e `./mvnw -version` em Maven 3.9.12 com Java 21.0.13.1. Não foi necessário desinstalar o JDK 25.
 - Metodologia alinhada com o usuário: uma implementação individual por vez, com explicação prévia, instrução delimitada, análise do código real e validação antes de avançar. O planejamento arquitetural permanece válido; o Codex não deve implementar uma tarefa inteira do roadmap em uma única instrução. Formalizar essa regra no AGENTS.md como próximo passo.
 - A revisão não reexecutou os builds ou testes reportados anteriormente. Nenhum commit/push da M01.02 foi confirmado; CI, execução persistente local e deploy permanecem pendentes.
+
+### 2026-12-02 — M01.02 concluída e M01.03 / PostgreSQL documentado
+
+- M01.02: CONCLUÍDO no commit `60e9977a6875244ecf035046d2358bf43298b23e`, `build: initialize colaborador service`, de 2026-11-30 22:20:46 -03:00. `git show --stat` confirma a fundação, README, progresso e atualização do AGENTS.md. Este registro sucede os registros históricos que ainda apontavam revisão/versionamento pendentes; eles foram preservados. Nenhum novo build da M01.02 foi executado nesta atualização documental.
+- M01.03: EM ANDAMENTO. Inspeção local confirmou `compose.yml` com projeto `portal-colaborador`, serviço `postgres` e imagem `postgres:18.7`. Volume nomeado `postgres_data` montado em `/var/lib/postgresql`; porta `127.0.0.1:${POSTGRES_PORT:-5432}:5432` restrita ao loopback por configuração.
+- Credenciais: Compose exige `POSTGRES_ADMIN_PASSWORD`, `POSTGRES_COLABORADOR_PASSWORD` e `POSTGRES_IDENTIDADE_PASSWORD`, fornecidas externamente por `.env`; `.env.example` contém o modelo versionável e `POSTGRES_PORT`. `.env` não foi aberto; seus valores não foram lidos nem expostos. `git check-ignore .env` confirmou que ele é ignorado. O modelo foi inspecionado com os valores dos campos de senha omitidos da saída.
+- Inicialização: `infrastructure/docker/postgres/init/01-create-databases.sh`, montado via diretório somente para leitura em `/docker-entrypoint-initdb.d`, usa Bash com `set -euo pipefail` e psql com `ON_ERROR_STOP=1`. Cria `colaborador_user`/`colaborador_db` e `identidade_user`/`identidade_db`, cada usuário proprietário do próprio banco, com LOGIN e sem SUPERUSER/CREATEDB/CREATEROLE. Revoga ALL de PUBLIC nos dois bancos. Essa é a configuração inspecionada, não comprovação de permissões aplicadas em um volume existente. O script de entrada só se aplica automaticamente a diretório de dados vazio.
+- Healthcheck configurado: `pg_isready -h 127.0.0.1 -U postgres -d postgres`, intervalo 10s, timeout 5s, cinco tentativas e start_period 30s. Disponibilidade não equivale a validação de autenticação, isolamento ou persistência; não foi observado estado healthy nesta sessão.
+- Estado Git inicial: branch `main`, HEAD `60e9977`. `git status --short` apresentou `AM .env.example`, `AD compose.yaml`, `AM infrastructure/docker/postgres/init/01-create-databases.sh` e `?? compose.yml`. O índice contém `compose.yaml`, ausente na árvore local; o arquivo real inspecionado é `compose.yml`. Essa diferença precisa ser revisada antes do próximo commit. Nenhuma alteração do usuário ou do índice foi modificada. Sem consulta remota para confirmar push.
+- Escopo desta atualização: somente `README.md` e `docs/08-PROGRESSO.md`. Nenhuma alteração de código, infraestrutura ou arquitetura. Referências: roadmap M01.03, arquitetura e ADR-001 (persistência isolada), segurança, contratos, requisitos transversais, testes e operação local em `09-OPERACAO.md`.
+- README atualizado com preparação do `.env` sem sobrescrever arquivo existente, `docker compose -f compose.yml config --quiet`, `up -d --wait postgres`, `ps postgres` e `pg_isready`; conexões psql TCP com senha interativa para verificar os dois acessos próprios e as duas recusas de acesso cruzado; marcador sintético e reinício do mesmo contêiner para verificar retenção. Os comandos são procedimentos a executar, não resultados obtidos. O teste de reinício não comprova recuperação após recriação ou backup.
+- Validações comprovadas nesta sessão: inspeção de arquivos e Git; `bash -n infrastructure/docker/postgres/init/01-create-databases.sh` retornou código 0 (somente sintaxe, sem executar o script); `.env` ignorado pelo Git. Diff dos dois documentos revisado; `git diff --check -- README.md docs/08-PROGRESSO.md` aprovado após correção de whitespace. Blocos Bash do README verificados com `bash -n`, sem executar seus comandos.
+- Evidências pendentes: saídas dos testes de isolamento e persistência orientados pelo mentor ainda não apresentadas. Não foram executados Compose, SQL, reinícios, remoções de contêineres/dados ou novos testes Maven nesta sessão. A integração Testcontainers da M01.02 não valida este Compose.
+- Próxima etapa: apresentar e revisar saídas sanitizadas de disponibilidade, acessos próprios, rejeições cruzadas por falta de CONNECT e retenção do marcador; só então avaliar a validação da etapa PostgreSQL. Kafka, Redis e Mailpit permanecem pendentes dentro da M01.03. Próxima implementação depende de autorização individual. Sem commit/push nesta sessão.
+
+### 2026-12-02 — M01.03 / PostgreSQL — Validações confirmadas pelo usuário
+
+- Estado da etapa PostgreSQL: CONCLUÍDA TECNICAMENTE, aguardando versionamento. M01.03 permanece EM ANDAMENTO; Kafka, Redis e Mailpit ainda pendentes. Este registro atualiza as pendências do registro documental anterior, preservado como histórico.
+- Fonte das validações: confirmação explícita do usuário nesta conversa. O usuário confirmou PostgreSQL inicializado corretamente; bancos `colaborador_db` e `identidade_db` e seus respectivos usuários criados; acesso permitido ao próprio banco para cada usuário; acesso cruzado negado nos dois sentidos.
+- O usuário confirmou persistência dos dados após remoção e recriação do contêiner e remoção da tabela temporária de teste. Essa confirmação abrange recriação do contêiner, além do roteiro de simples reinício documentado anteriormente. Não foram inventados logs, saídas, nomes de tabelas ou comandos usados pelo usuário.
+- O usuário confirmou a correção da inconsistência entre `compose.yaml` e `compose.yml` no Git. Inspeção local nesta atualização: branch `main`, HEAD `60e9977`; `git status --short` mostra `A  compose.yml` e nenhuma entrada `compose.yaml`. Continuam presentes alterações anteriores em `.env.example`, README, script de inicialização e neste progresso; nenhuma foi descartada ou modificada fora deste documento.
+- Escopo: somente `docs/08-PROGRESSO.md`, com atualização do resumo, inventário, controle de tarefas e este registro cronológico. Nenhum teste foi repetido; não foram executados Compose, SQL, reinícios, remoções ou recriações nesta atualização. `.env` não foi lido. Nenhum commit ou push realizado.
+- Versionamento: etapa PostgreSQL tecnicamente pronta para revisão e versionamento pelo usuário; não há novo hash a registrar. Revisar os arquivos já preparados no índice antes de commit/push.
+- Próxima implementação individual: configurar Kafka no contexto da M01.03, após explicação técnica, delimitação da etapa e autorização do usuário. Redis e Mailpit permanecem pendentes; não iniciar implementação nesta atualização documental.
 
 ## 8. Protocolo de retomada e atualização
 

@@ -1,0 +1,27 @@
+
+name: portal-colaborador
+
+services:
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Defina POSTGRES_ADMIN_PASSWORD}
+      POSTGRES_DB: postgres
+
+      POSTGRES_COLABORADOR_PASSWORD: ${POSTGRES_COLABORADOR_PASSWORD:?Defina POSTGRES_COLABORADOR_PASSWORD}
+      POSTGRES_IDENTIDADE_PASSWORD: ${POSTGRES_IDENTIDADE_PASSWORD:?Defina POSTGRES_IDENTIDADE_PASSWORD}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./infrastructure/docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  postgres_data:
