@@ -152,7 +152,7 @@ após reiniciar o mesmo contêiner; não demonstra recuperação após sua recri
 ou restauração de backup. Não há comandos de remoção de contêineres ou volumes.
 O marcador permanece no banco local; sua eventual limpeza exige etapa própria.
 
-Redis e Mailpit permanecem pendentes na M01.03. Profiles e evolução da
+Mailpit permanece pendente na M01.03. Profiles e evolução da
 persistência (M01.04), Dockerfile e CI (M01.05) continuam nos incrementos
 seguintes. A integração da M01.02 com Testcontainers não comprova o isolamento
 ou a persistência deste Compose. Commits e pushes são realizados pelo usuário
@@ -204,3 +204,47 @@ Para reexecutar o auxiliar já encerrado, use
 `docker compose -f compose.yml up -d kafka-init`. A repetição com os tópicos
 compatíveis mantém o mesmo estado. Não existem producers, consumers ou lógica
 de tratamento da DLT nesta etapa; somente sua criação declarativa.
+
+## Redis local — M01.03
+
+Conforme [ADR-008](docs/adr/ADR-008-redis-cache-e-rate-limiting.md), o Compose
+isola cache e contadores em duas instâncias da imagem oficial `redis:8.6.8`:
+
+| Serviço | Endereço no host | maxmemory | Política | Persistência |
+|---|---|---|---|---|
+| `redis-cache` | `127.0.0.1:6379` | `64mb` (67108864 bytes) | `allkeys-lru` | RDB e AOF desabilitados; `/data` em tmpfs |
+| `redis-rate-limit` | `127.0.0.1:6380` | `64mb` (67108864 bytes) | `noeviction` | AOF, fsync a cada segundo; volume `redis_rate_limit_data` em `/data` |
+
+Na rede Compose, os endereços são `redis-cache:6379` e
+`redis-rate-limit:6379`. O cache pode descartar chaves sob pressão de memória;
+a instância dos contadores rejeita escritas que excedam seu limite, evitando
+eviction dos contadores. `maxmemory` limita o uso gerenciado pelo Redis, não a
+memória total do contêiner. AOF `everysec` pode perder aproximadamente um segundo
+de escritas em falha abrupta; não garante ausência de perda nem implementa
+fail closed na aplicação. Não há integração Java, cache ou rate limiting
+aplicacional nesta etapa.
+
+As senhas locais são distintas e externas: configure `REDIS_CACHE_PASSWORD` e
+`REDIS_RATE_LIMIT_PASSWORD` no `.env`, usando os placeholders do `.env.example`
+apenas como modelo. O Compose exige valores não vazios. Preserve as demais
+entradas do `.env`, não versione o arquivo e não exponha senhas em comandos ou
+saídas compartilhadas. Nesta implementação foram preparadas senhas aleatórias
+locais no `.env`, sem exibição de valores.
+
+Cada serviço recebe somente sua própria senha em `REDIS_PASSWORD`, utilizada
+por `requirepass`. Os healthchecks autenticam com `REDISCLI_AUTH` e exigem
+resposta exata `PONG`; executam a cada 10s, com timeout 5s, cinco tentativas e
+período inicial 10s. A execução ocorre com o usuário `redis` da imagem.
+
+Para validar a configuração e iniciar somente os dois serviços:
+
+```bash
+docker compose -f compose.yml config --quiet
+docker compose -f compose.yml up -d --wait redis-cache redis-rate-limit
+docker compose -f compose.yml ps redis-cache redis-rate-limit
+```
+
+`--wait` aguarda ambos ficarem saudáveis, incluindo o PING autenticado. Não
+imprima `docker compose config` sem `--quiet`, pois a saída pode conter senhas.
+PostgreSQL e Kafka não são reiniciados por esses comandos. Mailpit permanece
+pendente; a M01.03 ainda está em andamento.

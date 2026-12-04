@@ -11,19 +11,20 @@
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | Broker Kafka KRaft em `92947e7`; metodologia em `98a8766`; M01.03 ainda em andamento |
-| Tarefa atual | M01.03 — criação declarativa dos tópicos implementada e validada; aguardando revisão e versionamento |
-| Próxima tarefa | Revisar e versionar a criação dos tópicos; escolher a próxima etapa individual da M01.03 mediante autorização; Redis e Mailpit pendentes |
-| Desenvolvimento de código | Fundação em `60e9977`, PostgreSQL em `956caa6`, broker em `92947e7`; script kafka-init, Compose e documentação alterados localmente |
+| Última tarefa concluída e versionada | Tópicos Kafka em `b965388`; M01.03 ainda em andamento |
+| Tarefa atual | M01.03 — infraestrutura Redis local implementada e validada; aguardando revisão e versionamento |
+| Próxima tarefa | Revisar e versionar Redis; Mailpit como próxima implementação individual, mediante autorização |
+| Desenvolvimento de código | Fundação em `60e9977`, PostgreSQL em `956caa6`, broker em `92947e7`, tópicos em `b965388`; Redis e documentação alterados localmente |
 | Testes, CI/CD e deploy | Build e integração aprovados; CI/CD e deploy não implementados |
 | Impedimento atual | Nenhum bloqueio técnico para esta entrega; revisão e versionamento pendentes |
 
-### Próxima ação concreta — M01.03 / Kafka
+### Próxima ação concreta — M01.03 / Redis
 
 - M01.02 concluída no commit local `60e9977`; metodologia incremental já consta no AGENTS.md. Não houve verificação remota de push nesta sessão.
 - PostgreSQL concluído e versionado em `956caa6`; validações anteriores confirmadas pelo usuário.
 - Kafka: Compose válido, broker saudável e listener interno validado, conforme confirmação do usuário. Não repetir essas verificações sem mudança ou dúvida concreta. Não há confirmação nesta atualização sobre listener externo, produção/consumo ou persistência de mensagens.
-- Tópicos principal e DLT criados e descritos pelo kafka-init, com três partições, replicação 1 e retenções contratuais. Reexecução idempotente confirmada nesta entrega; auxiliar terminou com código 0. Revisar e versionar antes da próxima implementação independente. Manter M01.03 EM ANDAMENTO; Redis e Mailpit permanecem pendentes.
+- Tópicos principal e DLT concluídos e versionados em `b965388`, com as validações históricas de criação, descrição e idempotência preservadas.
+- Redis local: duas instâncias `redis:8.6.8` saudáveis, com memória, políticas, persistência, portas e autenticação verificadas nesta entrega. Revisar e versionar antes da próxima implementação independente. M01.03 continua EM ANDAMENTO; Mailpit permanece pendente.
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
@@ -39,7 +40,7 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 | `05-CONTRATOS.md` | Versionado; contratos REST, internos e Kafka |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | Histórico atualizado com `98a8766`, `92947e7` e criação dos tópicos local |
+| `08-PROGRESSO.md` | Tópicos versionados em `b965388`; atualização local da infraestrutura Redis |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
@@ -56,12 +57,12 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `identidade-service/pom.xml` | Ausente; projeto backend a iniciar |
 | `api-gateway/pom.xml` | Ausente; Gateway a iniciar |
 | `frontend/package.json` | Ausente; SPA a iniciar |
-| `compose.yml` | Broker Kafka em `92947e7`; serviço kafka-init adicionado localmente |
-| `infrastructure/docker/kafka/init/01-create-topics.sh` | Criado localmente; criação idempotente e verificação de configurações dos dois tópicos |
-| `.env.example` | Modelo versionado em `956caa6` |
+| `compose.yml` | kafka-init versionado em `b965388`; redis-cache e redis-rate-limit adicionados localmente |
+| `infrastructure/docker/kafka/init/01-create-topics.sh` | Concluído e versionado em `b965388`; criação idempotente validada |
+| `.env.example` | Acrescentados placeholders distintos REDIS_CACHE_PASSWORD e REDIS_RATE_LIMIT_PASSWORD |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
-| `README.md` | Procedimentos PostgreSQL versionados em `956caa6` |
-| `docs/08-PROGRESSO.md` | Atualização local com commits de metodologia/broker e validação dos tópicos |
+| `README.md` | Tópicos em `b965388`; procedimentos Redis acrescentados localmente |
+| `docs/08-PROGRESSO.md` | Atualização local com conclusão dos tópicos em b965388 e validação da infraestrutura Redis |
 | `docs/09-OPERACAO.md` | Versionado (`7c53158`) |
 
 Não há evidência de implementação ou execução dos RF-001 a RF-021 nesta revisão. Todos permanecem pendentes de implementação e aceite. Versões-base selecionadas em M01.01 (seção 5.1) e fixadas no build local de M01.02. Não há migrações de negócio, contratos executáveis, credenciais reais, resultados de cobertura ou deploy confirmados. A persistência do PostgreSQL local após remoção e recriação do contêiner foi confirmada pelo usuário; o Codex não repetiu essa validação. Os resultados locais de build e integração de M01.02 constam no registro desta tarefa abaixo. O usuário confirmou HEAD local `e04f574` e árvore de trabalho limpa no início de M01.01. Arquivos ignorados não foram inspecionados.
@@ -102,7 +103,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 |---|---|---|
 | M01.01 | CONCLUÍDO | `193e67b` confirmado localmente; ambiente e versões-base registrados |
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
-| M01.03 | EM ANDAMENTO | PostgreSQL em `956caa6`, broker em `92947e7`; tópicos criados e validados localmente; revisão/versionamento desta entrega, Redis e Mailpit pendentes |
+| M01.03 | EM ANDAMENTO | PostgreSQL/Kafka versionados, tópicos em `b965388`; Redis local validado, aguardando revisão/versionamento; Mailpit pendente |
 | M01.04 | PENDENTE | Profiles, Hikari, Flyway, validação de schema |
 | M01.05 | PENDENTE | Dockerfile, CI e verificações iniciais |
 
@@ -206,6 +207,7 @@ Histórico inicial reconstruído a partir dos commits remotos efetivamente consu
 | 2026-12-02 | `956caa6` | `infra: configure local PostgreSQL environment` — etapa PostgreSQL concluída e versionada |
 | 2026-12-04 | `98a8766` | `docs: refine development and mentoring methodology` |
 | 2026-12-04 | `92947e7` | `infra: configure Kafka with KRaft` |
+| 2026-12-04 | `b965388` | `infra: automate Kafka topic provisioning` — tópicos concluídos e versionados |
 
 O commit da própria atualização deve ser registrado após sua confirmação, na próxima atualização apropriada, sem inventar hash ou gerar commits apenas para referenciar a si mesmo.
 
@@ -303,6 +305,20 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Não repetidos testes anteriores de Compose, PostgreSQL, listener ou broker; o healthcheck foi aguardado apenas como dependência da nova inicialização. Sem novos testes Maven, tráfego producer/consumer ou exclusão de dados. `.env` não foi aberto ou impresso; o Compose usa sua configuração externa existente.
 - README registra tópicos, retenções, inicialização, estado esperado, descrição e reexecução. `git diff --check` e revisão do diff da entrega aprovados. Sem commit ou push. Mensagem sugerida após revisão: `infra: initialize Kafka topics declaratively`.
 - Próxima ação: revisão e versionamento desta entrega pelo usuário; delimitar a próxima implementação individual da M01.03 sob autorização. Redis e Mailpit permanecem pendentes.
+
+### 2026-12-04 — M01.03 / Redis — Infraestrutura local isolada
+
+- Estado: implementação e validações essenciais concluídas, aguardando revisão/versionamento. M01.03 EM ANDAMENTO; Mailpit pendente. Integração Java, Spring Cache e rate limiting na aplicação não implementados nesta etapa.
+- Git inicial: branch `main`, HEAD `b965388bc6d866c26b7c5f2b83a92fee33c1e6c6`, árvore limpa. Confirmada conclusão/versionamento dos tópicos em `b965388`, `infra: automate Kafka topic provisioning`, de 04/12 11:30:59 -03:00. Validações Kafka anteriores preservadas, sem repetição.
+- Referências: AGENTS, ADR-008, arquitetura §15, segurança §12, operação local e isolamento de recursos, estratégia de testes e roadmap M01.03. Configuração e autenticação/persistência conferidas nas fontes oficiais Redis: https://redis.io/docs/latest/operate/oss_and_stack/management/config/ , https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/ e https://redis.io/docs/latest/develop/tools/cli/ . Nenhuma mudança de arquitetura ou contrato.
+- Arquivos alterados: `compose.yml`, `.env.example`, README e este progresso; `.env` local ignorado pelo Git recebeu somente as entradas Redis ausentes, com senhas aleatórias distintas geradas localmente, sem exposição dos valores. Entradas anteriores preservadas; permissão do `.env` definida como 0600. Nenhuma credencial real foi adicionada aos arquivos versionáveis.
+- Serviços: `redis-cache` e `redis-rate-limit`, imagem oficial `redis:8.6.8`, usuário `redis`, ambos com `maxmemory 64mb` (67108864 bytes). Cache com `allkeys-lru`, `save ""`, AOF desabilitado e `/data` em tmpfs; contadores com `noeviction`, `save ""`, AOF habilitado, `appendfsync everysec` e volume nomeado `redis_rate_limit_data` montado em `/data`. Porta do host `127.0.0.1:6379` para cache e `127.0.0.1:6380` para contadores, ambos na porta interna 6379.
+- Autenticação: variáveis externas obrigatórias `REDIS_CACHE_PASSWORD` e `REDIS_RATE_LIMIT_PASSWORD`, distintas e com placeholders no `.env.example`; cada contêiner recebe apenas a própria senha como `REDIS_PASSWORD`, usada por `requirepass`. Healthcheck via `REDISCLI_AUTH`, `redis-cli ping` e verificação exata `PONG`; intervalo 10s, timeout 5s, cinco tentativas e start_period 10s. Sem senhas impressas na validação.
+- Validações próprias: `docker compose -f compose.yml config --quiet` aprovado. `docker compose -f compose.yml up -d --wait redis-cache redis-rate-limit` baixou a imagem oficial, criou o volume dos contadores e terminou com ambos Healthy. A primeira tentativa no sandbox falhou por acesso negado ao socket Docker; execução repetida com permissão fora do sandbox.
+- `docker compose -f compose.yml ps redis-cache redis-rate-limit` confirmou ambos healthy e portas somente em loopback. Consultas autenticadas de `CONFIG GET maxmemory maxmemory-policy appendonly appendfsync save` confirmaram os valores acima; RDB desabilitado nas duas instâncias. PING sem credencial retornou `NOAUTH Authentication required.` em ambas. As consultas autenticadas usaram a variável interna, sem valores de senha nos argumentos compartilhados ou na saída.
+- Limites: configurada persistência AOF, sem ensaio adicional de reinício/recuperação ou carga, conforme escopo de validação essencial. AOF everysec admite perda aproximada de um segundo em falha abrupta; noeviction não implementa fail closed na aplicação, que permanece para o incremento correspondente. maxmemory não é limite total de memória do contêiner.
+- PostgreSQL, broker Kafka e kafka-init preservados; os comandos de inicialização selecionaram somente Redis. Sem remoção de dados, producers/consumers, novos testes Maven ou integração aplicacional. README atualizado com configuração, credenciais externas e comandos essenciais; diff revisado e `git diff --check` aprovado.
+- Próxima etapa: revisão e versionamento desta entrega pelo usuário; Mailpit como próxima implementação individual sob autorização. Sem commit ou push; mensagem sugerida após revisão: `infra: configure isolated local Redis instances`.
 
 ## 8. Protocolo de retomada e atualização
 
