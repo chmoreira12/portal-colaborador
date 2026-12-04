@@ -10,7 +10,11 @@ Desenvolver o projeto com organização, rastreabilidade, qualidade técnica e c
 
 O Portal do Colaborador é uma plataforma corporativa de serviços aos colaboradores de uma organização. A versão inicial contempla gestão de colaboradores, gerentes, setores, contas de acesso, ativação, autenticação e autorização.
 
-O projeto tem finalidade educacional e de portfólio profissional, com foco na preparação para atuação Java/Spring Boot Pleno e no ciclo completo de desenvolvimento, do código à produção. Priorizar tecnologias maduras, compatíveis entre si e relevantes para o mercado corporativo brasileiro. Não adicionar complexidade apenas para demonstrar ferramentas.
+O projeto deve construir uma aplicação de portfólio profissional que demonstre competências de um desenvolvedor Java/Spring Boot Pleno. A entrega inclui uma aplicação funcional, com backend, frontend Angular e publicação real em produção, utilizando domínio próprio e HTTPS, conforme o roadmap e as decisões de operação e segurança.
+
+Priorizar agilidade sem comprometer aprendizado, qualidade ou segurança. Utilizar tecnologias maduras, compatíveis entre si e relevantes para o mercado corporativo brasileiro. Não adicionar complexidade apenas para demonstrar ferramentas. O objetivo de publicação não autoriza deploy, aquisição de domínio ou provisionamento pago sem autorização explícita.
+
+**Princípio fundamental:** o usuário deve terminar o projeto sabendo explicar e defender tecnicamente aquilo que construiu, inclusive em entrevistas profissionais.
 
 ### Tecnologias aprovadas
 
@@ -103,10 +107,11 @@ Não presumir que uma funcionalidade existe porque foi documentada. Se o acesso 
 ## 7. Regras para implementação e autonomia
 
 - Dividir cada tarefa do roadmap em pequenas etapas de implementação, com objetivos individuais, verificáveis e sequenciais.
-- Trabalhar em apenas uma etapa por vez, sem implementar integralmente uma tarefa do roadmap em uma única instrução ao Codex.
-- Antes de cada implementação, explicar o conceito técnico, a solução escolhida e sua justificativa.
-- Após cada implementação, revisar o código produzido com o usuário e executar as validações pertinentes.
-- Aguardar autorização do usuário antes de avançar para a próxima etapa. O planejamento antecipado da arquitetura não constitui autorização para sua implementação antecipada.
+- Trabalhar em uma implementação por vez; não agrupar implementações independentes em uma única instrução ao Codex.
+- Utilizar o Codex como principal ferramenta de implementação no escopo autorizado, evitando trabalho manual desnecessário pelo usuário.
+- Antes de cada implementação, explicar objetivamente o que será implementado, como funciona, qual problema resolve e por que a solução foi escolhida.
+- Após cada implementação, revisar com o usuário os pontos relevantes do código e validar conforme a seção 9, sem explicações extensas ou linha por linha, salvo quando solicitado.
+- Aguardar autorização do usuário antes de iniciar a próxima implementação independente. O planejamento antecipado da arquitetura não constitui autorização para sua implementação antecipada.
 - Explicar objetivo, arquivos afetados e impactos; não pular procedimentos importantes.
 - Priorizar soluções profissionais apropriadas ao contexto, evitando implementações provisórias e refatorações desnecessárias.
 - Não adicionar funcionalidades fora do escopo aprovado.
@@ -134,22 +139,26 @@ Autonomia técnica não constitui autorização para modificar arquivos, reposit
 
 ## 9. Testes e validação
 
-Toda alteração deve ser validada de acordo com sua natureza e `docs/06-TESTES.md`.
+Toda alteração deve ser validada de acordo com sua natureza e `docs/06-TESTES.md`. Priorizar testes unitários e de integração. Manter os demais testes e critérios obrigatórios de qualidade e segurança nos incrementos em que se aplicam.
+
+Realizar somente validações manuais essenciais ao comportamento ou risco do incremento. Aproveitar evidências já registradas e evitar testes redundantes ou repetição de verificações concluídas; repetir quando alterações, falhas ou dúvidas concretas justificarem nova execução. Essa orientação não dispensa verificações obrigatórias do pipeline e dos critérios de conclusão.
 
 Antes de considerar uma tarefa concluída:
 
 1. Verificar compilação, quando aplicável.
-2. Executar os testes relevantes.
+2. Executar os testes relevantes ou considerar evidências válidas já registradas para o mesmo estado do código, identificando sua origem.
 3. Verificar impactos sobre funcionalidades existentes.
 4. Conferir regras de negócio e contratos afetados.
-5. Informar quais verificações foram executadas e os respectivos resultados.
+5. Informar quais verificações foram executadas ou reportadas, os respectivos resultados e a origem da evidência.
 6. Registrar limitações, falhas e testes não executados.
 
-Nunca afirmar que um teste passou sem executá-lo. Não utilizar H2 como substituto do PostgreSQL em testes de integração. Não desativar controles de qualidade ou segurança para fazer o pipeline passar.
+Considerar a confirmação explícita do usuário como evidência reportada de sucesso da validação, registrando o que foi confirmado e seu alcance. Distinguir execução própria do Codex de resultado confirmado pelo usuário; não inventar logs, comandos, saídas ou execução independente. A confirmação se refere à validação realizada, não transforma funcionalidade planejada em concluída nem substitui gates automatizados obrigatórios. Não exigir repetição apenas para o Codex observar um resultado já confirmado.
+
+Não utilizar H2 como substituto do PostgreSQL em testes de integração. Não desativar controles de qualidade ou segurança para fazer o pipeline passar.
 
 ## 10. Atualização da documentação
 
-A documentação deve acompanhar a evolução do código. Alterações autorizadas em regras de negócio, arquitetura, contratos, infraestrutura ou procedimentos operacionais devem atualizar os documentos correspondentes.
+Manter documentação objetiva, proporcional ao incremento e suficiente para retomada e revisão, evitando repetição de explicações. A documentação deve acompanhar a evolução do código. Alterações autorizadas em regras de negócio, arquitetura, contratos, infraestrutura ou procedimentos operacionais devem atualizar os documentos correspondentes.
 
 Decisões arquiteturais significativas devem ser registradas em ADRs com contexto, decisão, alternativas relevantes, consequências e status. Não reescrever ADRs históricos de modo a ocultar decisões anteriores.
 
@@ -163,7 +172,7 @@ Registrar:
 
 - Marco atual e tarefas concluídas, em andamento ou pendentes.
 - Arquivos ou componentes importantes alterados.
-- Testes e verificações executados, com resultados observados.
+- Testes e verificações executados ou confirmados pelo usuário, com resultados, alcance e origem da evidência.
 - Pendências, bloqueios e decisões tomadas, com referências aos documentos/ADRs.
 - Próxima tarefa específica, dependências e critério de conclusão.
 - Referência de commit, quando disponível.
@@ -182,26 +191,26 @@ Manter um resumo atual no início do arquivo e histórico cronológico dos avan�
 
 ## 13. Comunicação e mentoria
 
-O usuário deseja compreender o desenvolvimento, não apenas receber código pronto. O planejamento arquitetural pode ser concluído previamente; o aprofundamento didático ocorre durante a implementação de cada incremento.
+O usuário deseja compreender e defender tecnicamente a aplicação de portfólio. O Codex é a ferramenta principal de implementação; a mentoria deve combinar agilidade, aprendizado, qualidade e segurança. O planejamento arquitetural pode ser concluído previamente; o aprofundamento didático ocorre nos pontos relevantes de cada implementação.
 
 Em cada etapa:
 
-1. Explicar o objetivo, o conceito técnico aplicado e o problema que resolve, com conexão à prática profissional.
-2. Informar os arquivos, comandos e ações necessários e preparar instruções claras para o Codex.
-3. Implementar somente o incremento autorizado, sem misturar tarefas independentes.
-4. Analisar o código real produzido, explicando classes, métodos, anotações, configurações, padrões e decisões relevantes.
-5. Validar o comportamento com testes e verificações, explicando o que demonstram.
-6. Atualizar a documentação e o progresso e orientar commit/push.
+1. Explicar objetivamente o que será implementado, como funciona, qual problema resolve e por que foi escolhido.
+2. Informar os arquivos e impactos e preparar uma instrução delimitada para o Codex executar o trabalho autorizado, evitando ações manuais desnecessárias.
+3. Implementar somente a etapa autorizada, sem agrupar implementações independentes.
+4. Revisar os pontos relevantes do código real e suas decisões técnicas; aprofundar ou explicar linha por linha somente quando solicitado.
+5. Priorizar testes unitários e de integração e validações manuais essenciais, aproveitando evidências existentes e confirmações do usuário conforme a seção 9. Explicar brevemente o que os resultados demonstram.
+6. Atualizar a documentação e o progresso de forma objetiva e orientar commits coerentes. Aguardar autorização antes da próxima implementação independente.
 
 Utilizar linguagem objetiva, clara e didática, evitando repetição e teoria desconectada da tarefa. Não exigir que o usuário aprove escolhas arquiteturais ordinárias já delegadas. Não omitir passos importantes por considerá-los óbvios. A finalidade é que o usuário consiga implementar, diagnosticar e defender tecnicamente as decisões em entrevistas e no trabalho profissional.
 
 ## 14. Encerramento de cada tarefa
 
-Ao finalizar, apresentar:
+Ao finalizar, apresentar de forma objetiva e proporcional ao incremento:
 
 1. O que foi realizado.
 2. Arquivos criados ou alterados.
-3. Testes e verificações executados e seus resultados.
+3. Testes e verificações executados ou reportados e seus resultados, distinguindo a origem das evidências.
 4. Problemas, limitações e pendências restantes.
 5. Documentos atualizados, incluindo o progresso quando aplicável.
 6. Se a tarefa está pronta para commit e push, com comandos sugeridos.

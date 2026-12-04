@@ -1,7 +1,7 @@
 # Portal do Colaborador — Progresso e continuidade
 
 **Versão-alvo:** 1.0  
-**Última atualização:** 2026-12-02\
+**Última atualização:** 2026-12-04\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
 **Último commit remoto verificado pelo mentor (referência histórica):** `193e67b0e0036efa4d1e09691a2efb0cf842e8a5` — `docs: define development environment and dependency versions`.
@@ -11,19 +11,19 @@
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | M01.02 — `60e9977` confirmado no Git local |
-| Tarefa atual | M01.03 — PostgreSQL concluído tecnicamente, com validações confirmadas pelo usuário; aguardando versionamento |
-| Próxima tarefa | Configurar Kafka como próxima implementação individual, mediante autorização; Redis e Mailpit pendentes |
-| Desenvolvimento de código | Fundação do colaborador-service versionada em `60e9977`; infraestrutura PostgreSQL com alterações locais não commitadas |
+| Última tarefa concluída e versionada | Etapa PostgreSQL da M01.03 — `956caa6` confirmado no Git local; M01.03 ainda em andamento |
+| Tarefa atual | M01.03 — PostgreSQL versionado; Kafka com Compose válido, broker saudável e listener interno validado, conforme confirmação do usuário |
+| Próxima tarefa | Delimitar a próxima validação necessária para fechar a etapa Kafka, sem repetir as já confirmadas; Redis e Mailpit pendentes |
+| Desenvolvimento de código | Fundação em `60e9977`, PostgreSQL em `956caa6`; configuração Kafka com alteração local em compose.yml |
 | Testes, CI/CD e deploy | Build e integração aprovados; CI/CD e deploy não implementados |
-| Impedimento atual | Nenhum bloqueio técnico de PostgreSQL reportado; versionamento pendente |
+| Impedimento atual | Nenhum bloqueio reportado; fechamento e versionamento do Kafka ainda não confirmados |
 
 ### Próxima ação concreta — M01.03 / Kafka
 
 - M01.02 concluída no commit local `60e9977`; metodologia incremental já consta no AGENTS.md. Não houve verificação remota de push nesta sessão.
-- PostgreSQL concluído tecnicamente e aguardando versionamento. Inicialização, criação dos bancos/usuários, acessos próprios, rejeições cruzadas e persistência após remoção/recriação do contêiner foram confirmados pelo usuário, sem nova execução pelo Codex.
-- Próxima implementação individual: configuração do Kafka. Explicar e delimitar essa etapa e aguardar autorização antes de implementar.
-- Manter M01.03 EM ANDAMENTO. Kafka, Redis e Mailpit permanecem pendentes e exigem etapas individuais autorizadas.
+- PostgreSQL concluído e versionado em `956caa6`; validações anteriores confirmadas pelo usuário.
+- Kafka: Compose válido, broker saudável e listener interno validado, conforme confirmação do usuário. Não repetir essas verificações sem mudança ou dúvida concreta. Não há confirmação nesta atualização sobre listener externo, produção/consumo ou persistência de mensagens.
+- Delimitar a próxima validação necessária ao fechamento da etapa Kafka e aguardar autorização para execução ou implementação independente. Manter M01.03 EM ANDAMENTO; Redis e Mailpit permanecem pendentes.
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
@@ -31,7 +31,7 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 
 | Documento | Estado nesta revisão |
 |---|---|
-| `AGENTS.md` | Versionado; instruções de autonomia, mentoria e execução |
+| `AGENTS.md` | Atualização local de metodologia: Codex como ferramenta principal, mentoria objetiva e validação proporcional com evidência reportada |
 | `01-VISAO-GERAL.md` | Versionado; escopo e finalidade |
 | `02-REQUISITOS.md` | Versionado; RF-001 a RF-021 |
 | `03-ARQUITETURA.md` | Versionado; arquitetura alinhada a frontend, Redis e AWS |
@@ -39,7 +39,7 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 | `05-CONTRATOS.md` | Versionado; contratos REST, internos e Kafka |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | M01.02 versionada em `60e9977`; atualização documental local da M01.03 |
+| `08-PROGRESSO.md` | PostgreSQL versionado em `956caa6`; atualização local de metodologia e estado Kafka |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
@@ -56,11 +56,11 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `identidade-service/pom.xml` | Ausente; projeto backend a iniciar |
 | `api-gateway/pom.xml` | Ausente; Gateway a iniciar |
 | `frontend/package.json` | Ausente; SPA a iniciar |
-| `compose.yml` | Adicionado ao índice; PostgreSQL concluído tecnicamente, aguardando versionamento; inconsistência com compose.yaml corrigida |
-| `.env.example` | Modelo no índice com modificações locais posteriores |
-| `infrastructure/docker/postgres/init/01-create-databases.sh` | Script no índice com modificações locais posteriores; sintaxe Bash validada nesta sessão |
-| `README.md` | Versionado em `60e9977`; atualização local com procedimentos PostgreSQL |
-| `docs/08-PROGRESSO.md` | M01.02 em `60e9977`; registro M01.03 local |
+| `compose.yml` | PostgreSQL versionado em `956caa6`; alteração local com configuração Kafka |
+| `.env.example` | Modelo versionado em `956caa6` |
+| `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
+| `README.md` | Procedimentos PostgreSQL versionados em `956caa6` |
+| `docs/08-PROGRESSO.md` | PostgreSQL em `956caa6`; atualização local de metodologia e Kafka |
 | `docs/09-OPERACAO.md` | Versionado (`7c53158`) |
 
 Não há evidência de implementação ou execução dos RF-001 a RF-021 nesta revisão. Todos permanecem pendentes de implementação e aceite. Versões-base selecionadas em M01.01 (seção 5.1) e fixadas no build local de M01.02. Não há migrações de negócio, contratos executáveis, credenciais reais, resultados de cobertura ou deploy confirmados. A persistência do PostgreSQL local após remoção e recriação do contêiner foi confirmada pelo usuário; o Codex não repetiu essa validação. Os resultados locais de build e integração de M01.02 constam no registro desta tarefa abaixo. O usuário confirmou HEAD local `e04f574` e árvore de trabalho limpa no início de M01.01. Arquivos ignorados não foram inspecionados.
@@ -101,7 +101,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 |---|---|---|
 | M01.01 | CONCLUÍDO | `193e67b` confirmado localmente; ambiente e versões-base registrados |
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
-| M01.03 | EM ANDAMENTO | PostgreSQL concluído tecnicamente, aguardando versionamento; validações confirmadas pelo usuário; Kafka é a próxima implementação individual; Redis e Mailpit pendentes |
+| M01.03 | EM ANDAMENTO | PostgreSQL concluído em `956caa6`; Kafka com Compose válido, broker saudável e listener interno validado pelo usuário; fechamento Kafka, Redis e Mailpit pendentes |
 | M01.04 | PENDENTE | Profiles, Hikari, Flyway, validação de schema |
 | M01.05 | PENDENTE | Dockerfile, CI e verificações iniciais |
 
@@ -202,6 +202,7 @@ Histórico inicial reconstruído a partir dos commits remotos efetivamente consu
 | 2026-11-30 | `e04f574` | `docs: finalize architecture planning and project readiness` (commit UTC; fechamento em 29/11 no horário local) |
 | 2026-11-30 (UTC; 29/11 local) | `193e67b` | `docs: define development environment and dependency versions` — conclusão da M01.01 confirmada |
 | 2026-12-01 (UTC; 30/11 local) | `60e9977` | `build: initialize colaborador service` — conclusão da M01.02 confirmada localmente |
+| 2026-12-02 | `956caa6` | `infra: configure local PostgreSQL environment` — etapa PostgreSQL concluída e versionada |
 
 O commit da própria atualização deve ser registrado após sua confirmação, na próxima atualização apropriada, sem inventar hash ou gerar commits apenas para referenciar a si mesmo.
 
@@ -274,6 +275,18 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Versionamento: etapa PostgreSQL tecnicamente pronta para revisão e versionamento pelo usuário; não há novo hash a registrar. Revisar os arquivos já preparados no índice antes de commit/push.
 - Próxima implementação individual: configurar Kafka no contexto da M01.03, após explicação técnica, delimitação da etapa e autorização do usuário. Redis e Mailpit permanecem pendentes; não iniciar implementação nesta atualização documental.
 
+### 2026-12-04 — Metodologia de desenvolvimento e atualização da M01.03
+
+- Escopo autorizado: somente AGENTS.md e este progresso; código, infraestrutura, tecnologias, arquitetura, requisitos, contratos, roadmap e decisões de segurança preservados.
+- Metodologia: aplicação de portfólio que demonstre competências Java/Spring Boot Pleno, funcional com backend e frontend Angular, publicação real em produção com domínio próprio e HTTPS conforme o planejamento aprovado. Esse objetivo não constitui autorização para custos ou deploy.
+- Uma implementação por vez, sem agrupar implementações independentes; Codex como principal ferramenta, evitando trabalho manual desnecessário. Explicações objetivas de funcionamento, problema e escolha; revisão dos pontos relevantes, sem análise extensa ou linha por linha salvo solicitação. Agilidade com aprendizado, qualidade e segurança; o usuário deve saber explicar e defender o que construiu, inclusive em entrevistas.
+- Priorizar testes unitários e de integração e somente validações manuais essenciais; aproveitar evidências existentes, repetir verificações quando mudanças, falhas ou dúvidas concretas justificarem e preservar gates obrigatórios. Confirmação explícita do usuário é evidência reportada de sucesso, com origem e alcance registrados, sem alegar execução própria ou inventar logs. Documentação objetiva, commits coerentes e autorização antes da próxima implementação independente.
+- PostgreSQL: CONCLUÍDO e versionado no commit `956caa65ce24c908b337dedb11714052e4b53daf` — `infra: configure local PostgreSQL environment`, de 2026-12-02 11:15:48 -03:00. Commit e arquivos confirmados por inspeção Git local; as validações funcionais são as confirmações do usuário registradas em 02/12. Nenhuma nova execução foi necessária.
+- Kafka: usuário confirmou Compose válido, broker saudável e listener interno validado. Resultados registrados como evidência reportada; o Codex não executou Docker, testes de listener ou comandos de validação do Compose nesta atualização. Não foram fornecidos logs ou comandos exatos; não presumir validação do listener externo, produção/consumo, persistência de mensagens ou conclusão integral da etapa.
+- Estado local inicial: branch `main`, HEAD `956caa6`; única alteração inicial ` M compose.yml`. Diff inspecionado mostra `apache/kafka:4.2.2`, KRaft com broker/controller, listeners interno `kafka:29092` e externo `localhost:9092`, volume `kafka_data` e healthcheck. São configurações existentes, não decisões introduzidas por esta atualização. Alteração de infraestrutura preservada; nenhum arquivo `.env` foi lido.
+- M01.03 permanece EM ANDAMENTO. Próxima ação: delimitar a validação ainda necessária para o fechamento do Kafka, aproveitando as confirmações existentes; qualquer execução ou implementação independente exige autorização. Redis e Mailpit continuam pendentes.
+- Validação desta entrega: revisão do diff documental e `git diff --check -- AGENTS.md docs/08-PROGRESSO.md`; não foram repetidos testes de aplicação ou infraestrutura. Sem commit/push; atualização documental pronta para revisão. Mensagem sugerida após aprovação: `docs: streamline development and mentoring workflow`.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:
@@ -281,8 +294,8 @@ Em cada nova sessão:
 1. Ler `AGENTS.md` e este arquivo. Verificar branch, HEAD, estado do Git e histórico recente. Se acesso remoto, pedir ao usuário somente as informações locais necessárias; não presumir árvore de trabalho limpa.
 2. Ler a tarefa atual no roadmap e os requisitos, arquitetura, segurança, contratos, testes, operação e ADRs pertinentes. Verificar o código existente e os resultados reais.
 3. Confirmar divergências e pendências; selecionar uma tarefa, definir escopo e critério de conclusão. O mentor decide arquitetura ordinária dentro do escopo; mudanças relevantes de negócio/custo e execução externa exigem autorização aplicável.
-4. Explicar conceitos no contexto da tarefa, orientar comandos e preparar a instrução para Codex. O usuário autoriza a execução. O mentor não altera diretamente o repositório sem pedido explícito.
-5. Revisar o código produzido, explicar decisões e testes, executar/solicitar validações e registrar evidências, falhas e limitações.
+4. Explicar objetivamente a implementação e preparar uma instrução delimitada para o Codex, ferramenta principal de implementação. O usuário autoriza a etapa; não iniciar a próxima implementação independente por inferência.
+5. Revisar os pontos relevantes do código e priorizar testes unitários/integração e validações manuais essenciais. Aproveitar evidências existentes, identificar confirmações do usuário como reportadas e registrar falhas e limitações, sem repetição desnecessária.
 6. Atualizar este documento no mesmo incremento, junto aos demais documentos afetados. Revisar diff, orientar Conventional Commit em inglês e push pelo usuário. Confirmar o commit quando solicitado.
 
 Se o usuário mudar de conversa, retomar pela fonte versionada. O estado local prevalece como evidência de alterações ainda não publicadas; a main é a referência remota, não uma garantia de sincronização local. Não substituir requisitos/arquitetura por este registro operacional.
