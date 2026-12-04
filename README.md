@@ -152,8 +152,55 @@ após reiniciar o mesmo contêiner; não demonstra recuperação após sua recri
 ou restauração de backup. Não há comandos de remoção de contêineres ou volumes.
 O marcador permanece no banco local; sua eventual limpeza exige etapa própria.
 
-Kafka, Redis e Mailpit permanecem pendentes na M01.03. Profiles e evolução da
+Redis e Mailpit permanecem pendentes na M01.03. Profiles e evolução da
 persistência (M01.04), Dockerfile e CI (M01.05) continuam nos incrementos
 seguintes. A integração da M01.02 com Testcontainers não comprova o isolamento
 ou a persistência deste Compose. Commits e pushes são realizados pelo usuário
 após revisão.
+
+## Tópicos Kafka locais — M01.03
+
+O broker KRaft foi versionado em `92947e7`, usando `apache/kafka:4.2.2`.
+A metodologia incremental está registrada em `98a8766`. O serviço auxiliar
+`kafka-init` usa a mesma imagem, aguarda o healthcheck do broker por
+`depends_on: condition: service_healthy` e executa
+`infrastructure/docker/kafka/init/01-create-topics.sh` com Bash. O script fica
+montado somente para leitura; o auxiliar encerra após concluir, sem reinício
+automático e sem iniciar outro broker.
+
+Conforme [o contrato Kafka](docs/05-CONTRATOS.md#10-contrato-kafka-v1):
+
+| Tópico | Partições | Replicação local | Retenção (`retention.ms`) |
+|---|---|---|---|
+| `portal.pessoas.cadastro.v1` | 3 | 1 | 7 dias (`604800000`) |
+| `portal.pessoas.cadastro.v1.dlt` | 3 | 1 | 30 dias (`2592000000`) |
+
+Na raiz do repositório, com o `.env` local já configurado para o Compose:
+
+```bash
+bash -n infrastructure/docker/kafka/init/01-create-topics.sh
+docker compose -f compose.yml up -d kafka-init
+docker compose -f compose.yml logs --follow kafka-init
+docker compose -f compose.yml ps -a kafka-init
+```
+
+O estado esperado do auxiliar é `Exited (0)`. Os logs mostram a criação e a
+descrição de cada tópico. Para descrever novamente, quando necessário:
+
+```bash
+docker compose -f compose.yml exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --describe --topic portal.pessoas.cadastro.v1
+docker compose -f compose.yml exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --describe --topic portal.pessoas.cadastro.v1.dlt
+```
+
+O script conecta ao listener interno `kafka:29092` usando `kafka-topics.sh`.
+`--create --if-not-exists` evita recriação; a descrição subsequente verifica
+três partições, uma réplica por partição e retenção explícita compatível.
+Se algum valor divergir ou a retenção explícita estiver ausente, encerra com
+código não zero e diagnóstico. Não altera configurações existentes nem exclui
+tópicos ou mensagens; correções exigem análise própria antes de nova execução.
+A retenção configurada continua sendo aplicada normalmente pelo broker.
+
+Para reexecutar o auxiliar já encerrado, use
+`docker compose -f compose.yml up -d kafka-init`. A repetição com os tópicos
+compatíveis mantém o mesmo estado. Não existem producers, consumers ou lógica
+de tratamento da DLT nesta etapa; somente sua criação declarativa.

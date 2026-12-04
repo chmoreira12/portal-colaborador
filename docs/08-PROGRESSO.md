@@ -11,19 +11,19 @@
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | Etapa PostgreSQL da M01.03 — `956caa6` confirmado no Git local; M01.03 ainda em andamento |
-| Tarefa atual | M01.03 — PostgreSQL versionado; Kafka com Compose válido, broker saudável e listener interno validado, conforme confirmação do usuário |
-| Próxima tarefa | Delimitar a próxima validação necessária para fechar a etapa Kafka, sem repetir as já confirmadas; Redis e Mailpit pendentes |
-| Desenvolvimento de código | Fundação em `60e9977`, PostgreSQL em `956caa6`; configuração Kafka com alteração local em compose.yml |
+| Última tarefa concluída e versionada | Broker Kafka KRaft em `92947e7`; metodologia em `98a8766`; M01.03 ainda em andamento |
+| Tarefa atual | M01.03 — criação declarativa dos tópicos implementada e validada; aguardando revisão e versionamento |
+| Próxima tarefa | Revisar e versionar a criação dos tópicos; escolher a próxima etapa individual da M01.03 mediante autorização; Redis e Mailpit pendentes |
+| Desenvolvimento de código | Fundação em `60e9977`, PostgreSQL em `956caa6`, broker em `92947e7`; script kafka-init, Compose e documentação alterados localmente |
 | Testes, CI/CD e deploy | Build e integração aprovados; CI/CD e deploy não implementados |
-| Impedimento atual | Nenhum bloqueio reportado; fechamento e versionamento do Kafka ainda não confirmados |
+| Impedimento atual | Nenhum bloqueio técnico para esta entrega; revisão e versionamento pendentes |
 
 ### Próxima ação concreta — M01.03 / Kafka
 
 - M01.02 concluída no commit local `60e9977`; metodologia incremental já consta no AGENTS.md. Não houve verificação remota de push nesta sessão.
 - PostgreSQL concluído e versionado em `956caa6`; validações anteriores confirmadas pelo usuário.
 - Kafka: Compose válido, broker saudável e listener interno validado, conforme confirmação do usuário. Não repetir essas verificações sem mudança ou dúvida concreta. Não há confirmação nesta atualização sobre listener externo, produção/consumo ou persistência de mensagens.
-- Delimitar a próxima validação necessária ao fechamento da etapa Kafka e aguardar autorização para execução ou implementação independente. Manter M01.03 EM ANDAMENTO; Redis e Mailpit permanecem pendentes.
+- Tópicos principal e DLT criados e descritos pelo kafka-init, com três partições, replicação 1 e retenções contratuais. Reexecução idempotente confirmada nesta entrega; auxiliar terminou com código 0. Revisar e versionar antes da próxima implementação independente. Manter M01.03 EM ANDAMENTO; Redis e Mailpit permanecem pendentes.
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
@@ -31,7 +31,7 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 
 | Documento | Estado nesta revisão |
 |---|---|
-| `AGENTS.md` | Atualização local de metodologia: Codex como ferramenta principal, mentoria objetiva e validação proporcional com evidência reportada |
+| `AGENTS.md` | Metodologia versionada em `98a8766` |
 | `01-VISAO-GERAL.md` | Versionado; escopo e finalidade |
 | `02-REQUISITOS.md` | Versionado; RF-001 a RF-021 |
 | `03-ARQUITETURA.md` | Versionado; arquitetura alinhada a frontend, Redis e AWS |
@@ -39,7 +39,7 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 | `05-CONTRATOS.md` | Versionado; contratos REST, internos e Kafka |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | PostgreSQL versionado em `956caa6`; atualização local de metodologia e estado Kafka |
+| `08-PROGRESSO.md` | Histórico atualizado com `98a8766`, `92947e7` e criação dos tópicos local |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
@@ -56,11 +56,12 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `identidade-service/pom.xml` | Ausente; projeto backend a iniciar |
 | `api-gateway/pom.xml` | Ausente; Gateway a iniciar |
 | `frontend/package.json` | Ausente; SPA a iniciar |
-| `compose.yml` | PostgreSQL versionado em `956caa6`; alteração local com configuração Kafka |
+| `compose.yml` | Broker Kafka em `92947e7`; serviço kafka-init adicionado localmente |
+| `infrastructure/docker/kafka/init/01-create-topics.sh` | Criado localmente; criação idempotente e verificação de configurações dos dois tópicos |
 | `.env.example` | Modelo versionado em `956caa6` |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
 | `README.md` | Procedimentos PostgreSQL versionados em `956caa6` |
-| `docs/08-PROGRESSO.md` | PostgreSQL em `956caa6`; atualização local de metodologia e Kafka |
+| `docs/08-PROGRESSO.md` | Atualização local com commits de metodologia/broker e validação dos tópicos |
 | `docs/09-OPERACAO.md` | Versionado (`7c53158`) |
 
 Não há evidência de implementação ou execução dos RF-001 a RF-021 nesta revisão. Todos permanecem pendentes de implementação e aceite. Versões-base selecionadas em M01.01 (seção 5.1) e fixadas no build local de M01.02. Não há migrações de negócio, contratos executáveis, credenciais reais, resultados de cobertura ou deploy confirmados. A persistência do PostgreSQL local após remoção e recriação do contêiner foi confirmada pelo usuário; o Codex não repetiu essa validação. Os resultados locais de build e integração de M01.02 constam no registro desta tarefa abaixo. O usuário confirmou HEAD local `e04f574` e árvore de trabalho limpa no início de M01.01. Arquivos ignorados não foram inspecionados.
@@ -101,7 +102,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 |---|---|---|
 | M01.01 | CONCLUÍDO | `193e67b` confirmado localmente; ambiente e versões-base registrados |
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
-| M01.03 | EM ANDAMENTO | PostgreSQL concluído em `956caa6`; Kafka com Compose válido, broker saudável e listener interno validado pelo usuário; fechamento Kafka, Redis e Mailpit pendentes |
+| M01.03 | EM ANDAMENTO | PostgreSQL em `956caa6`, broker em `92947e7`; tópicos criados e validados localmente; revisão/versionamento desta entrega, Redis e Mailpit pendentes |
 | M01.04 | PENDENTE | Profiles, Hikari, Flyway, validação de schema |
 | M01.05 | PENDENTE | Dockerfile, CI e verificações iniciais |
 
@@ -203,6 +204,8 @@ Histórico inicial reconstruído a partir dos commits remotos efetivamente consu
 | 2026-11-30 (UTC; 29/11 local) | `193e67b` | `docs: define development environment and dependency versions` — conclusão da M01.01 confirmada |
 | 2026-12-01 (UTC; 30/11 local) | `60e9977` | `build: initialize colaborador service` — conclusão da M01.02 confirmada localmente |
 | 2026-12-02 | `956caa6` | `infra: configure local PostgreSQL environment` — etapa PostgreSQL concluída e versionada |
+| 2026-12-04 | `98a8766` | `docs: refine development and mentoring methodology` |
+| 2026-12-04 | `92947e7` | `infra: configure Kafka with KRaft` |
 
 O commit da própria atualização deve ser registrado após sua confirmação, na próxima atualização apropriada, sem inventar hash ou gerar commits apenas para referenciar a si mesmo.
 
@@ -286,6 +289,20 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Estado local inicial: branch `main`, HEAD `956caa6`; única alteração inicial ` M compose.yml`. Diff inspecionado mostra `apache/kafka:4.2.2`, KRaft com broker/controller, listeners interno `kafka:29092` e externo `localhost:9092`, volume `kafka_data` e healthcheck. São configurações existentes, não decisões introduzidas por esta atualização. Alteração de infraestrutura preservada; nenhum arquivo `.env` foi lido.
 - M01.03 permanece EM ANDAMENTO. Próxima ação: delimitar a validação ainda necessária para o fechamento do Kafka, aproveitando as confirmações existentes; qualquer execução ou implementação independente exige autorização. Redis e Mailpit continuam pendentes.
 - Validação desta entrega: revisão do diff documental e `git diff --check -- AGENTS.md docs/08-PROGRESSO.md`; não foram repetidos testes de aplicação ou infraestrutura. Sem commit/push; atualização documental pronta para revisão. Mensagem sugerida após aprovação: `docs: streamline development and mentoring workflow`.
+
+### 2026-12-04 — M01.03 / Kafka — Criação declarativa dos tópicos
+
+- Estado: implementação e validações desta entrega concluídas, aguardando revisão e versionamento. M01.03 continua EM ANDAMENTO; sem producers, consumers, Redis ou Mailpit.
+- Estado inicial: branch `main`, HEAD `92947e70b417218897b78a538a0c9fc4081721f1`, árvore limpa. Confirmados localmente `98a87663228d3b2688d313580e52c5cd680f7820` (`docs: refine development and mentoring methodology`, 04/12 10:57:58 -03:00) e `92947e7` (`infra: configure Kafka with KRaft`, 04/12 10:58:36 -03:00). A configuração do broker deixou de ser alteração não commitada; o histórico anterior foi preservado.
+- Fontes: AGENTS, progresso, roadmap M01.03, contrato Kafka §10.1, arquitetura, segurança, operação, testes e ADR-004. Conferida CLI oficial na documentação Kafka 4.2: https://kafka.apache.org/42/getting-started/quickstart/ . Sem alteração de contratos ou arquitetura.
+- Arquivos: criado `infrastructure/docker/kafka/init/01-create-topics.sh` (0755); alterados `compose.yml`, README e este progresso. `kafka-init` usa `apache/kafka:4.2.2`, mesma imagem do broker, montagem somente para leitura, entrypoint Bash, dependência `service_healthy` e `restart: "no"`; encerra após executar o script.
+- Script: `set -euo pipefail`, `kafka-topics.sh` no listener interno `kafka:29092`, `--create --if-not-exists`, três partições e replicação 1. Principal com `retention.ms=604800000` (7 dias); DLT com `retention.ms=2592000000` (30 dias). `--describe` confere contagem, replicação de cada partição e retenção explícita. Divergência, inclusive ausência de retenção explícita, encerra com erro e diagnóstico; não há comandos de alteração/exclusão de tópicos ou mensagens. O script não é uma transação entre tópicos: falha pode deixar um tópico já criado, seguro para reexecução após análise.
+- Validações próprias essenciais: `bash -n infrastructure/docker/kafka/init/01-create-topics.sh` aprovado; `docker compose -f compose.yml up -d kafka-init` aguardou o broker saudável e iniciou o auxiliar. Logs mostraram criação e descrição de ambos os tópicos; `docker compose -f compose.yml ps -a kafka-init` confirmou `Exited (0)`.
+- Descrições obtidas pelo script: principal e DLT com `PartitionCount: 3`, `ReplicationFactor: 1`; partições 0, 1 e 2, cada uma com uma réplica e ISR no broker 1; retenções 604800000 e 2592000000 respectivamente. Nova execução do mesmo `up -d kafka-init` aceitou os tópicos existentes, manteve os mesmos TopicIds e configurações, e terminou novamente em `Exited (0)`. Idempotência validada sem mensagens de teste.
+- Limitações e diagnóstico: sandbox negou acesso ao socket Docker; execução repetida com permissão fora do sandbox. `compose wait kafka-init` informou ausência de contêineres quando o auxiliar já estava encerrado; término confirmado por `ps -a` e logs. `compose start -a` não é aceito pela versão instalada; reexecução feita e documentada via `up -d kafka-init`. A CLI emitiu aviso sobre possível colisão de métricas entre pontos e underscores, sem impedir criação; nomes contratuais preservados. Detecção de configuração incompatível revisada no código, sem provocar divergência real nos tópicos para testar o caminho negativo.
+- Não repetidos testes anteriores de Compose, PostgreSQL, listener ou broker; o healthcheck foi aguardado apenas como dependência da nova inicialização. Sem novos testes Maven, tráfego producer/consumer ou exclusão de dados. `.env` não foi aberto ou impresso; o Compose usa sua configuração externa existente.
+- README registra tópicos, retenções, inicialização, estado esperado, descrição e reexecução. `git diff --check` e revisão do diff da entrega aprovados. Sem commit ou push. Mensagem sugerida após revisão: `infra: initialize Kafka topics declaratively`.
+- Próxima ação: revisão e versionamento desta entrega pelo usuário; delimitar a próxima implementação individual da M01.03 sob autorização. Redis e Mailpit permanecem pendentes.
 
 ## 8. Protocolo de retomada e atualização
 
