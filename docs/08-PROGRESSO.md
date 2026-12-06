@@ -11,20 +11,21 @@
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | DataSource dev em `0445c30`; M01.04 ainda em andamento |
-| Tarefa atual | M01.04 — HikariCP configurado e validado; revisão/versionamento pendentes |
-| Próxima tarefa | Revisar/versionar HikariCP; delimitar a próxima implementação individual da M01.04 sob autorização |
-| Desenvolvimento de código | DataSource dev versionado em `0445c30`; pool comum, teste integrado e documentação alterados localmente |
+| Última tarefa concluída e versionada | HikariCP em `0e10e5f`; M01.04 ainda em andamento |
+| Tarefa atual | M01.04 — configurações Flyway/Hibernate consolidadas e validadas; revisão/versionamento pendentes |
+| Próxima tarefa | Revisar/versionar consolidação Flyway/Hibernate; próxima implementação individual sob autorização; migrações reais na M02 |
+| Desenvolvimento de código | HikariCP em `0e10e5f`; opções Flyway comuns, teste integrado e documentação alterados localmente |
 | Testes, CI/CD e deploy | Build e integração aprovados; CI/CD e deploy não implementados |
 | Impedimento atual | Nenhum bloqueio técnico para esta entrega; revisão e versionamento pendentes |
 
-### Próxima ação concreta — M01.04 / HikariCP
+### Próxima ação concreta — M01.04 / Flyway e Hibernate
 
 - M01.03 encerrada: PostgreSQL, Kafka/tópicos, Redis e Mailpit locais implementados e validados nos registros anteriores; Mailpit versionado em `bbd18d5`. Não foram repetidas validações desses serviços.
 - Profiles `dev`, `staging`, `prod` e `test` versionados em `cb0fef4`; `application.yml` comum preservado, sem ativar `dev` por padrão. Flyway habilitado em dev/test e desabilitado no runtime staging/prod para migração por Job.
 - DataSource dev versionado em `0445c30`; validações de startup/health com `colaborador_user` preservadas sem repetição. Staging/prod continuam exigindo conexão inteiramente externa.
-- HikariCP configurado no YAML comum; valores efetivos e obtenção de conexão após devolução validados no PostgreSQL Testcontainers. Build aprovado com três testes, mantendo profile test e `@ServiceConnection`, sem dependência do Compose.
-- Revisar e versionar esta etapa antes da próxima implementação independente. Novas migrações, UUID, tratamento de exceções e Job permanecem pendentes; dimensionamento produtivo exige ensaios de carga e avaliação da infraestrutura.
+- HikariCP versionado em `0e10e5f`; parâmetros e obtenção de conexão após devolução preservados.
+- Flyway com localização explícita, validação antes de migrar, clean desabilitado e baseline automático desabilitado; Hibernate validate e open-in-view false preservados. Novo teste efetivo no mesmo contexto Testcontainers aprovado junto aos três anteriores (quatro testes no total).
+- Revisar e versionar esta etapa antes da próxima implementação independente. Execução e validação de migrações reais ficam para a M02, junto à modelagem do domínio, conforme instrução do usuário. UUID, tratamento de exceções e Job permanecem pendentes; sem scripts ou entidades artificiais para preencher a M01.04.
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
@@ -40,7 +41,7 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 | `05-CONTRATOS.md` | Versionado; contratos REST, internos e Kafka |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | DataSource versionado em 0445c30; atualização local do HikariCP |
+| `08-PROGRESSO.md` | HikariCP versionado em 0e10e5f; consolidação Flyway/Hibernate registrada localmente |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
@@ -61,9 +62,9 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `infrastructure/docker/kafka/init/01-create-topics.sh` | Concluído e versionado em `b965388`; criação idempotente validada |
 | `.env.example` | Placeholders Redis versionados em `fe36cc9`; inalterado nesta entrega |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
-| `README.md` | DataSource em `0445c30`; parâmetros HikariCP, sobrescrita externa e dimensionamento documentados localmente |
-| `docs/08-PROGRESSO.md` | Atualização local com commit do DataSource e validações HikariCP |
-| `colaborador-service/src/main/resources/application*.yml` | DataSource dev em `0445c30`; somente application.yml comum alterado para HikariCP |
+| `README.md` | HikariCP em `0e10e5f`; responsabilidades Flyway/Hibernate e convenções de migração documentadas localmente |
+| `docs/08-PROGRESSO.md` | Atualização local com commit HikariCP e validações Flyway/Hibernate |
+| `colaborador-service/src/main/resources/application*.yml` | HikariCP em `0e10e5f`; somente application.yml comum alterado para opções Flyway |
 | `colaborador-service/src/test/resources/application-test.yml` | Versionado em `cb0fef4`, somente no classpath de testes; inalterado nesta entrega |
 | `docs/09-OPERACAO.md` | Versionado (`7c53158`) |
 
@@ -106,7 +107,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | M01.01 | CONCLUÍDO | `193e67b` confirmado localmente; ambiente e versões-base registrados |
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
 | M01.03 | CONCLUÍDO | Infraestrutura local entregue; encerramento com Mailpit em `bbd18d5` |
-| M01.04 | EM ANDAMENTO | Profiles em `cb0fef4`, DataSource em `0445c30`; HikariCP configurado e validado localmente; demais implementações pendentes |
+| M01.04 | EM ANDAMENTO | Profiles/DataSource/HikariCP versionados até `0e10e5f`; Flyway/Hibernate consolidados e validados localmente; migrações reais reservadas à M02 |
 | M01.05 | PENDENTE | Dockerfile, CI e verificações iniciais |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
@@ -214,6 +215,7 @@ Histórico inicial reconstruído a partir dos commits remotos efetivamente consu
 | 2026-12-06 | `bbd18d5` | `infra: configure local Mailpit environment` — Mailpit versionado e M01.03 encerrada |
 | 2026-12-06 | `cb0fef4` | `config: organize Spring profiles by environment` — profiles concluídos e versionados |
 | 2026-12-06 | `0445c30` | `config: configure PostgreSQL datasource for development` — DataSource concluído e versionado |
+| 2026-12-06 | `0e10e5f` | `config: configure HikariCP connection pool` — pool concluído e versionado |
 
 O commit da própria atualização deve ser registrado após sua confirmação, na próxima atualização apropriada, sem inventar hash ou gerar commits apenas para referenciar a si mesmo.
 
@@ -376,6 +378,17 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Preservados profiles, DataSource dev, Flyway, Hibernate, Actuator, Testcontainers e infraestrutura. Não houve nova inicialização manual da aplicação, validação Compose, leitura de credenciais, migrações, entidades, tratamento de exceções ou observabilidade adicional. Avisos conhecidos sobre ausência de migrações e agente Mockito/Byte Buddy permanecem sem ocultação.
 - README documenta finalidade de cada parâmetro, unidade dos tempos, connection-timeout distinto de timeout SQL, retirada de conexões ociosas acima do minimum-idle e aposentadoria das conexões em uso após devolução. Dimensionamento inicial é por réplica: teto de N × 5, incluindo réplicas extras de rollout e orçamento para outros serviços, Jobs e administração. Valores ainda não são dimensionamento produtivo validado; ajustar conforme carga, banco/rede, recursos e orçamento de latência. Exemplos de sobrescrita externa: `SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE`, `SPRING_DATASOURCE_HIKARI_MINIMUMIDLE` e `SPRING_DATASOURCE_HIKARI_CONNECTIONTIMEOUT`.
 - Revisão do diff e `git diff --check` aprovados; pronto para revisão/versionamento. Sem commit ou push. Mensagem sugerida após aprovação: `config: configure HikariCP connection pool`. Próxima implementação independente da M01.04 depende de delimitação e autorização; nenhum ensaio de carga ou ajuste produtivo executado nesta etapa.
+
+### 2026-12-06 — M01.04 / Flyway e Hibernate — Consolidação das configurações
+
+- Estado: implementação e validações concluídas, aguardando revisão/versionamento; M01.04 EM ANDAMENTO. Git inicial: `main`, HEAD `0e10e5f647ca1698507260c75e70b0deb998e2a6`, árvore limpa. Confirmado HikariCP concluído/versionado em `0e10e5f`, `config: configure HikariCP connection pool`, de 06/12 16:26:29 -03:00.
+- Fontes: AGENTS, arquitetura §6, operação (PostgreSQL e migração por Job), roadmap e estratégia de testes. APIs Flyway e naming/checksums conferidos na documentação oficial: https://github.com/flyway/flyway/blob/main/flyway-core/src/main/java/org/flywaydb/core/api/configuration/Configuration.java , https://documentation.red-gate.com/flyway/flyway-concepts/migrations e https://documentation.red-gate.com/flyway/reference/commands/validate . Coordenada JpaProperties verificada no JAR Spring Boot 4.1.3 já resolvido; nenhuma dependência nova.
+- Arquivos alterados: `colaborador-service/src/main/resources/application.yml`, `ColaboradorServiceApplicationIT.java`, README e este progresso. Acrescentados somente `spring.flyway.locations=classpath:db/migration`, `validate-on-migrate=true`, `clean-disabled=true` e `baseline-on-migrate=false`. Preservados Flyway true em dev/test, false no runtime staging/prod, Hibernate `ddl-auto=validate`, `open-in-view=false`, DataSource, HikariCP, Actuator, profiles, auto-configuração e gerenciamento Boot.
+- Teste integrado acrescentado à classe existente: confere `flyway.getConfiguration()` (localização e três flags), propriedade efetiva `hibernate.hbm2ddl.auto=validate` do EntityManagerFactory e `JpaProperties.getOpenInView()=false`. Mesmo contexto com profile test, PostgreSQL 18.7 Testcontainers e `@ServiceConnection`; os três métodos de teste anteriores foram preservados integralmente. Não há teste destrutivo executando clean/baseline.
+- Validação própria: `./mvnw -B clean verify` em `colaborador-service/`, com JAVA_HOME e PATH do `/usr/lib/jvm/java-21-openjdk-amd64`, usando permissão fora do sandbox para Docker. BUILD SUCCESS em 13,868s, término 06/12 16:40:02 -03:00; Failsafe 3.5.6: 4 testes, 0 falhas, 0 erros, 0 ignorados. Log temporário `/tmp/portal-m0104-flyway-hibernate-verify.log`; relatórios em `colaborador-service/target/failsafe-reports/`.
+- Limite da evidência: validação das configurações e inicialização reais, não execução de migrações de domínio. Aviso de ausência de migrações permanece esperado; não foram criados scripts SQL, tabelas de negócio, entidades ou repositories. A tabela técnica de histórico é gerenciada pelo próprio Flyway, como no contexto anterior; não foi criada por script artificial desta entrega. Avisos já conhecidos do agente Mockito/Byte Buddy permanecem sem ocultação.
+- README documenta Flyway como responsável pela evolução SQL versionada e Hibernate como validador dos mapeamentos/schema; convenção `V<versao>__<descricao>.sql`, scripts aplicados imutáveis, histórico `flyway_schema_history`, validação de checksums, restrição de clean e adoção automática de schema. Baseline explícito continua exigindo procedimento excepcional autorizado, não contorno de falhas. Não foi implementado Job Kubernetes ou tarefa independente.
+- Conforme instrução do usuário, execução e validação das migrações reais ocorrerão na M02 com a modelagem do domínio. Nenhuma validação de infraestrutura anterior foi repetida. Revisão do diff e `git diff --check` aprovados; pronto para revisão/versionamento. Sem commit ou push. Mensagem sugerida após revisão: `config: consolidate Flyway and Hibernate safeguards`. Próxima implementação independente depende de autorização.
 
 ## 8. Protocolo de retomada e atualização
 

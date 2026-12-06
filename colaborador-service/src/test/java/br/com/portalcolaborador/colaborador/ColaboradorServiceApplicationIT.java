@@ -5,10 +5,12 @@ import javax.sql.DataSource;
 import com.zaxxer.hikari.HikariDataSource;
 import jakarta.persistence.EntityManagerFactory;
 import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.Location;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.boot.jpa.autoconfigure.JpaProperties;
 import org.springframework.test.context.ActiveProfiles;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -33,6 +35,24 @@ class ColaboradorServiceApplicationIT {
 
     @Autowired
     private Flyway flyway;
+
+    @Autowired
+    private JpaProperties jpaProperties;
+
+    @Test
+    void shouldApplyFlywayAndHibernateSafetyConfiguration() {
+        var configuration = flyway.getConfiguration();
+        assertThat(configuration.getLocations())
+                .extracting(Location::getDescriptor)
+                .containsExactly("classpath:db/migration");
+        assertThat(configuration.isValidateOnMigrate()).isTrue();
+        assertThat(configuration.isCleanDisabled()).isTrue();
+        assertThat(configuration.isBaselineOnMigrate()).isFalse();
+
+        assertThat(entityManagerFactory.getProperties())
+                .containsEntry("hibernate.hbm2ddl.auto", "validate");
+        assertThat(jpaProperties.getOpenInView()).isFalse();
+    }
 
     @Test
     void shouldApplyConfiguredHikariPoolParameters() throws Exception {

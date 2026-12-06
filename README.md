@@ -434,3 +434,45 @@ uma conexão e obter outra. Não exige a mesma conexão física, não usa mocks 
 esperas fixas, nem aguarda idle-timeout/max-lifetime. Preserva ainda o teste de
 contexto/JPA/Flyway e a conexão via `@ServiceConnection`/Testcontainers. Execute
 `./mvnw -B clean verify` com JDK 21 para validar o conjunto.
+
+### Flyway e Hibernate — M01.04
+
+HikariCP foi concluído e versionado em `0e10e5f`. A configuração comum agora
+explicita as responsabilidades da persistência:
+
+- **Flyway:** aplicar a evolução estrutural versionada e conferir a coerência
+  das migrações com seu histórico. Dev/test executam no startup; staging/prod
+  mantêm Flyway desabilitado no runtime, com migração por Job prevista para a
+  etapa correspondente. Nenhum Job foi criado aqui.
+- **Hibernate:** mapear o domínio e validar a estrutura existente com
+  `ddl-auto=validate`, sem criar ou atualizar o schema automaticamente.
+  `open-in-view=false` mantém o contexto de persistência fora da renderização
+  web; o acesso aos dados deve ocorrer nos limites apropriados da aplicação.
+
+| Propriedade em `spring.flyway` | Valor | Finalidade |
+|---|---|---|
+| `locations` | `classpath:db/migration` | Localizar scripts em `src/main/resources/db/migration` |
+| `validate-on-migrate` | `true` | Validar coerência das migrações e checksums antes de migrar |
+| `clean-disabled` | `true` | Impedir `clean` por esta configuração; não usar exclusão de schema para corrigir falhas |
+| `baseline-on-migrate` | `false` | Não adotar automaticamente um schema existente sem histórico durante migrate |
+
+Os scripts SQL reais seguirão `V<versao>__<descricao>.sql`: prefixo `V`, versão
+única e crescente, dois underscores, descrição e extensão `.sql`. Scripts
+aplicados são imutáveis; mudanças posteriores exigem nova migração. O diretório
+será criado junto aos scripts reais na M02, sem arquivos vazios ou scripts
+artificiais neste incremento.
+
+O Flyway gerencia automaticamente `flyway_schema_history`, com informações de
+versão, descrição, checksum e execução. Esse histórico não deve ser editado
+manualmente nem reparado para esconder divergências. `baseline-on-migrate=false`
+não proíbe um comando baseline explícito: qualquer adoção excepcional de schema
+preexistente exige análise e procedimento autorizado, não um atalho para fazer
+o startup passar. As opções da aplicação não controlam ferramentas externas
+executadas com outra configuração ou credencial.
+
+O teste integrado verifica as opções efetivas do bean Flyway,
+`hibernate.hbm2ddl.auto` no EntityManagerFactory e `open-in-view` nas propriedades
+JPA aplicadas, no mesmo contexto com PostgreSQL Testcontainers. Os três testes
+anteriores foram preservados. Sem entidades e migrações de domínio, o sucesso
+não comprova evolução ou compatibilidade do schema de negócio: execução e
+validação das migrações reais serão realizadas na M02, junto à modelagem.
