@@ -343,7 +343,7 @@ M01.04 organiza somente os profiles do `colaborador-service`:
 
 | Arquivo | Responsabilidade |
 |---|---|
-| `src/main/resources/application.yml` | Comum a todos os ambientes: nome, JPA/Hibernate, Actuator restrito, loopback e Flyway habilitado como antes |
+| `src/main/resources/application.yml` | Comum a todos os ambientes: nome, pool HikariCP, JPA/Hibernate, Actuator restrito, loopback e Flyway habilitado |
 | `src/main/resources/application-dev.yml` | DataSource PostgreSQL local com usuário exclusivo, senha externa obrigatória e Flyway habilitado |
 | `src/main/resources/application-staging.yml` | Flyway desabilitado no runtime de homologação |
 | `src/main/resources/application-prod.yml` | Flyway desabilitado no runtime de produção |
@@ -368,8 +368,8 @@ o arquivo `application-test.yml` não é empacotado no JAR de produção.
 Em staging/prod, as migrações deverão ocorrer por Job antes do rollout, conforme
 [operação](docs/09-OPERACAO.md#6-dados-mensageria-e-cache). O runtime mantém
 `ddl-auto=validate`. O Job não foi implementado nesta etapa. Apenas o DataSource dev foi definido;
-parâmetros personalizados de HikariCP, novas migrações, UUID e tratamento de
-erros permanecem pendentes.
+O pool HikariCP usa os parâmetros comuns descritos abaixo; novas migrações,
+UUID e tratamento de erros permanecem pendentes.
 Não há credenciais ou URLs fictícias de staging/prod nos arquivos. A compilação
 e o teste integrado continuam sendo executados por `./mvnw -B clean verify`.
 
@@ -393,3 +393,44 @@ O teste com profile `test`, Testcontainers e `@ServiceConnection` permanece
 independente do Compose e das credenciais locais. A validação dev usa o
 PostgreSQL persistente do laboratório; a integração automatizada usa outro
 PostgreSQL descartável.
+
+### Pool de conexões HikariCP — M01.04
+
+DataSource dev foi versionado em `0445c30`. O pool continua auto-configurado
+pelo Spring Boot, com a dependência e a versão gerenciadas pelo parent existente.
+`application.yml` define os seguintes valores comuns; todos os tempos são em
+milissegundos:
+
+| Propriedade em `spring.datasource.hikari` | Valor | Finalidade |
+|---|---:|---|
+| `pool-name` | `colaborador-pool` | Identificar o pool nos logs existentes |
+| `maximum-pool-size` | `5` | Limitar o total de conexões ociosas e em uso por instância |
+| `minimum-idle` | `2` | Alvo mínimo de conexões ociosas, repostas conforme disponibilidade |
+| `connection-timeout` | `3000` | Limitar a espera para obter conexão; não é timeout de consulta SQL |
+| `validation-timeout` | `1000` | Limitar a validação de conexão; inferior ao connection-timeout |
+| `idle-timeout` | `600000` | Permitir retirar conexões ociosas excedentes ao minimum-idle após cerca de 10 minutos |
+| `max-lifetime` | `1800000` | Limitar a vida das conexões a cerca de 30 minutos; conexão em uso é retirada após devolução |
+
+Os valores são uma base inicial por réplica, não capacidade produtiva
+comprovada. Com N réplicas, o teto desse serviço é N × 5 conexões, considerando
+também réplicas adicionais durante rollout. O orçamento do PostgreSQL deve
+incluir outros serviços, Jobs de migração, operação e reserva administrativa.
+Ajustar limites e tempos conforme testes de carga, concorrência, latência e
+capacidade do banco e da infraestrutura de staging/prod; alinhar max-lifetime
+aos limites impostos pelo banco/rede, com margem, e os timeouts ao orçamento
+das requisições.
+
+Configuração externa continua podendo sobrescrever cada propriedade. Exemplos
+de nomes de variáveis de ambiente Spring Boot, sem alterar o YAML:
+`SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE`,
+`SPRING_DATASOURCE_HIKARI_MINIMUMIDLE` e
+`SPRING_DATASOURCE_HIKARI_CONNECTIONTIMEOUT`. Também podem ser usados YAML
+externo ou propriedades de linha de comando. Não há configuração adicional de
+pool nos profiles nem beans personalizados.
+
+`ColaboradorServiceApplicationIT` verifica os sete valores no
+`HikariDataSource` real e confirma uma consulta PostgreSQL após fechar/devolver
+uma conexão e obter outra. Não exige a mesma conexão física, não usa mocks ou
+esperas fixas, nem aguarda idle-timeout/max-lifetime. Preserva ainda o teste de
+contexto/JPA/Flyway e a conexão via `@ServiceConnection`/Testcontainers. Execute
+`./mvnw -B clean verify` com JDK 21 para validar o conjunto.

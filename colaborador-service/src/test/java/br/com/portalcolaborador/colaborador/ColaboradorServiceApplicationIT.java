@@ -2,6 +2,7 @@ package br.com.portalcolaborador.colaborador;
 
 import javax.sql.DataSource;
 
+import com.zaxxer.hikari.HikariDataSource;
 import jakarta.persistence.EntityManagerFactory;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,36 @@ class ColaboradorServiceApplicationIT {
 
     @Autowired
     private Flyway flyway;
+
+    @Test
+    void shouldApplyConfiguredHikariPoolParameters() throws Exception {
+        assertThat(dataSource).isInstanceOf(HikariDataSource.class);
+        var pool = dataSource.unwrap(HikariDataSource.class);
+
+        assertThat(pool.getPoolName()).isEqualTo("colaborador-pool");
+        assertThat(pool.getMaximumPoolSize()).isEqualTo(5);
+        assertThat(pool.getMinimumIdle()).isEqualTo(2);
+        assertThat(pool.getConnectionTimeout()).isEqualTo(3000L);
+        assertThat(pool.getValidationTimeout()).isEqualTo(1000L);
+        assertThat(pool.getIdleTimeout()).isEqualTo(600000L);
+        assertThat(pool.getMaxLifetime()).isEqualTo(1800000L);
+    }
+
+    @Test
+    void shouldObtainUsableConnectionAfterReturningPreviousConnection() throws Exception {
+        var returnedConnection = dataSource.getConnection();
+        try (returnedConnection) {
+            assertThat(returnedConnection.isValid(5)).isTrue();
+        }
+        assertThat(returnedConnection.isClosed()).isTrue();
+
+        try (var connection = dataSource.getConnection();
+             var statement = connection.createStatement();
+             var result = statement.executeQuery("select 1")) {
+            assertThat(result.next()).isTrue();
+            assertThat(result.getInt(1)).isEqualTo(1);
+        }
+    }
 
     @Test
     void shouldStartContextWithJpaFlywayAndRealPostgresql() throws Exception {

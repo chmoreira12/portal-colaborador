@@ -1,6 +1,15 @@
 spring:
   application:
     name: colaborador-service
+  datasource:
+    hikari:
+      pool-name: colaborador-pool
+      maximum-pool-size: 5
+      minimum-idle: 2
+      connection-timeout: 3000
+      validation-timeout: 1000
+      idle-timeout: 600000
+      max-lifetime: 1800000
   jpa:
     hibernate:
       ddl-auto: validate

@@ -11,19 +11,20 @@
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | Spring Profiles da M01.04 no commit `cb0fef4`; M01.04 ainda em andamento |
-| Tarefa atual | M01.04 — DataSource dev implementado e validado; revisão/versionamento pendentes |
-| Próxima tarefa | Revisar/versionar DataSource dev; delimitar a próxima implementação individual da M01.04 sob autorização |
-| Desenvolvimento de código | Profiles versionados em `cb0fef4`; DataSource dev e documentação alterados localmente; infraestrutura preservada |
+| Última tarefa concluída e versionada | DataSource dev em `0445c30`; M01.04 ainda em andamento |
+| Tarefa atual | M01.04 — HikariCP configurado e validado; revisão/versionamento pendentes |
+| Próxima tarefa | Revisar/versionar HikariCP; delimitar a próxima implementação individual da M01.04 sob autorização |
+| Desenvolvimento de código | DataSource dev versionado em `0445c30`; pool comum, teste integrado e documentação alterados localmente |
 | Testes, CI/CD e deploy | Build e integração aprovados; CI/CD e deploy não implementados |
 | Impedimento atual | Nenhum bloqueio técnico para esta entrega; revisão e versionamento pendentes |
 
-### Próxima ação concreta — M01.04 / DataSource dev
+### Próxima ação concreta — M01.04 / HikariCP
 
 - M01.03 encerrada: PostgreSQL, Kafka/tópicos, Redis e Mailpit locais implementados e validados nos registros anteriores; Mailpit versionado em `bbd18d5`. Não foram repetidas validações desses serviços.
 - Profiles `dev`, `staging`, `prod` e `test` versionados em `cb0fef4`; `application.yml` comum preservado, sem ativar `dev` por padrão. Flyway habilitado em dev/test e desabilitado no runtime staging/prod para migração por Job.
-- DataSource dev auto-configurado pelo Boot, conectado ao banco local exclusivamente com `colaborador_user`; health HTTP 200/UP e sessões reais confirmados. Staging/prod continuam exigindo conexão inteiramente externa.
-- Build/teste integrado aprovados com profile `test`, Testcontainers e `@ServiceConnection`, independentes do Compose. Revisar e versionar esta etapa antes da próxima implementação independente. Parâmetros personalizados de HikariCP, novas migrações, UUID, tratamento de exceções e Job permanecem pendentes.
+- DataSource dev versionado em `0445c30`; validações de startup/health com `colaborador_user` preservadas sem repetição. Staging/prod continuam exigindo conexão inteiramente externa.
+- HikariCP configurado no YAML comum; valores efetivos e obtenção de conexão após devolução validados no PostgreSQL Testcontainers. Build aprovado com três testes, mantendo profile test e `@ServiceConnection`, sem dependência do Compose.
+- Revisar e versionar esta etapa antes da próxima implementação independente. Novas migrações, UUID, tratamento de exceções e Job permanecem pendentes; dimensionamento produtivo exige ensaios de carga e avaliação da infraestrutura.
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
@@ -39,7 +40,7 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 | `05-CONTRATOS.md` | Versionado; contratos REST, internos e Kafka |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | Profiles versionados em cb0fef4; atualização local do DataSource dev |
+| `08-PROGRESSO.md` | DataSource versionado em 0445c30; atualização local do HikariCP |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
@@ -60,9 +61,9 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `infrastructure/docker/kafka/init/01-create-topics.sh` | Concluído e versionado em `b965388`; criação idempotente validada |
 | `.env.example` | Placeholders Redis versionados em `fe36cc9`; inalterado nesta entrega |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
-| `README.md` | Profiles em `cb0fef4`; instruções DataSource dev e conexão externa staging/prod atualizadas localmente |
-| `docs/08-PROGRESSO.md` | Atualização local com commit de profiles e validações do DataSource dev |
-| `colaborador-service/src/main/resources/application*.yml` | Profiles em `cb0fef4`; somente dev alterado localmente para DataSource |
+| `README.md` | DataSource em `0445c30`; parâmetros HikariCP, sobrescrita externa e dimensionamento documentados localmente |
+| `docs/08-PROGRESSO.md` | Atualização local com commit do DataSource e validações HikariCP |
+| `colaborador-service/src/main/resources/application*.yml` | DataSource dev em `0445c30`; somente application.yml comum alterado para HikariCP |
 | `colaborador-service/src/test/resources/application-test.yml` | Versionado em `cb0fef4`, somente no classpath de testes; inalterado nesta entrega |
 | `docs/09-OPERACAO.md` | Versionado (`7c53158`) |
 
@@ -105,7 +106,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | M01.01 | CONCLUÍDO | `193e67b` confirmado localmente; ambiente e versões-base registrados |
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
 | M01.03 | CONCLUÍDO | Infraestrutura local entregue; encerramento com Mailpit em `bbd18d5` |
-| M01.04 | EM ANDAMENTO | Profiles em `cb0fef4`; DataSource dev implementado e validado; demais implementações de persistência/configuração pendentes |
+| M01.04 | EM ANDAMENTO | Profiles em `cb0fef4`, DataSource em `0445c30`; HikariCP configurado e validado localmente; demais implementações pendentes |
 | M01.05 | PENDENTE | Dockerfile, CI e verificações iniciais |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
@@ -212,6 +213,7 @@ Histórico inicial reconstruído a partir dos commits remotos efetivamente consu
 | 2026-12-04 | `fe36cc9` | `infra: configure Redis for caching and rate limiting` — Redis concluído e versionado |
 | 2026-12-06 | `bbd18d5` | `infra: configure local Mailpit environment` — Mailpit versionado e M01.03 encerrada |
 | 2026-12-06 | `cb0fef4` | `config: organize Spring profiles by environment` — profiles concluídos e versionados |
+| 2026-12-06 | `0445c30` | `config: configure PostgreSQL datasource for development` — DataSource concluído e versionado |
 
 O commit da própria atualização deve ser registrado após sua confirmação, na próxima atualização apropriada, sem inventar hash ou gerar commits apenas para referenciar a si mesmo.
 
@@ -363,6 +365,17 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Encerramento seguro: o script de validação manteve o objeto do processo Java criado (PID 698394) e o encerrou no bloco finally. Nenhum outro processo ou serviço foi interrompido; infraestrutura Compose preservada. Script temporário `/tmp/portal-validate-dev-datasource.py`, sem credenciais literais; log de startup `/tmp/portal-m0104-dev-startup.log` criado com permissão 0600. Nenhuma senha exposta em argumentos, resultados ou arquivos versionados.
 - Limites: não realizados deploy staging/prod, integração AWS ou ensaios independentes de sobrescrita por propriedades externas; suporte mantido pela configuração padrão do Boot, sem customização que altere precedência. Sem parâmetros HikariCP, novas migrações, entidades, repositories, UUID ou tratamento de exceções. Avisos conhecidos de ausência de migrações e agente Mockito/Byte Buddy não foram mascarados.
 - README atualizado com defaults dev, senha obrigatória por variável sem valor padrão, leitura interativa silenciosa no Bash, sobrescritas e exigências staging/prod. Revisão de diff e `git diff --check` aprovados. Pronto para revisão/versionamento; nenhum commit ou push. Mensagem sugerida após aprovação: `config: configure development PostgreSQL datasource`. Próxima implementação independente da M01.04 depende de delimitação e autorização do usuário.
+
+### 2026-12-06 — M01.04 / HikariCP — Parâmetros comuns e integração real
+
+- Estado: implementação e validações concluídas, aguardando revisão/versionamento; M01.04 EM ANDAMENTO. Git inicial: `main`, HEAD `0445c30f1ed1ac216d509d2196f53c8dd3ef6bd3`, árvore limpa. Confirmado DataSource versionado em `0445c30`, `config: configure PostgreSQL datasource for development`, de 06/12 12:25:44 -03:00.
+- Fontes: AGENTS, arquitetura, operação (orçamento de conexões por réplica e reserva administrativa), roadmap, testes e ADR-002. Semântica das propriedades conferida na documentação oficial HikariCP (https://github.com/brettwooldridge/HikariCP#configuration-knobs-baby) e precedência externa do Spring Boot (https://docs.spring.io/spring-boot/reference/features/external-config.html).
+- Alterados apenas `colaborador-service/src/main/resources/application.yml`, `ColaboradorServiceApplicationIT.java`, README e este progresso. Em `spring.datasource.hikari`: `pool-name=colaborador-pool`, `maximum-pool-size=5`, `minimum-idle=2`, `connection-timeout=3000`, `validation-timeout=1000`, `idle-timeout=600000` e `max-lifetime=1800000` (tempos em ms). Configuração comum aplicável a todos os profiles, sobrescrevível por propriedades externas conforme o Boot. Nenhum bean personalizado ou dependência adicional; POM e gerenciamento existentes preservados.
+- Teste integrado: mantido o cenário de contexto/JPA/Flyway/JDBC. Acrescentados dois cenários na mesma classe: verificar o tipo HikariDataSource e os sete getters efetivos; validar uma conexão, fechá-la/devolvê-la, conferir fechamento do handle e obter outra conexão para executar `select 1`. Sem mocks, dependência de ordem, sleeps ou exigência de reutilizar a mesma conexão física. Não há espera artificial pelos tempos de idle/max-lifetime.
+- Validação própria: `./mvnw -B clean verify` em `colaborador-service/`, com `JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64` e PATH do JDK 21, usando permissão fora do sandbox para acesso ao Docker. BUILD SUCCESS em 13,848s, término em 06/12 12:38:28 -03:00. Failsafe 3.5.6: 3 testes, 0 falhas, 0 erros, 0 ignorados; PostgreSQL real 18.7 via Testcontainers/`@ServiceConnection`, profile test. Log temporário `/tmp/portal-m0104-hikari-verify.log`; relatórios em `colaborador-service/target/failsafe-reports/`. Nome do pool observado nos logs: colaborador-pool.
+- Preservados profiles, DataSource dev, Flyway, Hibernate, Actuator, Testcontainers e infraestrutura. Não houve nova inicialização manual da aplicação, validação Compose, leitura de credenciais, migrações, entidades, tratamento de exceções ou observabilidade adicional. Avisos conhecidos sobre ausência de migrações e agente Mockito/Byte Buddy permanecem sem ocultação.
+- README documenta finalidade de cada parâmetro, unidade dos tempos, connection-timeout distinto de timeout SQL, retirada de conexões ociosas acima do minimum-idle e aposentadoria das conexões em uso após devolução. Dimensionamento inicial é por réplica: teto de N × 5, incluindo réplicas extras de rollout e orçamento para outros serviços, Jobs e administração. Valores ainda não são dimensionamento produtivo validado; ajustar conforme carga, banco/rede, recursos e orçamento de latência. Exemplos de sobrescrita externa: `SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE`, `SPRING_DATASOURCE_HIKARI_MINIMUMIDLE` e `SPRING_DATASOURCE_HIKARI_CONNECTIONTIMEOUT`.
+- Revisão do diff e `git diff --check` aprovados; pronto para revisão/versionamento. Sem commit ou push. Mensagem sugerida após aprovação: `config: configure HikariCP connection pool`. Próxima implementação independente da M01.04 depende de delimitação e autorização; nenhum ensaio de carga ou ajuste produtivo executado nesta etapa.
 
 ## 8. Protocolo de retomada e atualização
 
