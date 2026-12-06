@@ -152,7 +152,7 @@ após reiniciar o mesmo contêiner; não demonstra recuperação após sua recri
 ou restauração de backup. Não há comandos de remoção de contêineres ou volumes.
 O marcador permanece no banco local; sua eventual limpeza exige etapa própria.
 
-Mailpit permanece pendente na M01.03. Profiles e evolução da
+Mailpit está configurado conforme a seção abaixo. Profiles e evolução da
 persistência (M01.04), Dockerfile e CI (M01.05) continuam nos incrementos
 seguintes. A integração da M01.02 com Testcontainers não comprova o isolamento
 ou a persistência deste Compose. Commits e pushes são realizados pelo usuário
@@ -246,5 +246,72 @@ docker compose -f compose.yml ps redis-cache redis-rate-limit
 
 `--wait` aguarda ambos ficarem saudáveis, incluindo o PING autenticado. Não
 imprima `docker compose config` sem `--quiet`, pois a saída pode conter senhas.
-PostgreSQL e Kafka não são reiniciados por esses comandos. Mailpit permanece
-pendente; a M01.03 ainda está em andamento.
+PostgreSQL e Kafka não são reiniciados por esses comandos. A M01.03 aguarda
+revisão e fechamento dos incrementos locais.
+
+## Mailpit local — M01.03
+
+Redis foi concluído e versionado em `fe36cc9`. O serviço `mailpit` usa a imagem
+oficial `axllent/mailpit:v1.34.1` para capturar e-mails fictícios no laboratório:
+
+- SMTP no host: `127.0.0.1:1025`, sem autenticação ou TLS.
+- Interface web e API: http://127.0.0.1:8025 .
+- Na rede Compose: SMTP em `mailpit:1025`.
+- Volume nomeado `mailpit_data` montado em `/data`, com
+  `MP_DATABASE=/data/mailpit.db` e `MP_MAX_MESSAGES=500`. O Mailpit remove
+  periodicamente as mensagens mais antigas quando o limite é excedido.
+- Healthcheck: `wget` da imagem consulta `http://127.0.0.1:8025/readyz`, a cada
+  10s, timeout 5s, cinco tentativas e período inicial de 10s.
+
+Não há arquivos de autenticação ou certificados SMTP configurados, nem relay
+ou forwarding para servidores externos; `MP_SMTP_RELAY_ALL=false`. Os e-mails
+ficam capturados localmente, sem entrega aos destinatários externos. Essa
+configuração é exclusiva do laboratório e não configura Amazon SES.
+
+Para validar e iniciar somente o novo serviço, na raiz:
+
+```bash
+docker compose -f compose.yml config --quiet
+docker compose -f compose.yml up -d --wait mailpit
+docker compose -f compose.yml ps mailpit
+```
+
+Teste essencial de recebimento (Python 3, biblioteca padrão; uma mensagem
+fictícia sem login ou STARTTLS, conferida automaticamente pela API):
+
+```bash
+python3 - <<'PY'
+import json
+import smtplib
+from email.message import EmailMessage
+from urllib.parse import urlencode
+from urllib.request import urlopen
+from uuid import uuid4
+
+marker = f"M01.03 Mailpit {uuid4()}"
+message = EmailMessage()
+message["From"] = "portal@example.test"
+message["To"] = "colaborador@example.test"
+message["Subject"] = marker
+message.set_content("Mensagem ficticia de validacao local: " + marker)
+with smtplib.SMTP("127.0.0.1", 1025, timeout=10) as smtp:
+    assert not smtp.send_message(message), "Destinatario recusado"
+
+query = urlencode({"query": f'subject:"{marker}"'})
+with urlopen("http://127.0.0.1:8025/api/v1/search?" + query, timeout=10) as response:
+    messages = json.load(response)["messages"]
+matching = [item for item in messages if item["Subject"] == marker]
+assert len(matching) == 1, "Mensagem nao encontrada de forma unica no Mailpit"
+with urlopen("http://127.0.0.1:8025/api/v1/message/" + matching[0]["ID"], timeout=10) as response:
+    received = json.load(response)
+assert marker in received["Text"], "Conteudo recebido divergente"
+assert any(item["Address"] == "colaborador@example.test" for item in received["To"])
+print("SMTP sem login/TLS aceito; mensagem e conteudo confirmados pela API local.")
+print("Assunto ficticio:", marker)
+PY
+```
+
+O teste confirma destinatário, assunto único e conteúdo recebido e deixa a
+mensagem fictícia disponível na interface web e no volume local. Não valida
+recuperação do volume após recriação, integração Java ou envio externo. Não há
+alterações de aplicação ou tarefas da M01.04 neste incremento.

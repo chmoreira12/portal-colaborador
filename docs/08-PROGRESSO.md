@@ -11,20 +11,21 @@
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | Tópicos Kafka em `b965388`; M01.03 ainda em andamento |
-| Tarefa atual | M01.03 — infraestrutura Redis local implementada e validada; aguardando revisão e versionamento |
-| Próxima tarefa | Revisar e versionar Redis; Mailpit como próxima implementação individual, mediante autorização |
-| Desenvolvimento de código | Fundação em `60e9977`, PostgreSQL em `956caa6`, broker em `92947e7`, tópicos em `b965388`; Redis e documentação alterados localmente |
+| Última tarefa concluída e versionada | Redis local em `fe36cc9`; M01.03 ainda em andamento |
+| Tarefa atual | M01.03 — Mailpit local implementado e validado; aguardando revisão e versionamento |
+| Próxima tarefa | Revisar e versionar Mailpit e avaliar fechamento da M01.03; M01.04 somente sob autorização própria |
+| Desenvolvimento de código | Redis versionado em `fe36cc9`; Mailpit e documentação alterados localmente; demais componentes preservados |
 | Testes, CI/CD e deploy | Build e integração aprovados; CI/CD e deploy não implementados |
 | Impedimento atual | Nenhum bloqueio técnico para esta entrega; revisão e versionamento pendentes |
 
-### Próxima ação concreta — M01.03 / Redis
+### Próxima ação concreta — M01.03 / Mailpit
 
 - M01.02 concluída no commit local `60e9977`; metodologia incremental já consta no AGENTS.md. Não houve verificação remota de push nesta sessão.
 - PostgreSQL concluído e versionado em `956caa6`; validações anteriores confirmadas pelo usuário.
 - Kafka: Compose válido, broker saudável e listener interno validado, conforme confirmação do usuário. Não repetir essas verificações sem mudança ou dúvida concreta. Não há confirmação nesta atualização sobre listener externo, produção/consumo ou persistência de mensagens.
 - Tópicos principal e DLT concluídos e versionados em `b965388`, com as validações históricas de criação, descrição e idempotência preservadas.
-- Redis local: duas instâncias `redis:8.6.8` saudáveis, com memória, políticas, persistência, portas e autenticação verificadas nesta entrega. Revisar e versionar antes da próxima implementação independente. M01.03 continua EM ANDAMENTO; Mailpit permanece pendente.
+- Redis local concluído e versionado em `fe36cc9`; resultados históricos de configuração, autenticação e inicialização preservados, sem repetição.
+- Mailpit local saudável; recebimento de um e-mail SMTP fictício confirmado automaticamente pela API. Revisar e versionar esta entrega e avaliar o fechamento da M01.03, que permanece EM ANDAMENTO até essa revisão. Nenhuma tarefa da M01.04 foi iniciada.
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
@@ -40,7 +41,7 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 | `05-CONTRATOS.md` | Versionado; contratos REST, internos e Kafka |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | Tópicos versionados em `b965388`; atualização local da infraestrutura Redis |
+| `08-PROGRESSO.md` | Redis versionado em `fe36cc9`; atualização local da infraestrutura Mailpit |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
@@ -57,12 +58,12 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `identidade-service/pom.xml` | Ausente; projeto backend a iniciar |
 | `api-gateway/pom.xml` | Ausente; Gateway a iniciar |
 | `frontend/package.json` | Ausente; SPA a iniciar |
-| `compose.yml` | kafka-init versionado em `b965388`; redis-cache e redis-rate-limit adicionados localmente |
+| `compose.yml` | Redis versionado em `fe36cc9`; serviço mailpit e volume nomeado adicionados localmente |
 | `infrastructure/docker/kafka/init/01-create-topics.sh` | Concluído e versionado em `b965388`; criação idempotente validada |
-| `.env.example` | Acrescentados placeholders distintos REDIS_CACHE_PASSWORD e REDIS_RATE_LIMIT_PASSWORD |
+| `.env.example` | Placeholders Redis versionados em `fe36cc9`; inalterado nesta entrega |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
-| `README.md` | Tópicos em `b965388`; procedimentos Redis acrescentados localmente |
-| `docs/08-PROGRESSO.md` | Atualização local com conclusão dos tópicos em b965388 e validação da infraestrutura Redis |
+| `README.md` | Redis em `fe36cc9`; instruções Mailpit e teste SMTP acrescentados localmente |
+| `docs/08-PROGRESSO.md` | Atualização local com conclusão Redis em fe36cc9 e validação Mailpit |
 | `docs/09-OPERACAO.md` | Versionado (`7c53158`) |
 
 Não há evidência de implementação ou execução dos RF-001 a RF-021 nesta revisão. Todos permanecem pendentes de implementação e aceite. Versões-base selecionadas em M01.01 (seção 5.1) e fixadas no build local de M01.02. Não há migrações de negócio, contratos executáveis, credenciais reais, resultados de cobertura ou deploy confirmados. A persistência do PostgreSQL local após remoção e recriação do contêiner foi confirmada pelo usuário; o Codex não repetiu essa validação. Os resultados locais de build e integração de M01.02 constam no registro desta tarefa abaixo. O usuário confirmou HEAD local `e04f574` e árvore de trabalho limpa no início de M01.01. Arquivos ignorados não foram inspecionados.
@@ -103,7 +104,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 |---|---|---|
 | M01.01 | CONCLUÍDO | `193e67b` confirmado localmente; ambiente e versões-base registrados |
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
-| M01.03 | EM ANDAMENTO | PostgreSQL/Kafka versionados, tópicos em `b965388`; Redis local validado, aguardando revisão/versionamento; Mailpit pendente |
+| M01.03 | EM ANDAMENTO | PostgreSQL/Kafka versionados, Redis em `fe36cc9`; Mailpit validado, aguardando revisão/versionamento e avaliação de fechamento da tarefa |
 | M01.04 | PENDENTE | Profiles, Hikari, Flyway, validação de schema |
 | M01.05 | PENDENTE | Dockerfile, CI e verificações iniciais |
 
@@ -208,6 +209,7 @@ Histórico inicial reconstruído a partir dos commits remotos efetivamente consu
 | 2026-12-04 | `98a8766` | `docs: refine development and mentoring methodology` |
 | 2026-12-04 | `92947e7` | `infra: configure Kafka with KRaft` |
 | 2026-12-04 | `b965388` | `infra: automate Kafka topic provisioning` — tópicos concluídos e versionados |
+| 2026-12-04 | `fe36cc9` | `infra: configure Redis for caching and rate limiting` — Redis concluído e versionado |
 
 O commit da própria atualização deve ser registrado após sua confirmação, na próxima atualização apropriada, sem inventar hash ou gerar commits apenas para referenciar a si mesmo.
 
@@ -319,6 +321,20 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Limites: configurada persistência AOF, sem ensaio adicional de reinício/recuperação ou carga, conforme escopo de validação essencial. AOF everysec admite perda aproximada de um segundo em falha abrupta; noeviction não implementa fail closed na aplicação, que permanece para o incremento correspondente. maxmemory não é limite total de memória do contêiner.
 - PostgreSQL, broker Kafka e kafka-init preservados; os comandos de inicialização selecionaram somente Redis. Sem remoção de dados, producers/consumers, novos testes Maven ou integração aplicacional. README atualizado com configuração, credenciais externas e comandos essenciais; diff revisado e `git diff --check` aprovado.
 - Próxima etapa: revisão e versionamento desta entrega pelo usuário; Mailpit como próxima implementação individual sob autorização. Sem commit ou push; mensagem sugerida após revisão: `infra: configure isolated local Redis instances`.
+
+### 2026-12-04 — M01.03 / Mailpit — Captura SMTP local
+
+- Estado: implementação e validações essenciais concluídas; aguardando revisão e versionamento. M01.03 permanece EM ANDAMENTO até revisão/fechamento. Sem integração Java, Amazon SES ou tarefas da M01.04.
+- Git inicial: branch `main`, HEAD `fe36cc9ae7f6d124d2320444823405a05f3fcc6c`, árvore limpa. Confirmada conclusão e versionamento do Redis nesse commit (`infra: configure Redis for caching and rate limiting`, 04/12 19:25:14 -03:00); nenhuma validação anterior foi repetida.
+- Fontes consultadas: AGENTS, progresso, arquitetura §14.6, operação §§2–3 e operação de e-mail, segurança e estratégia de testes aplicáveis, roadmap M01.03. Opções de runtime e imagem conferidas nas fontes oficiais https://mailpit.axllent.org/docs/configuration/runtime-options/ , https://mailpit.axllent.org/docs/install/docker/ e Dockerfile da versão https://raw.githubusercontent.com/axllent/mailpit/v1.34.1/Dockerfile . Sem alteração de arquitetura ou contratos.
+- Alterados somente `compose.yml`, README e este progresso. Serviço `mailpit` com `axllent/mailpit:v1.34.1`, portas `127.0.0.1:1025:1025` (SMTP) e `127.0.0.1:8025:8025` (web/API), volume nomeado `mailpit_data:/data`, `MP_DATABASE=/data/mailpit.db` e `MP_MAX_MESSAGES=500`.
+- SMTP local usa os defaults sem autenticação ou TLS: nenhum arquivo de autenticação, certificado ou exigência de TLS configurado. `MP_SMTP_RELAY_ALL=false`, sem configuração de relay/forwarding externo. O serviço captura mensagens locais; não há configuração de envio a servidores externos. Nenhum segredo foi criado, lido ou impresso nesta entrega.
+- Healthcheck com `wget` disponível na imagem Alpine, GET `http://127.0.0.1:8025/readyz`, intervalo 10s, timeout 5s, cinco tentativas e start_period 10s. A execução saudável confirmou a disponibilidade da ferramenta e resposta HTTP de sucesso.
+- Validações próprias: `docker compose -f compose.yml config --quiet` aprovado; `docker compose -f compose.yml up -d --wait mailpit` baixou a imagem, criou `portal-colaborador_mailpit_data` e terminou com Mailpit Healthy. `docker compose -f compose.yml ps mailpit` confirmou healthy e as portas SMTP/web publicadas somente em loopback.
+- Teste SMTP essencial: Python 3 com biblioteca padrão (`smtplib`, `EmailMessage`, `urllib`, `json`, `uuid`) enviou uma única mensagem de `portal@example.test` para `colaborador@example.test`, sem login ou STARTTLS. API local `/api/v1/search` encontrou o assunto único; `/api/v1/message/{ID}` confirmou destinatário e marcador no corpo. Saída própria: `SMTP sem login/TLS aceito; mensagem e conteudo confirmados pela API local.` Assunto fictício confirmado: `M01.03 Mailpit c9e9ed99-9104-4d3d-b29f-eaf79df2ffef`. Mensagem mantida no capturador, sem remoção de dados.
+- Limitação de ambiente: sandbox negou acesso ao socket Docker e criação de socket TCP local; inicialização e teste SMTP/API foram repetidos com permissão fora do sandbox. A tentativa SMTP no sandbox falhou antes de enviar, portanto apenas uma mensagem foi enviada efetivamente. Log temporário de inicialização: `/tmp/portal-mailpit-init.log`; script temporário do teste: `/tmp/portal-mailpit-smoke.py`. Procedimento reproduzível incluído no README.
+- Escopo de validação: configuração, inicialização saudável e recebimento SMTP fictício; sem ensaio de recuperação do volume, envio externo ou novos testes Maven. PostgreSQL, Kafka, kafka-init e Redis preservados; somente Mailpit foi iniciado. README documenta endereços, persistência, limite de mensagens, healthcheck e teste essencial.
+- Revisão do diff e `git diff --check` aprovados; blocos dos serviços preexistentes preservados. Sem commit ou push. Próxima ação: revisão/versionamento desta entrega e avaliação do fechamento da M01.03. Próxima implementação independente somente após autorização; nenhuma antecipação da M01.04. Mensagem sugerida após revisão: `infra: configure local Mailpit SMTP capture`.
 
 ## 8. Protocolo de retomada e atualização
 
