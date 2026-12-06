@@ -1,4 +1,8 @@
 # Desenvolvimento: migrações executadas pela aplicação.
 spring:
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:${POSTGRES_PORT:5432}/colaborador_db
+    username: colaborador_user
+    password: ${SPRING_DATASOURCE_PASSWORD}
   flyway:
     enabled: true

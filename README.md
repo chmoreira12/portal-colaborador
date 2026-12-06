@@ -44,20 +44,38 @@ executa essa integração. Falta de Docker deve causar falha, sem pular o teste.
 
 ## Execução local
 
-Disponibilize um PostgreSQL exclusivo para o serviço e forneça externamente
-as variáveis Spring Boot abaixo, com valores do seu ambiente:
+Com o PostgreSQL local já disponível, o profile `dev` configura por padrão:
 
-- `SPRING_DATASOURCE_URL`: URL JDBC do banco do colaborador-service.
-- `SPRING_DATASOURCE_USERNAME`: usuário exclusivo desse banco.
-- `SPRING_DATASOURCE_PASSWORD`: senha fornecida por mecanismo local protegido.
+```yaml
+spring:
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:${POSTGRES_PORT:5432}/colaborador_db
+    username: colaborador_user
+    password: ${SPRING_DATASOURCE_PASSWORD}
+```
 
-Não existem valores padrão de credenciais. Não versionar segredos nem incluí-los
-em comandos compartilhados. O Spring Boot não carrega arquivos `.env`
-automaticamente. Com as variáveis já disponíveis no processo:
+A senha é obrigatória e não possui valor padrão. Use a senha local do usuário
+`colaborador_user`, nunca a administrativa. Se `POSTGRES_PORT` não for definido,
+a porta é 5432. O Spring Boot auto-configura o DataSource e identifica o driver
+PostgreSQL presente nas dependências, sem beans personalizados ou driver
+explicitamente declarado.
+
+`SPRING_DATASOURCE_URL` e `SPRING_DATASOURCE_USERNAME` podem sobrescrever os
+valores locais; `SPRING_DATASOURCE_PASSWORD` fornece a senha. O Boot não carrega
+`.env` automaticamente. Para execução interativa no Bash, dentro do serviço,
+sem registrar a senha no histórico ou em argumentos:
 
 ```bash
+read -r -s -p 'Senha local de colaborador_user: ' SPRING_DATASOURCE_PASSWORD
+printf '\n'
+export SPRING_DATASOURCE_PASSWORD
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+# Após encerrar a aplicação:
+unset SPRING_DATASOURCE_PASSWORD
 ```
+
+Não versione nem imprima senhas. Para porta local diferente, exporte também
+`POSTGRES_PORT` com a porta efetivamente publicada pelo Compose.
 
 A aplicação escuta em `127.0.0.1:8080` por padrão. O Actuator expõe por HTTP
 somente `GET /actuator/health`, sem componentes ou detalhes internos, e não
@@ -326,7 +344,7 @@ M01.04 organiza somente os profiles do `colaborador-service`:
 | Arquivo | Responsabilidade |
 |---|---|
 | `src/main/resources/application.yml` | Comum a todos os ambientes: nome, JPA/Hibernate, Actuator restrito, loopback e Flyway habilitado como antes |
-| `src/main/resources/application-dev.yml` | Política explícita de migração local: Flyway habilitado |
+| `src/main/resources/application-dev.yml` | DataSource PostgreSQL local com usuário exclusivo, senha externa obrigatória e Flyway habilitado |
 | `src/main/resources/application-staging.yml` | Flyway desabilitado no runtime de homologação |
 | `src/main/resources/application-prod.yml` | Flyway desabilitado no runtime de produção |
 | `src/test/resources/application-test.yml` | Flyway habilitado no classpath exclusivo dos testes |
@@ -334,7 +352,8 @@ M01.04 organiza somente os profiles do `colaborador-service`:
 Os arquivos específicos complementam `application.yml`; não duplicam as
 configurações comuns de JPA/Hibernate ou Actuator. `dev` e `test` registram a
 política de migração desses ambientes mesmo coincidindo com a configuração
-comum. Ainda não há outras propriedades específicas para esses profiles.
+comum. O profile dev acrescenta a conexão local descrita acima; test continua
+recebendo sua conexão exclusivamente por `@ServiceConnection`.
 
 Não há profile ativo padrão definido pelo projeto. Selecione o ambiente
 explicitamente com `SPRING_PROFILES_ACTIVE=dev`, `staging` ou `prod`, ou com
@@ -348,7 +367,29 @@ o arquivo `application-test.yml` não é empacotado no JAR de produção.
 
 Em staging/prod, as migrações deverão ocorrer por Job antes do rollout, conforme
 [operação](docs/09-OPERACAO.md#6-dados-mensageria-e-cache). O runtime mantém
-`ddl-auto=validate`. O Job não foi implementado nesta etapa, nem foram definidos
-DataSource por ambiente, HikariCP, novas migrações, UUID ou tratamento de erros.
+`ddl-auto=validate`. O Job não foi implementado nesta etapa. Apenas o DataSource dev foi definido;
+parâmetros personalizados de HikariCP, novas migrações, UUID e tratamento de
+erros permanecem pendentes.
 Não há credenciais ou URLs fictícias de staging/prod nos arquivos. A compilação
 e o teste integrado continuam sendo executados por `./mvnw -B clean verify`.
+
+### DataSource em staging e produção
+
+Os Spring Profiles foram versionados em `cb0fef4`. Os arquivos de staging/prod
+continuam sem URL, usuário ou senha de banco. É obrigatório fornecer externamente
+`SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` e
+`SPRING_DATASOURCE_PASSWORD` para cada ambiente, sem fallback para o banco local.
+Essa conexão permanece sob auto-configuração do Spring Boot; Flyway continua
+desabilitado no runtime, com Hibernate validando o schema existente.
+
+A futura integração AWS seguirá [operação](docs/09-OPERACAO.md): RDS PostgreSQL
+privado com TLS e verificação do certificado/hostname, usuário exclusivo por
+serviço e credenciais de runtime/migração separadas; Secrets Manager com IAM
+mínimo e montagem protegida por Secrets Store CSI/ASCP ou mecanismo aprovado.
+Nenhum endpoint AWS, segredo, Job ou recurso de infraestrutura foi criado nesta
+etapa. Configuração de acesso e rotação deverá preceder o deploy correspondente.
+
+O teste com profile `test`, Testcontainers e `@ServiceConnection` permanece
+independente do Compose e das credenciais locais. A validação dev usa o
+PostgreSQL persistente do laboratório; a integração automatizada usa outro
+PostgreSQL descartável.

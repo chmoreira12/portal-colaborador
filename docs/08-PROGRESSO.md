@@ -11,18 +11,19 @@
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | M01.03 encerrada com Mailpit no commit `bbd18d5` |
-| Tarefa atual | M01.04 — organização dos Spring Profiles implementada e validada; revisão/versionamento pendentes |
-| Próxima tarefa | Revisar/versionar profiles; delimitar a próxima implementação individual da M01.04 sob autorização |
-| Desenvolvimento de código | Infraestrutura local versionada até `bbd18d5`; profiles, ativação test e documentação alterados localmente |
+| Última tarefa concluída e versionada | Spring Profiles da M01.04 no commit `cb0fef4`; M01.04 ainda em andamento |
+| Tarefa atual | M01.04 — DataSource dev implementado e validado; revisão/versionamento pendentes |
+| Próxima tarefa | Revisar/versionar DataSource dev; delimitar a próxima implementação individual da M01.04 sob autorização |
+| Desenvolvimento de código | Profiles versionados em `cb0fef4`; DataSource dev e documentação alterados localmente; infraestrutura preservada |
 | Testes, CI/CD e deploy | Build e integração aprovados; CI/CD e deploy não implementados |
 | Impedimento atual | Nenhum bloqueio técnico para esta entrega; revisão e versionamento pendentes |
 
-### Próxima ação concreta — M01.04 / Spring Profiles
+### Próxima ação concreta — M01.04 / DataSource dev
 
 - M01.03 encerrada: PostgreSQL, Kafka/tópicos, Redis e Mailpit locais implementados e validados nos registros anteriores; Mailpit versionado em `bbd18d5`. Não foram repetidas validações desses serviços.
-- Profiles `dev`, `staging`, `prod` e `test` organizados; `application.yml` comum preservado, sem ativar `dev` por padrão. Flyway habilitado em dev/test e desabilitado no runtime staging/prod para a estratégia de migração por Job.
-- Build/teste integrado aprovados com profile `test`, Testcontainers e `@ServiceConnection`. Revisar e versionar esta etapa antes da próxima implementação independente da M01.04. DataSource por ambiente, HikariCP, novas migrações, UUID e tratamento de exceções ainda pendentes; nenhum Job criado nesta etapa.
+- Profiles `dev`, `staging`, `prod` e `test` versionados em `cb0fef4`; `application.yml` comum preservado, sem ativar `dev` por padrão. Flyway habilitado em dev/test e desabilitado no runtime staging/prod para migração por Job.
+- DataSource dev auto-configurado pelo Boot, conectado ao banco local exclusivamente com `colaborador_user`; health HTTP 200/UP e sessões reais confirmados. Staging/prod continuam exigindo conexão inteiramente externa.
+- Build/teste integrado aprovados com profile `test`, Testcontainers e `@ServiceConnection`, independentes do Compose. Revisar e versionar esta etapa antes da próxima implementação independente. Parâmetros personalizados de HikariCP, novas migrações, UUID, tratamento de exceções e Job permanecem pendentes.
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
@@ -38,7 +39,7 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 | `05-CONTRATOS.md` | Versionado; contratos REST, internos e Kafka |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | M01.03 encerrada em bbd18d5; registro local do início da M01.04 |
+| `08-PROGRESSO.md` | Profiles versionados em cb0fef4; atualização local do DataSource dev |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
@@ -59,10 +60,10 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `infrastructure/docker/kafka/init/01-create-topics.sh` | Concluído e versionado em `b965388`; criação idempotente validada |
 | `.env.example` | Placeholders Redis versionados em `fe36cc9`; inalterado nesta entrega |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
-| `README.md` | Mailpit em `bbd18d5`; instruções de profiles acrescentadas localmente |
-| `docs/08-PROGRESSO.md` | Atualização local com encerramento M01.03 e início M01.04 |
-| `colaborador-service/src/main/resources/application*.yml` | Comum preservado; dev/staging/prod criados localmente |
-| `colaborador-service/src/test/resources/application-test.yml` | Criado somente no classpath de testes |
+| `README.md` | Profiles em `cb0fef4`; instruções DataSource dev e conexão externa staging/prod atualizadas localmente |
+| `docs/08-PROGRESSO.md` | Atualização local com commit de profiles e validações do DataSource dev |
+| `colaborador-service/src/main/resources/application*.yml` | Profiles em `cb0fef4`; somente dev alterado localmente para DataSource |
+| `colaborador-service/src/test/resources/application-test.yml` | Versionado em `cb0fef4`, somente no classpath de testes; inalterado nesta entrega |
 | `docs/09-OPERACAO.md` | Versionado (`7c53158`) |
 
 Não há evidência de implementação ou execução dos RF-001 a RF-021 nesta revisão. Todos permanecem pendentes de implementação e aceite. Versões-base selecionadas em M01.01 (seção 5.1) e fixadas no build local de M01.02. Não há migrações de negócio, contratos executáveis, credenciais reais, resultados de cobertura ou deploy confirmados. A persistência do PostgreSQL local após remoção e recriação do contêiner foi confirmada pelo usuário; o Codex não repetiu essa validação. Os resultados locais de build e integração de M01.02 constam no registro desta tarefa abaixo. O usuário confirmou HEAD local `e04f574` e árvore de trabalho limpa no início de M01.01. Arquivos ignorados não foram inspecionados.
@@ -104,7 +105,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | M01.01 | CONCLUÍDO | `193e67b` confirmado localmente; ambiente e versões-base registrados |
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
 | M01.03 | CONCLUÍDO | Infraestrutura local entregue; encerramento com Mailpit em `bbd18d5` |
-| M01.04 | EM ANDAMENTO | Spring Profiles implementados e validados; demais implementações de persistência/configuração pendentes |
+| M01.04 | EM ANDAMENTO | Profiles em `cb0fef4`; DataSource dev implementado e validado; demais implementações de persistência/configuração pendentes |
 | M01.05 | PENDENTE | Dockerfile, CI e verificações iniciais |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
@@ -210,6 +211,7 @@ Histórico inicial reconstruído a partir dos commits remotos efetivamente consu
 | 2026-12-04 | `b965388` | `infra: automate Kafka topic provisioning` — tópicos concluídos e versionados |
 | 2026-12-04 | `fe36cc9` | `infra: configure Redis for caching and rate limiting` — Redis concluído e versionado |
 | 2026-12-06 | `bbd18d5` | `infra: configure local Mailpit environment` — Mailpit versionado e M01.03 encerrada |
+| 2026-12-06 | `cb0fef4` | `config: organize Spring profiles by environment` — profiles concluídos e versionados |
 
 O commit da própria atualização deve ser registrado após sua confirmação, na próxima atualização apropriada, sem inventar hash ou gerar commits apenas para referenciar a si mesmo.
 
@@ -348,6 +350,19 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Resultado final: BUILD SUCCESS, 14,069s, término em 06/12 11:53:41 -03:00. Failsafe 3.5.6 executou 1 teste, 0 falhas, 0 erros, 0 ignorados, com profile `test` ativo no log. Contexto, Flyway, EntityManagerFactory e conectividade PostgreSQL 18.7 aprovados. Surefire sem testes unitários nesta fundação; não houve duplicação da integração. Relatórios: `colaborador-service/target/failsafe-reports/`; log temporário `/tmp/portal-m0104-profiles-verify.log`.
 - Avisos existentes de ausência de migrações e autoanexação Mockito/Byte Buddy permanecem, sem ocultação ou novas mudanças fora do escopo. Não houve execução manual de staging/prod, implantação ou Job; o teste validou o profile test, não um ambiente produtivo.
 - Revisão do diff e `git diff --check` aprovados. Esta etapa está pronta para revisão e versionamento; nenhum commit ou push executado. Mensagem sugerida após aprovação: `build: organize collaborator service Spring profiles`. Próxima ação: delimitar a próxima implementação individual da M01.04 e aguardar autorização.
+
+### 2026-12-06 — M01.04 / DataSource dev — Conexão PostgreSQL local
+
+- Estado: implementação e validações desta etapa concluídas, aguardando revisão/versionamento; M01.04 continua EM ANDAMENTO. Git inicial: `main`, HEAD `cb0fef4519a4dc03e3fb68381914fbe94c7bdfa0`, árvore limpa. Confirmados Spring Profiles versionados em `cb0fef4`, `config: organize Spring profiles by environment`, de 06/12 11:57:36 -03:00.
+- Escopo e fontes: AGENTS, arquitetura §6, operação (configuração externa, isolamento, credenciais runtime/migração e gestão AWS de segredos), roadmap e estratégia de testes. Alterados somente `colaborador-service/src/main/resources/application-dev.yml`, README e este progresso. Nenhuma nova dependência ou decisão arquitetural.
+- DataSource dev: `spring.datasource.url=jdbc:postgresql://127.0.0.1:${POSTGRES_PORT:5432}/colaborador_db`, `username=colaborador_user`, `password=${SPRING_DATASOURCE_PASSWORD}` sem valor padrão. Flyway true preservado. Auto-configuração do Spring Boot, sem bean personalizado de DataSource ou driver declarado. Propriedades externas `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` e `SPRING_DATASOURCE_PASSWORD` continuam com precedência normal sobre o YAML.
+- Staging/prod: conexão inteiramente externa, sem defaults locais, credenciais ou URLs fictícias; Flyway false no runtime e Hibernate validate preservados. README exige URL/usuário/senha externos e documenta a futura conexão privada/TLS com RDS e integração segura Secrets Manager/IAM/CSI/ASCP conforme operação. Nenhum recurso AWS ou Job criado.
+- Build/teste próprios: JDK 21 via `JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64` e PATH correspondente; `./mvnw -B clean verify` em `colaborador-service/`, executado com permissão fora do sandbox para Docker. BUILD SUCCESS em 12,757s, término 06/12 12:17:38 -03:00; Failsafe 3.5.6 executou 1 teste, 0 falhas, 0 erros, 0 ignorados. Profile test, Testcontainers e `@ServiceConnection` preservados sem alterações; integração conectou ao PostgreSQL 18.7 descartável em porta dinâmica, independente do Compose. Relatório em `target/failsafe-reports/`; log temporário `/tmp/portal-m0104-datasource-verify.log`.
+- Validação dev própria: JAR construído iniciado diretamente com o JDK 21, `SPRING_PROFILES_ACTIVE=dev` e ambiente isolado. URL e usuário não sobrescritos por variáveis: usados os valores de `application-dev.yml`. Somente a senha do usuário colaborador e a porta publicada pelo PostgreSQL local foram fornecidas ao DataSource pelo ambiente; nenhum acesso ao banco com usuário administrativo. Senha obtida por subprocesso capturado em memória a partir da variável do contêiner, sem imprimir ou passar seu valor em argumentos. `.env` não foi aberto ou alterado.
+- Health: GET `http://127.0.0.1:44081/actuator/health` retornou HTTP 200 e `status=UP` (grupos liveness/readiness). Porta HTTP efêmera usada só no processo de validação para evitar conflito, sem modificar o padrão 8080 da aplicação. Comparação de `pg_stat_activity` antes/depois, consultada também como `colaborador_user`, identificou 10 novas sessões com usuário `colaborador_user` e banco `colaborador_db`, confirmando a conexão real. Nenhum parâmetro HikariCP foi personalizado; o número observado decorre da auto-configuração existente.
+- Encerramento seguro: o script de validação manteve o objeto do processo Java criado (PID 698394) e o encerrou no bloco finally. Nenhum outro processo ou serviço foi interrompido; infraestrutura Compose preservada. Script temporário `/tmp/portal-validate-dev-datasource.py`, sem credenciais literais; log de startup `/tmp/portal-m0104-dev-startup.log` criado com permissão 0600. Nenhuma senha exposta em argumentos, resultados ou arquivos versionados.
+- Limites: não realizados deploy staging/prod, integração AWS ou ensaios independentes de sobrescrita por propriedades externas; suporte mantido pela configuração padrão do Boot, sem customização que altere precedência. Sem parâmetros HikariCP, novas migrações, entidades, repositories, UUID ou tratamento de exceções. Avisos conhecidos de ausência de migrações e agente Mockito/Byte Buddy não foram mascarados.
+- README atualizado com defaults dev, senha obrigatória por variável sem valor padrão, leitura interativa silenciosa no Bash, sobrescritas e exigências staging/prod. Revisão de diff e `git diff --check` aprovados. Pronto para revisão/versionamento; nenhum commit ou push. Mensagem sugerida após aprovação: `config: configure development PostgreSQL datasource`. Próxima implementação independente da M01.04 depende de delimitação e autorização do usuário.
 
 ## 8. Protocolo de retomada e atualização
 
