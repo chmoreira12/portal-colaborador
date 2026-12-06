@@ -1,7 +1,7 @@
 # Portal do Colaborador — Progresso e continuidade
 
 **Versão-alvo:** 1.0  
-**Última atualização:** 2026-12-04\
+**Última atualização:** 2026-12-06\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
 **Último commit remoto verificado pelo mentor (referência histórica):** `193e67b0e0036efa4d1e09691a2efb0cf842e8a5` — `docs: define development environment and dependency versions`.
@@ -11,21 +11,18 @@
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | Redis local em `fe36cc9`; M01.03 ainda em andamento |
-| Tarefa atual | M01.03 — Mailpit local implementado e validado; aguardando revisão e versionamento |
-| Próxima tarefa | Revisar e versionar Mailpit e avaliar fechamento da M01.03; M01.04 somente sob autorização própria |
-| Desenvolvimento de código | Redis versionado em `fe36cc9`; Mailpit e documentação alterados localmente; demais componentes preservados |
+| Última tarefa concluída e versionada | M01.03 encerrada com Mailpit no commit `bbd18d5` |
+| Tarefa atual | M01.04 — organização dos Spring Profiles implementada e validada; revisão/versionamento pendentes |
+| Próxima tarefa | Revisar/versionar profiles; delimitar a próxima implementação individual da M01.04 sob autorização |
+| Desenvolvimento de código | Infraestrutura local versionada até `bbd18d5`; profiles, ativação test e documentação alterados localmente |
 | Testes, CI/CD e deploy | Build e integração aprovados; CI/CD e deploy não implementados |
 | Impedimento atual | Nenhum bloqueio técnico para esta entrega; revisão e versionamento pendentes |
 
-### Próxima ação concreta — M01.03 / Mailpit
+### Próxima ação concreta — M01.04 / Spring Profiles
 
-- M01.02 concluída no commit local `60e9977`; metodologia incremental já consta no AGENTS.md. Não houve verificação remota de push nesta sessão.
-- PostgreSQL concluído e versionado em `956caa6`; validações anteriores confirmadas pelo usuário.
-- Kafka: Compose válido, broker saudável e listener interno validado, conforme confirmação do usuário. Não repetir essas verificações sem mudança ou dúvida concreta. Não há confirmação nesta atualização sobre listener externo, produção/consumo ou persistência de mensagens.
-- Tópicos principal e DLT concluídos e versionados em `b965388`, com as validações históricas de criação, descrição e idempotência preservadas.
-- Redis local concluído e versionado em `fe36cc9`; resultados históricos de configuração, autenticação e inicialização preservados, sem repetição.
-- Mailpit local saudável; recebimento de um e-mail SMTP fictício confirmado automaticamente pela API. Revisar e versionar esta entrega e avaliar o fechamento da M01.03, que permanece EM ANDAMENTO até essa revisão. Nenhuma tarefa da M01.04 foi iniciada.
+- M01.03 encerrada: PostgreSQL, Kafka/tópicos, Redis e Mailpit locais implementados e validados nos registros anteriores; Mailpit versionado em `bbd18d5`. Não foram repetidas validações desses serviços.
+- Profiles `dev`, `staging`, `prod` e `test` organizados; `application.yml` comum preservado, sem ativar `dev` por padrão. Flyway habilitado em dev/test e desabilitado no runtime staging/prod para a estratégia de migração por Job.
+- Build/teste integrado aprovados com profile `test`, Testcontainers e `@ServiceConnection`. Revisar e versionar esta etapa antes da próxima implementação independente da M01.04. DataSource por ambiente, HikariCP, novas migrações, UUID e tratamento de exceções ainda pendentes; nenhum Job criado nesta etapa.
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
@@ -41,7 +38,7 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 | `05-CONTRATOS.md` | Versionado; contratos REST, internos e Kafka |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | Redis versionado em `fe36cc9`; atualização local da infraestrutura Mailpit |
+| `08-PROGRESSO.md` | M01.03 encerrada em bbd18d5; registro local do início da M01.04 |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
@@ -58,12 +55,14 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `identidade-service/pom.xml` | Ausente; projeto backend a iniciar |
 | `api-gateway/pom.xml` | Ausente; Gateway a iniciar |
 | `frontend/package.json` | Ausente; SPA a iniciar |
-| `compose.yml` | Redis versionado em `fe36cc9`; serviço mailpit e volume nomeado adicionados localmente |
+| `compose.yml` | Infraestrutura local completa até Mailpit em `bbd18d5`; inalterado nesta entrega |
 | `infrastructure/docker/kafka/init/01-create-topics.sh` | Concluído e versionado em `b965388`; criação idempotente validada |
 | `.env.example` | Placeholders Redis versionados em `fe36cc9`; inalterado nesta entrega |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
-| `README.md` | Redis em `fe36cc9`; instruções Mailpit e teste SMTP acrescentados localmente |
-| `docs/08-PROGRESSO.md` | Atualização local com conclusão Redis em fe36cc9 e validação Mailpit |
+| `README.md` | Mailpit em `bbd18d5`; instruções de profiles acrescentadas localmente |
+| `docs/08-PROGRESSO.md` | Atualização local com encerramento M01.03 e início M01.04 |
+| `colaborador-service/src/main/resources/application*.yml` | Comum preservado; dev/staging/prod criados localmente |
+| `colaborador-service/src/test/resources/application-test.yml` | Criado somente no classpath de testes |
 | `docs/09-OPERACAO.md` | Versionado (`7c53158`) |
 
 Não há evidência de implementação ou execução dos RF-001 a RF-021 nesta revisão. Todos permanecem pendentes de implementação e aceite. Versões-base selecionadas em M01.01 (seção 5.1) e fixadas no build local de M01.02. Não há migrações de negócio, contratos executáveis, credenciais reais, resultados de cobertura ou deploy confirmados. A persistência do PostgreSQL local após remoção e recriação do contêiner foi confirmada pelo usuário; o Codex não repetiu essa validação. Os resultados locais de build e integração de M01.02 constam no registro desta tarefa abaixo. O usuário confirmou HEAD local `e04f574` e árvore de trabalho limpa no início de M01.01. Arquivos ignorados não foram inspecionados.
@@ -104,8 +103,8 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 |---|---|---|
 | M01.01 | CONCLUÍDO | `193e67b` confirmado localmente; ambiente e versões-base registrados |
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
-| M01.03 | EM ANDAMENTO | PostgreSQL/Kafka versionados, Redis em `fe36cc9`; Mailpit validado, aguardando revisão/versionamento e avaliação de fechamento da tarefa |
-| M01.04 | PENDENTE | Profiles, Hikari, Flyway, validação de schema |
+| M01.03 | CONCLUÍDO | Infraestrutura local entregue; encerramento com Mailpit em `bbd18d5` |
+| M01.04 | EM ANDAMENTO | Spring Profiles implementados e validados; demais implementações de persistência/configuração pendentes |
 | M01.05 | PENDENTE | Dockerfile, CI e verificações iniciais |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
@@ -210,6 +209,7 @@ Histórico inicial reconstruído a partir dos commits remotos efetivamente consu
 | 2026-12-04 | `92947e7` | `infra: configure Kafka with KRaft` |
 | 2026-12-04 | `b965388` | `infra: automate Kafka topic provisioning` — tópicos concluídos e versionados |
 | 2026-12-04 | `fe36cc9` | `infra: configure Redis for caching and rate limiting` — Redis concluído e versionado |
+| 2026-12-06 | `bbd18d5` | `infra: configure local Mailpit environment` — Mailpit versionado e M01.03 encerrada |
 
 O commit da própria atualização deve ser registrado após sua confirmação, na próxima atualização apropriada, sem inventar hash ou gerar commits apenas para referenciar a si mesmo.
 
@@ -335,6 +335,19 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Limitação de ambiente: sandbox negou acesso ao socket Docker e criação de socket TCP local; inicialização e teste SMTP/API foram repetidos com permissão fora do sandbox. A tentativa SMTP no sandbox falhou antes de enviar, portanto apenas uma mensagem foi enviada efetivamente. Log temporário de inicialização: `/tmp/portal-mailpit-init.log`; script temporário do teste: `/tmp/portal-mailpit-smoke.py`. Procedimento reproduzível incluído no README.
 - Escopo de validação: configuração, inicialização saudável e recebimento SMTP fictício; sem ensaio de recuperação do volume, envio externo ou novos testes Maven. PostgreSQL, Kafka, kafka-init e Redis preservados; somente Mailpit foi iniciado. README documenta endereços, persistência, limite de mensagens, healthcheck e teste essencial.
 - Revisão do diff e `git diff --check` aprovados; blocos dos serviços preexistentes preservados. Sem commit ou push. Próxima ação: revisão/versionamento desta entrega e avaliação do fechamento da M01.03. Próxima implementação independente somente após autorização; nenhuma antecipação da M01.04. Mensagem sugerida após revisão: `infra: configure local Mailpit SMTP capture`.
+
+### 2026-12-06 — Encerramento M01.03 e M01.04 / Spring Profiles
+
+- M01.03: CONCLUÍDO conforme fechamento solicitado pelo usuário, com PostgreSQL, Kafka/tópicos, duas instâncias Redis e Mailpit entregues; evidências próprias e reportadas preservadas nos registros históricos. Mailpit confirmado no Git local em `bbd18d519e0ba92f7f3f1b134dce24331682dfdd`, `infra: configure local Mailpit environment`, de 06/12 11:33:37 -03:00. Nenhuma validação de infraestrutura anterior foi repetida.
+- M01.04: EM ANDAMENTO. Esta implementação trata exclusivamente a organização dos Spring Profiles. Estado inicial: branch `main`, HEAD `bbd18d5`, árvore limpa. Fontes consultadas: AGENTS, arquitetura (configuração por profiles e persistência), operação (profiles e Job de migração anterior ao rollout), roadmap, testes e ADR-002. Não houve mudança de dependências, contratos ou arquitetura.
+- Configurações: `src/main/resources/application.yml` preservado integralmente, incluindo JPA `ddl-auto=validate`, `open-in-view=false`, Actuator restrito, nome da aplicação, loopback e Flyway habilitado. Criados `application-dev.yml` (Flyway true), `application-staging.yml` e `application-prod.yml` (Flyway false no runtime). A configuração explícita dev registra a política de migração local; não foram inventadas outras propriedades para preencher profiles.
+- Criado `src/test/resources/application-test.yml` com Flyway true, disponível apenas nos testes. `ColaboradorServiceApplicationIT` passou a usar `@ActiveProfiles("test")`; preservados `@SpringBootTest`, `@Testcontainers`, `@Container`, `@ServiceConnection`, PostgreSQL 18.7 e as verificações reais de JPA/Flyway/JDBC. Nenhum teste artificial adicionado.
+- Não há `spring.profiles.active` ou profile dev padrão no projeto. Sem seleção explícita, a configuração comum mantém o comportamento anterior. O README documenta seleção por `SPRING_PROFILES_ACTIVE` ou `-Dspring-boot.run.profiles=dev` e os arquivos resultantes. Ainda não há outras configurações específicas de dev/test, nem DataSource por ambiente, HikariCP, novas migrações, UUID, tratamento de exceções ou Job de migração implementados nesta etapa. Em staging/prod, o runtime desabilita Flyway e continua validando o schema; migração por Job permanece para implementação correspondente.
+- Arquivos alterados: teste integrado existente, README e progresso; criados os quatro arquivos de profile acima. `application.yml`, POM, Compose, `.env` e infraestrutura preservados. Nenhuma credencial, URL produtiva fictícia ou configuração permissiva adicionada.
+- Validação própria: com `JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64` e PATH do JDK 21, executado `./mvnw -B clean verify` em `colaborador-service/`. Primeira execução no sandbox compilou, mas falhou no teste por ambiente Docker inacessível (1 erro de infraestrutura); repetida com permissão fora do sandbox, sem ignorar testes ou desabilitar componentes.
+- Resultado final: BUILD SUCCESS, 14,069s, término em 06/12 11:53:41 -03:00. Failsafe 3.5.6 executou 1 teste, 0 falhas, 0 erros, 0 ignorados, com profile `test` ativo no log. Contexto, Flyway, EntityManagerFactory e conectividade PostgreSQL 18.7 aprovados. Surefire sem testes unitários nesta fundação; não houve duplicação da integração. Relatórios: `colaborador-service/target/failsafe-reports/`; log temporário `/tmp/portal-m0104-profiles-verify.log`.
+- Avisos existentes de ausência de migrações e autoanexação Mockito/Byte Buddy permanecem, sem ocultação ou novas mudanças fora do escopo. Não houve execução manual de staging/prod, implantação ou Job; o teste validou o profile test, não um ambiente produtivo.
+- Revisão do diff e `git diff --check` aprovados. Esta etapa está pronta para revisão e versionamento; nenhum commit ou push executado. Mensagem sugerida após aprovação: `build: organize collaborator service Spring profiles`. Próxima ação: delimitar a próxima implementação individual da M01.04 e aguardar autorização.
 
 ## 8. Protocolo de retomada e atualização
 

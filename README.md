@@ -5,9 +5,10 @@ em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 [08-PROGRESSO.md](docs/08-PROGRESSO.md).
 
 A M01.02 foi concluída no commit `60e9977`. Existe a fundação do
-`colaborador-service`, sem funcionalidades de negócio. A M01.03 está em
-andamento, com a configuração local do PostgreSQL disponível. O serviço possui
-build Maven independente; não há POM agregador na raiz.
+`colaborador-service`, sem funcionalidades de negócio. A M01.03 foi
+concluída, com PostgreSQL, Kafka, Redis e Mailpit locais. A M01.04 começou pela
+organização dos Spring Profiles. O serviço possui build Maven independente;
+não há POM agregador na raiz.
 
 ## Pré-requisitos e validação
 
@@ -55,7 +56,7 @@ em comandos compartilhados. O Spring Boot não carrega arquivos `.env`
 automaticamente. Com as variáveis já disponíveis no processo:
 
 ```bash
-./mvnw spring-boot:run
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
 A aplicação escuta em `127.0.0.1:8080` por padrão. O Actuator expõe por HTTP
@@ -63,14 +64,15 @@ somente `GET /actuator/health`, sem componentes ou detalhes internos, e não
 expõe endpoints por JMX. `SERVER_ADDRESS` permite configurar outro endereço
 explicitamente quando o ambiente exigir.
 
-Hibernate usa `ddl-auto=validate` e `open-in-view=false`; Flyway permanece
-habilitado. Ainda não existem entidades ou migrações de negócio: não há script
+Hibernate usa `ddl-auto=validate` e `open-in-view=false`; Flyway fica
+habilitado no desenvolvimento e nos testes, e desabilitado no runtime de
+staging/prod, conforme os profiles descritos abaixo. Ainda não existem entidades ou migrações de negócio: não há script
 artificial de schema e o Flyway pode informar ausência de migrações. O teste
 utiliza banco descartável gerenciado pelo Testcontainers, sem depender das
 variáveis de conexão local. O Testcontainers não utiliza o volume persistente
 do Compose.
 
-## PostgreSQL local — M01.03 em andamento
+## PostgreSQL local — M01.03
 
 Na raiz, `compose.yml` define o projeto `portal-colaborador` e o serviço
 `postgres`, com imagem `postgres:18.7`. A configuração contém:
@@ -152,9 +154,9 @@ após reiniciar o mesmo contêiner; não demonstra recuperação após sua recri
 ou restauração de backup. Não há comandos de remoção de contêineres ou volumes.
 O marcador permanece no banco local; sua eventual limpeza exige etapa própria.
 
-Mailpit está configurado conforme a seção abaixo. Profiles e evolução da
-persistência (M01.04), Dockerfile e CI (M01.05) continuam nos incrementos
-seguintes. A integração da M01.02 com Testcontainers não comprova o isolamento
+Mailpit está configurado conforme a seção abaixo. Os Spring Profiles iniciam
+a M01.04; a evolução da persistência nessa tarefa, Dockerfile e CI (M01.05)
+permanecem pendentes. A integração da M01.02 com Testcontainers não comprova o isolamento
 ou a persistência deste Compose. Commits e pushes são realizados pelo usuário
 após revisão.
 
@@ -246,8 +248,8 @@ docker compose -f compose.yml ps redis-cache redis-rate-limit
 
 `--wait` aguarda ambos ficarem saudáveis, incluindo o PING autenticado. Não
 imprima `docker compose config` sem `--quiet`, pois a saída pode conter senhas.
-PostgreSQL e Kafka não são reiniciados por esses comandos. A M01.03 aguarda
-revisão e fechamento dos incrementos locais.
+PostgreSQL e Kafka não são reiniciados por esses comandos. A M01.03 foi
+concluída com o Mailpit em `bbd18d5`; a M01.04 está em andamento.
 
 ## Mailpit local — M01.03
 
@@ -315,3 +317,38 @@ O teste confirma destinatário, assunto único e conteúdo recebido e deixa a
 mensagem fictícia disponível na interface web e no volume local. Não valida
 recuperação do volume após recriação, integração Java ou envio externo. Não há
 alterações de aplicação ou tarefas da M01.04 neste incremento.
+
+## Spring Profiles — M01.04
+
+Mailpit foi versionado em `bbd18d5`, encerrando a M01.03. A primeira etapa da
+M01.04 organiza somente os profiles do `colaborador-service`:
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `src/main/resources/application.yml` | Comum a todos os ambientes: nome, JPA/Hibernate, Actuator restrito, loopback e Flyway habilitado como antes |
+| `src/main/resources/application-dev.yml` | Política explícita de migração local: Flyway habilitado |
+| `src/main/resources/application-staging.yml` | Flyway desabilitado no runtime de homologação |
+| `src/main/resources/application-prod.yml` | Flyway desabilitado no runtime de produção |
+| `src/test/resources/application-test.yml` | Flyway habilitado no classpath exclusivo dos testes |
+
+Os arquivos específicos complementam `application.yml`; não duplicam as
+configurações comuns de JPA/Hibernate ou Actuator. `dev` e `test` registram a
+política de migração desses ambientes mesmo coincidindo com a configuração
+comum. Ainda não há outras propriedades específicas para esses profiles.
+
+Não há profile ativo padrão definido pelo projeto. Selecione o ambiente
+explicitamente com `SPRING_PROFILES_ACTIVE=dev`, `staging` ou `prod`, ou com
+`-Dspring-boot.run.profiles=dev` no comando Maven mostrado acima. Sem seleção,
+a configuração comum e o comportamento anterior permanecem em vigor.
+
+`ColaboradorServiceApplicationIT` usa `@ActiveProfiles("test")`, mantendo
+`@ServiceConnection` e Testcontainers com PostgreSQL 18.7. A conexão desse teste
+continua sendo fornecida pelo contêiner descartável, independente do Compose;
+o arquivo `application-test.yml` não é empacotado no JAR de produção.
+
+Em staging/prod, as migrações deverão ocorrer por Job antes do rollout, conforme
+[operação](docs/09-OPERACAO.md#6-dados-mensageria-e-cache). O runtime mantém
+`ddl-auto=validate`. O Job não foi implementado nesta etapa, nem foram definidos
+DataSource por ambiente, HikariCP, novas migrações, UUID ou tratamento de erros.
+Não há credenciais ou URLs fictícias de staging/prod nos arquivos. A compilação
+e o teste integrado continuam sendo executados por `./mvnw -B clean verify`.

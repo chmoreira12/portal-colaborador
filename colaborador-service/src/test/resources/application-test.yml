@@ -1,0 +1,4 @@
+# Somente no classpath de teste; conexão fornecida pelo Testcontainers.
+spring:
+  flyway:
+    enabled: true

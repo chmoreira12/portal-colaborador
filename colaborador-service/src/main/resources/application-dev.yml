@@ -1,0 +1,4 @@
+# Desenvolvimento: migrações executadas pela aplicação.
+spring:
+  flyway:
+    enabled: true
