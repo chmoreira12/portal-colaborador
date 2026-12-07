@@ -159,6 +159,12 @@
 - **Por quê:** representar instantes de forma consistente entre serviços e ambientes, sem converter datas civis como se fossem instantes.
 - **Onde:** [application.yml](../colaborador-service/src/main/resources/application.yml), [teste integrado](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [README.md](../README.md), [05-CONTRATOS.md](05-CONTRATOS.md). Commit `ded73bb`.
 
+### 26. Padronização de UUID — 07/12/2026
+
+- **Revisar:** java.util.UUID, UUID nativo PostgreSQL, UUID v4, @Id/GenerationType.UUID e padrão do Hibernate; UUID.randomUUID para eventos/operações, preservação de referências externas, imutabilidade, constraints e strings JSON canônicas. Mapeamento e testes com entidades reais ficam para a M02.
+- **Por quê:** manter identidades consistentes e referências estáveis entre serviços, sem geradores redundantes; UUID não substitui autorização nem unicidade cadastral. Estratégia definida documentalmente, ainda sem mapeamento JPA implementado.
+- **Onde:** [03-ARQUITETURA.md, §6.3](03-ARQUITETURA.md#63-identificadores-uuid), [README.md](../README.md), [05-CONTRATOS.md](05-CONTRATOS.md). Commit pendente de confirmação.
+
 ---
 
 **Manutenção:** acrescentar o próximo item numerado após cada implementação concluída, seguindo a ordem real das entregas. Manter somente o que revisar, a justificativa técnica e links para os arquivos reais; registrar o commit quando confirmado. Não antecipar etapas, duplicar explicações extensas do README, incluir código ou reproduzir logs e resultados de testes do documento de progresso. Se uma decisão for substituída, preservar o item histórico e indicar a alteração no novo item.

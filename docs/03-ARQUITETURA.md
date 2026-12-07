@@ -211,6 +211,21 @@ O Flyway será responsável pelo gerenciamento das alterações estruturais dos 
 - O Hibernate deverá validar o esquema existente utilizando `ddl-auto=validate`.
 - O Hibernate não deverá criar ou alterar automaticamente a estrutura dos bancos.
 
+### 6.3. Identificadores UUID
+
+- Utilizar `java.util.UUID` para identificadores internos e o tipo nativo `UUID` no PostgreSQL, sem conversão para colunas textuais ou configuração adicional de tipo sem necessidade.
+- Adotar UUID versão 4 (aleatório) como estratégia inicial para novos identificadores gerados pelo serviço.
+- Nas entidades que geram seus próprios identificadores, utilizar `@Id` e `@GeneratedValue(strategy = GenerationType.UUID)` sobre atributo `UUID`. O Hibernate 7.4.15.Final adotado, gerenciado pelo Spring Boot, usa geração aleatória v4 por padrão; não adicionar geradores personalizados ou anotações redundantes. A estratégia JPA UUID não fixa por si só a versão do algoritmo para qualquer provedor: reavaliar esse comportamento em atualização do Hibernate.
+- Utilizar `UUID.randomUUID()` para identificadores independentes de eventos e operações criados pela aplicação. Gerar uma vez por evento/operação e conservar o valor em retentativas e reprocessamentos, conforme os contratos; não reutilizar o ID da entidade como ID de cada evento independente.
+- Preservar os identificadores recebidos de outros serviços como referências à mesma identidade, sem gerar novos valores para a mesma referência. Um registro local que possua identidade própria pode ter seu próprio ID, mantendo separada a referência externa.
+- Representar UUIDs nos contratos JSON como strings canônicas, com letras hexadecimais minúsculas, hífens e grupos `8-4-4-4-12`, conforme `UUID.toString()`. A normalização textual não altera o valor da identidade.
+- Manter os identificadores imutáveis após atribuição. Garantir integridade no banco com chave primária/NOT NULL, constraints UNIQUE de negócio e FKs aplicáveis dentro do domínio; não criar FKs entre bancos de serviços. A chave primária garante identidade única, mas a proibição de alterar o ID também deve ser respeitada pela aplicação.
+- UUID não substitui autenticação, autorização por papel/titularidade ou validação de referência. Também não substitui as regras e constraints de unicidade cadastral de CPF, matrícula e e-mail.
+
+Esta etapa padroniza a estratégia documentalmente. Mapeamento JPA, geração e persistência dos UUIDs serão implementados e testados na M02 com entidades e migrações reais; não criar entidades demonstrativas, classes-base, utilitários ou geradores antecipadamente.
+
+Referências técnicas: [Hibernate — geração UUID](https://docs.hibernate.org/orm/7.4/userguide/html_single/#identifiers-generators-uuid), [Java 21 — UUID](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html) e [PostgreSQL 18 — tipo UUID](https://www.postgresql.org/docs/18/datatype-uuid.html).
+
 ## 7. Comunicação síncrona
 
 A comunicação síncrona entre microsserviços utilizará HTTP REST.

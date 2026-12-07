@@ -4,17 +4,17 @@
 **Última atualização:** 2026-12-07\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit remoto verificado pelo mentor (referência histórica):** `193e67b0e0036efa4d1e09691a2efb0cf842e8a5` — `docs: define development environment and dependency versions`.
+**Último commit com revisão remota confirmada pelo mentor (confirmação reportada pelo usuário):** `ab13740890689ce38d56d1e1b03a1f66dd65211f` — `docs: establish chronological technical review guide`. Sem nova consulta remota pelo Codex nesta sessão.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | Padronização UTC em `ded73bb`; M01.04 ainda em andamento |
-| Tarefa atual | M01.04 — UTC concluído e versionado; roteiro oficial incorporado, com regra de manutenção aguardando revisão/versionamento |
-| Próxima tarefa | Revisar/versionar a incorporação documental do roteiro; próxima implementação individual sob autorização; migrações reais na M02 |
-| Desenvolvimento de código | UTC versionado em `ded73bb`; nesta entrega, somente AGENTS e progresso alterados, com roteiro existente preservado |
+| Última tarefa concluída e versionada | Incorporação do roteiro em `ab13740`, com revisão remota do mentor confirmada pelo usuário; M01.04 em andamento |
+| Tarefa atual | M01.04 — estratégia UUID padronizada documentalmente; revisão/versionamento pendentes |
+| Próxima tarefa | Revisar/versionar a estratégia UUID; mapeamento, geração e persistência com entidades reais na M02; próxima implementação sob autorização |
+| Desenvolvimento de código | Nenhuma alteração de código; somente arquitetura, README, progresso e roteiro atualizados para a convenção UUID |
 | Testes, CI/CD e deploy | Build e integração aprovados; CI/CD e deploy não implementados |
 | Impedimento atual | Nenhum bloqueio técnico para esta entrega; revisão e versionamento pendentes |
 
@@ -26,8 +26,9 @@
 - HikariCP versionado em `0e10e5f`; parâmetros e obtenção de conexão após devolução preservados.
 - Flyway/Hibernate consolidados e versionados em `052d04a`; configurações de segurança, profiles e quatro testes anteriores preservados.
 - UTC concluído e versionado em `ded73bb`; resultados dos sete testes integrados e convenções temporais preservados no histórico, sem nova execução.
-- `docs/10-ROTEIRO.md` incorporado à documentação oficial com conteúdo preservado. AGENTS exige atualização a cada implementação concluída, seguindo numeração sequencial, datas e ordem cronológica real, com referências aos arquivos e commit confirmado.
-- Revisar e versionar esta incorporação documental antes da próxima implementação independente. Migrações reais ficam para a M02 com a modelagem; UUID, tratamento de exceções e Job permanecem pendentes. Nenhuma implementação antecipada nesta atualização.
+- Roteiro incorporado em `ab13740`, com revisão remota já confirmada pelo mentor conforme reportado pelo usuário nesta instrução. AGENTS exige atualização cronológica a cada implementação concluída.
+- Estratégia UUID definida na arquitetura §6.3 e resumida no README; item 26 acrescentado ao roteiro. Nenhuma entidade, gerador, propriedade ou dependência adicionada.
+- Revisar e versionar esta padronização documental. Mapeamento JPA, geração e persistência de UUIDs serão implementados/testados na M02 com entidades reais, junto às migrações. Tratamento de exceções e Job permanecem pendentes; nenhuma tarefa independente iniciada.
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
@@ -35,17 +36,17 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 
 | Documento | Estado nesta revisão |
 |---|---|
-| `AGENTS.md` | Regra local de atualização obrigatória do roteiro após cada implementação concluída |
+| `AGENTS.md` | Regra do roteiro versionada em `ab13740`; inalterado nesta entrega |
 | `01-VISAO-GERAL.md` | Versionado; escopo e finalidade |
 | `02-REQUISITOS.md` | Versionado; RF-001 a RF-021 |
-| `03-ARQUITETURA.md` | Versionado; arquitetura alinhada a frontend, Redis e AWS |
+| `03-ARQUITETURA.md` | Estratégia UUID acrescentada localmente na seção de persistência (§6.3) |
 | `04-SEGURANCA.md` | Versionado; mecanismos de segurança e consistência |
 | `05-CONTRATOS.md` | Versionado; contratos REST, internos e Kafka |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | UTC versionado em ded73bb; inventário e incorporação do roteiro atualizados localmente |
+| `08-PROGRESSO.md` | Roteiro versionado em ab13740; registro documental local da estratégia UUID |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
-| `10-ROTEIRO.md` | Existente e incorporado à documentação oficial; conteúdo preservado, ainda não rastreado no Git local |
+| `10-ROTEIRO.md` | Versionado em `ab13740`; item 26 UUID acrescentado localmente, preservando os 25 anteriores |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
@@ -65,8 +66,8 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `infrastructure/docker/kafka/init/01-create-topics.sh` | Concluído e versionado em `b965388`; criação idempotente validada |
 | `.env.example` | Placeholders Redis versionados em `fe36cc9`; inalterado nesta entrega |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
-| `README.md` | Convenções UTC versionadas em `ded73bb`; inalterado nesta entrega |
-| `docs/08-PROGRESSO.md` | Atualização documental local com commit UTC e inventário do roteiro |
+| `README.md` | Estratégia UUID resumida localmente; convenções anteriores preservadas |
+| `docs/08-PROGRESSO.md` | Registro local de ab13740, revisão remota reportada e estratégia UUID |
 | `colaborador-service/src/main/resources/application*.yml` | UTC versionado em `ded73bb`; inalterados nesta entrega |
 | `colaborador-service/src/test/resources/application-test.yml` | Versionado em `cb0fef4`, somente no classpath de testes; inalterado nesta entrega |
 | `docs/09-OPERACAO.md` | Versionado (`7c53158`) |
@@ -110,7 +111,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | M01.01 | CONCLUÍDO | `193e67b` confirmado localmente; ambiente e versões-base registrados |
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
 | M01.03 | CONCLUÍDO | Infraestrutura local entregue; encerramento com Mailpit em `bbd18d5` |
-| M01.04 | EM ANDAMENTO | Profiles/DataSource/HikariCP/Flyway/Hibernate/UTC versionados até `ded73bb`; migrações reais reservadas à M02 |
+| M01.04 | EM ANDAMENTO | Base técnica versionada até UTC e roteiro em `ab13740`; UUID definido documentalmente; mapeamento/testes reais na M02 |
 | M01.05 | PENDENTE | Dockerfile, CI e verificações iniciais |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
@@ -221,6 +222,7 @@ Histórico inicial reconstruído a partir dos commits remotos efetivamente consu
 | 2026-12-06 | `0e10e5f` | `config: configure HikariCP connection pool` — pool concluído e versionado |
 | 2026-12-06 | `052d04a` | `config: consolidate Flyway and Hibernate settings` — consolidação concluída e versionada |
 | 2026-12-07 | `ded73bb` | `config: standardize timestamps in UTC` — padronização UTC concluída e versionada |
+| 2026-12-07 | `ab13740` | `docs: establish chronological technical review guide` — roteiro incorporado e versionado |
 
 O commit da própria atualização deve ser registrado após sua confirmação, na próxima atualização apropriada, sem inventar hash ou gerar commits apenas para referenciar a si mesmo.
 
@@ -415,6 +417,16 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Roteiro permanece enxuto, sem código, explicações extensas, logs ou resultados detalhados de testes. Detalhes operacionais e evidências ficam neste progresso. Planejamento não equivale a implementação; decisões substituídas preservam o histórico e são referenciadas em novo registro cronológico.
 - Arquivos modificados nesta entrega: somente AGENTS.md e este progresso. O roteiro preexistente permanece não rastreado até versionamento pelo usuário; seu conteúdo não foi editado. Nenhuma mudança de código, infraestrutura, arquitetura, requisitos ou roadmap. Validação documental: revisão do diff, numeração e referências locais do roteiro, preservação do seu conteúdo e `git diff --check`; sem build ou testes de aplicação, não aplicáveis.
 - Próxima ação: revisão e versionamento de AGENTS, progresso e roteiro pelo usuário. Sem commit ou push nesta sessão. Mensagem sugerida após revisão: `docs: formalize chronological technical review guide`. M01.04 permanece em andamento; próxima implementação independente depende de autorização.
+
+### 2026-12-07 — M01.04 / UUID — Padronização documental
+
+- Estado: estratégia documentada, aguardando revisão/versionamento; não há mapeamento JPA ou geração/persistência UUID implementados. M01.04 EM ANDAMENTO. Git inicial: `main`, HEAD `ab13740890689ce38d56d1e1b03a1f66dd65211f`, árvore limpa. Confirmado localmente roteiro versionado em `ab13740`, `docs: establish chronological technical review guide`, de 07/12 14:39:45 -03:00.
+- Revisão remota: já confirmada pelo mentor, conforme reportado pelo usuário nesta instrução. Não houve consulta remota própria do Codex; não atribuir ao agente uma revisão não executada. A referência histórica remota anterior era `193e67b`; o resumo atual passa a registrar a confirmação reportada de `ab13740`.
+- Alterados somente `docs/03-ARQUITETURA.md`, README, este progresso e `docs/10-ROTEIRO.md`. Nova seção de persistência §6.3: java.util.UUID e tipo PostgreSQL nativo; UUID v4 inicial; @Id/@GeneratedValue(strategy = GenerationType.UUID) para entidades com geração própria; UUID.randomUUID para eventos/operações independentes; preservar referências recebidas e IDs em retentativas; JSON canônico; imutabilidade, PK/NOT NULL, constraints de negócio e FKs locais. UUID não substitui autorização ou unicidade cadastral.
+- Base técnica: documentação oficial Hibernate 7.4, Java 21 UUID e PostgreSQL 18 UUID referenciada na arquitetura. A versão efetivamente adotada é Hibernate 7.4.15.Final, gerenciada pelo Boot 4.1.3, conferida no BOM local. Inspeção estática por javap do JAR já resolvido confirmou UuidGenerator usando StandardRandomStrategy por padrão e essa estratégia retornando versão 4 e delegando a UUID.randomUUID; não foi executado teste de geração/persistência. A URL de fonte da tag exata não estava acessível pela ferramenta web; o JAR adotado forneceu a evidência específica da versão. Não atribuir a qualquer provedor JPA a garantia de versão 4 apenas pela anotação GenerationType.UUID.
+- README resume a estratégia e seus limites. Roteiro recebeu o item 26 — Padronização de UUID — em 07/12/2026, no formato Revisar/Por quê/Onde, com links a arquivos reais e commit pendente, sem código ou resultados de testes. Itens anteriores e ordem cronológica preservados.
+- Mapeamento, geração e persistência serão implementados e testados na M02 usando entidades reais. Sem entidades, repositories, migrações, utilitários, classes-base, geradores, dependências ou propriedades novas; nenhum arquivo de código/configuração/infraestrutura, requisito, contrato ou roadmap alterado.
+- Validações desta entrega: revisão documental, referências locais e sequência do roteiro; `git diff --check` aprovado. Não executados build ou testes de integração, pois a entrega é exclusivamente documental. Pronto para revisão/versionamento; sem commit ou push. Mensagem sugerida após aprovação: `docs: standardize UUID identifier strategy`. Próxima implementação independente depende de autorização.
 
 ## 8. Protocolo de retomada e atualização
 

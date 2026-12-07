@@ -521,3 +521,18 @@ Os quatro testes anteriores permanecem. Essa evidência não substitui os testes
 de mapeamento de entidades e migrações reais na M02, nem implementa serialização
 de endpoints/eventos ainda inexistentes. Execute `./mvnw -B clean verify` com
 JDK 21 para validar os sete testes integrados.
+
+### Estratégia de UUID — M01.04
+
+Conforme [arquitetura §6.3](docs/03-ARQUITETURA.md#63-identificadores-uuid),
+identificadores internos usam `java.util.UUID` e tipo nativo UUID no PostgreSQL.
+A estratégia inicial é v4: entidades com ID próprio usarão `@Id` e
+`@GeneratedValue(strategy = GenerationType.UUID)`, com o padrão aleatório do
+Hibernate adotado; eventos/operações independentes usarão `UUID.randomUUID()`,
+sem regeneração em retentativas. IDs recebidos de outros serviços são preservados.
+
+IDs são imutáveis, com integridade garantida também por constraints no banco;
+JSON usa strings canônicas minúsculas com hífens (`8-4-4-4-12`). UUID não substitui
+autorização nem unicidade de CPF, matrícula e e-mail. Esta entrega é documental:
+mapeamento JPA, geração e persistência serão implementados e testados na M02
+com entidades reais, sem geradores ou abstrações antecipados.
