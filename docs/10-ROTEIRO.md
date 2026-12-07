@@ -163,7 +163,13 @@
 
 - **Revisar:** java.util.UUID, UUID nativo PostgreSQL, UUID v4, @Id/GenerationType.UUID e padrão do Hibernate; UUID.randomUUID para eventos/operações, preservação de referências externas, imutabilidade, constraints e strings JSON canônicas. Mapeamento e testes com entidades reais ficam para a M02.
 - **Por quê:** manter identidades consistentes e referências estáveis entre serviços, sem geradores redundantes; UUID não substitui autorização nem unicidade cadastral. Estratégia definida documentalmente, ainda sem mapeamento JPA implementado.
-- **Onde:** [03-ARQUITETURA.md, §6.3](03-ARQUITETURA.md#63-identificadores-uuid), [README.md](../README.md), [05-CONTRATOS.md](05-CONTRATOS.md). Commit pendente de confirmação.
+- **Onde:** [03-ARQUITETURA.md, §6.3](03-ARQUITETURA.md#63-identificadores-uuid), [README.md](../README.md), [05-CONTRATOS.md](05-CONTRATOS.md). Commit `4809e25`.
+
+### 27. Tratamento global de exceções — 07/12/2026
+
+- **Revisar:** @RestControllerAdvice, ResponseEntityExceptionHandler, ProblemDetail/RFC 9457, extensões MVC, status/headers, negociação de conteúdo, validação e sanitização de erros de campos; @WebMvcTest/MockMvc e separação dos testes integrados.
+- **Por quê:** responder erros previsíveis sem expor dados internos, preservar a semântica HTTP e evitar handlers conflitantes. Correlação real de logs e traceId permanece para a próxima etapa.
+- **Onde:** [GlobalExceptionHandler.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java), [testes MVC](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java), [05-CONTRATOS.md, §2](05-CONTRATOS.md#2-erros-e-códigos-http), [README.md](../README.md). Commit pendente de confirmação.
 
 ---
 

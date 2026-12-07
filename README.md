@@ -536,3 +536,38 @@ JSON usa strings canônicas minúsculas com hífens (`8-4-4-4-12`). UUID não su
 autorização nem unicidade de CPF, matrícula e e-mail. Esta entrega é documental:
 mapeamento JPA, geração e persistência serão implementados e testados na M02
 com entidades reais, sem geradores ou abstrações antecipados.
+
+### Tratamento global de exceções — M01.04
+
+Estratégia UUID versionada e revisada em `4809e25`. O
+[GlobalExceptionHandler](colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java)
+centraliza os erros MVC com `@RestControllerAdvice`, `ResponseEntityExceptionHandler`
+e `ProblemDetail` nativo, conforme [contrato §2](docs/05-CONTRATOS.md#2-erros-e-códigos-http).
+Os pontos de extensão foram conferidos no Spring Framework 7.0.11 adotado;
+não há handlers concorrentes para as exceções já herdadas.
+
+As respostas JSON usam RFC 9457 e `application/problem+json`, com type, title,
+status, detail, instance (caminho sem query string) e codigo. Validação de corpo
+e parâmetros, JSON malformado, tipos incompatíveis e parâmetros ausentes retornam
+400 seguro. Rotas desconhecidas, métodos e mídia inadequados mantêm 404/405/415;
+falhas de negociação mantêm 406 e exceções inesperadas retornam 500 ERRO_INTERNO.
+Outros erros HTTP do framework preservam seu status, incluindo validação de
+retorno do servidor como 500 e indisponibilidade como 503, sem copiar mensagens
+internas. Allow e demais headers pertinentes são preservados.
+
+Erros de campos incluem somente campo/codigo/mensagem de categorias controladas,
+sem valores rejeitados ou mensagens de constraints, que podem conter dados
+sensíveis. Não há stack traces, SQL, motivos internos ou traceId inventado no
+corpo. Negociação usa o ContentNegotiationManager do MVC; quando JSON não for
+aceito, mantém status/headers sem forçar corpo incompatível. Respostas já
+comprometidas permanecem intocadas.
+
+Os [testes MVC](colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java)
+usam `@WebMvcTest` e MockMvc, com controllers/DTOs somente no código de teste.
+Cobrem estrutura, sanitização, erros de campos, headers, negociação e resposta
+comprometida. Surefire executa os 18 testes de slice; Failsafe preserva os sete
+testes PostgreSQL integrados. Use `./mvnw -B clean verify` com JDK 21.
+
+Não há endpoints demonstrativos de produção. Correlação real de logs/traceId
+fica para a próxima etapa; não foram implementados Spring Security, OAuth2,
+exceções de domínio ou classificação de conflitos de persistência.

@@ -11,14 +11,14 @@
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | Incorporação do roteiro em `ab13740`, com revisão remota do mentor confirmada pelo usuário; M01.04 em andamento |
-| Tarefa atual | M01.04 — estratégia UUID padronizada documentalmente; revisão/versionamento pendentes |
-| Próxima tarefa | Revisar/versionar a estratégia UUID; mapeamento, geração e persistência com entidades reais na M02; próxima implementação sob autorização |
-| Desenvolvimento de código | Nenhuma alteração de código; somente arquitetura, README, progresso e roteiro atualizados para a convenção UUID |
-| Testes, CI/CD e deploy | Build e integração aprovados; CI/CD e deploy não implementados |
+| Última tarefa concluída e versionada | Estratégia UUID em `4809e25`, com revisão confirmada pelo usuário; M01.04 em andamento |
+| Tarefa atual | M01.04 — tratamento global de exceções MVC implementado e validado; revisão/versionamento pendentes |
+| Próxima tarefa | Revisar/versionar tratamento de exceções; logs correlacionáveis/traceId real como próxima etapa sob autorização |
+| Desenvolvimento de código | GlobalExceptionHandler e testes MVC criados; contrato, README, progresso e roteiro atualizados localmente |
+| Testes, CI/CD e deploy | Build aprovado: 18 testes MVC e 7 integrados; CI/CD e deploy não implementados |
 | Impedimento atual | Nenhum bloqueio técnico para esta entrega; revisão e versionamento pendentes |
 
-### Próxima ação concreta — revisão documental e continuidade da M01.04
+### Próxima ação concreta — M01.04 / tratamento global de exceções
 
 - M01.03 encerrada: PostgreSQL, Kafka/tópicos, Redis e Mailpit locais implementados e validados nos registros anteriores; Mailpit versionado em `bbd18d5`. Não foram repetidas validações desses serviços.
 - Profiles `dev`, `staging`, `prod` e `test` versionados em `cb0fef4`; `application.yml` comum preservado, sem ativar `dev` por padrão. Flyway habilitado em dev/test e desabilitado no runtime staging/prod para migração por Job.
@@ -27,8 +27,9 @@
 - Flyway/Hibernate consolidados e versionados em `052d04a`; configurações de segurança, profiles e quatro testes anteriores preservados.
 - UTC concluído e versionado em `ded73bb`; resultados dos sete testes integrados e convenções temporais preservados no histórico, sem nova execução.
 - Roteiro incorporado em `ab13740`, com revisão remota já confirmada pelo mentor conforme reportado pelo usuário nesta instrução. AGENTS exige atualização cronológica a cada implementação concluída.
-- Estratégia UUID definida na arquitetura §6.3 e resumida no README; item 26 acrescentado ao roteiro. Nenhuma entidade, gerador, propriedade ou dependência adicionada.
-- Revisar e versionar esta padronização documental. Mapeamento JPA, geração e persistência de UUIDs serão implementados/testados na M02 com entidades reais, junto às migrações. Tratamento de exceções e Job permanecem pendentes; nenhuma tarefa independente iniciada.
+- Estratégia UUID versionada em `4809e25`, revisada conforme confirmação do usuário; item 26 do roteiro atualizado com esse hash. Mapeamento e testes de persistência ficam para M02.
+- Tratamento global de exceções MVC implementado com ProblemDetail, mensagens públicas sanitizadas, status/headers preservados, negociação de conteúdo e proteção a respostas comprometidas; 18 testes MVC e sete integrados aprovados. Item 27 acrescentado ao roteiro, sem hash inventado.
+- Revisar e versionar esta implementação antes de iniciar logs correlacionáveis e integração de traceId real sob autorização. Migrações/modelagem/UUIDs reais permanecem para M02; Jobs, Security e OAuth2 não foram implementados nesta etapa.
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
@@ -41,12 +42,12 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 | `02-REQUISITOS.md` | Versionado; RF-001 a RF-021 |
 | `03-ARQUITETURA.md` | Estratégia UUID acrescentada localmente na seção de persistência (§6.3) |
 | `04-SEGURANCA.md` | Versionado; mecanismos de segurança e consistência |
-| `05-CONTRATOS.md` | Versionado; contratos REST, internos e Kafka |
+| `05-CONTRATOS.md` | Códigos técnicos complementares e sanitização/negociação MVC documentados localmente na seção 2.1 |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | Roteiro versionado em ab13740; registro documental local da estratégia UUID |
+| `08-PROGRESSO.md` | UUID versionado em 4809e25; registro local da implementação de exceções MVC |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
-| `10-ROTEIRO.md` | Versionado em `ab13740`; item 26 UUID acrescentado localmente, preservando os 25 anteriores |
+| `10-ROTEIRO.md` | Item 26 confirmado em 4809e25; item 27 de exceções MVC acrescentado localmente |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
@@ -66,8 +67,10 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `infrastructure/docker/kafka/init/01-create-topics.sh` | Concluído e versionado em `b965388`; criação idempotente validada |
 | `.env.example` | Placeholders Redis versionados em `fe36cc9`; inalterado nesta entrega |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
-| `README.md` | Estratégia UUID resumida localmente; convenções anteriores preservadas |
-| `docs/08-PROGRESSO.md` | Registro local de ab13740, revisão remota reportada e estratégia UUID |
+| `README.md` | Estratégia UUID em 4809e25; tratamento global de exceções documentado localmente |
+| `docs/08-PROGRESSO.md` | Registro local de 4809e25, implementação e validações de exceções MVC |
+| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java` | Criado localmente; advice global RFC 9457 |
+| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java` | Criado localmente; slice MVC com fixtures somente em teste |
 | `colaborador-service/src/main/resources/application*.yml` | UTC versionado em `ded73bb`; inalterados nesta entrega |
 | `colaborador-service/src/test/resources/application-test.yml` | Versionado em `cb0fef4`, somente no classpath de testes; inalterado nesta entrega |
 | `docs/09-OPERACAO.md` | Versionado (`7c53158`) |
@@ -111,7 +114,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | M01.01 | CONCLUÍDO | `193e67b` confirmado localmente; ambiente e versões-base registrados |
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
 | M01.03 | CONCLUÍDO | Infraestrutura local entregue; encerramento com Mailpit em `bbd18d5` |
-| M01.04 | EM ANDAMENTO | Base técnica versionada até UTC e roteiro em `ab13740`; UUID definido documentalmente; mapeamento/testes reais na M02 |
+| M01.04 | EM ANDAMENTO | UUID versionado em 4809e25; exceções MVC implementadas e validadas localmente; logs correlacionáveis pendentes |
 | M01.05 | PENDENTE | Dockerfile, CI e verificações iniciais |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
@@ -223,6 +226,7 @@ Histórico inicial reconstruído a partir dos commits remotos efetivamente consu
 | 2026-12-06 | `052d04a` | `config: consolidate Flyway and Hibernate settings` — consolidação concluída e versionada |
 | 2026-12-07 | `ded73bb` | `config: standardize timestamps in UTC` — padronização UTC concluída e versionada |
 | 2026-12-07 | `ab13740` | `docs: establish chronological technical review guide` — roteiro incorporado e versionado |
+| 2026-12-07 | `4809e25` | `docs: standardize UUID generation strategy` — estratégia versionada e revisada conforme confirmação do usuário |
 
 O commit da própria atualização deve ser registrado após sua confirmação, na próxima atualização apropriada, sem inventar hash ou gerar commits apenas para referenciar a si mesmo.
 
@@ -427,6 +431,22 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - README resume a estratégia e seus limites. Roteiro recebeu o item 26 — Padronização de UUID — em 07/12/2026, no formato Revisar/Por quê/Onde, com links a arquivos reais e commit pendente, sem código ou resultados de testes. Itens anteriores e ordem cronológica preservados.
 - Mapeamento, geração e persistência serão implementados e testados na M02 usando entidades reais. Sem entidades, repositories, migrações, utilitários, classes-base, geradores, dependências ou propriedades novas; nenhum arquivo de código/configuração/infraestrutura, requisito, contrato ou roadmap alterado.
 - Validações desta entrega: revisão documental, referências locais e sequência do roteiro; `git diff --check` aprovado. Não executados build ou testes de integração, pois a entrega é exclusivamente documental. Pronto para revisão/versionamento; sem commit ou push. Mensagem sugerida após aprovação: `docs: standardize UUID identifier strategy`. Próxima implementação independente depende de autorização.
+
+### 2026-12-07 — M01.04 / Tratamento global de exceções MVC
+
+- Estado: implementação e validações concluídas, aguardando revisão/versionamento; M01.04 EM ANDAMENTO. Git inicial: `main`, HEAD `4809e257616bcd3c4bccc692e0287a34009ff0eb`, árvore limpa. Estratégia UUID versionada em `4809e25`, `docs: standardize UUID generation strategy`, de 07/12 14:58:53 -03:00; revisão confirmada pelo usuário nesta instrução. Nenhuma revisão remota própria alegada.
+- Fontes: AGENTS, contrato §2, requisitos de proteção de dados, arquitetura/segurança, estratégia de testes e roadmap M01.04. API e implementação adotadas conferidas no JAR local e fonte oficial Spring Framework 7.0.11: https://raw.githubusercontent.com/spring-projects/spring-framework/v7.0.11/spring-webmvc/src/main/java/org/springframework/web/servlet/mvc/method/annotation/ResponseEntityExceptionHandler.java . WebMvcTest usa o pacote Boot 4.1.3 efetivamente resolvido. Sem novas dependências, alteração do POM ou da infraestrutura.
+- Criados `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java` e teste correspondente em `src/test/java/.../exception/GlobalExceptionHandlerTest.java`. Alterados README, contrato, progresso e roteiro. Sete testes de integração anteriores preservados integralmente; nenhum controller/DTO demonstrativo em produção.
+- Implementação: @RestControllerAdvice estende ResponseEntityExceptionHandler, sobrescrevendo handleExceptionInternal e createResponseEntity; nenhum handler anotado redundante para exceções herdadas. Único @ExceptionHandler adicional para exceções inesperadas, com fallback que também preserva status/headers de ErrorResponse. ProblemDetail novo e sanitizado contém type/title/status/detail/instance/codigo; não reaproveita mensagens ou bodies potencialmente internos. Exceção inesperada retorna 500 ERRO_INTERNO. Não inventa traceId.
+- Abrangência: MethodArgumentNotValidException, validação nativa MVC de parâmetros/retorno, JSON malformado, incompatibilidade de tipos, parâmetro obrigatório ausente, NoHandlerFound/NoResourceFound, método e mídia não permitidos, negociação e demais status MVC. Resposta já comprometida permanece intacta; status e headers pertinentes (Allow, Accept, Retry-After) são preservados. Falha de validação do retorno do servidor é 500, não 400. Sem classificação de conflitos de persistência ou exceções de domínio inexistentes.
+- Sanitização: erros de campos possuem somente campo/codigo/mensagem, com categorias/mensagens controladas; mensagens de constraints, valores rejeitados e argumentos não são copiados. Caminhos contendo chaves de mapas/dados submetidos não reconhecidos são reduzidos a campo genérico. Instance usa o caminho da requisição, sem query string. Não há stack traces, SQL, dados pessoais ou mensagens internas nas respostas geradas.
+- Negociação: usa ContentNegotiationManager MVC e regras de compatibilidade/qualidade para ProblemDetail JSON e fallback JSON, respeitando exclusão explícita por q=0. Quando JSON não é aceito, retorna status e headers sem forçar corpo incompatível. HttpMediaTypeNotAcceptableException mantém 406; não converte indiscriminadamente erros do framework em 500.
+- Contrato §2.1: documentados códigos técnicos METODO_NAO_PERMITIDO (405), MIDIA_NAO_ACEITAVEL (406) e ERRO_HTTP para outros status de framework sem mapeamento específico. Mantidos os códigos de negócio existentes; códigos dos campos e limites de negociação/sanitização explicitados. TraceId e logs correlacionáveis reais permanecem para a próxima etapa.
+- Testes próprios: 18 testes @WebMvcTest/MockMvc, com controllers/DTOs apenas nos testes, verificam RFC 9457/application/problem+json, status/estrutura/códigos, erros de campos, ausência de conteúdo interno fictício/valores rejeitados/query sensível/traceId, Allow em 405, Accept em 415, Retry-After em 503, 406 negociável, corpo ausente para Accept incompatível/q=0, 418 preservado, retorno inválido 500 e resposta comprometida. O slice não exige infraestrutura externa.
+- Primeira execução: 18 testes MVC, 1 falha no fixture de Retry-After, que tentava modificar headers imutáveis de ResponseStatusException e gerava UnsupportedOperationException antes da exceção esperada. Fixture corrigido para ErrorResponseException com headers mutáveis; não houve relaxamento de assertions ou alteração do status para esconder a falha.
+- Validação final: `./mvnw -B clean verify` em `colaborador-service/`, JDK 21 via JAVA_HOME/PATH `/usr/lib/jvm/java-21-openjdk-amd64`, com permissão fora do sandbox para Docker. BUILD SUCCESS em 19,781s, término 07/12 15:27:36 -03:00. Surefire 3.5.6: 18 testes MVC; Failsafe 3.5.6: sete testes PostgreSQL 18.7 Testcontainers com @ServiceConnection/profile test; todos com 0 falhas, 0 erros, 0 ignorados. Relatórios em target/surefire-reports e target/failsafe-reports; log temporário `/tmp/portal-m0104-exceptions-verify.log`.
+- Limites: o advice cobre exceções resolvidas no fluxo Spring MVC, não falhas fora dele, filtros externos, Security ou OAuth2; nenhuma dessas integrações foi implementada. Não há garantia de resposta JSON para cliente que a rejeita ou resposta já comprometida. Não implementados logs correlacionáveis/traceId, regras de domínio, migrações, persistência ou tarefas independentes. Avisos anteriores Mockito/Byte Buddy e ausência de migrações permanecem sem ocultação.
+- Roteiro: item 26 confirmado com 4809e25 e item 27 acrescentado, preservando ordem e formato. Diff revisado e `git diff --check` aprovado. Sem commit ou push; pronto para revisão. Mensagem sugerida após aprovação: `feat: add global MVC exception handling`. Próxima etapa de logs correlacionáveis depende de autorização individual.
 
 ## 8. Protocolo de retomada e atualização
 

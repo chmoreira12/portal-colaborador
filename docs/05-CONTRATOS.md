@@ -54,6 +54,24 @@ Utilizar RFC 9457 Problem Details, com `ProblemDetail` e tratamento centralizado
 
 Utilizar `WWW-Authenticate` nas respostas Bearer 401 quando aplicável, `Retry-After` nos limites/indisponibilidades quando houver estimativa confiável. Não revelar existência de contas em login, recuperação, reenvio ou ativação inválida; não diferenciar token expirado, consumido, desconhecido ou inelegibilidade por erro público. Conflitos de unicidade detalhados são exclusivos de operações administrativas autorizadas. Erros de autorização precedem a consulta de recursos de terceiros.
 
+### 2.1. Estrutura técnica de erros MVC
+
+O `GlobalExceptionHandler` do colaborador-service usa `ProblemDetail` nativo e os pontos comuns de extensão de `ResponseEntityExceptionHandler`, mantendo os status e headers do Spring MVC. JSON malformado, validação de corpo/parâmetros, tipos incompatíveis e parâmetros obrigatórios ausentes usam `VALIDACAO_INVALIDA` (400); rotas inexistentes usam `RECURSO_NAO_ENCONTRADO` (404), mídia não suportada usa `MIDIA_NAO_SUPORTADA` (415) e falha inesperada usa `ERRO_INTERNO` (500). Validação inválida do retorno do servidor permanece erro 500, não erro de entrada do cliente.
+
+Códigos técnicos complementares, sem alterar códigos de negócio:
+
+| HTTP | Código | Aplicação |
+|---|---|---|
+| 405 | `METODO_NAO_PERMITIDO` | Método HTTP não permitido; preservar o header Allow |
+| 406 | `MIDIA_NAO_ACEITAVEL` | Representação solicitada não disponível |
+| Outro status de erro do framework sem código específico neste handler | `ERRO_HTTP` | Preservar o status original, com mensagem pública genérica; não presumir regra de negócio |
+
+`type` usa `urn:portal-colaborador:problem:` com sufixos `validacao`, `recurso-nao-encontrado`, `metodo-nao-permitido`, `midia-nao-aceitavel`, `midia-nao-suportada`, `erro-interno`, `servico-indisponivel` ou `erro-http`. `title` e `detail` são mensagens públicas controladas, sem copiar o reason ou a mensagem interna da exceção. `instance` contém apenas o caminho, sem query string. `traceId` só será integrado quando houver rastreamento real; a estrutura atual não o inventa.
+
+Para erros de campos, `campo`, `codigo` e `mensagem` são os únicos atributos. Códigos técnicos dos campos: `OBRIGATORIO`, `TAMANHO_INVALIDO`, `FORMATO_INVALIDO`, `VALOR_INVALIDO`, `DATA_INVALIDA` e `INVALIDO` como fallback seguro. Usar mensagens fixas por categoria, sem valores rejeitados, interpolação de mensagens de constraints ou argumentos internos. Caminhos de campo que possam conter chaves de mapas/dados submetidos são substituídos por `campo`; erros sem campo não exigem detalhamento artificial.
+
+Quando a representação JSON for aceita, responder `application/problem+json`, incluindo o fallback ProblemDetail para clientes application/json. Se JSON não for aceito (inclusive exclusão explícita por q=0), preservar o status e os headers pertinentes sem forçar um corpo JSON; uma falha de negociação MVC permanece 406. Respostas já comprometidas não são reescritas. Esta estrutura não implementa Spring Security/OAuth2, regras de domínio ou interpretação de conflitos de persistência sem contexto.
+
 ## 3. Paginação e concorrência
 
 Listagens administrativas: `page=0`, `size=20`, máximo 100, `sort=nome,asc` (parâmetros opcionais; `sort` repetível). Rejeitar valores inválidos ou campos de ordenação não permitidos. Ordenação secundária por `id` para desempate. Consultas sem resultados retornam 200 com `items: []`, inclusive páginas além da última.
