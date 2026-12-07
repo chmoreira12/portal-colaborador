@@ -476,3 +476,48 @@ JPA aplicadas, no mesmo contexto com PostgreSQL Testcontainers. Os três testes
 anteriores foram preservados. Sem entidades e migrações de domínio, o sucesso
 não comprova evolução ou compatibilidade do schema de negócio: execução e
 validação das migrações reais serão realizadas na M02, junto à modelagem.
+
+### Convenções temporais em UTC — M01.04
+
+Flyway/Hibernate foram consolidados e versionados em `052d04a`. A configuração
+comum acrescenta:
+
+```yaml
+spring:
+  datasource:
+    hikari:
+      connection-init-sql: "SET TIME ZONE 'UTC'"
+  jpa:
+    properties:
+      hibernate.jdbc.time_zone: UTC
+```
+
+O HikariCP executa o SQL ao criar cada conexão física, inicializando a sessão
+PostgreSQL em UTC; não é um comando executado a cada empréstimo de conexão.
+Hibernate utiliza UTC nas conversões temporais JDBC. Isso não altera globalmente
+o fuso da JVM nem a configuração do servidor PostgreSQL; não se usa
+`TimeZone.setDefault`.
+
+| Significado | Java | PostgreSQL | APIs e eventos |
+|---|---|---|---|
+| Instante na linha do tempo | `Instant` | `TIMESTAMP WITH TIME ZONE` (`timestamptz`) | UTC, RFC 3339, por exemplo `2026-12-07T00:30:45.123456Z` |
+| Data civil, sem hora/fuso | `LocalDate` | `DATE` | ISO 8601 `YYYY-MM-DD`, sem conversão de fuso |
+
+`timestamptz` representa o instante; não preserva o nome do fuso ou o offset
+original de entrada. Sua apresentação textual depende do fuso da sessão.
+Conversões para o fuso do usuário ficam na camada de apresentação, sem mudar
+o instante transportado nas APIs/eventos. Não converter uma data civil em
+instante à meia-noite apenas para armazenamento ou transporte.
+
+Os três novos testes do contexto PostgreSQL real verificam o fuso JDBC efetivo
+do SessionFactory Hibernate, o `connection-init-sql` aplicado e `SHOW TIME ZONE`,
+e a recuperação do mesmo `Instant` por `SELECT CAST(? AS TIMESTAMP WITH TIME
+ZONE)`. O parâmetro usa `OffsetDateTime` com offset -03:00 como adaptação ao
+pgJDBC e o resultado volta a `Instant`, sem tabela. O exemplo usa seis casas
+fracionárias compatíveis com a precisão de microssegundos do PostgreSQL; não
+foi criada política global de arredondamento/truncamento.
+
+Os quatro testes anteriores permanecem. Essa evidência não substitui os testes
+de mapeamento de entidades e migrações reais na M02, nem implementa serialização
+de endpoints/eventos ainda inexistentes. Execute `./mvnw -B clean verify` com
+JDK 21 para validar os sete testes integrados.

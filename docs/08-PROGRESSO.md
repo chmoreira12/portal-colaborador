@@ -1,7 +1,7 @@
 # Portal do Colaborador — Progresso e continuidade
 
 **Versão-alvo:** 1.0  
-**Última atualização:** 2026-12-06\
+**Última atualização:** 2026-12-07\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
 **Último commit remoto verificado pelo mentor (referência histórica):** `193e67b0e0036efa4d1e09691a2efb0cf842e8a5` — `docs: define development environment and dependency versions`.
@@ -11,20 +11,21 @@
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | HikariCP em `0e10e5f`; M01.04 ainda em andamento |
-| Tarefa atual | M01.04 — configurações Flyway/Hibernate consolidadas e validadas; revisão/versionamento pendentes |
-| Próxima tarefa | Revisar/versionar consolidação Flyway/Hibernate; próxima implementação individual sob autorização; migrações reais na M02 |
-| Desenvolvimento de código | HikariCP em `0e10e5f`; opções Flyway comuns, teste integrado e documentação alterados localmente |
+| Última tarefa concluída e versionada | Flyway/Hibernate em `052d04a`; M01.04 ainda em andamento |
+| Tarefa atual | M01.04 — padronização temporal UTC implementada e validada; revisão/versionamento pendentes |
+| Próxima tarefa | Revisar/versionar UTC; próxima implementação individual sob autorização; migrações reais na M02 |
+| Desenvolvimento de código | Flyway/Hibernate em `052d04a`; configuração UTC, teste integrado e documentação alterados localmente |
 | Testes, CI/CD e deploy | Build e integração aprovados; CI/CD e deploy não implementados |
 | Impedimento atual | Nenhum bloqueio técnico para esta entrega; revisão e versionamento pendentes |
 
-### Próxima ação concreta — M01.04 / Flyway e Hibernate
+### Próxima ação concreta — M01.04 / UTC
 
 - M01.03 encerrada: PostgreSQL, Kafka/tópicos, Redis e Mailpit locais implementados e validados nos registros anteriores; Mailpit versionado em `bbd18d5`. Não foram repetidas validações desses serviços.
 - Profiles `dev`, `staging`, `prod` e `test` versionados em `cb0fef4`; `application.yml` comum preservado, sem ativar `dev` por padrão. Flyway habilitado em dev/test e desabilitado no runtime staging/prod para migração por Job.
 - DataSource dev versionado em `0445c30`; validações de startup/health com `colaborador_user` preservadas sem repetição. Staging/prod continuam exigindo conexão inteiramente externa.
 - HikariCP versionado em `0e10e5f`; parâmetros e obtenção de conexão após devolução preservados.
-- Flyway com localização explícita, validação antes de migrar, clean desabilitado e baseline automático desabilitado; Hibernate validate e open-in-view false preservados. Novo teste efetivo no mesmo contexto Testcontainers aprovado junto aos três anteriores (quatro testes no total).
+- Flyway/Hibernate consolidados e versionados em `052d04a`; configurações de segurança, profiles e quatro testes anteriores preservados.
+- UTC configurado no Hibernate JDBC e em novas conexões físicas do HikariCP. Sete testes integrados aprovados, incluindo SHOW TIME ZONE e round-trip SQL parametrizado de instante, sem tabelas artificiais. Convenções Instant/timestamptz, LocalDate/DATE e RFC 3339 UTC documentadas.
 - Revisar e versionar esta etapa antes da próxima implementação independente. Execução e validação de migrações reais ficam para a M02, junto à modelagem do domínio, conforme instrução do usuário. UUID, tratamento de exceções e Job permanecem pendentes; sem scripts ou entidades artificiais para preencher a M01.04.
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
@@ -41,7 +42,7 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 | `05-CONTRATOS.md` | Versionado; contratos REST, internos e Kafka |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | HikariCP versionado em 0e10e5f; consolidação Flyway/Hibernate registrada localmente |
+| `08-PROGRESSO.md` | Flyway/Hibernate versionados em 052d04a; padronização UTC registrada localmente |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
@@ -62,9 +63,9 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `infrastructure/docker/kafka/init/01-create-topics.sh` | Concluído e versionado em `b965388`; criação idempotente validada |
 | `.env.example` | Placeholders Redis versionados em `fe36cc9`; inalterado nesta entrega |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
-| `README.md` | HikariCP em `0e10e5f`; responsabilidades Flyway/Hibernate e convenções de migração documentadas localmente |
-| `docs/08-PROGRESSO.md` | Atualização local com commit HikariCP e validações Flyway/Hibernate |
-| `colaborador-service/src/main/resources/application*.yml` | HikariCP em `0e10e5f`; somente application.yml comum alterado para opções Flyway |
+| `README.md` | Flyway/Hibernate em `052d04a`; convenções temporais UTC acrescentadas localmente |
+| `docs/08-PROGRESSO.md` | Atualização local com commit Flyway/Hibernate e validações UTC |
+| `colaborador-service/src/main/resources/application*.yml` | Flyway/Hibernate em `052d04a`; somente application.yml comum alterado para UTC |
 | `colaborador-service/src/test/resources/application-test.yml` | Versionado em `cb0fef4`, somente no classpath de testes; inalterado nesta entrega |
 | `docs/09-OPERACAO.md` | Versionado (`7c53158`) |
 
@@ -107,7 +108,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | M01.01 | CONCLUÍDO | `193e67b` confirmado localmente; ambiente e versões-base registrados |
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
 | M01.03 | CONCLUÍDO | Infraestrutura local entregue; encerramento com Mailpit em `bbd18d5` |
-| M01.04 | EM ANDAMENTO | Profiles/DataSource/HikariCP versionados até `0e10e5f`; Flyway/Hibernate consolidados e validados localmente; migrações reais reservadas à M02 |
+| M01.04 | EM ANDAMENTO | Profiles/DataSource/HikariCP/Flyway/Hibernate versionados até `052d04a`; UTC validado localmente; migrações reais reservadas à M02 |
 | M01.05 | PENDENTE | Dockerfile, CI e verificações iniciais |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
@@ -216,6 +217,7 @@ Histórico inicial reconstruído a partir dos commits remotos efetivamente consu
 | 2026-12-06 | `cb0fef4` | `config: organize Spring profiles by environment` — profiles concluídos e versionados |
 | 2026-12-06 | `0445c30` | `config: configure PostgreSQL datasource for development` — DataSource concluído e versionado |
 | 2026-12-06 | `0e10e5f` | `config: configure HikariCP connection pool` — pool concluído e versionado |
+| 2026-12-06 | `052d04a` | `config: consolidate Flyway and Hibernate settings` — consolidação concluída e versionada |
 
 O commit da própria atualização deve ser registrado após sua confirmação, na próxima atualização apropriada, sem inventar hash ou gerar commits apenas para referenciar a si mesmo.
 
@@ -389,6 +391,18 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Limite da evidência: validação das configurações e inicialização reais, não execução de migrações de domínio. Aviso de ausência de migrações permanece esperado; não foram criados scripts SQL, tabelas de negócio, entidades ou repositories. A tabela técnica de histórico é gerenciada pelo próprio Flyway, como no contexto anterior; não foi criada por script artificial desta entrega. Avisos já conhecidos do agente Mockito/Byte Buddy permanecem sem ocultação.
 - README documenta Flyway como responsável pela evolução SQL versionada e Hibernate como validador dos mapeamentos/schema; convenção `V<versao>__<descricao>.sql`, scripts aplicados imutáveis, histórico `flyway_schema_history`, validação de checksums, restrição de clean e adoção automática de schema. Baseline explícito continua exigindo procedimento excepcional autorizado, não contorno de falhas. Não foi implementado Job Kubernetes ou tarefa independente.
 - Conforme instrução do usuário, execução e validação das migrações reais ocorrerão na M02 com a modelagem do domínio. Nenhuma validação de infraestrutura anterior foi repetida. Revisão do diff e `git diff --check` aprovados; pronto para revisão/versionamento. Sem commit ou push. Mensagem sugerida após revisão: `config: consolidate Flyway and Hibernate safeguards`. Próxima implementação independente depende de autorização.
+
+### 2026-12-07 — M01.04 / UTC — Padronização temporal
+
+- Estado: implementação e validações concluídas, aguardando revisão/versionamento; M01.04 EM ANDAMENTO. Git inicial: `main`, HEAD `052d04a051e38422f6946c2ed4ab2c401a28d4f2`, árvore limpa. Confirmada consolidação Flyway/Hibernate concluída/versionada em `052d04a`, `config: consolidate Flyway and Hibernate settings`, de 06/12 17:55:23 -03:00.
+- Fontes: AGENTS, arquitetura, convenções temporais REST/eventos de `05-CONTRATOS.md`, operação, roadmap M01.04, testes e ADR-002. Mapeamento JDBC e precisão/conversão PostgreSQL conferidos nas fontes oficiais https://jdbc.postgresql.org/documentation/query/#using-java-8-date-and-time-classes e https://www.postgresql.org/docs/18/datatype-datetime.html . Sem novas dependências ou mudança de contrato.
+- Alterados apenas `colaborador-service/src/main/resources/application.yml`, `ColaboradorServiceApplicationIT.java`, README e este progresso. Acrescentados `spring.datasource.hikari.connection-init-sql: "SET TIME ZONE 'UTC'"` e `spring.jpa.properties.hibernate.jdbc.time_zone: UTC`. O SQL inicializa cada conexão física nova; a propriedade Hibernate define o fuso das conversões JDBC. Não altera o fuso global da JVM ou a configuração do servidor PostgreSQL.
+- Convenções documentadas: Instant para instantes; TIMESTAMP WITH TIME ZONE/timestamptz para instantes no PostgreSQL; LocalDate/DATE para datas civis; instantes UTC em RFC 3339 nas APIs e eventos; conversão para o fuso do usuário na apresentação. Datas civis não sofrem conversão de fuso. timestamptz conserva o instante, não o offset ou nome do fuso de origem.
+- Três testes adicionados ao contexto existente: (1) SessionFactory efetivo com JDBC time zone UTC; (2) SQL de inicialização Hikari aplicado e `SHOW TIME ZONE` retornando UTC; (3) PreparedStatement `SELECT CAST(? AS TIMESTAMP WITH TIME ZONE)` com recuperação do mesmo Instant. O terceiro usa `2026-12-07T00:30:45.123456Z`, convertido para OffsetDateTime -03:00 na fronteira pgJDBC e lido de volta como Instant. Tipo retornado confirmado como timestamptz; seis casas fracionárias evitam exigir precisão superior aos microssegundos do PostgreSQL. Sem tabelas, entidades, DDL ou concatenação do valor temporal no SQL.
+- Quatro testes anteriores preservados integralmente, junto a profile test, Testcontainers PostgreSQL 18.7, `@ServiceConnection`, DataSource, parâmetros HikariCP anteriores, Flyway, Hibernate validate/open-in-view false e Actuator. Nenhum TimeZone.setDefault, classe de auditoria, abstração temporal, UUID, tratamento de exceções ou configuração adicional de logs.
+- Validação própria: `./mvnw -B clean verify` em `colaborador-service/`, com JAVA_HOME e PATH do `/usr/lib/jvm/java-21-openjdk-amd64`, usando permissão fora do sandbox para Docker. BUILD SUCCESS em 18,440s, término 07/12 14:00:06 -03:00. Failsafe 3.5.6: 7 testes, 0 falhas, 0 erros, 0 ignorados. Relatórios em `colaborador-service/target/failsafe-reports/`; log temporário `/tmp/portal-m0104-utc-verify.log`.
+- Limites: teste SQL valida conversão/recuperação real do instante, não persistência de entidade ou evolução do schema; isso permanece na M02 com migrações/modelagem reais. Convenções de API/eventos documentadas sem criar serializadores ou endpoints. Avisos conhecidos de ausência de migrações e agente Mockito/Byte Buddy permanecem sem ocultação. Não repetidas validações manuais/infraestrutura anteriores; credenciais locais e Compose não alterados.
+- Revisão do diff e `git diff --check` aprovados; pronto para revisão/versionamento. Sem commit ou push. Mensagem sugerida após revisão: `config: standardize UTC temporal handling`. Próxima implementação independente da M01.04 depende de autorização.
 
 ## 8. Protocolo de retomada e atualização
 

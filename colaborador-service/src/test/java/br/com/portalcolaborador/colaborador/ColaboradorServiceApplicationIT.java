@@ -1,11 +1,16 @@
 package br.com.portalcolaborador.colaborador;
 
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+
 import javax.sql.DataSource;
 
 import com.zaxxer.hikari.HikariDataSource;
 import jakarta.persistence.EntityManagerFactory;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.Location;
+import org.hibernate.SessionFactory;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -38,6 +43,43 @@ class ColaboradorServiceApplicationIT {
 
     @Autowired
     private JpaProperties jpaProperties;
+
+    @Test
+    void shouldConfigureHibernateJdbcTimeZoneAsUtc() {
+        var sessionFactory = entityManagerFactory.unwrap(SessionFactory.class);
+        assertThat(sessionFactory.getSessionFactoryOptions().getJdbcTimeZone().getID())
+                .isEqualTo("UTC");
+    }
+
+    @Test
+    void shouldInitializePostgresqlSessionInUtc() throws Exception {
+        assertThat(dataSource.unwrap(HikariDataSource.class).getConnectionInitSql())
+                .isEqualTo("SET TIME ZONE 'UTC'");
+
+        try (var connection = dataSource.getConnection();
+             var statement = connection.createStatement();
+             var result = statement.executeQuery("SHOW TIME ZONE")) {
+            assertThat(result.next()).isTrue();
+            assertThat(result.getString(1)).isEqualTo("UTC");
+        }
+    }
+
+    @Test
+    void shouldPreserveInstantThroughPostgresqlTimestampWithTimeZone() throws Exception {
+        var expected = Instant.parse("2026-12-07T00:30:45.123456Z");
+        var jdbcValue = expected.atOffset(ZoneOffset.ofHours(-3));
+
+        try (var connection = dataSource.getConnection();
+             var statement = connection.prepareStatement("SELECT CAST(? AS TIMESTAMP WITH TIME ZONE)")) {
+            statement.setObject(1, jdbcValue);
+
+            try (var result = statement.executeQuery()) {
+                assertThat(result.next()).isTrue();
+                assertThat(result.getMetaData().getColumnTypeName(1)).isEqualTo("timestamptz");
+                assertThat(result.getObject(1, OffsetDateTime.class).toInstant()).isEqualTo(expected);
+            }
+        }
+    }
 
     @Test
     void shouldApplyFlywayAndHibernateSafetyConfiguration() {

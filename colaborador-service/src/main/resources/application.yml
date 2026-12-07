@@ -10,10 +10,13 @@ spring:
       validation-timeout: 1000
       idle-timeout: 600000
       max-lifetime: 1800000
+      connection-init-sql: "SET TIME ZONE 'UTC'"
   jpa:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
   flyway:
     enabled: true
     locations: classpath:db/migration
