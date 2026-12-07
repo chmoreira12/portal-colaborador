@@ -83,6 +83,7 @@ Essas funcionalidades poderão ser avaliadas em versões futuras. As regras deta
 - `docs/07-ROADMAP.md`: sequência dos incrementos e critérios de conclusão.
 - `docs/08-PROGRESSO.md`: estado real, histórico e próxima tarefa.
 - `docs/09-OPERACAO.md`: infraestrutura, deploy, operação e recuperação.
+- `docs/10-ROTEIRO.md`: roteiro cronológico de revisão técnica das implementações concluídas, com conceitos, justificativas e referências aos arquivos reais.
 - `docs/adr/`: registros de decisões arquiteturais significativas.
 
 Arquivos ainda não criados não devem ser tratados como documentação existente. Antes de implementar, consultar os documentos relevantes e garantir que as decisões necessárias estejam registradas.
@@ -164,6 +165,20 @@ Decisões arquiteturais significativas devem ser registradas em ADRs com context
 
 Se código e documentação divergirem, identificar a divergência e sua causa. Encaminhar decisões arquiteturais ao mentor e questões de produto ao usuário quando necessário; não efetuar mudanças conflitantes sem orientação e autorização aplicáveis.
 
+### Roteiro obrigatório de revisão técnica
+
+A cada implementação concluída, atualizar obrigatoriamente `docs/10-ROTEIRO.md` no mesmo incremento. Preservar o conteúdo e a ordem cronológica real das implementações, seguindo a numeração sequencial e a convenção de datas existentes; não reorganizar os registros por assunto.
+
+Cada novo registro deve conter:
+
+- Próximo número sequencial e data.
+- Assunto e conceitos que devem ser revisados.
+- Breve justificativa das decisões técnicas.
+- Referências aos arquivos reais onde estudar a implementação.
+- Commit correspondente, quando confirmado; enquanto não existir, indicar que está pendente, sem inventar hash, e atualizar a referência após confirmação.
+
+Manter o roteiro enxuto, objetivo e direcionado à revisão técnica posterior. Não incluir código, explicações extensas, logs ou resultados detalhados de testes; evidências e estado operacional pertencem a `docs/08-PROGRESSO.md`. Não registrar funcionalidades planejadas como implementadas. Preservar itens históricos e registrar decisões que os substituam em novo item cronológico, com referência ao anterior.
+
 ## 11. Controle de progresso
 
 `docs/08-PROGRESSO.md` é a referência operacional para retomada do trabalho. Atualizá-lo no mesmo incremento de cada avanço relevante, inclusive quando o avanço for exclusivamente documental.
@@ -200,7 +215,7 @@ Em cada etapa:
 3. Implementar somente a etapa autorizada, sem agrupar implementações independentes.
 4. Revisar os pontos relevantes do código real e suas decisões técnicas; aprofundar ou explicar linha por linha somente quando solicitado.
 5. Priorizar testes unitários e de integração e validações manuais essenciais, aproveitando evidências existentes e confirmações do usuário conforme a seção 9. Explicar brevemente o que os resultados demonstram.
-6. Atualizar a documentação e o progresso de forma objetiva e orientar commits coerentes. Aguardar autorização antes da próxima implementação independente.
+6. Atualizar a documentação e o progresso de forma objetiva, acrescentar obrigatoriamente o registro da implementação concluída em `docs/10-ROTEIRO.md` e orientar commits coerentes. Aguardar autorização antes da próxima implementação independente.
 
 Utilizar linguagem objetiva, clara e didática, evitando repetição e teoria desconectada da tarefa. Não exigir que o usuário aprove escolhas arquiteturais ordinárias já delegadas. Não omitir passos importantes por considerá-los óbvios. A finalidade é que o usuário consiga implementar, diagnosticar e defender tecnicamente as decisões em entrevistas e no trabalho profissional.
 
@@ -212,7 +227,7 @@ Ao finalizar, apresentar de forma objetiva e proporcional ao incremento:
 2. Arquivos criados ou alterados.
 3. Testes e verificações executados ou reportados e seus resultados, distinguindo a origem das evidências.
 4. Problemas, limitações e pendências restantes.
-5. Documentos atualizados, incluindo o progresso quando aplicável.
+5. Documentos atualizados, incluindo o progresso quando aplicável e o roteiro obrigatório de cada implementação concluída.
 6. Se a tarefa está pronta para commit e push, com comandos sugeridos.
 7. Próxima tarefa recomendada, sem iniciar implementação independente sem autorização.
 

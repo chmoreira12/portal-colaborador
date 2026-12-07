@@ -1,0 +1,164 @@
+# Portal do Colaborador — Roteiro de revisão
+
+**Objetivo:** revisar o projeto na mesma ordem em que foi construído, entendendo o que fizemos, por que escolhemos cada solução e onde estudar sua implementação.
+
+**Base:** branch `main`, commit `ded73bb`, de 07/12/2026. As datas abaixo são as dos commits em UTC. Leia os itens na ordem numérica. Os itens de planejamento registram decisões, não funcionalidades já implementadas. Os detalhes operacionais e as evidências ficam no [08-PROGRESSO.md](08-PROGRESSO.md).
+
+## M00 — Planejamento e arquitetura
+
+### 01. Organização inicial e versionamento — 20/11/2026
+
+- **Revisar:** Git, GitHub, `.gitignore` e instruções permanentes para o Codex (`AGENTS.md`).
+- **Por quê:** manter o desenvolvimento rastreável, evitar versionar arquivos locais e preservar as regras do projeto entre sessões.
+- **Onde:** [AGENTS.md](../AGENTS.md), [.gitignore](../.gitignore). Commit `851e319`.
+
+### 02. Visão geral do projeto — 20/11/2026
+
+- **Revisar:** problema de negócio, objetivo da plataforma, escopo inicial e papéis de gerente e colaborador.
+- **Por quê:** entender o problema antes de escolher soluções técnicas e evitar funcionalidades fora do escopo.
+- **Onde:** [01-VISAO-GERAL.md](01-VISAO-GERAL.md). Commit `ab35fe9`.
+
+### 03. Requisitos funcionais — 23/11/2026
+
+- **Revisar:** RF-001 a RF-021, regras de negócio, permissões, unicidade cadastral, inativação lógica e critérios de aceite.
+- **Por quê:** definir o comportamento esperado e orientar a implementação e os testes.
+- **Onde:** [02-REQUISITOS.md](02-REQUISITOS.md). Commits `6188458` e `2e69782` (padronização do nome do arquivo).
+
+### 04. Arquitetura do sistema — 24/11/2026
+
+- **Revisar:** microsserviços, monorepo, responsabilidades de cadastro e identidade, API Gateway, arquitetura em camadas, package by feature, banco por serviço, REST e mensageria; Transactional Outbox, Inbox e resiliência.
+- **Por quê:** separar responsabilidades e dados, reduzir acoplamento e preparar a evolução independente dos serviços.
+- **Onde:** [03-ARQUITETURA.md](03-ARQUITETURA.md). Commit `9fe5ff2`.
+
+### 05. Arquitetura de segurança — 28/11/2026
+
+- **Revisar:** autenticação e autorização, Spring Security, JWT RS256, sessões revogáveis, refresh token rotativo, BCrypt, OAuth2 Client Credentials, CSRF, fail closed, saga e proteção do último gerente.
+- **Por quê:** proteger credenciais e dados pessoais, permitir revogação de acesso e manter decisões de segurança consistentes entre serviços.
+- **Onde:** [04-SEGURANCA.md](04-SEGURANCA.md). Commit `c8dcb21`.
+
+### 06. Alinhamento da stack e do fluxo de desenvolvimento — 28/11/2026
+
+- **Revisar:** Angular e Nginx, Redis para cache e rate limiting, infraestrutura AWS, Docker/Kubernetes e regras de trabalho dos agentes.
+- **Por quê:** prever uma entrega full stack reproduzível e uma infraestrutura coerente com segurança, operação e necessidades do negócio.
+- **Onde:** [03-ARQUITETURA.md](03-ARQUITETURA.md), [AGENTS.md](../AGENTS.md). Commits `d6ee417` e `8c5bcc0`.
+
+### 07. Contratos de integração — 28/11/2026
+
+- **Revisar:** REST versionado, DTOs, status HTTP, Problem Details, paginação, UUID, ETag/If-Match, idempotência, contratos HTTP internos e eventos Kafka versionados.
+- **Por quê:** estabelecer interfaces previsíveis entre clientes e serviços e reduzir incompatibilidades na evolução do sistema.
+- **Onde:** [05-CONTRATOS.md](05-CONTRATOS.md). Commit `686cd6c`.
+
+### 08. Estratégia de testes e qualidade — 28/11/2026
+
+- **Revisar:** testes unitários, de integração, de contrato e E2E; JUnit, Mockito, AssertJ, Testcontainers; ferramentas e quality gates planejados, incluindo JaCoCo, SonarQube Cloud e Trivy.
+- **Por quê:** verificar comportamento real, detectar regressões e estabelecer critérios de qualidade antes de liberar entregas.
+- **Onde:** [06-TESTES.md](06-TESTES.md). Commit `1c9a728`.
+
+### 09. Roadmap e controle do progresso — 28/11/2026
+
+- **Revisar:** marcos M00 a M12, dependências entre etapas, critérios de conclusão, pontos de demonstração e registro de evidências.
+- **Por quê:** construir de maneira incremental e retomar o projeto sem depender exclusivamente das conversas.
+- **Onde:** [07-ROADMAP.md](07-ROADMAP.md), [08-PROGRESSO.md](08-PROGRESSO.md). Commits `986996e` e `36fc905`.
+
+### 10. Infraestrutura e operação — 28/11/2026
+
+- **Revisar:** ambientes, Docker Compose, Kubernetes/Helm, Terraform, CI/CD, AWS (EKS, ECR, RDS, MSK, ElastiCache, SES), gestão de segredos, observabilidade, backup e rollback.
+- **Por quê:** planejar a operação e a entrega em produção com isolamento, controle de custos e recuperação de falhas.
+- **Onde:** [09-OPERACAO.md](09-OPERACAO.md). Commit `7c53158`.
+
+### 11. ADRs e revisão de prontidão — 29–30/11/2026
+
+- **Revisar:** os 13 Architecture Decision Records, suas alternativas, justificativas e consequências; conferência da coerência documental antes de iniciar o código.
+- **Por quê:** compreender as escolhas arquiteturais e evitar alterações sem analisar seus impactos.
+- **Onde:** [Índice dos ADRs](adr/README.md), [08-PROGRESSO.md](08-PROGRESSO.md). Commits `4febb55` e `e04f574`.
+
+## M01 — Fundação técnica
+
+### 12. Ambiente de desenvolvimento e versões — 30/11/2026
+
+- **Revisar:** JDK 21 LTS, JAVA_HOME, PATH, Git, Docker/Compose, Maven 3.9.12, compatibilidade da stack e gerenciamento de versões por parent/BOM. Spring Boot 4.1.3 adotado; Spring Cloud 2025.1.5 planejado, ainda sem dependência.
+- **Por quê:** garantir compatibilidade, estabilidade e builds reproduzíveis sem depender de versões globais diferentes.
+- **Onde:** [08-PROGRESSO.md, seções 5.1 e 6](08-PROGRESSO.md), [ADR-002](adr/ADR-002-stack-java-e-organizacao.md). Commit `193e67b`.
+
+### 13. Inicialização do colaborador-service — 01/12/2026
+
+- **Revisar:** Spring Initializr, pacote-base, classe principal `@SpringBootApplication`, IoC/DI e auto-configuração; POM, starters MVC, JPA/Hibernate, Flyway, Validation, Actuator, driver PostgreSQL, escopos de dependência e Maven Wrapper.
+- **Revisar também:** `.editorconfig`, configuração comum do Spring Boot, Hibernate validate e open-in-view false, Flyway habilitado e Actuator health restrito. Build Maven independente, sem módulo compartilhado.
+- **Por quê:** estabelecer uma base profissional, padronizada e executável antes de implementar o domínio.
+- **Onde:** [pom.xml](../colaborador-service/pom.xml), [classe principal](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplication.java), [application.yml](../colaborador-service/src/main/resources/application.yml), [Wrapper](../colaborador-service/.mvn/wrapper/maven-wrapper.properties), [.editorconfig](../.editorconfig). Commit `60e9977`.
+
+### 14. Estrutura inicial de testes e build — 01/12/2026
+
+- **Revisar:** JUnit Jupiter, AssertJ, Mockito disponível como dependência, Surefire para testes unitários, Failsafe para integração, ciclo Maven clean/verify, `@SpringBootTest`, `@Testcontainers`, `@Container`, `@ServiceConnection` e primeiro teste com PostgreSQL real.
+- **Por quê:** validar o contexto, o JDBC, o Hibernate e o Flyway em infraestrutura descartável, sem H2 ou dependência do banco local. Ainda não havia testes unitários de negócio.
+- **Onde:** [pom.xml](../colaborador-service/pom.xml), [ColaboradorServiceApplicationIT.java](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [README.md](../README.md). Mesmo commit `60e9977`.
+
+### 15. PostgreSQL no Docker Compose — 02/12/2026
+
+- **Revisar:** imagem PostgreSQL 18.7, serviços/portas/volumes, loopback, `.env` e `.env.example`, healthcheck com pg_isready, script Bash/psql de inicialização, roles e permissões, bancos `colaborador_db` e `identidade_db`, persistência e isolamento de acesso.
+- **Por quê:** ter um ambiente local reproduzível, com credenciais externas, dados persistentes e separação lógica entre microsserviços.
+- **Onde:** [compose.yml](../compose.yml), [.env.example](../.env.example), [01-create-databases.sh](../infrastructure/docker/postgres/init/01-create-databases.sh), [README.md](../README.md). Commit `956caa6`.
+
+### 16. Refinamento da metodologia — 04/12/2026
+
+- **Revisar:** implementação individual, revisão do código real, testes essenciais, Conventional Commits e controle de commits/pushes pelo usuário.
+- **Por quê:** avançar com agilidade, sem perder aprendizado, rastreabilidade ou qualidade e sem refatorações provisórias evitáveis.
+- **Onde:** [AGENTS.md](../AGENTS.md), especialmente seção 7. Commit `98a8766`.
+
+### 17. Apache Kafka e KRaft — 04/12/2026
+
+- **Revisar:** broker e controller KRaft, node ID e quorum, listeners INTERNAL/EXTERNAL/CONTROLLER, advertised listeners, portas, PLAINTEXT local, heap JVM, volume persistente, healthcheck e desativação da criação automática de tópicos.
+- **Por quê:** disponibilizar mensageria local sem ZooKeeper e permitir conexões do host e da rede Docker com endereços coerentes.
+- **Onde:** [compose.yml](../compose.yml), serviço `kafka`, [README.md](../README.md). Commit `92947e7`. Producers e consumers ainda não implementados neste incremento.
+
+### 18. Provisionamento automatizado dos tópicos Kafka — 04/12/2026
+
+- **Revisar:** tópico principal e DLT, três partições, fator de replicação 1 local, retenção de 7/30 dias, ferramenta kafka-topics, script Bash idempotente e serviço auxiliar `kafka-init` com dependência do broker saudável.
+- **Por quê:** criar e validar tópicos de forma previsível, sem recriação nem alteração silenciosa de configurações incompatíveis.
+- **Onde:** [01-create-topics.sh](../infrastructure/docker/kafka/init/01-create-topics.sh), [compose.yml](../compose.yml), [05-CONTRATOS.md](05-CONTRATOS.md). Commit `b965388`.
+
+### 19. Redis — 04/12/2026
+
+- **Revisar:** duas instâncias Redis 8.6.8, cache (allkeys-lru, sem persistência, tmpfs) e rate limiting (noeviction, AOF everysec, volume persistente); limite de 64 MB por instância, portas distintas, senhas externas, usuário não root e PING autenticado.
+- **Por quê:** separar dados descartáveis do cache dos contadores de proteção, evitando que a pressão de memória do cache descarte contadores. AOF reduz a perda em reinícios, mas não garante perda zero.
+- **Onde:** [compose.yml](../compose.yml), [.env.example](../.env.example), [ADR-008](adr/ADR-008-redis-cache-e-rate-limiting.md), [README.md](../README.md). Commit `fe36cc9`. Integração Java ainda não implementada neste incremento.
+
+### 20. Mailpit — 06/12/2026
+
+- **Revisar:** SMTP e interface web/API, imagem Mailpit v1.34.1, portas 1025/8025 restritas ao loopback, SQLite interno, volume, limite de mensagens, ausência de relay externo e healthcheck HTTP em /readyz.
+- **Por quê:** testar e-mails de ativação e recuperação localmente, sem enviar mensagens reais nem depender do Amazon SES.
+- **Onde:** [compose.yml](../compose.yml), [README.md](../README.md), seção Mailpit. Commit `bbd18d5`. Integração Java/SES ainda não implementada neste incremento.
+
+### 21. Spring Profiles — 06/12/2026
+
+- **Revisar:** configuração comum, profiles dev/staging/prod, profile test no classpath exclusivo de testes, `@ActiveProfiles`, ativação explícita e precedência de propriedades. Flyway ativo em dev/test e desativado no runtime staging/prod.
+- **Por quê:** promover o mesmo artefato entre ambientes com configurações externas e permitir migração produtiva controlada por Job, ainda planejado.
+- **Onde:** [application.yml](../colaborador-service/src/main/resources/application.yml), [dev](../colaborador-service/src/main/resources/application-dev.yml), [staging](../colaborador-service/src/main/resources/application-staging.yml), [prod](../colaborador-service/src/main/resources/application-prod.yml), [test](../colaborador-service/src/test/resources/application-test.yml), [teste integrado](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java). Commit `cb0fef4`.
+
+### 22. DataSource — 06/12/2026
+
+- **Revisar:** interface DataSource, JDBC, URL do PostgreSQL, usuário exclusivo, senha externa obrigatória, auto-configuração, driver detectado pelo Boot e sobrescritas por ambiente. Conexão test fornecida pelo Testcontainers.
+- **Por quê:** conectar a aplicação ao banco correto sem beans redundantes, credenciais versionadas ou defaults locais nos ambientes produtivos.
+- **Onde:** [application-dev.yml](../colaborador-service/src/main/resources/application-dev.yml), [README.md](../README.md), seção Execução local. Commit `0445c30`.
+
+### 23. HikariCP — 06/12/2026
+
+- **Revisar:** pool de conexões, devolução por close/try-with-resources, pool-name, máximo 5, mínimo ocioso 2, connection-timeout 3 s, validation-timeout 1 s, idle-timeout 10 min e max-lifetime 30 min; dimensionamento por réplica e testes dos parâmetros efetivos.
+- **Por quê:** reutilizar conexões, limitar a pressão sobre o PostgreSQL e controlar o tempo de espera por uma conexão. Os valores são iniciais, não capacidade produtiva comprovada.
+- **Onde:** [application.yml](../colaborador-service/src/main/resources/application.yml), [teste integrado](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [README.md](../README.md). Commit `0e10e5f`.
+
+### 24. Consolidação do Flyway e Hibernate — 06/12/2026
+
+- **Revisar:** DDL/DML, localização db/migration, convenção de nomes V…__….sql, histórico flyway_schema_history, checksums, validate-on-migrate, clean-disabled, baseline-on-migrate false, Hibernate ddl-auto validate e open-in-view false.
+- **Por quê:** controlar a evolução estrutural com SQL versionado, evitar adoção/destruição automática de schemas e impedir que o ORM altere a estrutura por conta própria.
+- **Onde:** [application.yml](../colaborador-service/src/main/resources/application.yml), [teste integrado](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [README.md](../README.md). Commit `052d04a`. Migrações e entidades reais serão introduzidas na M02.
+
+### 25. Padronização temporal UTC — 07/12/2026
+
+- **Revisar:** UTC, Instant, LocalDate, OffsetDateTime, timestamptz/DATE, RFC 3339, Hibernate JDBC time zone, SQL de inicialização de conexão Hikari e conversão de fuso na apresentação. Testes do fuso efetivo, SHOW TIME ZONE e round-trip JDBC parametrizado.
+- **Por quê:** representar instantes de forma consistente entre serviços e ambientes, sem converter datas civis como se fossem instantes.
+- **Onde:** [application.yml](../colaborador-service/src/main/resources/application.yml), [teste integrado](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [README.md](../README.md), [05-CONTRATOS.md](05-CONTRATOS.md). Commit `ded73bb`.
+
+---
+
+**Manutenção:** acrescentar o próximo item numerado após cada implementação concluída, seguindo a ordem real das entregas. Manter somente o que revisar, a justificativa técnica e links para os arquivos reais; registrar o commit quando confirmado. Não antecipar etapas, duplicar explicações extensas do README, incluir código ou reproduzir logs e resultados de testes do documento de progresso. Se uma decisão for substituída, preservar o item histórico e indicar a alteração no novo item.

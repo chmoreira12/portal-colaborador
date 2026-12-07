@@ -11,22 +11,23 @@
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | Flyway/Hibernate em `052d04a`; M01.04 ainda em andamento |
-| Tarefa atual | M01.04 — padronização temporal UTC implementada e validada; revisão/versionamento pendentes |
-| Próxima tarefa | Revisar/versionar UTC; próxima implementação individual sob autorização; migrações reais na M02 |
-| Desenvolvimento de código | Flyway/Hibernate em `052d04a`; configuração UTC, teste integrado e documentação alterados localmente |
+| Última tarefa concluída e versionada | Padronização UTC em `ded73bb`; M01.04 ainda em andamento |
+| Tarefa atual | M01.04 — UTC concluído e versionado; roteiro oficial incorporado, com regra de manutenção aguardando revisão/versionamento |
+| Próxima tarefa | Revisar/versionar a incorporação documental do roteiro; próxima implementação individual sob autorização; migrações reais na M02 |
+| Desenvolvimento de código | UTC versionado em `ded73bb`; nesta entrega, somente AGENTS e progresso alterados, com roteiro existente preservado |
 | Testes, CI/CD e deploy | Build e integração aprovados; CI/CD e deploy não implementados |
 | Impedimento atual | Nenhum bloqueio técnico para esta entrega; revisão e versionamento pendentes |
 
-### Próxima ação concreta — M01.04 / UTC
+### Próxima ação concreta — revisão documental e continuidade da M01.04
 
 - M01.03 encerrada: PostgreSQL, Kafka/tópicos, Redis e Mailpit locais implementados e validados nos registros anteriores; Mailpit versionado em `bbd18d5`. Não foram repetidas validações desses serviços.
 - Profiles `dev`, `staging`, `prod` e `test` versionados em `cb0fef4`; `application.yml` comum preservado, sem ativar `dev` por padrão. Flyway habilitado em dev/test e desabilitado no runtime staging/prod para migração por Job.
 - DataSource dev versionado em `0445c30`; validações de startup/health com `colaborador_user` preservadas sem repetição. Staging/prod continuam exigindo conexão inteiramente externa.
 - HikariCP versionado em `0e10e5f`; parâmetros e obtenção de conexão após devolução preservados.
 - Flyway/Hibernate consolidados e versionados em `052d04a`; configurações de segurança, profiles e quatro testes anteriores preservados.
-- UTC configurado no Hibernate JDBC e em novas conexões físicas do HikariCP. Sete testes integrados aprovados, incluindo SHOW TIME ZONE e round-trip SQL parametrizado de instante, sem tabelas artificiais. Convenções Instant/timestamptz, LocalDate/DATE e RFC 3339 UTC documentadas.
-- Revisar e versionar esta etapa antes da próxima implementação independente. Execução e validação de migrações reais ficam para a M02, junto à modelagem do domínio, conforme instrução do usuário. UUID, tratamento de exceções e Job permanecem pendentes; sem scripts ou entidades artificiais para preencher a M01.04.
+- UTC concluído e versionado em `ded73bb`; resultados dos sete testes integrados e convenções temporais preservados no histórico, sem nova execução.
+- `docs/10-ROTEIRO.md` incorporado à documentação oficial com conteúdo preservado. AGENTS exige atualização a cada implementação concluída, seguindo numeração sequencial, datas e ordem cronológica real, com referências aos arquivos e commit confirmado.
+- Revisar e versionar esta incorporação documental antes da próxima implementação independente. Migrações reais ficam para a M02 com a modelagem; UUID, tratamento de exceções e Job permanecem pendentes. Nenhuma implementação antecipada nesta atualização.
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
@@ -34,7 +35,7 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 
 | Documento | Estado nesta revisão |
 |---|---|
-| `AGENTS.md` | Metodologia versionada em `98a8766` |
+| `AGENTS.md` | Regra local de atualização obrigatória do roteiro após cada implementação concluída |
 | `01-VISAO-GERAL.md` | Versionado; escopo e finalidade |
 | `02-REQUISITOS.md` | Versionado; RF-001 a RF-021 |
 | `03-ARQUITETURA.md` | Versionado; arquitetura alinhada a frontend, Redis e AWS |
@@ -42,8 +43,9 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 | `05-CONTRATOS.md` | Versionado; contratos REST, internos e Kafka |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | Flyway/Hibernate versionados em 052d04a; padronização UTC registrada localmente |
+| `08-PROGRESSO.md` | UTC versionado em ded73bb; inventário e incorporação do roteiro atualizados localmente |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
+| `10-ROTEIRO.md` | Existente e incorporado à documentação oficial; conteúdo preservado, ainda não rastreado no Git local |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
@@ -63,9 +65,9 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `infrastructure/docker/kafka/init/01-create-topics.sh` | Concluído e versionado em `b965388`; criação idempotente validada |
 | `.env.example` | Placeholders Redis versionados em `fe36cc9`; inalterado nesta entrega |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
-| `README.md` | Flyway/Hibernate em `052d04a`; convenções temporais UTC acrescentadas localmente |
-| `docs/08-PROGRESSO.md` | Atualização local com commit Flyway/Hibernate e validações UTC |
-| `colaborador-service/src/main/resources/application*.yml` | Flyway/Hibernate em `052d04a`; somente application.yml comum alterado para UTC |
+| `README.md` | Convenções UTC versionadas em `ded73bb`; inalterado nesta entrega |
+| `docs/08-PROGRESSO.md` | Atualização documental local com commit UTC e inventário do roteiro |
+| `colaborador-service/src/main/resources/application*.yml` | UTC versionado em `ded73bb`; inalterados nesta entrega |
 | `colaborador-service/src/test/resources/application-test.yml` | Versionado em `cb0fef4`, somente no classpath de testes; inalterado nesta entrega |
 | `docs/09-OPERACAO.md` | Versionado (`7c53158`) |
 
@@ -108,7 +110,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | M01.01 | CONCLUÍDO | `193e67b` confirmado localmente; ambiente e versões-base registrados |
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
 | M01.03 | CONCLUÍDO | Infraestrutura local entregue; encerramento com Mailpit em `bbd18d5` |
-| M01.04 | EM ANDAMENTO | Profiles/DataSource/HikariCP/Flyway/Hibernate versionados até `052d04a`; UTC validado localmente; migrações reais reservadas à M02 |
+| M01.04 | EM ANDAMENTO | Profiles/DataSource/HikariCP/Flyway/Hibernate/UTC versionados até `ded73bb`; migrações reais reservadas à M02 |
 | M01.05 | PENDENTE | Dockerfile, CI e verificações iniciais |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
@@ -218,6 +220,7 @@ Histórico inicial reconstruído a partir dos commits remotos efetivamente consu
 | 2026-12-06 | `0445c30` | `config: configure PostgreSQL datasource for development` — DataSource concluído e versionado |
 | 2026-12-06 | `0e10e5f` | `config: configure HikariCP connection pool` — pool concluído e versionado |
 | 2026-12-06 | `052d04a` | `config: consolidate Flyway and Hibernate settings` — consolidação concluída e versionada |
+| 2026-12-07 | `ded73bb` | `config: standardize timestamps in UTC` — padronização UTC concluída e versionada |
 
 O commit da própria atualização deve ser registrado após sua confirmação, na próxima atualização apropriada, sem inventar hash ou gerar commits apenas para referenciar a si mesmo.
 
@@ -404,6 +407,15 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Limites: teste SQL valida conversão/recuperação real do instante, não persistência de entidade ou evolução do schema; isso permanece na M02 com migrações/modelagem reais. Convenções de API/eventos documentadas sem criar serializadores ou endpoints. Avisos conhecidos de ausência de migrações e agente Mockito/Byte Buddy permanecem sem ocultação. Não repetidas validações manuais/infraestrutura anteriores; credenciais locais e Compose não alterados.
 - Revisão do diff e `git diff --check` aprovados; pronto para revisão/versionamento. Sem commit ou push. Mensagem sugerida após revisão: `config: standardize UTC temporal handling`. Próxima implementação independente da M01.04 depende de autorização.
 
+### 2026-12-07 — Incorporação do roteiro de revisão técnica
+
+- Estado inicial: branch `main`, HEAD `ded73bba8e294478a26859d8ef33c8b0c5294ffb`; única pendência local `?? docs/10-ROTEIRO.md`. Confirmada conclusão/versionamento da padronização UTC em `ded73bb`, `config: standardize timestamps in UTC`, de 07/12 14:08:07 -03:00. Testes anteriores preservados como evidências históricas, sem reexecução nesta entrega documental.
+- `docs/10-ROTEIRO.md` existente incorporado à documentação oficial, preservado integralmente. Seu conteúdo já inclui as implementações até UTC, distingue decisões de planejamento de funcionalidades implementadas e usa registros sequenciais em ordem cronológica. Não foi criado registro duplicado de UTC nem alterada a ordem dos itens.
+- AGENTS atualizado nas referências oficiais, na manutenção documental e no fluxo de mentoria/encerramento: após cada implementação concluída, atualizar obrigatoriamente o roteiro no mesmo incremento, com número sequencial, data, assunto/conceitos de revisão, justificativa breve, referências aos arquivos reais e commit quando confirmado. Sem hash inventado enquanto o versionamento estiver pendente.
+- Roteiro permanece enxuto, sem código, explicações extensas, logs ou resultados detalhados de testes. Detalhes operacionais e evidências ficam neste progresso. Planejamento não equivale a implementação; decisões substituídas preservam o histórico e são referenciadas em novo registro cronológico.
+- Arquivos modificados nesta entrega: somente AGENTS.md e este progresso. O roteiro preexistente permanece não rastreado até versionamento pelo usuário; seu conteúdo não foi editado. Nenhuma mudança de código, infraestrutura, arquitetura, requisitos ou roadmap. Validação documental: revisão do diff, numeração e referências locais do roteiro, preservação do seu conteúdo e `git diff --check`; sem build ou testes de aplicação, não aplicáveis.
+- Próxima ação: revisão e versionamento de AGENTS, progresso e roteiro pelo usuário. Sem commit ou push nesta sessão. Mensagem sugerida após revisão: `docs: formalize chronological technical review guide`. M01.04 permanece em andamento; próxima implementação independente depende de autorização.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:
@@ -413,7 +425,7 @@ Em cada nova sessão:
 3. Confirmar divergências e pendências; selecionar uma tarefa, definir escopo e critério de conclusão. O mentor decide arquitetura ordinária dentro do escopo; mudanças relevantes de negócio/custo e execução externa exigem autorização aplicável.
 4. Explicar objetivamente a implementação e preparar uma instrução delimitada para o Codex, ferramenta principal de implementação. O usuário autoriza a etapa; não iniciar a próxima implementação independente por inferência.
 5. Revisar os pontos relevantes do código e priorizar testes unitários/integração e validações manuais essenciais. Aproveitar evidências existentes, identificar confirmações do usuário como reportadas e registrar falhas e limitações, sem repetição desnecessária.
-6. Atualizar este documento no mesmo incremento, junto aos demais documentos afetados. Revisar diff, orientar Conventional Commit em inglês e push pelo usuário. Confirmar o commit quando solicitado.
+6. Atualizar este documento no mesmo incremento, junto aos demais documentos afetados, e registrar obrigatoriamente cada implementação concluída em `10-ROTEIRO.md`, em sequência cronológica. Revisar diff, orientar Conventional Commit em inglês e push pelo usuário. Confirmar o commit quando solicitado.
 
 Se o usuário mudar de conversa, retomar pela fonte versionada. O estado local prevalece como evidência de alterações ainda não publicadas; a main é a referência remota, não uma garantia de sincronização local. Não substituir requisitos/arquitetura por este registro operacional.
 
