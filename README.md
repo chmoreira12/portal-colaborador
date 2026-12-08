@@ -800,3 +800,50 @@ Classes não foram excluídas nem foram criados testes para elevar percentuais.
 Relatórios em target são locais/ignorados pelo Git; um verify interrompido por
 falha não garante geração de relatório atualizado. GitHub Actions, Trivy e
 SonarQube não foram implementados; M01.05 permanece em andamento.
+
+### CI inicial — GitHub Actions na M01.05
+
+O [workflow](.github/workflows/colaborador-ci.yml) **Colaborador Service CI**
+executa em push à main, pull_request com destino main e workflow_dispatch.
+Há um único job estável, `build-and-test` (**Build and Test**), no runner hospedado
+`ubuntu-24.04`, com timeout de 15 minutos e permissão somente `contents: read`.
+Checkout não persiste credenciais. As Actions oficiais foram conferidas e
+fixadas por SHA completo, com comentários das versões:
+
+| Action | Versão | SHA |
+|---|---|---|
+| actions/checkout | 7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
+| actions/setup-java | 6.3.0 | `d1374f8ac74474200d16ef8ecee22c7ae7a51880` |
+| actions/upload-artifact | 7.0.2 | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` |
+
+Setup Java configura Temurin 21 e cache Maven com chave dependente de
+`colaborador-service/pom.xml`. O job usa o Wrapper existente e executa
+`./mvnw -B clean verify` dentro do serviço. Surefire/Failsafe continuam reais;
+Testcontainers usa Docker disponível no runner, sem Compose ou services.
+Não há matrizes, filtros de caminhos, secrets de cloud ou configurações remotas
+alteradas pelo workflow.
+
+Após build bem-sucedido, uma etapa exige a presença de XMLs Surefire/Failsafe
+e arquivos HTML/XML JaCoCo não vazios. O artifact `colaborador-service-reports`, retido por 14 dias, contém
+somente target/surefire-reports, target/failsafe-reports e target/site/jacoco.
+Upload executa com always(), inclusive em falha; preserva os relatórios disponíveis
+sem alterar a falha do Maven. Se o build interromper verify, JaCoCo pode não ser
+gerado; ausência de todos os arquivos gera aviso no upload, mas a etapa de
+checagem impede aprovação de build bem-sucedido sem relatórios obrigatórios.
+Não são enviados .env, fontes, workspace completo ou cache Maven. Arquivos
+ocultos são ignorados pelo comportamento padrão da Action; manter dados sensíveis
+fora dos testes/relatórios e não introduzir secrets neste CI de PR.
+
+Validação local: actionlint 1.7.12 oficial, com SHA-256 do asset conferido,
+aprovou sintaxe/semântica; shell bash da checagem validado com os relatórios locais
+existentes e com XML JaCoCo ausente em fixture temporária. ShellCheck não estava
+instalado e sua análise adicional não foi executada. Ferramenta ficou em /tmp,
+sem dependência permanente. Não houve nova execução de testes Maven: aproveitadas
+as evidências dos 32 testes aprovados e cobertura combinada em `7f63a78`, cuja
+revisão remota foi confirmada pelo usuário.
+
+**CI remoto ainda não executado ou aprovado.** Após revisão e push pelo usuário,
+conferir na aba Actions o job, os 32 testes, os relatórios obrigatórios e o
+artifact baixável. Não foi alterada proteção de branch nem configurado check
+obrigatório remotamente. M01.05 permanece em andamento; Trivy, SonarQube, CD,
+publicação de imagens e deploy não integram esta entrega.

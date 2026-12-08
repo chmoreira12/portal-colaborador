@@ -199,7 +199,13 @@
 
 - **Revisar:** prepare-agent/argLine, forks Surefire/Failsafe, jacoco.exec compartilhado com append, report em verify, relatórios HTML/XML, linhas versus branches e comprovação das duas suítes nos dados de execução.
 - **Por quê:** medir a cobertura combinada com configuração mínima, sem sobrescrever dados, excluir classes ou criar testes artificiais; limites de negócio serão aplicados no incremento previsto em 06-TESTES §12.1.
-- **Onde:** [pom.xml](../colaborador-service/pom.xml), [README.md](../README.md), [06-TESTES.md, §12.1](06-TESTES.md#121-cobertura), [testes existentes](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/). Commit pendente de confirmação.
+- **Onde:** [pom.xml](../colaborador-service/pom.xml), [README.md](../README.md), [06-TESTES.md, §12.1](06-TESTES.md#121-cobertura), [testes existentes](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/). Commit `7f63a78` (revisão remota confirmada pelo usuário).
+
+### 33. GitHub Actions e integração contínua — 08/12/2026
+
+- **Revisar:** eventos push/PR/manual, job único, runner hospedado, permissões mínimas, Actions por SHA, checkout sem credenciais persistidas, Temurin/cache e Wrapper; relatórios obrigatórios, artifacts em falha e distinção entre lint local e CI remoto.
+- **Por quê:** automatizar o verify real e guardar evidências por 14 dias, sem privilégios de deploy, mascarar falhas ou antecipar complexidade de múltiplas aplicações. Validação remota depende de push e execução pelo usuário.
+- **Onde:** [colaborador-ci.yml](../.github/workflows/colaborador-ci.yml), [README.md](../README.md), [06-TESTES.md, §12.2](06-TESTES.md#122-pipeline-github-actions), [ADR-013](adr/ADR-013-ci-cd-e-promocao.md). Commit pendente de confirmação.
 
 ---
 

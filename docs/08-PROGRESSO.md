@@ -4,21 +4,21 @@
 **Última atualização:** 2026-12-08\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit com revisão remota confirmada pelo mentor (confirmação reportada pelo usuário):** `e9bf1d13825b9a15cbb845ca04fbe142bcbcd04e` — `build: add multi-stage Dockerfile`. Revisão remota confirmada pelo usuário nesta instrução; sem nova consulta remota própria pelo Codex.
+**Último commit com revisão remota confirmada pelo mentor (confirmação reportada pelo usuário):** `7f63a780abb3b01e316d320f13918812d501ef79` — `build: configure JaCoCo test coverage`. Revisão remota confirmada pelo usuário nesta instrução; sem nova revisão remota própria do projeto pelo Codex.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | Dockerfile multi-stage em `e9bf1d1`, com revisão remota confirmada pelo usuário |
-| Tarefa atual | M01.05 EM ANDAMENTO — JaCoCo implementado e validado; revisão/versionamento pendentes |
-| Próxima tarefa | Revisar/versionar JaCoCo; próxima implementação independente exige autorização |
-| Desenvolvimento de código | Somente POM e documentação alterados; código Java, testes, Dockerfile e infraestrutura preservados |
-| Testes, CI/CD e deploy | 32 testes aprovados; cobertura combinada 91,43% linhas e 87,50% branches; CI/CD e deploy pendentes |
-| Impedimento atual | Nenhum impedimento técnico; revisão/versionamento pendentes; metas de negócio ainda inaplicáveis |
+| Última tarefa concluída e versionada | JaCoCo em `7f63a78`, com revisão remota confirmada pelo usuário |
+| Tarefa atual | M01.05 EM ANDAMENTO — CI inicial criado e validado estaticamente; execução remota pendente |
+| Próxima tarefa | Revisão e commit/push pelo usuário; validar execução real do CI e artifacts no GitHub |
+| Desenvolvimento de código | Somente workflow novo e documentação; Java, POM, Dockerfile e infraestrutura preservados |
+| Testes, CI/CD e deploy | Evidências de 32 testes em 7f63a78 aproveitadas; actionlint aprovado; CI remoto não executado; CD pendente |
+| Impedimento atual | CI remoto depende de push pelo usuário e execução no runner GitHub; não declarado aprovado |
 
-### Próxima ação concreta — M01.05 / JaCoCo
+### Próxima ação concreta — M01.05 / CI inicial
 
 - M01.03 encerrada: PostgreSQL, Kafka/tópicos, Redis e Mailpit locais implementados e validados nos registros anteriores; Mailpit versionado em `bbd18d5`. Não foram repetidas validações desses serviços.
 - Profiles `dev`, `staging`, `prod` e `test` versionados em `cb0fef4`; `application.yml` comum preservado, sem ativar `dev` por padrão. Flyway habilitado em dev/test e desabilitado no runtime staging/prod para migração por Job.
@@ -30,7 +30,7 @@
 - Estratégia UUID versionada em `4809e25`, revisada conforme confirmação do usuário; item 26 do roteiro atualizado com esse hash. Mapeamento e testes de persistência ficam para M02.
 - Tratamento global de exceções MVC implementado com ProblemDetail, mensagens públicas sanitizadas, status/headers preservados, negociação de conteúdo e proteção a respostas comprometidas; 18 testes MVC e sete integrados aprovados. Versionado em `54b33c2`, confirmado no Git local; item 27 atualizado com esse hash. Nesta entrega, removidos detalhamento individual e negociação manual; item 28 registra a simplificação.
 - Simplificação concluída/versionada em `7216f02`; logs correlacionáveis concluídos/versionados em `eb98075`, com revisão confirmada pelo usuário. Instrumentação HTTP real, MDC, ECS/UTC e exportadores externos desabilitados preservados. Roteiro confirma eb98075 no item 29.
-- Última etapa da M01.04: descoberta Actuator desabilitada, HTTP somente health sem detalhes/componentes e JMX excluído. Quatro testes de Actuator acrescentados ao contexto existente; item 30 do roteiro registra a entrega. Usuário confirmou preservação das probes e groups nativos; testes aprovados com lista sem ordem e apenas campos públicos, incluindo as duas probes. M01.04 concluída e revisada em `a7d4414`, confirmado no Git local e pelo usuário. Migrações reais de domínio e persistência UUID ficam na M02. Dockerfile concluído/versionado em e9bf1d1, com revisão remota confirmada pelo usuário. JaCoCo autorizado nesta etapa e validado com os 32 testes anteriores; sem CI/scanners/Sonar ou mudanças de infraestrutura.
+- Última etapa da M01.04: descoberta Actuator desabilitada, HTTP somente health sem detalhes/componentes e JMX excluído. Quatro testes de Actuator acrescentados ao contexto existente; item 30 do roteiro registra a entrega. Usuário confirmou preservação das probes e groups nativos; testes aprovados com lista sem ordem e apenas campos públicos, incluindo as duas probes. M01.04 concluída e revisada em `a7d4414`, confirmado no Git local e pelo usuário. Migrações reais de domínio e persistência UUID ficam na M02. Dockerfile concluído/versionado em e9bf1d1, com revisão remota confirmada pelo usuário. JaCoCo concluído em 7f63a78, com revisão remota confirmada pelo usuário e 32 testes aprovados. Workflow inicial criado localmente e validado estaticamente; próximo passo é executar no GitHub após push pelo usuário. Sem scanners/Sonar/CD ou mudanças de infraestrutura.
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
@@ -46,9 +46,9 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 | `05-CONTRATOS.md` | Correlação real opcional e logs seguros documentados nas seções 2.1/2.2 |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | e9bf1d1 revisado remotamente conforme usuário; evidências locais de JaCoCo |
+| `08-PROGRESSO.md` | 7f63a78 revisado remotamente conforme usuário; CI inicial estático aprovado, remoto pendente |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
-| `10-ROTEIRO.md` | Item 31 confirmado em e9bf1d1; item 32 de JaCoCo acrescentado localmente |
+| `10-ROTEIRO.md` | Item 32 confirmado em 7f63a78; item 33 de CI acrescentado localmente |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
@@ -60,7 +60,7 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 
 | Componente / arquivo esperado | Estado |
 |---|---|
-| `colaborador-service/pom.xml` | Build independente; JaCoCo 0.8.16, prepare-agent e report acrescentados localmente |
+| `colaborador-service/pom.xml` | JaCoCo versionado em 7f63a78; POM inalterado nesta entrega |
 | `identidade-service/pom.xml` | Ausente; projeto backend a iniciar |
 | `api-gateway/pom.xml` | Ausente; Gateway a iniciar |
 | `frontend/package.json` | Ausente; SPA a iniciar |
@@ -68,8 +68,9 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `infrastructure/docker/kafka/init/01-create-topics.sh` | Concluído e versionado em `b965388`; criação idempotente validada |
 | `.env.example` | Placeholders Redis versionados em `fe36cc9`; inalterado nesta entrega |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
-| `README.md` | Configuração JaCoCo, relatórios, métricas e limites documentados localmente |
-| `docs/08-PROGRESSO.md` | e9bf1d1 confirmado e cobertura combinada registrada |
+| `README.md` | Workflow inicial, artifacts e distinção entre validação local/remota documentados localmente |
+| `docs/08-PROGRESSO.md` | 7f63a78 confirmado; estado real do CI inicial registrado |
+| `.github/workflows/colaborador-ci.yml` | Novo; único job de build/testes, lint local aprovado e execução remota pendente |
 | `colaborador-service/Dockerfile` | Versionado em e9bf1d1; inalterado nesta entrega |
 | `colaborador-service/.dockerignore` | Versionado em e9bf1d1; inalterado nesta entrega |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java` | Logs seguros e traceId real versionados em eb98075; inalterado nesta entrega |
@@ -120,7 +121,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
 | M01.03 | CONCLUÍDO | Infraestrutura local entregue; encerramento com Mailpit em `bbd18d5` |
 | M01.04 | CONCLUÍDO | a7d4414, revisão confirmada; migrações reais na M02 |
-| M01.05 | EM ANDAMENTO | Dockerfile em e9bf1d1; JaCoCo validado localmente; CI/scanners/Sonar pendentes |
+| M01.05 | EM ANDAMENTO | Dockerfile e JaCoCo versionados; CI inicial com lint aprovado, execução remota pendente; scanners/Sonar não implementados |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
 
@@ -527,6 +528,17 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Cobertura real combinada, contadores de raiz do XML: linhas 32 cobertas / 35 totais, três não cobertas, 91,43%; branches 21 cobertos / 24 totais, três não cobertos, 87,50%. Abrange ambas as classes de produção: GlobalExceptionHandler (31/32 linhas e 21/24 branches) e ColaboradorServiceApplication (1/3 linhas). Sem filtros/exclusões artificiais ou testes criados para subir percentuais. Metas obrigatórias de negócio ainda inaplicáveis: configurar no primeiro incremento com código de negócio conforme §12.1, não confundir este baseline com cobertura funcional/Sonar em código novo.
 - Artefatos locais/ignorados pelo Git: colaborador-service/target/jacoco.exec; HTML target/site/jacoco/index.html; XML target/site/jacoco/jacoco.xml; sessões/classes em target/site/jacoco/jacoco-sessions.html. Clean evita acumular dados de execuções antigas; append atual combina JVMs sequenciais dos plugins. Novo modelo de forks/paralelismo exigirá rever a coleta; verify interrompido por falhas não garante relatório atualizado. Avisos anteriores Byte Buddy/Mockito e ausência de migrações reais permanecem sem ocultação.
 - README documenta uso, métricas e limites; roteiro confirma e9bf1d1 no item 31 e acrescenta item 32. Diff revisado e `git diff --check` aprovado. Sem GitHub Actions, Trivy, SonarQube, commit ou push. Próxima ação: revisão/versionamento; próxima implementação independente somente sob autorização. Mensagem sugerida após revisão: `build: add combined JaCoCo coverage reports`.
+
+### 2026-12-08 — M01.05 / GitHub Actions e CI inicial
+
+- Git inicial: `main`, HEAD `7f63a780abb3b01e316d320f13918812d501ef79`, árvore limpa. JaCoCo concluído/versionado em 7f63a78, revisão remota confirmada pelo usuário e atualizada no cabeçalho; não alegada nova revisão remota própria do projeto. Aproveitadas evidências anteriores de 32 testes aprovados (18 Surefire, 14 Failsafe), 91,43% linhas/87,50% branches. Nenhum teste Maven repetido.
+- Fontes: AGENTS, 06-TESTES §12.2, ADR-013, roadmap M01.05 e fontes oficiais das Actions. Criado somente .github/workflows/colaborador-ci.yml; atualizados README, progresso e roteiro. Sem mudança de Java, POM, Dockerfile, infraestrutura, branches/proteção/checks remotos ou credenciais. M01.05 permanece EM ANDAMENTO; workflow implementado localmente, ainda sem validação de execução remota.
+- Workflow Colaborador Service CI: push à main, pull_request direcionado à main e workflow_dispatch; único job build-and-test, nome Build and Test, ubuntu-24.04 hospedado, timeout 15 minutos, contents:read. Checkout persist-credentials=false; Temurin 21/cache Maven com cache-dependency-path=colaborador-service/pom.xml; ./mvnw -B clean verify no diretório do serviço. Sem matrizes, filtros de caminhos, services, Compose, pull_request_target, continue-on-error, runners privados ou credenciais de cloud. Testcontainers usará Docker do runner; não se considera o runner remoto testado nesta sessão.
+- Versões/SHAs verificados por consultas GET ao conector GitHub, referências oficiais git/ref/tags e action.yml/README nos commits resolvidos: checkout v7.0.1 → 3d3c42e5aac5ba805825da76410c181273ba90b1; setup-java v6.3.0 → d1374f8ac74474200d16ef8ecee22c7ae7a51880; upload-artifact v7.0.2 → cf430e030ddbb5b0abf93d22962f4752f3646cd9. SHAs completos fixados no YAML e versões comentadas. Todos usam Node 24; requisitos de runner compatíveis com hospedagem GitHub atual, permanecendo a execução concreta pendente. Fontes: https://github.com/actions/checkout/releases/tag/v7.0.1 , https://github.com/actions/setup-java/releases/tag/v6.3.0 e https://github.com/actions/upload-artifact/releases/tag/v7.0.2 .
+- Relatórios: etapa após verify bem-sucedido exige presença de XMLs Surefire/Failsafe e arquivos HTML/XML JaCoCo não vazios. Artifact colaborador-service-reports retido por 14 dias, somente target/surefire-reports/, target/failsafe-reports/ e target/site/jacoco/. Upload com always() preserva arquivos disponíveis após falha; if-no-files-found=warn não converte falha do Maven em sucesso. JaCoCo pode não existir quando verify é interrompido; em sucesso, ausência obrigatória reprova a checagem. Sem upload de .env, workspace ou cache Maven; arquivos ocultos não incluídos por padrão. Não adicionados secrets ao contexto dos testes.
+- Ferramenta temporária: actionlint 1.7.12 estável, release oficial https://github.com/rhysd/actionlint/releases/tag/v1.7.12 . Asset linux_amd64 obtido em /tmp, SHA-256 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 conferido contra digest do asset oficial pela API. Download no sandbox falhou por DNS; repetido com autorização fora do sandbox, concluído. Sem dependência permanente ou nova Action de lint no workflow.
+- Validações próprias: `/tmp/portal-actionlint-1.7.12 -version`; `/tmp/portal-actionlint-1.7.12 .github/workflows/colaborador-ci.yml` aprovado, sem diagnósticos. ShellCheck não disponível; análise adicional ShellCheck não executada. Bash -n e execução da etapa Verify required reports aprovados com relatórios locais já existentes; cenário temporário com XML JaCoCo ausente retornou falha esperada. Não foram rerodados testes ou removidos relatórios reais. Revisão manual confirmou eventos, permissões, versões/SHA, cache, ordem/condições e limites de paths de upload. `git diff --check` aprovado, incluindo arquivo novo sem staging.
+- Limitação explícita: CI remoto NÃO EXECUTADO/NÃO APROVADO. Somente após revisão, commit/push pelo usuário, conferir job no GitHub, execução dos 32 testes, relatórios completos/artifact e retenção. M01.05 não encerrada por lint estático; scanners/Sonar continuam pendentes. Sem Trivy, SonarQube, CD, publicação de imagens, deploy, commit ou push. Roteiro confirma 7f63a78 no item 32 e acrescenta item 33. Mensagem sugerida após revisão: `ci: add colaborador service build and test workflow`.
 
 ## 8. Protocolo de retomada e atualização
 
