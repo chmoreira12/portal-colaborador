@@ -169,7 +169,13 @@
 
 - **Revisar:** @RestControllerAdvice, ResponseEntityExceptionHandler, ProblemDetail/RFC 9457, extensões MVC, status/headers, negociação de conteúdo, validação e sanitização de erros de campos; @WebMvcTest/MockMvc e separação dos testes integrados.
 - **Por quê:** responder erros previsíveis sem expor dados internos, preservar a semântica HTTP e evitar handlers conflitantes. Correlação real de logs e traceId permanece para a próxima etapa.
-- **Onde:** [GlobalExceptionHandler.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java), [testes MVC](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java), [05-CONTRATOS.md, §2](05-CONTRATOS.md#2-erros-e-códigos-http), [README.md](../README.md). Commit pendente de confirmação.
+- **Onde:** [GlobalExceptionHandler.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java), [testes MVC](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java), [05-CONTRATOS.md, §2](05-CONTRATOS.md#2-erros-e-códigos-http), [README.md](../README.md). Commit `54b33c2`.
+
+### 28. Simplificação do tratamento global de exceções — 07/12/2026
+
+- **Revisar:** KISS, YAGNI, SRP e DRY; responsabilidade única do advice, ProblemDetail e negociação nativos; status, headers e sanitização. Detalhamento de campos adiado até DTOs reais. Substitui as decisões de detalhamento e negociação manual do item 27.
+- **Por quê:** reduzir complexidade sem transferi-la para outras classes, preservar segurança e semântica HTTP e facilitar compreensão e manutenção por outros desenvolvedores.
+- **Onde:** [GlobalExceptionHandler.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java), [testes MVC](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java), [AGENTS.md](../AGENTS.md), [05-CONTRATOS.md, §2](05-CONTRATOS.md#2-erros-e-códigos-http), [README.md](../README.md). Commit pendente de confirmação.
 
 ---
 

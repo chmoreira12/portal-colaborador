@@ -539,35 +539,40 @@ com entidades reais, sem geradores ou abstrações antecipados.
 
 ### Tratamento global de exceções — M01.04
 
-Estratégia UUID versionada e revisada em `4809e25`. O
+Implementação inicial versionada em `54b33c2`, agora simplificada. O
 [GlobalExceptionHandler](colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java)
-centraliza os erros MVC com `@RestControllerAdvice`, `ResponseEntityExceptionHandler`
-e `ProblemDetail` nativo, conforme [contrato §2](docs/05-CONTRATOS.md#2-erros-e-códigos-http).
-Os pontos de extensão foram conferidos no Spring Framework 7.0.11 adotado;
-não há handlers concorrentes para as exceções já herdadas.
+usa `@RestControllerAdvice`, `ResponseEntityExceptionHandler`, `@ExceptionHandler`
+e `ProblemDetail` nativo. A classe apenas converte exceções MVC em respostas
+seguras, preservando status e headers como Allow, Accept e Retry-After.
 
-As respostas JSON usam RFC 9457 e `application/problem+json`, com type, title,
-status, detail, instance (caminho sem query string) e codigo. Validação de corpo
-e parâmetros, JSON malformado, tipos incompatíveis e parâmetros ausentes retornam
-400 seguro. Rotas desconhecidas, métodos e mídia inadequados mantêm 404/405/415;
-falhas de negociação mantêm 406 e exceções inesperadas retornam 500 ERRO_INTERNO.
-Outros erros HTTP do framework preservam seu status, incluindo validação de
-retorno do servidor como 500 e indisponibilidade como 503, sem copiar mensagens
-internas. Allow e demais headers pertinentes são preservados.
+O handler explicita type (`about:blank`) para garantir sua serialização.
+O Spring Framework 7.0.11 preenche title (descrição HTTP
+padrão, por exemplo `Bad Request`), status e instance (caminho sem query string).
+O handler acrescenta `codigo` conforme o [contrato §2](docs/05-CONTRATOS.md#2-erros-e-códigos-http)
+e detail público fixo: “Revise os campos informados.” para 400 e
+“Não foi possível processar a requisição.” para os demais erros.
+Não copia mensagens internas, SQL, valores rejeitados ou mensagens de constraints.
 
-Erros de campos incluem somente campo/codigo/mensagem de categorias controladas,
-sem valores rejeitados ou mensagens de constraints, que podem conter dados
-sensíveis. Não há stack traces, SQL, motivos internos ou traceId inventado no
-corpo. Negociação usa o ContentNegotiationManager do MVC; quando JSON não for
-aceito, mantém status/headers sem forçar corpo incompatível. Respostas já
-comprometidas permanecem intocadas.
+Validação de corpo/parâmetros, JSON malformado, tipos incompatíveis e parâmetros
+ausentes continuam em 400; rotas desconhecidas em 404, método em 405, negociação
+em 406 e mídia em 415. Exceções inesperadas usam 500 ERRO_INTERNO; outros erros
+HTTP do framework preservam seu status, inclusive validação de retorno como 500.
+O detalhamento individual `erros` foi adiado até existirem DTOs reais; não há
+classificação antecipada de constraints nem FieldErrorResponse.
+
+A negociação e a construção HTTP ficam inteiramente com o Spring MVC. Seu
+fallback nativo para ProblemDetail pode retornar `application/problem+json`
+mesmo com Accept text/plain ou exclusão explícita por q=0 acompanhada de wildcard;
+a antiga supressão manual do corpo foi removida. Respostas já comprometidas
+continuam protegidas pelo mecanismo herdado. URNs e títulos personalizados
+anteriores foram substituídos pelos valores nativos; consumidores devem usar
+`codigo` e status, sem depender do texto de title.
 
 Os [testes MVC](colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java)
-usam `@WebMvcTest` e MockMvc, com controllers/DTOs somente no código de teste.
-Cobrem estrutura, sanitização, erros de campos, headers, negociação e resposta
-comprometida. Surefire executa os 18 testes de slice; Failsafe preserva os sete
-testes PostgreSQL integrados. Use `./mvnw -B clean verify` com JDK 21.
+continuam cobrindo os 18 cenários com fixtures somente em teste, inclusive
+sanitização, headers e negociação nativa. Os sete testes integrados existentes
+permanecem preservados. Executar `./mvnw -B clean verify` com JDK 21.
 
-Não há endpoints demonstrativos de produção. Correlação real de logs/traceId
-fica para a próxima etapa; não foram implementados Spring Security, OAuth2,
-exceções de domínio ou classificação de conflitos de persistência.
+Correlação real de logs/traceId, erros individuais de DTOs, Security/OAuth2,
+exceções de domínio e conflitos de persistência dependem de etapas próprias.
+Não há endpoints demonstrativos em produção ou correlação inventada.

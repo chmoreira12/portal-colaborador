@@ -107,6 +107,11 @@ Não presumir que uma funcionalidade existe porque foi documentada. Se o acesso 
 
 ## 7. Regras para implementação e autonomia
 
+- Aplicar KISS, YAGNI, SRP e DRY, priorizando simplicidade, legibilidade, coesão e manutenibilidade.
+- Respeitar rigorosamente a responsabilidade de cada classe e método; priorizar os mecanismos nativos das tecnologias utilizadas.
+- Não implementar funcionalidades, abstrações ou tratamentos específicos antes de existir necessidade concreta, nem introduzir complexidade para cenários hipotéticos.
+- Evitar tanto soluções provisórias quanto engenharia excessiva; considerar a compreensão e manutenção do código por outros desenvolvedores.
+
 - Dividir cada tarefa do roadmap em pequenas etapas de implementação, com objetivos individuais, verificáveis e sequenciais.
 - Trabalhar em uma implementação por vez; não agrupar implementações independentes em uma única instrução ao Codex.
 - Utilizar o Codex como principal ferramenta de implementação no escopo autorizado, evitando trabalho manual desnecessário pelo usuário.

@@ -19,10 +19,12 @@
 
 Utilizar RFC 9457 Problem Details, com `ProblemDetail` e tratamento centralizado (`@RestControllerAdvice`, handlers Spring Security e tratamento equivalente no Gateway). Erros de infraestrutura não expõem stack traces, SQL, hosts, nomes de tabelas ou segredos.
 
+Exemplo evolutivo: `erros` e `traceId` dependem das etapas correspondentes; não representam o comportamento integral já implementado. O estado atual do MVC está na seção 2.1.
+
 ```json
 {
-  "type": "urn:portal-colaborador:problem:validacao",
-  "title": "Dados inválidos",
+  "type": "about:blank",
+  "title": "Bad Request",
   "status": 400,
   "detail": "Revise os campos informados.",
   "instance": "/api/v1/setores",
@@ -66,11 +68,11 @@ Códigos técnicos complementares, sem alterar códigos de negócio:
 | 406 | `MIDIA_NAO_ACEITAVEL` | Representação solicitada não disponível |
 | Outro status de erro do framework sem código específico neste handler | `ERRO_HTTP` | Preservar o status original, com mensagem pública genérica; não presumir regra de negócio |
 
-`type` usa `urn:portal-colaborador:problem:` com sufixos `validacao`, `recurso-nao-encontrado`, `metodo-nao-permitido`, `midia-nao-aceitavel`, `midia-nao-suportada`, `erro-interno`, `servico-indisponivel` ou `erro-http`. `title` e `detail` são mensagens públicas controladas, sem copiar o reason ou a mensagem interna da exceção. `instance` contém apenas o caminho, sem query string. `traceId` só será integrado quando houver rastreamento real; a estrutura atual não o inventa.
+`type` explicita o valor nativo `about:blank` para garantir sua serialização; `title` usa a descrição HTTP padrão do Spring (por exemplo, `Bad Request`), e `status` reflete o HTTP. No Spring Framework 7.0.11 adotado, o MVC preenche `instance` com o caminho sem query string. `codigo` permanece estável para consumo pelo frontend. `detail` é fixo e seguro: “Revise os campos informados.” em 400 e “Não foi possível processar a requisição.” nos demais erros. Não copiar mensagens ou corpos internos das exceções. `traceId` depende de rastreamento real futuro.
 
-Para erros de campos, `campo`, `codigo` e `mensagem` são os únicos atributos. Códigos técnicos dos campos: `OBRIGATORIO`, `TAMANHO_INVALIDO`, `FORMATO_INVALIDO`, `VALOR_INVALIDO`, `DATA_INVALIDA` e `INVALIDO` como fallback seguro. Usar mensagens fixas por categoria, sem valores rejeitados, interpolação de mensagens de constraints ou argumentos internos. Caminhos de campo que possam conter chaves de mapas/dados submetidos são substituídos por `campo`; erros sem campo não exigem detalhamento artificial.
+O handler atual não retorna `erros` individuais. O contrato opcional campo/codigo/mensagem será implementado quando houver DTOs reais, sem valores rejeitados ou mensagens sensíveis. Não há catálogo antecipado de constraints ou record FieldErrorResponse.
 
-Quando a representação JSON for aceita, responder `application/problem+json`, incluindo o fallback ProblemDetail para clientes application/json. Se JSON não for aceito (inclusive exclusão explícita por q=0), preservar o status e os headers pertinentes sem forçar um corpo JSON; uma falha de negociação MVC permanece 406. Respostas já comprometidas não são reescritas. Esta estrutura não implementa Spring Security/OAuth2, regras de domínio ou interpretação de conflitos de persistência sem contexto.
+Negociação de conteúdo, serialização e construção da resposta são delegadas ao Spring MVC, sem fixar Content-Type no advice. O fallback nativo de ProblemDetail pode produzir `application/problem+json` mesmo com Accept text/plain ou `application/problem+json;q=0, */*;q=1`. Essa diferença em relação à supressão manual anterior é intencional: não se garante corpo vazio nesses casos. Falhas de negociação continuam 406, e respostas já comprometidas não são reescritas pelo mecanismo herdado. URNs e títulos personalizados anteriores foram substituídos pelos valores nativos. Security/OAuth2, regras de domínio e conflitos de persistência ainda não integram esta estrutura.
 
 ## 3. Paginação e concorrência
 

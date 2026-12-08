@@ -46,33 +46,25 @@ class GlobalExceptionHandlerTest {
     private MockMvc mvc;
 
     @Test
-    void shouldSanitizeBodyValidationAndFieldErrors() throws Exception {
+    void shouldSanitizeBodyValidationWithoutIndividualFieldErrors() throws Exception {
         var result = mvc.perform(post("/test/body?token=segredo-na-query")
                 .contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_PROBLEM_JSON)
                 .content("{\"nome\":\"\",\"email\":\"dado-pessoal-ficticio\"}"));
 
         problem(result, 400, "VALIDACAO_INVALIDA", "/test/body")
-                .andExpect(jsonPath("$.type").value("urn:portal-colaborador:problem:validacao"))
-                .andExpect(jsonPath("$.title").value("Dados inválidos"))
+                .andExpect(jsonPath("$.type").value("about:blank"))
+                .andExpect(jsonPath("$.title").value("Bad Request"))
                 .andExpect(jsonPath("$.detail").value("Revise os campos informados."))
-                .andExpect(jsonPath("$.erros.length()").value(2))
-                .andExpect(jsonPath("$.erros[0].campo").value("email"))
-                .andExpect(jsonPath("$.erros[0].codigo").value("FORMATO_INVALIDO"))
-                .andExpect(jsonPath("$.erros[0].mensagem").value("Informe um formato válido."))
-                .andExpect(jsonPath("$.erros[1].campo").value("nome"))
-                .andExpect(jsonPath("$.erros[1].codigo").value("OBRIGATORIO"))
-                .andExpect(jsonPath("$.erros[1].mensagem").value("Informe este campo."))
+                .andExpect(jsonPath("$.erros").doesNotExist())
                 .andExpect(content().string(not(containsString("dado-pessoal-ficticio"))))
-                .andExpect(content().string(not(containsString("segredo-na-query"))))
-                .andExpect(jsonPath("$.erros[0].rejectedValue").doesNotExist());
+                .andExpect(content().string(not(containsString("segredo-na-query"))));
     }
 
     @Test
     void shouldValidateRequestParametersWithNativeMvcValidation() throws Exception {
         problem(mvc.perform(get("/test/query").param("pagina", "0")),
                 400, "VALIDACAO_INVALIDA", "/test/query")
-                .andExpect(jsonPath("$.erros[0].campo").value("pagina"))
-                .andExpect(jsonPath("$.erros[0].codigo").value("VALOR_INVALIDO"));
+                .andExpect(jsonPath("$.erros").doesNotExist());
     }
 
     @Test
@@ -94,15 +86,14 @@ class GlobalExceptionHandlerTest {
     void shouldSanitizeInvalidParameterType() throws Exception {
         problem(mvc.perform(get("/test/query").param("pagina", "dado-pessoal-ficticio")),
                 400, "VALIDACAO_INVALIDA", "/test/query")
-                .andExpect(jsonPath("$.erros[0].codigo").value("FORMATO_INVALIDO"))
+                .andExpect(jsonPath("$.erros").doesNotExist())
                 .andExpect(content().string(not(containsString("dado-pessoal-ficticio"))));
     }
 
     @Test
     void shouldHandleMissingRequiredParameter() throws Exception {
         problem(mvc.perform(get("/test/query")), 400, "VALIDACAO_INVALIDA", "/test/query")
-                .andExpect(jsonPath("$.erros[0].campo").value("pagina"))
-                .andExpect(jsonPath("$.erros[0].codigo").value("OBRIGATORIO"));
+                .andExpect(jsonPath("$.erros").doesNotExist());
     }
 
     @Test
@@ -138,27 +129,22 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void shouldNotForceJsonWhenClientOnlyAcceptsText() throws Exception {
-        mvc.perform(get("/test/query").param("pagina", "1").accept(MediaType.TEXT_PLAIN))
-                .andExpect(status().isNotAcceptable())
-                .andExpect(content().string(""))
-                .andExpect(header().doesNotExist(HttpHeaders.CONTENT_TYPE));
+    void shouldUseNativeProblemDetailFallbackForTextAccept() throws Exception {
+        problem(mvc.perform(get("/test/query").param("pagina", "1").accept(MediaType.TEXT_PLAIN)),
+                406, "MIDIA_NAO_ACEITAVEL", "/test/query");
     }
 
     @Test
-    void shouldHonorExplicitProblemJsonExclusionOverWildcard() throws Exception {
-        mvc.perform(get("/test/failure").header(HttpHeaders.ACCEPT, "application/problem+json;q=0, */*;q=1"))
-                .andExpect(status().isInternalServerError())
-                .andExpect(content().string(""))
-                .andExpect(header().doesNotExist(HttpHeaders.CONTENT_TYPE));
+    void shouldUseNativeNegotiationForExplicitExclusionWithWildcard() throws Exception {
+        problem(mvc.perform(get("/test/failure")
+                        .header(HttpHeaders.ACCEPT, "application/problem+json;q=0, */*;q=1")),
+                500, "ERRO_INTERNO", "/test/failure");
     }
 
     @Test
-    void shouldPreserveValidationStatusWithoutUnacceptableBody() throws Exception {
-        mvc.perform(get("/test/query").param("pagina", "0").accept(MediaType.TEXT_PLAIN))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string(""))
-                .andExpect(header().doesNotExist(HttpHeaders.CONTENT_TYPE));
+    void shouldPreserveValidationStatusWithNativeProblemDetailFallback() throws Exception {
+        problem(mvc.perform(get("/test/query").param("pagina", "0").accept(MediaType.TEXT_PLAIN)),
+                400, "VALIDACAO_INVALIDA", "/test/query");
     }
 
     @Test
