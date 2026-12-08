@@ -6,8 +6,8 @@ em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 
 A M01.02 foi concluída no commit `60e9977`. Existe a fundação do
 `colaborador-service`, sem funcionalidades de negócio. A M01.03 foi
-concluída, com PostgreSQL, Kafka, Redis e Mailpit locais. A M01.04 começou pela
-organização dos Spring Profiles. O serviço possui build Maven independente;
+concluída, com PostgreSQL, Kafka, Redis e Mailpit locais. A M01.04 está concluída tecnicamente, aguardando revisão/versionamento da
+última etapa de Actuator. Migrações reais de domínio permanecem para a M02. O serviço possui build Maven independente;
 não há POM agregador na raiz.
 
 ## Pré-requisitos e validação
@@ -267,7 +267,7 @@ docker compose -f compose.yml ps redis-cache redis-rate-limit
 `--wait` aguarda ambos ficarem saudáveis, incluindo o PING autenticado. Não
 imprima `docker compose config` sem `--quiet`, pois a saída pode conter senhas.
 PostgreSQL e Kafka não são reiniciados por esses comandos. A M01.03 foi
-concluída com o Mailpit em `bbd18d5`; a M01.04 está em andamento.
+concluída com o Mailpit em `bbd18d5`; a M01.04 está concluída tecnicamente, conforme o registro de Actuator.
 
 ## Mailpit local — M01.03
 
@@ -626,3 +626,39 @@ e [propriedades](https://docs.spring.io/spring-boot/4.1/appendix/application-pro
 Collector, armazenamento/visualização, exportação OTLP e integração Kafka permanecem futuros.
 A garantia de sanitização cobre os fluxos testados e os logs deste advice, não
 uma filtragem universal das mensagens de todas as bibliotecas ou configurações DEBUG/TRACE.
+
+### Restrição dos endpoints Actuator — M01.04
+
+Logs correlacionáveis versionados em `eb98075`, com revisão confirmada pelo usuário.
+A última etapa acrescenta somente `management.endpoints.web.discovery.enabled: false`
+ao [application.yml](colaborador-service/src/main/resources/application.yml),
+desabilitando a descoberta `/actuator`. Permanecem exposição HTTP limitada a
+`health`, exclusão JMX `*` e `show-details`/`show-components` em `never`.
+
+Por decisão confirmada pelo usuário, preserva-se o comportamento nativo do
+Boot 4.1.3: probes habilitadas por padrão. O health saudável contém somente
+`status: UP` e `groups` com `liveness` e `readiness`, sem depender da ordem.
+As rotas `/actuator/health/liveness` e `/actuator/health/readiness` retornam
+200 com exclusivamente `{"status":"UP"}` quando a aplicação está saudável.
+Não foram adicionadas propriedades ou personalizações de probes; sua evolução
+operacional permanece para a M09.
+
+O [ColaboradorServiceApplicationIT](colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java)
+usa `@AutoConfigureMockMvc` no contexto existente com PostgreSQL Testcontainers.
+O teste principal combina comparação JSON sem ordem dos grupos com exigência
+de exatamente duas propriedades, impedindo details, components ou outros campos
+internos. As probes usam comparação JSON estrita. Também verifica 404 nas rotas
+`/actuator`, `/actuator/env`, `/actuator/beans`, `/actuator/loggers`,
+`/actuator/metrics`, `/actuator/mappings` e `/actuator/info`, e a exclusão JMX
+efetiva. Todos os testes anteriores foram preservados.
+
+A M01.04 reúne profiles, DataSource/pool, salvaguardas Flyway/Hibernate, UTC,
+estratégia documental UUID, tratamento MVC, logs correlacionáveis e Actuator
+restrito. Migrações SQL reais e mapeamento UUID com entidades reais serão
+implementados e testados na M02; não há migrações artificiais.
+Validação final aprovada com JDK 21: 18 testes MVC e 14 integrados, sem falhas,
+erros ou ignorados. M01.04 concluída tecnicamente, aguardando revisão/versionamento.
+
+A restrição de exposição não implementa autenticação ou isolamento de rede.
+Spring Security, Prometheus, personalização de probes, Kubernetes e a M01.05
+não foram iniciados. Commit e push dependem de revisão e execução pelo usuário.

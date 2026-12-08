@@ -49,6 +49,8 @@ management:
         enabled: false
   endpoints:
     web:
+      discovery:
+        enabled: false
       exposure:
         include: health
     jmx:

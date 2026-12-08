@@ -11,14 +11,14 @@
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | Simplificação de exceções em `7216f02`, versionada e revisada conforme usuário; M01.04 em andamento |
-| Tarefa atual | M01.04 — logs correlacionáveis implementados e validados; revisão/versionamento pendentes |
-| Próxima tarefa | Revisar/versionar logs correlacionáveis; avaliar fechamento da M01.04 com o mentor, sem iniciar outra etapa |
-| Desenvolvimento de código | Tracing HTTP nativo, JSON ECS/UTC, logs seguros e testes reais; documentação atualizada |
-| Testes, CI/CD e deploy | Build aprovado: 18 testes MVC e 10 integrados (7 anteriores + 3 de logs); CI/CD e deploy não implementados |
-| Impedimento atual | Nenhum bloqueio técnico para esta entrega; revisão e versionamento pendentes |
+| Última tarefa concluída e versionada | Logs correlacionáveis em `eb98075`, com revisão confirmada pelo usuário |
+| Tarefa atual | M01.04 CONCLUÍDA tecnicamente; última etapa Actuator validada, revisão/versionamento pendentes |
+| Próxima tarefa | Revisar/versionar a última etapa da M01.04; M01.05 depende de autorização e não foi iniciada |
+| Desenvolvimento de código | Descoberta Actuator desabilitada; testes no contexto integrado existente; documentação atualizada |
+| Testes, CI/CD e deploy | Build final aprovado: 18 MVC e 14 integrados; zero falhas, erros ou ignorados; CI/CD e deploy pendentes |
+| Impedimento atual | Nenhum impedimento técnico; revisão/versionamento desta última etapa pendentes |
 
-### Próxima ação concreta — M01.04 / logs correlacionáveis
+### Próxima ação concreta — M01.04 / conclusão com Actuator restrito
 
 - M01.03 encerrada: PostgreSQL, Kafka/tópicos, Redis e Mailpit locais implementados e validados nos registros anteriores; Mailpit versionado em `bbd18d5`. Não foram repetidas validações desses serviços.
 - Profiles `dev`, `staging`, `prod` e `test` versionados em `cb0fef4`; `application.yml` comum preservado, sem ativar `dev` por padrão. Flyway habilitado em dev/test e desabilitado no runtime staging/prod para migração por Job.
@@ -29,7 +29,8 @@
 - Roteiro incorporado em `ab13740`, com revisão remota já confirmada pelo mentor conforme reportado pelo usuário nesta instrução. AGENTS exige atualização cronológica a cada implementação concluída.
 - Estratégia UUID versionada em `4809e25`, revisada conforme confirmação do usuário; item 26 do roteiro atualizado com esse hash. Mapeamento e testes de persistência ficam para M02.
 - Tratamento global de exceções MVC implementado com ProblemDetail, mensagens públicas sanitizadas, status/headers preservados, negociação de conteúdo e proteção a respostas comprometidas; 18 testes MVC e sete integrados aprovados. Versionado em `54b33c2`, confirmado no Git local; item 27 atualizado com esse hash. Nesta entrega, removidos detalhamento individual e negociação manual; item 28 registra a simplificação.
-- Simplificação concluída/versionada em `7216f02`, com revisão confirmada pelo usuário; item 28 do roteiro atualizado. Logs correlacionáveis implementados nesta entrega: instrumentação HTTP real, MDC automático, ECS/UTC, traceId real opcional no ProblemDetail e exportadores OTLP desabilitados. Novo item 29 no roteiro. Revisar/versionar; M01.04 continua em andamento até avaliação dos critérios pelo mentor. Sem antecipar M01.05, M02 ou stack externa de observabilidade.
+- Simplificação concluída/versionada em `7216f02`; logs correlacionáveis concluídos/versionados em `eb98075`, com revisão confirmada pelo usuário. Instrumentação HTTP real, MDC, ECS/UTC e exportadores externos desabilitados preservados. Roteiro confirma eb98075 no item 29.
+- Última etapa da M01.04: descoberta Actuator desabilitada, HTTP somente health sem detalhes/componentes e JMX excluído. Quatro testes de Actuator acrescentados ao contexto existente; item 30 do roteiro registra a entrega. Usuário confirmou preservação das probes e groups nativos; testes aprovados com lista sem ordem e apenas campos públicos, incluindo as duas probes. M01.04 concluída tecnicamente, aguardando revisão/versionamento. Migrações reais de domínio e persistência UUID ficam na M02. Nenhuma autorização para iniciar M01.05 ou antecipar segurança/probes/infraestrutura.
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
@@ -45,9 +46,9 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 | `05-CONTRATOS.md` | Correlação real opcional e logs seguros documentados nas seções 2.1/2.2 |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | Simplificação versionada/revisada em 7216f02; registro local de logs correlacionáveis |
+| `08-PROGRESSO.md` | eb98075 revisado; evidências da conclusão técnica da M01.04 com Actuator |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
-| `10-ROTEIRO.md` | Item 28 confirmado em 7216f02; item 29 de logs acrescentado localmente |
+| `10-ROTEIRO.md` | Item 29 confirmado em eb98075; item 30 de Actuator acrescentado localmente |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
@@ -59,7 +60,7 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 
 | Componente / arquivo esperado | Estado |
 |---|---|
-| `colaborador-service/pom.xml` | Build independente; starter OpenTelemetry e módulo oficial de teste de tracing acrescentados localmente |
+| `colaborador-service/pom.xml` | Build independente; starter OpenTelemetry e suporte de testes versionados em eb98075; POM inalterado nesta entrega |
 | `identidade-service/pom.xml` | Ausente; projeto backend a iniciar |
 | `api-gateway/pom.xml` | Ausente; Gateway a iniciar |
 | `frontend/package.json` | Ausente; SPA a iniciar |
@@ -67,12 +68,13 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `infrastructure/docker/kafka/init/01-create-topics.sh` | Concluído e versionado em `b965388`; criação idempotente validada |
 | `.env.example` | Placeholders Redis versionados em `fe36cc9`; inalterado nesta entrega |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
-| `README.md` | Logs correlacionáveis, propriedades, versões resolvidas e limites documentados localmente |
-| `docs/08-PROGRESSO.md` | Registro de 7216f02 e evidências locais de tracing/logs |
-| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java` | Simplificação em 7216f02; traceId real e logs seguros acrescentados localmente |
+| `README.md` | Actuator restrito, validações e conclusão técnica da M01.04 documentados localmente |
+| `docs/08-PROGRESSO.md` | Registro de eb98075 e evidências locais de Actuator/conclusão M01.04 |
+| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java` | Logs seguros e traceId real versionados em eb98075; inalterado nesta entrega |
 | `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java` | Simplificação em 7216f02; 18 testes preservados integralmente nesta entrega |
-| `colaborador-service/src/main/resources/application*.yml` | application.yml recebe ECS/W3C e desabilita exportadores; profiles preservados |
-| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/CorrelatedLoggingIT.java` | Novo; três testes com HTTP/tracer reais e ECS capturado |
+| `colaborador-service/src/main/resources/application*.yml` | application.yml acrescenta somente discovery.enabled=false; demais propriedades e profiles preservados |
+| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/CorrelatedLoggingIT.java` | Versionado em eb98075; três testes preservados integralmente |
+| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java` | Sete testes anteriores preservados; MockMvc nativo e quatro testes Actuator no mesmo contexto |
 | `colaborador-service/src/test/resources/application-test.yml` | Versionado em `cb0fef4`, somente no classpath de testes; inalterado nesta entrega |
 | `docs/09-OPERACAO.md` | Versionado (`7c53158`) |
 
@@ -115,7 +117,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | M01.01 | CONCLUÍDO | `193e67b` confirmado localmente; ambiente e versões-base registrados |
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
 | M01.03 | CONCLUÍDO | Infraestrutura local entregue; encerramento com Mailpit em `bbd18d5` |
-| M01.04 | EM ANDAMENTO | Simplificação versionada em 7216f02; logs correlacionáveis implementados/validados localmente; revisão pendente |
+| M01.04 | CONCLUÍDO tecnicamente | Health/probes nativos, 404 e exclusão JMX validados; build final aprovado; revisão/versionamento pendentes; migrações reais na M02 |
 | M01.05 | PENDENTE | Dockerfile, CI e verificações iniciais |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
@@ -475,6 +477,25 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Validação final própria: `./mvnw -B clean verify`, JAVA_HOME/PATH `/usr/lib/jvm/java-21-openjdk-amd64`, acesso autorizado fora do sandbox para cache/Docker. BUILD SUCCESS em 38,147s, término 07/12/2026 22:37:34 -03:00. Surefire 3.5.6: 18 testes; Failsafe 3.5.6: dez testes (sete anteriores e três novos). Zero falhas, erros ou ignorados. Relatórios em target/surefire-reports e target/failsafe-reports; log temporário `/tmp/portal-correlated-logging-verify.log`. `git diff --check` aprovado e diff revisado.
 - Limites: não implementados Collector, OTLP ativo, Kafka, armazenamento/visualização ou dashboards. Cobertura de sanitização refere-se aos fluxos testados e logs do advice, não a todas as bibliotecas ou níveis DEBUG/TRACE. Não registrar stack traces internos deliberadamente; diagnóstico atual usa código/correlação. Logs fora de requisições podem não conter IDs. Permanecem avisos de instrumentação dinâmica Byte Buddy/Mockito, API obsoleta no teste integrado anterior e ausência de migrações reais, sem ocultação. Geração/continuidade HTTP testadas; instrumentação de clientes de saída/Kafka e exportação serão validadas nas respectivas etapas.
 - README/contrato distinguem rastreamento real implementado, erros de campos ainda futuros e limites; roteiro confirma 7216f02 no item 28 e acrescenta item 29. Próxima ação: revisão/versionamento pelo usuário e avaliação da M01.04 com o mentor; nenhuma etapa independente iniciada. Mensagem sugerida após revisão: `feat: add correlated structured logging`.
+
+### 2026-12-07 — M01.04 / Restrição dos endpoints Actuator e conclusão técnica
+
+- Git inicial: `main`, HEAD `eb98075`, árvore limpa. Logs correlacionáveis versionados em eb98075 e revisão confirmada pelo usuário; sem nova revisão remota própria alegada. M01.04 permanece EM ANDAMENTO: divergência no critério estrito de health exige decisão antes da conclusão. M01 segue em andamento e M01.05 permanece PENDENTE, não iniciada.
+- Fontes: AGENTS (KISS/YAGNI/SRP/DRY), ADR-011, arquitetura/segurança/operação, testes, requisitos/contratos aplicáveis e roadmap. Restrições futuras de rede, autenticação, probes e observabilidade externa não foram antecipadas.
+- Cinco arquivos alterados: application.yml, ColaboradorServiceApplicationIT.java, README, progresso e roteiro. Única mudança na configuração de produção: management.endpoints.web.discovery.enabled=false. Preservadas exposição HTTP include=health, exclusão JMX=*, show-details=never, show-components=never e todas as demais propriedades. Sem classes de produção, filtros, controllers, dependências ou segurança personalizados.
+- Testes: @AutoConfigureMockMvc oficial do Boot 4.1.3 aplicado ao ColaboradorServiceApplicationIT existente. Reutiliza contexto, profile test e PostgreSQL 18.7 Testcontainers/@ServiceConnection; não cria outro contexto ou servidor de teste. Sete métodos anteriores preservados. Três testes novos verificam: GET /actuator/health 200 com JSON estrito contendo exclusivamente status UP; 404 nas sete rotas /actuator, /actuator/env, /actuator/beans, /actuator/loggers, /actuator/metrics, /actuator/mappings e /actuator/info; propriedade efetiva management.endpoints.jmx.exposure.exclude=* no Environment. Não se alega teste de conectividade JMX ou isolamento de rede.
+- Critérios M01.04: profiles e conexão externa por ambiente, pool Hikari, salvaguardas Flyway/Hibernate, UTC, convenção UUID documental, tratamento MVC, logs correlacionáveis e Actuator restrito entregues nos incrementos registrados. Inicialização, conexão PostgreSQL e configurações efetivas cobertas pelos testes. Migrações SQL reais de domínio e testes de geração/persistência UUID permanecem para M02 com entidades reais; nenhuma migração artificial criada.
+- Primeira execução própria de clean verify: 18 testes MVC e 13 integrados executados, uma falha somente na expectativa Content-Type do health: Actuator respondeu seu JSON nativo versionado (application/vnd.spring-boot.actuator.v3+json), incompatível com a expectativa application/json. Ajustado o teste para solicitar explicitamente Accept application/json; preservados status e comparação JSON estrita, sem modificar produção para satisfazer o teste.
+- Segunda execução própria: `./mvnw -B clean verify` com JDK 21 em colaborador-service e acesso autorizado ao Docker/cache fora do sandbox. BUILD FAILURE em 33,070s, término 07/12/2026 23:14:20 -03:00. Surefire: 18 aprovados. Failsafe: 13 executados, 12 aprovados e uma falha no JSON estrito do health por campo extra groups=[liveness,readiness]; nenhum erro ou teste ignorado. Log `/tmp/portal-actuator-verify.log` e relatórios target/failsafe-reports. Não se afirma conclusão técnica ou build aprovado.
+- Causa comprovada: metadados spring-boot-health-4.1.3.jar e documentação oficial https://docs.spring.io/spring-boot/4.1/appendix/application-properties/index.html indicam management.endpoint.health.probes.enabled=true por padrão. show-details/show-components=never não removem groups. Solicitada decisão explícita: autorizar também probes.enabled=false para atender JSON somente status, ou aceitar groups nativo no critério. Não adicionada propriedade fora do escopo nem relaxado teste. `git diff --check` aprovado. README/progresso registram estado real; item 29 confirmado com eb98075 e item 30 em validação, sem hash inventado. Próxima ação: revisão/versionamento pelo usuário; M01.05 somente com autorização própria. Nenhum commit ou push.
+
+### 2026-12-07 — M01.04 / Preservação das probes nativas e validação final
+
+- Continuação autorizada da última etapa, sobre os cinco arquivos locais já alterados; HEAD permanece eb98075. O usuário decidiu preservar as probes nativas do Boot 4.1.3 e aceitar somente status/groups no health principal, sem desabilitar probes ou personalizá-las antes da M09. Resolução da divergência documentada acima; histórico das tentativas anteriores preservado.
+- Ajustado o teste principal em ColaboradorServiceApplicationIT: 200, JSON com status UP, exatamente liveness/readiness sem ordem e apenas duas propriedades na raiz, com ausência explícita de details/components. Comparação JSON LENIENT permite ordem variável, e a cardinalidade da raiz impede propriedades extras; a comparação das listas continua exigindo o mesmo conteúdo/tamanho. Acrescentado um teste para as duas probes com 200 e JSON estrito apenas status UP. Preservados todos os métodos anteriores, os testes de 404/JMX e os testes MVC/logs.
+- Nenhuma nova mudança em produção: permanece somente discovery.enabled=false no diff contra eb98075. Mesmo contexto MockMvc/Testcontainers, sem novas dependências, propriedades de probes, classes ou segurança. README e roteiro item 30 registram a decisão; item 29 mantém eb98075 confirmado. Migrações reais de domínio e persistência UUID ficam na M02, personalização operacional de probes na M09, M01.05 não iniciada.
+- Validação final própria: `./mvnw -B clean verify` em colaborador-service, JAVA_HOME/PATH `/usr/lib/jvm/java-21-openjdk-amd64`, com acesso autorizado fora do sandbox ao Docker/cache Maven. BUILD SUCCESS em 29,019s, término 07/12/2026 23:21:29 -03:00. Surefire 3.5.6: 18 testes MVC; Failsafe 3.5.6: 14 testes (11 do contexto principal, incluindo sete anteriores e quatro de Actuator; três de logs). Zero falhas, erros ou ignorados. Log `/tmp/portal-actuator-native-probes-verify.log`; relatórios em target/surefire-reports e target/failsafe-reports. Diff revisado e `git diff --check` aprovado.
+- Conclusão: critérios autorizados da M01.04 atendidos, incluindo configuração inicial, persistência real via Testcontainers, UTC, estratégia UUID documental, tratamento MVC/logs e Actuator restrito com probes padrão saudáveis. M01.04 CONCLUÍDA tecnicamente; revisão/versionamento desta última etapa pendentes. M01 segue EM ANDAMENTO, M01.05 permanece PENDENTE. Sem autenticação/isolamento de rede implementados ou alegados, sem personalização de probes; migrações reais permanecem na M02. Avisos de instrumentação dinâmica e ausência de migrações reais continuam registrados, sem ocultação. Sem commit ou push. Próxima ação somente revisão/versionamento; sugestão após aprovação: `test: verify restricted Actuator endpoints and native probes`.
 
 ## 8. Protocolo de retomada e atualização
 

@@ -181,7 +181,13 @@
 
 - **Revisar:** starter OpenTelemetry do Boot, Micrometer Tracing, MDC traceId/spanId, W3C Trace Context, ECS/UTC e exportadores desabilitados; traceId real no ProblemDetail e logs seguros inclusive com resposta comprometida.
 - **Por quê:** correlacionar falhas HTTP com mecanismos nativos, sem IDs artificiais, filtros ou wrappers; separar geração/propagação de exportação e preservar a responsabilidade do advice.
-- **Onde:** [pom.xml](../colaborador-service/pom.xml), [application.yml](../colaborador-service/src/main/resources/application.yml), [GlobalExceptionHandler.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java), [CorrelatedLoggingIT.java](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/CorrelatedLoggingIT.java), [README.md](../README.md), [contrato §2](05-CONTRATOS.md#2-erros-e-códigos-http). Commit pendente de confirmação.
+- **Onde:** [pom.xml](../colaborador-service/pom.xml), [application.yml](../colaborador-service/src/main/resources/application.yml), [GlobalExceptionHandler.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java), [CorrelatedLoggingIT.java](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/CorrelatedLoggingIT.java), [README.md](../README.md), [contrato §2](05-CONTRATOS.md#2-erros-e-códigos-http). Commit `eb98075` (revisão confirmada pelo usuário).
+
+### 30. Restrição dos endpoints Actuator — 07/12/2026
+
+- **Revisar:** exposição HTTP limitada a health, descoberta desabilitada, detalhes/componentes ocultos e exclusão JMX; health com status/groups e probes nativas liveness/readiness; @AutoConfigureMockMvc no contexto integrado existente.
+- **Por quê:** reduzir informações operacionais expostas usando configuração nativa, sem classes ou segurança antecipadas; preservar por decisão do usuário as probes padrão do Boot, sem personalização antecipada da M09; migrações reais permanecem na M02.
+- **Onde:** [application.yml](../colaborador-service/src/main/resources/application.yml), [ColaboradorServiceApplicationIT.java](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [README.md](../README.md). Commit pendente de confirmação.
 
 ---
 

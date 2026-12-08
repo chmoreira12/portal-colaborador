@@ -3,6 +3,7 @@ package br.com.portalcolaborador.colaborador;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 
 import javax.sql.DataSource;
 
@@ -16,14 +17,25 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.jpa.autoconfigure.JpaProperties;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.core.env.Environment;
+import org.springframework.http.MediaType;
+import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.aMapWithSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
+@AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Testcontainers
 class ColaboradorServiceApplicationIT {
@@ -31,6 +43,12 @@ class ColaboradorServiceApplicationIT {
     @Container
     @ServiceConnection
     static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18.7");
+
+    @Autowired
+    private MockMvc mvc;
+
+    @Autowired
+    private Environment environment;
 
     @Autowired
     private DataSource dataSource;
@@ -43,6 +61,41 @@ class ColaboradorServiceApplicationIT {
 
     @Autowired
     private JpaProperties jpaProperties;
+
+    @Test
+    void shouldExposeOnlyHealthStatusAndNativeGroupsWhenHealthy() throws Exception {
+        mvc.perform(get("/actuator/health").accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(content().json("{\"status\":\"UP\",\"groups\":[\"liveness\",\"readiness\"]}",
+                        JsonCompareMode.LENIENT))
+                .andExpect(jsonPath("$", aMapWithSize(2)))
+                .andExpect(jsonPath("$.details").doesNotExist())
+                .andExpect(jsonPath("$.components").doesNotExist());
+    }
+
+    @Test
+    void shouldExposeHealthyNativeProbesWithoutInternalDetails() throws Exception {
+        for (var path : List.of("/actuator/health/liveness", "/actuator/health/readiness")) {
+            mvc.perform(get(path).accept(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isOk())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                    .andExpect(content().json("{\"status\":\"UP\"}", JsonCompareMode.STRICT));
+        }
+    }
+
+    @Test
+    void shouldNotExposeDiscoveryOrOtherActuatorEndpoints() throws Exception {
+        for (var path : List.of("/actuator", "/actuator/env", "/actuator/beans", "/actuator/loggers",
+                "/actuator/metrics", "/actuator/mappings", "/actuator/info")) {
+            mvc.perform(get(path)).andExpect(status().isNotFound());
+        }
+    }
+
+    @Test
+    void shouldExcludeAllJmxEndpoints() {
+        assertThat(environment.getProperty("management.endpoints.jmx.exposure.exclude")).isEqualTo("*");
+    }
 
     @Test
     void shouldConfigureHibernateJdbcTimeZoneAsUtc() {
