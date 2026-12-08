@@ -750,3 +750,53 @@ Evidências detalhadas em [08-PROGRESSO.md](docs/08-PROGRESSO.md).
 Dockerfile concluído tecnicamente, aguardando revisão/versionamento;
 M01.05 permanece em andamento.
 Sem JaCoCo, CI, scanners, Kubernetes, registry remoto ou deploy neste incremento.
+
+### JaCoCo — cobertura combinada na M01.05
+
+O [pom.xml](colaborador-service/pom.xml) adiciona `jacoco-maven-plugin` 0.8.16,
+release estável verificada nas [fontes oficiais](https://github.com/jacoco/jacoco/releases/tag/v0.8.16).
+O parent/BOM do Spring Boot 4.1.3 e o POM efetivo não gerenciam sua versão;
+ela foi fixada explicitamente, sem substituir versões gerenciadas de outros plugins.
+Compatibilidade com Java 21 e Maven Wrapper 3.9.12 confirmada pelo build real.
+
+`prepare-agent` executa em initialize e prepara `argLine`; Surefire e Failsafe
+já consomem essa propriedade e mantêm seus forks padrão (forkCount=1,
+reuseForks=true). Não foi necessário sobrescrever configurações desses plugins.
+Ambos acrescentam dados ao arquivo padrão `target/jacoco.exec` com append=true.
+`report` roda em verify, após os testes integrados, e gera somente HTML e XML.
+Não há merge separado, instrumentação offline, exclusões ou percentuais mínimos.
+Se forem introduzidos argumentos JVM diretamente nos plugins, preservar a
+expansão tardia `@{argLine}` para não perder o agente. Mudanças futuras no modelo
+de forks/paralelismo exigem revisar a estratégia de coleta.
+
+Em `colaborador-service/`, executar `./mvnw -B clean verify` com JDK 21 e Docker.
+`clean` elimina dados antigos para que o append combine somente a execução atual.
+O empacotamento Docker com skipTests continua sem representar execução de testes.
+
+| Artefato | Caminho dentro de colaborador-service/ |
+|---|---|
+| Dados combinados | `target/jacoco.exec` |
+| Relatório navegável | `target/site/jacoco/index.html` |
+| Relatório XML | `target/site/jacoco/jacoco.xml` |
+| Sessões/classes instrumentadas | `target/site/jacoco/jacoco-sessions.html` |
+
+Resultado de 08/12/2026: **32 testes aprovados** (18 Surefire e 14 Failsafe),
+sem falhas, erros ou ignorados. Cobertura combinada das duas classes de produção:
+
+| Métrica | Cobertos / total | Percentual |
+|---|---|---|
+| Linhas | 32 / 35 | 91,43% |
+| Branches | 21 / 24 | 87,50% |
+
+As duas sessões de JVM e as classes de teste de ambas as suítes constam nos
+dados de execução/relatório. No handler, seis probes cobertas são exclusivas
+do Surefire e três do Failsafe, confirmando contribuição real de ambos ao mesmo
+arquivo, sem nova execução de testes. Probes não equivalem a linhas ou testes.
+
+Os percentuais são baseline do código inicial, não cobertura de regras de negócio,
+aceite funcional ou gate Sonar. Não há código de negócio ainda: os mínimos locais
+serão aplicados no incremento pertinente, conforme [06-TESTES.md §12.1](docs/06-TESTES.md#121-cobertura).
+Classes não foram excluídas nem foram criados testes para elevar percentuais.
+Relatórios em target são locais/ignorados pelo Git; um verify interrompido por
+falha não garante geração de relatório atualizado. GitHub Actions, Trivy e
+SonarQube não foram implementados; M01.05 permanece em andamento.

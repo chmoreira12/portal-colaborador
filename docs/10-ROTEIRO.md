@@ -193,7 +193,13 @@
 
 - **Revisar:** stages build/runtime, JDK/JRE 21 Temurin Noble por tag/digest OCI, índices AMD64/ARM64, Maven Wrapper, cache por ordem dos COPY e .dockerignore; usuário não root, ENTRYPOINT exec, configuração externa e SIGTERM.
 - **Por quê:** separar ferramentas de compilação do runtime, reduzir privilégios e preservar configuração por ambiente sem credenciais na imagem; o empacotamento com skipTests não substitui Maven verify. Apenas AMD64 é validado em execução local.
-- **Onde:** [Dockerfile](../colaborador-service/Dockerfile), [.dockerignore](../colaborador-service/.dockerignore), [pom.xml](../colaborador-service/pom.xml), [README.md](../README.md). Commit pendente de confirmação.
+- **Onde:** [Dockerfile](../colaborador-service/Dockerfile), [.dockerignore](../colaborador-service/.dockerignore), [pom.xml](../colaborador-service/pom.xml), [README.md](../README.md). Commit `e9bf1d1` (revisão remota confirmada pelo usuário).
+
+### 32. JaCoCo e cobertura de testes — 08/12/2026
+
+- **Revisar:** prepare-agent/argLine, forks Surefire/Failsafe, jacoco.exec compartilhado com append, report em verify, relatórios HTML/XML, linhas versus branches e comprovação das duas suítes nos dados de execução.
+- **Por quê:** medir a cobertura combinada com configuração mínima, sem sobrescrever dados, excluir classes ou criar testes artificiais; limites de negócio serão aplicados no incremento previsto em 06-TESTES §12.1.
+- **Onde:** [pom.xml](../colaborador-service/pom.xml), [README.md](../README.md), [06-TESTES.md, §12.1](06-TESTES.md#121-cobertura), [testes existentes](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/). Commit pendente de confirmação.
 
 ---
 
