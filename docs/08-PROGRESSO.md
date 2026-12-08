@@ -1,7 +1,7 @@
 # Portal do Colaborador — Progresso e continuidade
 
 **Versão-alvo:** 1.0  
-**Última atualização:** 2026-12-07\
+**Última atualização:** 2026-12-08\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
 **Último commit com revisão remota confirmada pelo mentor (confirmação reportada pelo usuário):** `ab13740890689ce38d56d1e1b03a1f66dd65211f` — `docs: establish chronological technical review guide`. Sem nova consulta remota pelo Codex nesta sessão.
@@ -11,14 +11,14 @@
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | Logs correlacionáveis em `eb98075`, com revisão confirmada pelo usuário |
-| Tarefa atual | M01.04 CONCLUÍDA tecnicamente; última etapa Actuator validada, revisão/versionamento pendentes |
-| Próxima tarefa | Revisar/versionar a última etapa da M01.04; M01.05 depende de autorização e não foi iniciada |
-| Desenvolvimento de código | Descoberta Actuator desabilitada; testes no contexto integrado existente; documentação atualizada |
-| Testes, CI/CD e deploy | Build final aprovado: 18 MVC e 14 integrados; zero falhas, erros ou ignorados; CI/CD e deploy pendentes |
-| Impedimento atual | Nenhum impedimento técnico; revisão/versionamento desta última etapa pendentes |
+| Última tarefa concluída e versionada | M01.04 concluída e revisada em `a7d4414`, conforme confirmação do usuário |
+| Tarefa atual | M01.05 EM ANDAMENTO — somente Dockerfile multi-stage do colaborador-service |
+| Próxima tarefa | Revisar/versionar Dockerfile validado; próxima implementação independente exige autorização |
+| Desenvolvimento de código | Dockerfile e .dockerignore validados; somente documentação adicional alterada |
+| Testes, CI/CD e deploy | Maven verify aprovado: 32 testes; build/runtime Docker AMD64 aprovados; CI/CD e deploy pendentes |
+| Impedimento atual | Nenhum impedimento técnico; revisão/versionamento pendentes e execução ARM64 não validada |
 
-### Próxima ação concreta — M01.04 / conclusão com Actuator restrito
+### Próxima ação concreta — M01.05 / Dockerfile multi-stage
 
 - M01.03 encerrada: PostgreSQL, Kafka/tópicos, Redis e Mailpit locais implementados e validados nos registros anteriores; Mailpit versionado em `bbd18d5`. Não foram repetidas validações desses serviços.
 - Profiles `dev`, `staging`, `prod` e `test` versionados em `cb0fef4`; `application.yml` comum preservado, sem ativar `dev` por padrão. Flyway habilitado em dev/test e desabilitado no runtime staging/prod para migração por Job.
@@ -30,7 +30,7 @@
 - Estratégia UUID versionada em `4809e25`, revisada conforme confirmação do usuário; item 26 do roteiro atualizado com esse hash. Mapeamento e testes de persistência ficam para M02.
 - Tratamento global de exceções MVC implementado com ProblemDetail, mensagens públicas sanitizadas, status/headers preservados, negociação de conteúdo e proteção a respostas comprometidas; 18 testes MVC e sete integrados aprovados. Versionado em `54b33c2`, confirmado no Git local; item 27 atualizado com esse hash. Nesta entrega, removidos detalhamento individual e negociação manual; item 28 registra a simplificação.
 - Simplificação concluída/versionada em `7216f02`; logs correlacionáveis concluídos/versionados em `eb98075`, com revisão confirmada pelo usuário. Instrumentação HTTP real, MDC, ECS/UTC e exportadores externos desabilitados preservados. Roteiro confirma eb98075 no item 29.
-- Última etapa da M01.04: descoberta Actuator desabilitada, HTTP somente health sem detalhes/componentes e JMX excluído. Quatro testes de Actuator acrescentados ao contexto existente; item 30 do roteiro registra a entrega. Usuário confirmou preservação das probes e groups nativos; testes aprovados com lista sem ordem e apenas campos públicos, incluindo as duas probes. M01.04 concluída tecnicamente, aguardando revisão/versionamento. Migrações reais de domínio e persistência UUID ficam na M02. Nenhuma autorização para iniciar M01.05 ou antecipar segurança/probes/infraestrutura.
+- Última etapa da M01.04: descoberta Actuator desabilitada, HTTP somente health sem detalhes/componentes e JMX excluído. Quatro testes de Actuator acrescentados ao contexto existente; item 30 do roteiro registra a entrega. Usuário confirmou preservação das probes e groups nativos; testes aprovados com lista sem ordem e apenas campos públicos, incluindo as duas probes. M01.04 concluída e revisada em `a7d4414`, confirmado no Git local e pelo usuário. Migrações reais de domínio e persistência UUID ficam na M02. M01.05 autorizada somente para Dockerfile: construção, runtime não root e validação com PostgreSQL existente, sem CI/scanners/deploy.
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
@@ -46,9 +46,9 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 | `05-CONTRATOS.md` | Correlação real opcional e logs seguros documentados nas seções 2.1/2.2 |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | eb98075 revisado; evidências da conclusão técnica da M01.04 com Actuator |
+| `08-PROGRESSO.md` | a7d4414 confirma M01.04; início local da M01.05/Dockerfile |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
-| `10-ROTEIRO.md` | Item 29 confirmado em eb98075; item 30 de Actuator acrescentado localmente |
+| `10-ROTEIRO.md` | Item 30 confirmado em a7d4414; item 31 de Dockerfile acrescentado localmente |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
@@ -68,11 +68,13 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `infrastructure/docker/kafka/init/01-create-topics.sh` | Concluído e versionado em `b965388`; criação idempotente validada |
 | `.env.example` | Placeholders Redis versionados em `fe36cc9`; inalterado nesta entrega |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
-| `README.md` | Actuator restrito, validações e conclusão técnica da M01.04 documentados localmente |
-| `docs/08-PROGRESSO.md` | Registro de eb98075 e evidências locais de Actuator/conclusão M01.04 |
+| `README.md` | Build Docker, configuração externa e limites da validação documentados localmente |
+| `docs/08-PROGRESSO.md` | Registro de a7d4414 e Dockerfile M01.05 |
+| `colaborador-service/Dockerfile` | Criado e validado localmente; build JDK e runtime JRE não root |
+| `colaborador-service/.dockerignore` | Criado localmente; exclui artefatos, metadados e configurações sensíveis |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java` | Logs seguros e traceId real versionados em eb98075; inalterado nesta entrega |
 | `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java` | Simplificação em 7216f02; 18 testes preservados integralmente nesta entrega |
-| `colaborador-service/src/main/resources/application*.yml` | application.yml acrescenta somente discovery.enabled=false; demais propriedades e profiles preservados |
+| `colaborador-service/src/main/resources/application*.yml` | Versionados em a7d4414; inalterados nesta entrega |
 | `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/CorrelatedLoggingIT.java` | Versionado em eb98075; três testes preservados integralmente |
 | `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java` | Sete testes anteriores preservados; MockMvc nativo e quatro testes Actuator no mesmo contexto |
 | `colaborador-service/src/test/resources/application-test.yml` | Versionado em `cb0fef4`, somente no classpath de testes; inalterado nesta entrega |
@@ -117,8 +119,8 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | M01.01 | CONCLUÍDO | `193e67b` confirmado localmente; ambiente e versões-base registrados |
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
 | M01.03 | CONCLUÍDO | Infraestrutura local entregue; encerramento com Mailpit em `bbd18d5` |
-| M01.04 | CONCLUÍDO tecnicamente | Health/probes nativos, 404 e exclusão JMX validados; build final aprovado; revisão/versionamento pendentes; migrações reais na M02 |
-| M01.05 | PENDENTE | Dockerfile, CI e verificações iniciais |
+| M01.04 | CONCLUÍDO | a7d4414, revisão confirmada; migrações reais na M02 |
+| M01.05 | EM ANDAMENTO | Dockerfile multi-stage validado, revisão/versionamento pendentes; JaCoCo/CI/scanners não implementados |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
 
@@ -496,6 +498,23 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Nenhuma nova mudança em produção: permanece somente discovery.enabled=false no diff contra eb98075. Mesmo contexto MockMvc/Testcontainers, sem novas dependências, propriedades de probes, classes ou segurança. README e roteiro item 30 registram a decisão; item 29 mantém eb98075 confirmado. Migrações reais de domínio e persistência UUID ficam na M02, personalização operacional de probes na M09, M01.05 não iniciada.
 - Validação final própria: `./mvnw -B clean verify` em colaborador-service, JAVA_HOME/PATH `/usr/lib/jvm/java-21-openjdk-amd64`, com acesso autorizado fora do sandbox ao Docker/cache Maven. BUILD SUCCESS em 29,019s, término 07/12/2026 23:21:29 -03:00. Surefire 3.5.6: 18 testes MVC; Failsafe 3.5.6: 14 testes (11 do contexto principal, incluindo sete anteriores e quatro de Actuator; três de logs). Zero falhas, erros ou ignorados. Log `/tmp/portal-actuator-native-probes-verify.log`; relatórios em target/surefire-reports e target/failsafe-reports. Diff revisado e `git diff --check` aprovado.
 - Conclusão: critérios autorizados da M01.04 atendidos, incluindo configuração inicial, persistência real via Testcontainers, UTC, estratégia UUID documental, tratamento MVC/logs e Actuator restrito com probes padrão saudáveis. M01.04 CONCLUÍDA tecnicamente; revisão/versionamento desta última etapa pendentes. M01 segue EM ANDAMENTO, M01.05 permanece PENDENTE. Sem autenticação/isolamento de rede implementados ou alegados, sem personalização de probes; migrações reais permanecem na M02. Avisos de instrumentação dinâmica e ausência de migrações reais continuam registrados, sem ocultação. Sem commit ou push. Próxima ação somente revisão/versionamento; sugestão após aprovação: `test: verify restricted Actuator endpoints and native probes`.
+
+### 2026-12-08 — M01.05 / Dockerfile multi-stage do colaborador-service
+
+- Git inicial: `main`, HEAD `a7d4414`, árvore limpa. Conclusão/revisão da M01.04 confirmadas pelo usuário; commit local `feat: restrict actuator endpoints` conferido. Sem nova consulta remota ou alegação de push. M01.05 iniciada exclusivamente pelo Dockerfile, não pela tarefa inteira.
+- Fontes: AGENTS, roadmap M01.05, arquitetura §14, segurança, testes, operação e ADR-013. Imagens verificadas nas fontes oficiais https://github.com/docker-library/docs/blob/master/eclipse-temurin/README.md e https://github.com/adoptium/containers e no registry Docker Hub por `docker buildx imagetools inspect`. Docker local 29.6.2, buildx 0.35.0, host linux/amd64. PostgreSQL 18.7 existente saudável, contêiner portal-colaborador-postgres-1 e rede portal-colaborador_default; outros serviços preservados.
+- Criados colaborador-service/Dockerfile e .dockerignore; atualizados README, progresso e roteiro. POM, fontes/testes Java, profiles, Wrapper e Compose inalterados. Dockerfile de dois stages: JDK para Wrapper/build, JRE para runtime. POM/Wrapper copiados antes dos fontes, dependency:go-offline em camada própria; package -DskipTests não representa execução dos testes. COPY transfere só o JAR executável para runtime; usuário/grupo app 10001:10001, ENTRYPOINT exec java -jar, EXPOSE 8080. Sem profile, banco, bind, credenciais ou tuning JVM fixados.
+- Bases oficiais Noble/Ubuntu 24.04, Temurin 21.0.13.1+2: eclipse-temurin:21.0.13.1_2-jdk-noble@sha256:43151467884a80872f6b3683c08969a8d07188ce3d0c357da52bb7e931c350c1; eclipse-temurin:21.0.13.1_2-jre-noble@sha256:d8c4be3c3bfbb003cf84ce7ad32dd73533cee8f21bd8a0a1f9a38eaddcdfd443. Digests de índices OCI multi-arquitetura, contendo linux/amd64 e linux/arm64/v8 (entre outros); sem platform fixo no Dockerfile. Compatibilidade ARM64 de execução não validada; somente manifestos verificados.
+- .dockerignore exclui target, metadados Git/IDE, temporários, .env, credenciais/settings, configurações locais sensíveis e chaves/certificados privados, preservando fontes, POM e .mvn/mvnw. Contexto limitado a colaborador-service; não há COPY de .env ou diretório raiz do monorepo. Mvnw já possui permissão 755, preservada.
+- Validação própria Maven: `./mvnw -B clean verify` em colaborador-service, JAVA_HOME/PATH `/usr/lib/jvm/java-21-openjdk-amd64`, permissão fora do sandbox para Docker/cache. BUILD SUCCESS em 34,591s, término 08/12/2026 13:17:49 -03:00. Surefire: 18 testes; Failsafe: 14; zero falhas, erros ou ignorados. Log `/tmp/portal-dockerfile-verify.log`; relatórios target/surefire-reports e target/failsafe-reports. Sandbox inicialmente negou Docker; consultas/execuções repetidas com autorização apropriada.
+- Build real aprovado: `docker build --progress=plain -t portal-colaborador/colaborador-service:m0105-local colaborador-service`, log `/tmp/portal-dockerfile-build.log`. dependency:go-offline concluído em 2m46s; package em 4,081s, término 08/12 16:26:16Z, com "Tests are skipped" explícito. Primeiro build incluiu download das bases/dependências. Repetido somente após finalizar exclusões adicionais no .dockerignore: `/tmp/portal-dockerfile-build-final.log`, todas as camadas de instruções reutilizadas em cache. Nenhum teste foi alegado a partir do empacotamento Docker.
+- Imagem local final `portal-colaborador/colaborador-service:m0105-local`, ID observado `sha256:4e69a0e2a4610f37d14b3b20a9850b088675f1606e6ebb5fbc917355a2947f86`; tamanho por docker image inspect 159812714 bytes (152,41 MiB), plataforma efetivamente construída/executada linux/amd64. Java runtime informa 21.0.13.1 LTS. ARM64 consta nos índices das bases, mas não foi construído ou executado; não se declara validação de runtime ARM64.
+- Validação de runtime própria: `python3 /tmp/portal-validate-dockerfile.py` (orquestração temporária, sem arquivo auxiliar na imagem/repositório). `docker run -d --name portal-colaborador-m0105-validation --network portal-colaborador_default -p 127.0.0.1::8080 -e SERVER_ADDRESS=0.0.0.0 -e SPRING_PROFILES_ACTIVE=dev -e SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/colaborador_db -e SPRING_DATASOURCE_USERNAME=colaborador_user -e SPRING_DATASOURCE_PASSWORD portal-colaborador/colaborador-service:m0105-local`. Senha existente do usuário colaborador obtida do ambiente do PostgreSQL somente em memória e repassada ao ambiente do Docker CLI, sem valor em argumentos, arquivo ou saída. Não lido .env nem usadas credenciais administrativas para a aplicação.
+- Startup conectado ao PostgreSQL existente confirmado por contexto/JPA/Flyway inicializados e GET http://127.0.0.1:32768/actuator/health: 200, status UP, groups liveness/readiness. Inspeção de porta confirma HostIp=127.0.0.1. `docker exec ... id`, id -u/-g e /proc/1/status confirmaram UID/GID 10001 e Java PID 1 não root. Bind 0.0.0.0 definido só externamente; default local em application.yml inalterado.
+- Runtime inspecionado: command -v não encontra javac, mvn, gradle, gcc ou make; ausência de /app/mvnw, /workspace e cache /root/.m2 também verificada no filesystem exportado. Metadados da imagem (`docker image inspect`/history), export do filesystem e entradas do JAR foram examinados sem imprimir valores de credenciais; senha local usada na validação não encontrada. Escopo é inspeção de composição e da credencial conhecida, não scanner de vulnerabilidades ou garantia sobre segredos futuros. Configurações externas permanecem nos metadados do contêiner acessíveis ao administrador Docker, não incorporadas à imagem.
+- Shutdown: `docker stop --time 30 portal-colaborador-m0105-validation`; logs confirmaram Graceful shutdown complete, exit 143 (SIGTERM), OOMKilled=false, sem término forçado. `docker rm portal-colaborador-m0105-validation` removeu somente o contêiner criado. ID do PostgreSQL conferido antes/depois e preservado; nenhum serviço reiniciado, banco recriado, volume removido ou Compose alterado. Relatório sanitizado `/tmp/portal-dockerfile-validation.json`. Imagem e cache local mantidos.
+- Resultado: incremento Dockerfile concluído tecnicamente, aguardando revisão/versionamento. M01.05 continua EM ANDAMENTO por não abranger CI/qualidade restantes. Diff revisado; `git diff --check` aprovado, incluindo verificação dos novos arquivos sem staging. Mensagem sugerida após revisão: `build: add multi-stage Dockerfile for colaborador service`. Avisos anteriores de instrumentação dinâmica e ausência de migrações reais continuam sem ocultação; migrações ficam na M02.
+- README documenta build e exemplo local com senha fornecida por variável de ambiente sem valor nos argumentos, bind externo SERVER_ADDRESS=0.0.0.0 e publicação exclusivamente loopback. Roteiro confirma a7d4414 no item 30 e acrescenta item 31. Sem JaCoCo, GitHub Actions, Trivy, SonarQube, Kubernetes ou deploy; sem commit ou push. Próxima implementação independente depende de autorização após revisão desta entrega.
 
 ## 8. Protocolo de retomada e atualização
 

@@ -6,8 +6,10 @@ em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 
 A M01.02 foi concluída no commit `60e9977`. Existe a fundação do
 `colaborador-service`, sem funcionalidades de negócio. A M01.03 foi
-concluída, com PostgreSQL, Kafka, Redis e Mailpit locais. A M01.04 está concluída tecnicamente, aguardando revisão/versionamento da
-última etapa de Actuator. Migrações reais de domínio permanecem para a M02. O serviço possui build Maven independente;
+concluída, com PostgreSQL, Kafka, Redis e Mailpit locais. A M01.04 foi concluída
+e revisada no commit `a7d4414`. A M01.05 foi iniciada exclusivamente pelo Dockerfile
+do colaborador-service. Migrações reais de domínio permanecem para a M02.
+O serviço possui build Maven independente;
 não há POM agregador na raiz.
 
 ## Pré-requisitos e validação
@@ -657,8 +659,94 @@ estratégia documental UUID, tratamento MVC, logs correlacionáveis e Actuator
 restrito. Migrações SQL reais e mapeamento UUID com entidades reais serão
 implementados e testados na M02; não há migrações artificiais.
 Validação final aprovada com JDK 21: 18 testes MVC e 14 integrados, sem falhas,
-erros ou ignorados. M01.04 concluída tecnicamente, aguardando revisão/versionamento.
+erros ou ignorados. M01.04 concluída e revisada em `a7d4414`.
 
 A restrição de exposição não implementa autenticação ou isolamento de rede.
-Spring Security, Prometheus, personalização de probes, Kubernetes e a M01.05
-não foram iniciados. Commit e push dependem de revisão e execução pelo usuário.
+Spring Security, Prometheus, personalização de probes e Kubernetes não foram
+iniciados. A M01.05 começa somente com o Dockerfile descrito abaixo.
+Commit e push dependem de revisão e execução pelo usuário.
+
+### Dockerfile multi-stage — início da M01.05
+
+O [Dockerfile](colaborador-service/Dockerfile) possui dois stages: `build` usa
+JDK 21 e o Maven Wrapper 3.9.12 existente; `runtime` contém a base JRE 21 e
+somente o JAR executável da aplicação. Ambas as bases são oficiais Eclipse
+Temurin, Ubuntu Noble (24.04), fixadas por tag e digest de índice OCI:
+
+| Stage | Tag Eclipse Temurin | Digest multi-arquitetura |
+|---|---|---|
+| build | `21.0.13.1_2-jdk-noble` | `sha256:43151467884a80872f6b3683c08969a8d07188ce3d0c357da52bb7e931c350c1` |
+| runtime | `21.0.13.1_2-jre-noble` | `sha256:d8c4be3c3bfbb003cf84ce7ad32dd73533cee8f21bd8a0a1f9a38eaddcdfd443` |
+
+Tags e manifestos foram verificados em 08/12/2026 no registry e na
+[documentação oficial](https://github.com/docker-library/docs/blob/master/eclipse-temurin/README.md).
+Os índices incluem linux/amd64 e linux/arm64/v8; somente AMD64 é alvo da validação
+local. Não há `--platform` fixo no Dockerfile. Atualizações de segurança exigem
+revisar tags/digests e repetir as validações; não se usa latest.
+
+Wrapper/POM são copiados antes dos fontes; `dependency:go-offline` prepara a
+camada reutilizável de dependências. Alterar somente os fontes preserva essa
+camada. `package -DskipTests` empacota, sem executar os testes: o gate separado
+é `./mvnw -B clean verify` com JDK 21 e Docker/Testcontainers. Não é necessário
+instalar Maven no host para construir a imagem, nem copiar target local.
+
+O runtime usa usuário/grupo `app` (UID/GID 10001), JAR pertencente a root, porta
+8080 e ENTRYPOINT exec `java -jar /app/app.jar`, permitindo entrega de SIGTERM
+ao processo Java. Não inclui workspace, Wrapper, cache Maven ou JDK do stage de
+build. Não há profile, banco, credencial, bind ou parâmetros JVM fixados na imagem.
+O [.dockerignore](colaborador-service/.dockerignore) exclui artefatos locais,
+IDE, temporários, .env, settings/credenciais e chaves; preserva fontes, POM e Wrapper.
+O contexto correto é `colaborador-service/`, não a raiz do monorepo.
+
+Na raiz do repositório, com PostgreSQL existente e saudável:
+
+```bash
+docker build --progress=plain -t portal-colaborador/colaborador-service:m0105-local ./colaborador-service
+read -rsp 'Senha local de colaborador_user: ' SPRING_DATASOURCE_PASSWORD
+export SPRING_DATASOURCE_PASSWORD
+docker run -d --name colaborador-service-local \
+  --network portal-colaborador_default \
+  -p 127.0.0.1:18080:8080 \
+  -e SERVER_ADDRESS=0.0.0.0 \
+  -e SPRING_PROFILES_ACTIVE=dev \
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/colaborador_db \
+  -e SPRING_DATASOURCE_USERNAME=colaborador_user \
+  -e SPRING_DATASOURCE_PASSWORD \
+  portal-colaborador/colaborador-service:m0105-local
+unset SPRING_DATASOURCE_PASSWORD
+curl --fail http://127.0.0.1:18080/actuator/health
+docker exec colaborador-service-local id
+docker stop --time 30 colaborador-service-local
+docker rm colaborador-service-local
+```
+
+Aguardar o startup antes do curl. A senha é fornecida externamente pelo ambiente,
+sem valor nos argumentos; fica nos metadados do contêiner e é acessível a quem
+administra Docker, portanto não imprimir `docker inspect` completo do contêiner.
+Não usar credenciais de produção neste laboratório. Não é necessário recriar
+PostgreSQL, alterar Compose, remover volumes ou criar banco para este teste.
+
+`SERVER_ADDRESS=0.0.0.0` é informado externamente para alcançar o processo pela
+rede do contêiner; a publicação do host continua apenas em loopback. Execução
+local fora de Docker mantém o default 127.0.0.1. EXPOSE documenta a porta, não
+publica acesso. SIGTERM utiliza o encerramento gracioso nativo do Spring Boot;
+a confirmação deve combinar logs de conclusão e ausência de término forçado.
+
+Validação de 08/12/2026 aprovada: Maven verify com 32 testes; build Docker real
+(também repetido com o .dockerignore final e camadas em cache); execução
+linux/amd64, Java 21.0.13.1, UID/GID 10001 e PID 1 não root. Imagem final:
+159812714 bytes informados por docker image inspect (aproximadamente 152,41 MiB).
+Health retornou 200/UP em `127.0.0.1:32768` (porta aleatória da validação).
+Encerramento gracioso confirmado em logs, exit 143 após SIGTERM e sem OOM;
+o contêiner de validação foi removido e o PostgreSQL preservado.
+
+Inspeções de metadados/histórico, filesystem final e conteúdo do JAR não
+identificaram a senha local utilizada; ausência de javac, Maven, Gradle, gcc,
+make, workspace e cache Maven confirmada. Isso não representa análise de
+vulnerabilidades ou garantia sobre segredos futuros: manter .dockerignore e
+nunca fornecer credenciais ao build. ARM64 não foi construído nem executado;
+a portabilidade das bases foi verificada apenas nos manifestos.
+Evidências detalhadas em [08-PROGRESSO.md](docs/08-PROGRESSO.md).
+Dockerfile concluído tecnicamente, aguardando revisão/versionamento;
+M01.05 permanece em andamento.
+Sem JaCoCo, CI, scanners, Kubernetes, registry remoto ou deploy neste incremento.

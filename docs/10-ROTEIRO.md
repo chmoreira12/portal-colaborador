@@ -187,7 +187,13 @@
 
 - **Revisar:** exposição HTTP limitada a health, descoberta desabilitada, detalhes/componentes ocultos e exclusão JMX; health com status/groups e probes nativas liveness/readiness; @AutoConfigureMockMvc no contexto integrado existente.
 - **Por quê:** reduzir informações operacionais expostas usando configuração nativa, sem classes ou segurança antecipadas; preservar por decisão do usuário as probes padrão do Boot, sem personalização antecipada da M09; migrações reais permanecem na M02.
-- **Onde:** [application.yml](../colaborador-service/src/main/resources/application.yml), [ColaboradorServiceApplicationIT.java](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [README.md](../README.md). Commit pendente de confirmação.
+- **Onde:** [application.yml](../colaborador-service/src/main/resources/application.yml), [ColaboradorServiceApplicationIT.java](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [README.md](../README.md). Commit `a7d4414` (conclusão da M01.04 e revisão confirmadas pelo usuário).
+
+### 31. Dockerfile multi-stage — 08/12/2026
+
+- **Revisar:** stages build/runtime, JDK/JRE 21 Temurin Noble por tag/digest OCI, índices AMD64/ARM64, Maven Wrapper, cache por ordem dos COPY e .dockerignore; usuário não root, ENTRYPOINT exec, configuração externa e SIGTERM.
+- **Por quê:** separar ferramentas de compilação do runtime, reduzir privilégios e preservar configuração por ambiente sem credenciais na imagem; o empacotamento com skipTests não substitui Maven verify. Apenas AMD64 é validado em execução local.
+- **Onde:** [Dockerfile](../colaborador-service/Dockerfile), [.dockerignore](../colaborador-service/.dockerignore), [pom.xml](../colaborador-service/pom.xml), [README.md](../README.md). Commit pendente de confirmação.
 
 ---
 
