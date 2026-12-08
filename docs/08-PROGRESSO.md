@@ -11,14 +11,14 @@
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | Tratamento global de exceções em `54b33c2`; M01.04 em andamento |
-| Tarefa atual | M01.04 — simplificação MVC implementada e validada; revisão/versionamento pendentes |
-| Próxima tarefa | Revisar/versionar a simplificação; logs correlacionáveis/traceId real somente sob autorização |
-| Desenvolvimento de código | Handler simplificado; testes relacionados e documentação atualizados localmente |
-| Testes, CI/CD e deploy | Build aprovado: 18 testes MVC e 7 integrados; CI/CD e deploy não implementados |
+| Última tarefa concluída e versionada | Simplificação de exceções em `7216f02`, versionada e revisada conforme usuário; M01.04 em andamento |
+| Tarefa atual | M01.04 — logs correlacionáveis implementados e validados; revisão/versionamento pendentes |
+| Próxima tarefa | Revisar/versionar logs correlacionáveis; avaliar fechamento da M01.04 com o mentor, sem iniciar outra etapa |
+| Desenvolvimento de código | Tracing HTTP nativo, JSON ECS/UTC, logs seguros e testes reais; documentação atualizada |
+| Testes, CI/CD e deploy | Build aprovado: 18 testes MVC e 10 integrados (7 anteriores + 3 de logs); CI/CD e deploy não implementados |
 | Impedimento atual | Nenhum bloqueio técnico para esta entrega; revisão e versionamento pendentes |
 
-### Próxima ação concreta — M01.04 / tratamento global de exceções
+### Próxima ação concreta — M01.04 / logs correlacionáveis
 
 - M01.03 encerrada: PostgreSQL, Kafka/tópicos, Redis e Mailpit locais implementados e validados nos registros anteriores; Mailpit versionado em `bbd18d5`. Não foram repetidas validações desses serviços.
 - Profiles `dev`, `staging`, `prod` e `test` versionados em `cb0fef4`; `application.yml` comum preservado, sem ativar `dev` por padrão. Flyway habilitado em dev/test e desabilitado no runtime staging/prod para migração por Job.
@@ -29,7 +29,7 @@
 - Roteiro incorporado em `ab13740`, com revisão remota já confirmada pelo mentor conforme reportado pelo usuário nesta instrução. AGENTS exige atualização cronológica a cada implementação concluída.
 - Estratégia UUID versionada em `4809e25`, revisada conforme confirmação do usuário; item 26 do roteiro atualizado com esse hash. Mapeamento e testes de persistência ficam para M02.
 - Tratamento global de exceções MVC implementado com ProblemDetail, mensagens públicas sanitizadas, status/headers preservados, negociação de conteúdo e proteção a respostas comprometidas; 18 testes MVC e sete integrados aprovados. Versionado em `54b33c2`, confirmado no Git local; item 27 atualizado com esse hash. Nesta entrega, removidos detalhamento individual e negociação manual; item 28 registra a simplificação.
-- Revisar e versionar esta implementação antes de iniciar logs correlacionáveis e integração de traceId real sob autorização. Migrações/modelagem/UUIDs reais permanecem para M02; Jobs, Security e OAuth2 não foram implementados nesta etapa.
+- Simplificação concluída/versionada em `7216f02`, com revisão confirmada pelo usuário; item 28 do roteiro atualizado. Logs correlacionáveis implementados nesta entrega: instrumentação HTTP real, MDC automático, ECS/UTC, traceId real opcional no ProblemDetail e exportadores OTLP desabilitados. Novo item 29 no roteiro. Revisar/versionar; M01.04 continua em andamento até avaliação dos critérios pelo mentor. Sem antecipar M01.05, M02 ou stack externa de observabilidade.
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
@@ -37,17 +37,17 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 
 | Documento | Estado nesta revisão |
 |---|---|
-| `AGENTS.md` | Diretrizes locais KISS/YAGNI/SRP/DRY, simplicidade, responsabilidade e mecanismos nativos |
+| `AGENTS.md` | Diretrizes de simplicidade versionadas em 7216f02; inalterado nesta entrega |
 | `01-VISAO-GERAL.md` | Versionado; escopo e finalidade |
 | `02-REQUISITOS.md` | Versionado; RF-001 a RF-021 |
 | `03-ARQUITETURA.md` | Estratégia UUID versionada em `4809e25` (§6.3) |
 | `04-SEGURANCA.md` | Versionado; mecanismos de segurança e consistência |
-| `05-CONTRATOS.md` | Códigos técnicos complementares e sanitização/negociação MVC documentados localmente na seção 2.1 |
+| `05-CONTRATOS.md` | Correlação real opcional e logs seguros documentados nas seções 2.1/2.2 |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | Exceções versionadas em 54b33c2; registro local da simplificação |
+| `08-PROGRESSO.md` | Simplificação versionada/revisada em 7216f02; registro local de logs correlacionáveis |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
-| `10-ROTEIRO.md` | Item 27 confirmado em 54b33c2; item 28 de simplificação acrescentado localmente |
+| `10-ROTEIRO.md` | Item 28 confirmado em 7216f02; item 29 de logs acrescentado localmente |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
@@ -59,7 +59,7 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 
 | Componente / arquivo esperado | Estado |
 |---|---|
-| `colaborador-service/pom.xml` | Versionado em `60e9977`; build independente |
+| `colaborador-service/pom.xml` | Build independente; starter OpenTelemetry e módulo oficial de teste de tracing acrescentados localmente |
 | `identidade-service/pom.xml` | Ausente; projeto backend a iniciar |
 | `api-gateway/pom.xml` | Ausente; Gateway a iniciar |
 | `frontend/package.json` | Ausente; SPA a iniciar |
@@ -67,11 +67,12 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `infrastructure/docker/kafka/init/01-create-topics.sh` | Concluído e versionado em `b965388`; criação idempotente validada |
 | `.env.example` | Placeholders Redis versionados em `fe36cc9`; inalterado nesta entrega |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
-| `README.md` | Estratégia UUID em 4809e25; tratamento global de exceções documentado localmente |
-| `docs/08-PROGRESSO.md` | Registro local de 4809e25, implementação e validações de exceções MVC |
-| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java` | Versionado em 54b33c2; simplificado localmente |
-| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java` | Versionado em 54b33c2; 18 cenários preservados, expectativas relacionadas ajustadas |
-| `colaborador-service/src/main/resources/application*.yml` | UTC versionado em `ded73bb`; inalterados nesta entrega |
+| `README.md` | Logs correlacionáveis, propriedades, versões resolvidas e limites documentados localmente |
+| `docs/08-PROGRESSO.md` | Registro de 7216f02 e evidências locais de tracing/logs |
+| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java` | Simplificação em 7216f02; traceId real e logs seguros acrescentados localmente |
+| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java` | Simplificação em 7216f02; 18 testes preservados integralmente nesta entrega |
+| `colaborador-service/src/main/resources/application*.yml` | application.yml recebe ECS/W3C e desabilita exportadores; profiles preservados |
+| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/CorrelatedLoggingIT.java` | Novo; três testes com HTTP/tracer reais e ECS capturado |
 | `colaborador-service/src/test/resources/application-test.yml` | Versionado em `cb0fef4`, somente no classpath de testes; inalterado nesta entrega |
 | `docs/09-OPERACAO.md` | Versionado (`7c53158`) |
 
@@ -114,7 +115,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | M01.01 | CONCLUÍDO | `193e67b` confirmado localmente; ambiente e versões-base registrados |
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
 | M01.03 | CONCLUÍDO | Infraestrutura local entregue; encerramento com Mailpit em `bbd18d5` |
-| M01.04 | EM ANDAMENTO | UUID versionado em 4809e25; exceções MVC implementadas e validadas localmente; logs correlacionáveis pendentes |
+| M01.04 | EM ANDAMENTO | Simplificação versionada em 7216f02; logs correlacionáveis implementados/validados localmente; revisão pendente |
 | M01.05 | PENDENTE | Dockerfile, CI e verificações iniciais |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
@@ -460,6 +461,20 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - AGENTS incorpora KISS, YAGNI, SRP, DRY, responsabilidade rigorosa, mecanismos nativos e manutenção por outros desenvolvedores; evita cenários hipotéticos, soluções provisórias e engenharia excessiva. Roteiro preserva o histórico, confirma 54b33c2 no item 27 e acrescenta item 28; README e contrato distinguem implementação atual e campos/rastreamento futuros.
 - Validação final própria: `./mvnw -B clean verify` em colaborador-service, JAVA_HOME/PATH do `/usr/lib/jvm/java-21-openjdk-amd64`, com acesso autorizado ao Docker fora do sandbox. BUILD SUCCESS em 24,450s, término 07/12/2026 21:59:25 -03:00. Surefire 3.5.6: 18 testes MVC; Failsafe 3.5.6: sete testes PostgreSQL 18.7/Testcontainers. Zero falhas, erros ou ignorados. Relatórios em target/surefire-reports e target/failsafe-reports; log `/tmp/portal-exceptions-simplification-verify.log`. Diff revisado e `git diff --check` aprovado.
 - Limitações observadas: avisos Byte Buddy/Mockito e Flyway sem migrações reais permanecem. O mecanismo herdado emite WARN com a mensagem da exceção no cenário de resposta comprometida; a resposta HTTP permanece intacta e segura, mas sanitização de logs não faz parte desta entrega. Sem correlação de logs, domínio, Security/OAuth2 ou persistência antecipados. Próxima implementação independente depende de autorização. Pronto para revisão; sugestão de commit após aprovação: `refactor: simplify global MVC exception handling`. Nenhum commit ou push executado.
+
+### 2026-12-07 — M01.04 / Logs correlacionáveis
+
+- Git inicial: `main`, HEAD `7216f02`, árvore limpa. Refatoração anterior versionada e revisada conforme confirmação do usuário; commit conferido localmente, sem alegar revisão remota própria. M01.04 EM ANDAMENTO; logs concluídos tecnicamente, aguardando revisão/versionamento. Nenhum commit ou push.
+- Fontes: AGENTS, ADR-011, arquitetura §12, segurança, contratos §2, operação §10, testes e roadmap M01.04. Conferidos documentação oficial Boot 4.1.3 (tracing, logging/ECS, propriedades e suporte de testes), POMs e metadados dos JARs efetivamente resolvidos. Referências: https://docs.spring.io/spring-boot/4.1/reference/actuator/tracing.html , https://docs.spring.io/spring-boot/4.1/reference/features/logging.html , https://docs.spring.io/spring-boot/4.1/appendix/application-properties/index.html e https://docs.spring.io/spring-boot/4.1/reference/testing/spring-boot-applications.html .
+- Arquivos: pom.xml, application.yml, GlobalExceptionHandler.java, novo CorrelatedLoggingIT.java, README, contrato, progresso e roteiro. Preservados 18 testes MVC e sete integrados anteriores, profiles, banco, pool, migrações e infraestrutura. Nenhum filtro, gerador de IDs, wrapper, XML Logback, utilitário ou endpoint de produção novo.
+- Dependências gerenciadas: starter OpenTelemetry 4.1.3; Micrometer Tracing/bridge OTel 1.7.3; SDK OpenTelemetry 1.62.0; SLF4J 2.0.20; Logback 1.5.38. Adicionado somente o suporte de teste necessário spring-boot-micrometer-tracing-test 4.1.3, para @AutoConfigureTracing com instrumentação real em SpringBootTest. Sem versões manuais ou bibliotecas redundantes de logging.
+- Configuração: logging.structured.format.console=ecs, MDC traceId/spanId automático e timestamp UTC nativo. management.tracing.propagation.type=w3c. Desabilitados os exportadores específicos management.tracing.export.otlp.enabled, management.otlp.metrics.export.enabled e management.logging.export.otlp.enabled. Não desabilitados SDK, geração de IDs ou opção global management.tracing.export.enabled, que também controla propagação. Sampling padrão de 10% preservado, sem impedir correlação de spans não amostrados. Sem endpoint externo configurado.
+- Handler: traceId só é copiado do span corrente real; ausência do tracer/contexto não cria ID artificial. ERROR para 5xx com mensagem fixa/codigo, sem Throwable, motivo interno, query, dados de request ou pessoais. Guard curto para resposta comprometida evita o WARN herdado com ex.toString; emite WARN fixo com RESPOSTA_COMPROMETIDA (apenas diagnóstico, não novo código HTTP) e retorna sem modificar o corpo. Contrato HTTP, status, headers, ProblemDetail e negociação nativa preservados.
+- Três testes novos do Failsafe: geração real de IDs, correspondência ProblemDetail/log e isolamento de requisições sem contexto recebido; continuidade de traceparent W3C e independência da próxima requisição na mesma thread HTTP reutilizada; sanitização de erros 5xx, validação, JSON malformado e resposta comprometida. Console ECS analisado como JSON: timestamp UTC, serviço, nível, codigo, traceId/spanId e ausência de dados sensíveis fictícios. HTTP por porta aleatória com tracer nativo, sem mock de spans/contextos; controllers/DTOs reutilizados exclusivamente dos testes. PostgreSQL 18.7 via Testcontainers/@ServiceConnection independente do Compose.
+- Execuções: chamada inicial ao wrapper na raiz retornou 127, corrigida para colaborador-service. dependency:resolve inicialmente impedido pelo cache Maven somente leitura no sandbox; reexecutado com autorização externa, BUILD SUCCESS. Primeiro clean verify executou 18 MVC e dez integrados: uma falha no teste novo W3C porque @AutoConfigureTracing(export=false) também desabilitava propagação. Corrigido para @AutoConfigureTracing padrão, mantendo exportadores específicos desabilitados como na aplicação; nenhum teste removido ou assertion de continuidade relaxada.
+- Validação final própria: `./mvnw -B clean verify`, JAVA_HOME/PATH `/usr/lib/jvm/java-21-openjdk-amd64`, acesso autorizado fora do sandbox para cache/Docker. BUILD SUCCESS em 38,147s, término 07/12/2026 22:37:34 -03:00. Surefire 3.5.6: 18 testes; Failsafe 3.5.6: dez testes (sete anteriores e três novos). Zero falhas, erros ou ignorados. Relatórios em target/surefire-reports e target/failsafe-reports; log temporário `/tmp/portal-correlated-logging-verify.log`. `git diff --check` aprovado e diff revisado.
+- Limites: não implementados Collector, OTLP ativo, Kafka, armazenamento/visualização ou dashboards. Cobertura de sanitização refere-se aos fluxos testados e logs do advice, não a todas as bibliotecas ou níveis DEBUG/TRACE. Não registrar stack traces internos deliberadamente; diagnóstico atual usa código/correlação. Logs fora de requisições podem não conter IDs. Permanecem avisos de instrumentação dinâmica Byte Buddy/Mockito, API obsoleta no teste integrado anterior e ausência de migrações reais, sem ocultação. Geração/continuidade HTTP testadas; instrumentação de clientes de saída/Kafka e exportação serão validadas nas respectivas etapas.
+- README/contrato distinguem rastreamento real implementado, erros de campos ainda futuros e limites; roteiro confirma 7216f02 no item 28 e acrescenta item 29. Próxima ação: revisão/versionamento pelo usuário e avaliação da M01.04 com o mentor; nenhuma etapa independente iniciada. Mensagem sugerida após revisão: `feat: add correlated structured logging`.
 
 ## 8. Protocolo de retomada e atualização
 

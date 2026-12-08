@@ -175,7 +175,13 @@
 
 - **Revisar:** KISS, YAGNI, SRP e DRY; responsabilidade única do advice, ProblemDetail e negociação nativos; status, headers e sanitização. Detalhamento de campos adiado até DTOs reais. Substitui as decisões de detalhamento e negociação manual do item 27.
 - **Por quê:** reduzir complexidade sem transferi-la para outras classes, preservar segurança e semântica HTTP e facilitar compreensão e manutenção por outros desenvolvedores.
-- **Onde:** [GlobalExceptionHandler.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java), [testes MVC](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java), [AGENTS.md](../AGENTS.md), [05-CONTRATOS.md, §2](05-CONTRATOS.md#2-erros-e-códigos-http), [README.md](../README.md). Commit pendente de confirmação.
+- **Onde:** [GlobalExceptionHandler.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java), [testes MVC](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java), [AGENTS.md](../AGENTS.md), [05-CONTRATOS.md, §2](05-CONTRATOS.md#2-erros-e-códigos-http), [README.md](../README.md). Commit `7216f02` (versionado e revisado conforme confirmação do usuário).
+
+### 29. Logs correlacionáveis — 07/12/2026
+
+- **Revisar:** starter OpenTelemetry do Boot, Micrometer Tracing, MDC traceId/spanId, W3C Trace Context, ECS/UTC e exportadores desabilitados; traceId real no ProblemDetail e logs seguros inclusive com resposta comprometida.
+- **Por quê:** correlacionar falhas HTTP com mecanismos nativos, sem IDs artificiais, filtros ou wrappers; separar geração/propagação de exportação e preservar a responsabilidade do advice.
+- **Onde:** [pom.xml](../colaborador-service/pom.xml), [application.yml](../colaborador-service/src/main/resources/application.yml), [GlobalExceptionHandler.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java), [CorrelatedLoggingIT.java](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/CorrelatedLoggingIT.java), [README.md](../README.md), [contrato §2](05-CONTRATOS.md#2-erros-e-códigos-http). Commit pendente de confirmação.
 
 ---
 

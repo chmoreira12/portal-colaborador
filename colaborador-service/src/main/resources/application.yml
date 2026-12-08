@@ -27,7 +27,26 @@ spring:
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
 
+logging:
+  structured:
+    format:
+      console: ecs
+
 management:
+  tracing:
+    propagation:
+      type: w3c
+    export:
+      otlp:
+        enabled: false
+  otlp:
+    metrics:
+      export:
+        enabled: false
+  logging:
+    export:
+      otlp:
+        enabled: false
   endpoints:
     web:
       exposure:

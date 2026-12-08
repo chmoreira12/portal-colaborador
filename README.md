@@ -539,7 +539,7 @@ com entidades reais, sem geradores ou abstrações antecipados.
 
 ### Tratamento global de exceções — M01.04
 
-Implementação inicial versionada em `54b33c2`, agora simplificada. O
+Implementação inicial em `54b33c2`; simplificação versionada e revisada em `7216f02`. O
 [GlobalExceptionHandler](colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java)
 usa `@RestControllerAdvice`, `ResponseEntityExceptionHandler`, `@ExceptionHandler`
 e `ProblemDetail` nativo. A classe apenas converte exceções MVC em respostas
@@ -564,7 +564,7 @@ A negociação e a construção HTTP ficam inteiramente com o Spring MVC. Seu
 fallback nativo para ProblemDetail pode retornar `application/problem+json`
 mesmo com Accept text/plain ou exclusão explícita por q=0 acompanhada de wildcard;
 a antiga supressão manual do corpo foi removida. Respostas já comprometidas
-continuam protegidas pelo mecanismo herdado. URNs e títulos personalizados
+são preservadas pelo advice, sem acionar o WARN herdado que copiava a exceção. URNs e títulos personalizados
 anteriores foram substituídos pelos valores nativos; consumidores devem usar
 `codigo` e status, sem depender do texto de title.
 
@@ -573,6 +573,56 @@ continuam cobrindo os 18 cenários com fixtures somente em teste, inclusive
 sanitização, headers e negociação nativa. Os sete testes integrados existentes
 permanecem preservados. Executar `./mvnw -B clean verify` com JDK 21.
 
-Correlação real de logs/traceId, erros individuais de DTOs, Security/OAuth2,
-exceções de domínio e conflitos de persistência dependem de etapas próprias.
+Erros individuais de DTOs, Security/OAuth2, exceções de domínio e conflitos
+de persistência dependem de etapas próprias.
 Não há endpoints demonstrativos em produção ou correlação inventada.
+
+### Logs correlacionáveis — M01.04
+
+O starter oficial `spring-boot-starter-opentelemetry`, gerenciado pelo Boot 4.1.3,
+ativa Micrometer Tracing/OpenTelemetry e a instrumentação HTTP nativa. SLF4J e
+Logback existentes continuam responsáveis pelos logs, sem filtros de correlação,
+geradores de IDs, XML ou wrappers próprios.
+
+Em [application.yml](colaborador-service/src/main/resources/application.yml):
+
+- `logging.structured.format.console: ecs`: JSON ECS nativo, com `@timestamp`
+  em UTC (`Z`), serviço, nível e logger. O MDC acrescenta `traceId` e `spanId`
+  automaticamente enquanto há contexto; logs de startup podem não ter esses IDs.
+- `management.tracing.propagation.type: w3c`: consumo e propagação W3C Trace Context.
+- `management.tracing.export.otlp.enabled: false`,
+  `management.otlp.metrics.export.enabled: false` e
+  `management.logging.export.otlp.enabled: false`: sem exportação externa dos
+  três sinais. Não desabilitar o SDK, tracing ou `management.tracing.export.enabled`,
+  pois essa última opção também controla a propagação nesta versão.
+
+Não foi alterado o sampling padrão (10%): amostragem não impede geração de IDs
+para correlação. As propriedades podem ser sobrescritas externamente; exportação
+futura exige configuração e autorização próprias, sem endpoints fictícios agora.
+
+O handler inclui `traceId` no ProblemDetail apenas quando `Tracer.currentSpan()`
+existe. Erros 5xx geram ERROR com mensagem fixa e `codigo`; respostas já
+comprometidas geram WARN com código exclusivamente de log `RESPOSTA_COMPROMETIDA`,
+sem alterar status, headers ou corpo. Não são registrados Throwable, mensagem
+bruta, query string, headers, corpo ou dados pessoais. Não há stack trace nesse
+log: diagnóstico usa código e correlação, com aprofundamento seguro futuro.
+O código de log não acrescenta um código HTTP de negócio ao contrato.
+
+[CorrelatedLoggingIT](colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/CorrelatedLoggingIT.java)
+usa HTTP real em porta aleatória, tracer real, PostgreSQL Testcontainers e ECS
+capturado do console. Verifica geração/correlação dos IDs, continuidade W3C,
+isolamento em uma mesma thread reutilizada, timestamps UTC e ausência de dados
+fictícios sensíveis, inclusive após resposta comprometida. Fixtures são somente
+de teste. `@AutoConfigureTracing` habilita o suporte oficial de teste mantendo
+as três opções OTLP desabilitadas. Os 18 testes MVC continuam verificando também
+a ausência de traceId quando não há contexto; os sete testes anteriores foram preservados.
+
+Versões resolvidas: Micrometer Tracing/bridge OTel 1.7.3, OpenTelemetry SDK 1.62.0,
+SLF4J 2.0.20 e Logback 1.5.38. A única dependência adicional de teste é o módulo
+oficial `spring-boot-micrometer-tracing-test` 4.1.3.
+Referências oficiais: [tracing](https://docs.spring.io/spring-boot/4.1/reference/actuator/tracing.html),
+[logging ECS](https://docs.spring.io/spring-boot/4.1/reference/features/logging.html#features.logging.structured.ecs)
+e [propriedades](https://docs.spring.io/spring-boot/4.1/appendix/application-properties/index.html).
+Collector, armazenamento/visualização, exportação OTLP e integração Kafka permanecem futuros.
+A garantia de sanitização cobre os fluxos testados e os logs deste advice, não
+uma filtragem universal das mensagens de todas as bibliotecas ou configurações DEBUG/TRACE.

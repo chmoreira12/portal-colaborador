@@ -19,7 +19,7 @@
 
 Utilizar RFC 9457 Problem Details, com `ProblemDetail` e tratamento centralizado (`@RestControllerAdvice`, handlers Spring Security e tratamento equivalente no Gateway). Erros de infraestrutura não expõem stack traces, SQL, hosts, nomes de tabelas ou segredos.
 
-Exemplo evolutivo: `erros` e `traceId` dependem das etapas correspondentes; não representam o comportamento integral já implementado. O estado atual do MVC está na seção 2.1.
+Exemplo evolutivo: `erros` depende de DTOs reais; `traceId` só aparece com contexto real de rastreamento; não representam o comportamento integral já implementado. O estado atual do MVC está na seção 2.1.
 
 ```json
 {
@@ -68,11 +68,17 @@ Códigos técnicos complementares, sem alterar códigos de negócio:
 | 406 | `MIDIA_NAO_ACEITAVEL` | Representação solicitada não disponível |
 | Outro status de erro do framework sem código específico neste handler | `ERRO_HTTP` | Preservar o status original, com mensagem pública genérica; não presumir regra de negócio |
 
-`type` explicita o valor nativo `about:blank` para garantir sua serialização; `title` usa a descrição HTTP padrão do Spring (por exemplo, `Bad Request`), e `status` reflete o HTTP. No Spring Framework 7.0.11 adotado, o MVC preenche `instance` com o caminho sem query string. `codigo` permanece estável para consumo pelo frontend. `detail` é fixo e seguro: “Revise os campos informados.” em 400 e “Não foi possível processar a requisição.” nos demais erros. Não copiar mensagens ou corpos internos das exceções. `traceId` depende de rastreamento real futuro.
+`type` explicita o valor nativo `about:blank` para garantir sua serialização; `title` usa a descrição HTTP padrão do Spring (por exemplo, `Bad Request`), e `status` reflete o HTTP. No Spring Framework 7.0.11 adotado, o MVC preenche `instance` com o caminho sem query string. `codigo` permanece estável para consumo pelo frontend. `detail` é fixo e seguro: “Revise os campos informados.” em 400 e “Não foi possível processar a requisição.” nos demais erros. Não copiar mensagens ou corpos internos das exceções. `traceId` é acrescentado somente quando existe span real no Micrometer Tracing; sem contexto, o campo é omitido. Não gerar UUID ou identificador alternativo para preencher esse campo. O valor corresponde ao traceId dos logs da mesma requisição.
 
 O handler atual não retorna `erros` individuais. O contrato opcional campo/codigo/mensagem será implementado quando houver DTOs reais, sem valores rejeitados ou mensagens sensíveis. Não há catálogo antecipado de constraints ou record FieldErrorResponse.
 
-Negociação de conteúdo, serialização e construção da resposta são delegadas ao Spring MVC, sem fixar Content-Type no advice. O fallback nativo de ProblemDetail pode produzir `application/problem+json` mesmo com Accept text/plain ou `application/problem+json;q=0, */*;q=1`. Essa diferença em relação à supressão manual anterior é intencional: não se garante corpo vazio nesses casos. Falhas de negociação continuam 406, e respostas já comprometidas não são reescritas pelo mecanismo herdado. URNs e títulos personalizados anteriores foram substituídos pelos valores nativos. Security/OAuth2, regras de domínio e conflitos de persistência ainda não integram esta estrutura.
+Negociação de conteúdo, serialização e construção da resposta são delegadas ao Spring MVC, sem fixar Content-Type no advice. O fallback nativo de ProblemDetail pode produzir `application/problem+json` mesmo com Accept text/plain ou `application/problem+json;q=0, */*;q=1`. Essa diferença em relação à supressão manual anterior é intencional: não se garante corpo vazio nesses casos. Falhas de negociação continuam 406, e respostas já comprometidas não são reescritas: o advice retorna antes do mecanismo herdado, emitindo apenas WARN seguro. URNs e títulos personalizados anteriores foram substituídos pelos valores nativos. Security/OAuth2, regras de domínio e conflitos de persistência ainda não integram esta estrutura.
+
+### 2.2 Correlação de diagnóstico implementada na M01.04
+
+Requisições HTTP usam instrumentação nativa, W3C Trace Context e contexto isolado por requisição. O traceId do ProblemDetail é o do span corrente; spanId permanece nos logs, sem novo campo obrigatório na API. Os logs JSON ECS incluem MDC traceId/spanId quando disponíveis e timestamps UTC. Um trace recebido por `traceparent` pode continuar a correlação; não identifica usuário nem substitui autenticação/autorização.
+
+Erros internos 5xx são registrados com ERROR, mensagem fixa e o codigo da resposta, sem exceção bruta ou stack trace. `RESPOSTA_COMPROMETIDA` é exclusivamente um código diagnóstico de WARN, sem alterar os códigos HTTP ou de negócio: o corpo já enviado permanece intocado. Nenhuma query, credencial, corpo ou dado pessoal é copiado pelo advice. Exportadores externos de traces/métricas/logs estão desabilitados; correlação e propagação continuam ativas. Integração Kafka, coleta externa e visualização não foram implementadas.
 
 ## 3. Paginação e concorrência
 
