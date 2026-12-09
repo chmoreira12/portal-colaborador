@@ -997,3 +997,54 @@ e `git diff --check`. Não executados Maven, Docker, Trivy ou análise Sonar loc
 **M01.05 EM ANDAMENTO:** autenticação real, análise, importação do XML JaCoCo,
 Quality Gate e avaliação dos achados dependem da execução remota após revisão,
 commit e push pelo usuário. Nenhuma aprovação Sonar foi antecipada.
+
+### Bloqueio atual — glibc da imagem Noble (09/12/2026)
+
+No commit `8dea57a`, o [run 48354197574](https://github.com/chmoreira12/portal-colaborador/actions/runs/48354197574)
+reprovou no Trivy por **CVE-2026-136270 (HIGH)** em `libc-bin`, `libc6` e
+`locales`: instalada `2.39-0ubuntu8.12`, corrigida `2.39-0ubuntu8.13`.
+O [aviso Ubuntu USN-9730-1](https://ubuntu.com/security/notices/USN-9730-1)
+confirma a correção para Noble e o risco de elevação local de privilégios.
+Conforme diagnóstico confirmado pelo mentor: 32 testes e build Docker aprovados,
+bases atualizadas, POM/JAR sem vulnerabilidades bloqueantes, scans de segredos
+e configurações sem achados. OIDC, Sonar e Quality Gate não executaram devido
+ao bloqueio Trivy; isso não comprova falha nem aprovação dessas etapas.
+
+Consulta estática ao Docker Hub em 09/12: as tags versionadas JDK/JRE acima e
+os aliases `21-jdk-noble`/`21-jre-noble` ainda resolvem para os mesmos digests.
+Os índices incluem AMD64 e ARM64, cujas imagens foram publicadas em 02/12,
+antes do aviso de 08/12. Não foi identificada base corrigida nas referências
+oficiais consultadas; nenhum digest foi substituído sem evidência de correção.
+Java 21, Noble, digests, usuário não root e demais configurações estão preservados.
+A consulta de metadados não equivale a execução em ARM64 nem a scan.
+
+**Remediação pontual autorizada e implementada no Dockerfile; validação remota
+pendente:** cada stage identifica os pacotes efetivamente instalados provenientes
+do pacote-fonte `glibc`, abrangendo `libc-bin`, `libc6` e `locales` quando presentes,
+além de dependências relacionadas já instaladas, como `libc6-dev`/`libc-dev-bin`.
+O APT atualiza essa família com `--only-upgrade --no-install-recommends --no-remove`,
+sem upgrade geral, repositórios adicionais ou instalação explícita de pacotes
+ausentes. A resolução normal das dependências e a verificação de integridade do
+APT permanecem ativas; conflitos ou remoções necessárias fazem o build falhar.
+
+`apt-get update --error-on=any`, atualização e remoção de `/var/lib/apt/lists/*`
+ficam na mesma instrução RUN por stage. `set -eu` e a comparação nativa
+`dpkg --compare-versions` exigem versão **igual ou superior a 2.39-0ubuntu8.13**
+para todos os pacotes selecionados; seleção vazia, erro de índice/instalação ou
+versão inferior reprovam a construção. Não foi executado APT localmente.
+
+Essa atualização complementar é uma medida de remediação removível quando
+bases oficiais corrigidas estiverem disponíveis e seus novos digests forem
+adotados e validados. Embora as bases continuem fixadas por digest, os pacotes
+APT vêm dos repositórios oficiais correntes: reconstruções sem cache em datas
+diferentes podem resolver versões posteriores e produzir imagens distintas.
+O cache Docker pode reutilizar a camada APT já construída; não se presume nova
+consulta de segurança em todo build. A versão mínima é imposta, sem alegar
+reprodutibilidade bit a bit nem aprovação de futuros achados. Revisar os digests
+e executar os gates no runner continua necessário.
+
+Validação local somente estática: sintaxe dos RUNs com `sh -n`, revisão da
+preservação das instruções anteriores e `git diff --check`. Nenhum build, teste
+Maven ou scan local. M01.05 permanece EM ANDAMENTO até o CI comprovar as versões,
+os gates Trivy e as etapas OIDC/Sonar/Quality Gate após revisão, commit e push
+pelo usuário.

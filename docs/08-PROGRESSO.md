@@ -12,13 +12,13 @@
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
 | Última tarefa concluída e versionada | Trivy em `4838bf1`, execução remota aprovada conforme mentor |
-| Tarefa atual | M01.05 EM ANDAMENTO — integração SonarQube implementada; validação remota e avaliação de achados pendentes |
-| Próxima tarefa | Revisão, commit/push pelo usuário; validar OIDC, análise Sonar, importação JaCoCo e Quality Gate no GitHub |
-| Desenvolvimento de código | Somente workflow e documentação; Java, POM, Dockerfile e infraestrutura preservados |
-| Testes, CI/CD e deploy | Evidências anteriores dos 32 testes preservadas; Trivy remoto aprovado; Sonar somente validado estaticamente |
-| Impedimento atual | Validação Sonar remota pendente; S6506 corrigido localmente, aguardando reanálise; sem execução pesada no notebook após OOMs |
+| Tarefa atual | M01.05 EM ANDAMENTO — Remediação pontual glibc implementada; versões e gates aguardam validação remota |
+| Próxima tarefa | Revisão/commit/push pelo usuário e CI: validar atualização glibc, Trivy e execução OIDC/Sonar/Quality Gate |
+| Desenvolvimento de código | Dockerfile e documentação alterados; workflow, Java, POM e infraestrutura preservados |
+| Testes, CI/CD e deploy | Run 48354197574: 32 testes/build aprovados; Trivy reprovado por glibc HIGH; OIDC/Sonar/gate não executados (mentor) |
+| Impedimento atual | Sem comprovação remota da atualização APT; nenhum build ou scan pesado local autorizado |
 
-### Próxima ação concreta — M01.05 / SonarQube Cloud
+### Próxima ação concreta — M01.05 / remediação glibc
 
 - M01.03 encerrada: PostgreSQL, Kafka/tópicos, Redis e Mailpit locais implementados e validados nos registros anteriores; Mailpit versionado em `bbd18d5`. Não foram repetidas validações desses serviços.
 - Profiles `dev`, `staging`, `prod` e `test` versionados em `cb0fef4`; `application.yml` comum preservado, sem ativar `dev` por padrão. Flyway habilitado em dev/test e desabilitado no runtime staging/prod para migração por Job.
@@ -34,6 +34,8 @@
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
+Estado mais recente: integração Sonar/OIDC e restrição HTTPS versionadas em `8dea57a` (HEAD local confirmado). O run 48354197574 reprovou por glibc HIGH, conforme mentor; substitui a aprovação Trivy anterior como evidência do estado atual. Após o diagnóstico abaixo, o usuário autorizou a alternativa APT; ela foi implementada sem alterar os digests e aguarda validação no GitHub.
+
 ## 2. Inventário documental
 
 | Documento | Estado nesta revisão |
@@ -48,7 +50,7 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
 | `08-PROGRESSO.md` | 4838bf1/Trivy remoto confirmados; OOMs preservados; integração Sonar e validação remota pendente registradas |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
-| `10-ROTEIRO.md` | Item 34 confirmado em 4838bf1; itens 35 (Sonar/OIDC) e 36 (HTTPS/revisão OIDC) acrescentados |
+| `10-ROTEIRO.md` | Itens 35/36 confirmados em 8dea57a; item 37 atualizado com diagnóstico e remediação glibc autorizada, sem duplicação |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
@@ -71,7 +73,7 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `README.md` | Trivy remoto aprovado; integração Sonar, versões, segurança OIDC e pendências documentadas |
 | `docs/08-PROGRESSO.md` | Histórico preservado; aprovação Trivy e integração Sonar registradas |
 | `.github/workflows/colaborador-ci.yml` | Base em 4838bf1 preservada; Auth Action v1.2 e scanner Maven 5.8.0.7211 acrescentados |
-| `colaborador-service/Dockerfile` | Versionado em e9bf1d1; inalterado nesta entrega |
+| `colaborador-service/Dockerfile` | Base em e9bf1d1 preservada; atualização pontual glibc em ambos os stages, validação remota pendente |
 | `colaborador-service/.dockerignore` | Versionado em e9bf1d1; inalterado nesta entrega |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java` | Logs seguros e traceId real versionados em eb98075; inalterado nesta entrega |
 | `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java` | Simplificação em 7216f02; 18 testes preservados integralmente nesta entrega |
@@ -121,7 +123,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
 | M01.03 | CONCLUÍDO | Infraestrutura local entregue; encerramento com Mailpit em `bbd18d5` |
 | M01.04 | CONCLUÍDO | a7d4414, revisão confirmada; migrações reais na M02 |
-| M01.05 | EM ANDAMENTO | Dockerfile/JaCoCo/CI/Trivy aprovados; Sonar implementado, aguardando validação remota e avaliação dos achados |
+| M01.05 | EM ANDAMENTO | Dockerfile/JaCoCo/CI implementados; último run bloqueado por glibc HIGH; remediação implementada e pendente de CI; Sonar não executou |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
 
@@ -583,6 +585,32 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Revisão OIDC com [documentação oficial da Auth Action v1.2](https://github.com/SonarSource/sonarqube-auth-action/tree/v1.2#security): contents:read preservado; id-token:write no job é o menor escopo suportado mantendo job único, mas todos os passos desse job compartilham a capacidade de solicitar OIDC. Não concede escrita no repositório. Condição existente permite main/PR interno e exclui forks; GitHub também nega id-token:write nesses PRs conforme documentação da Action. Sem pull_request_target/fallback privilegiado; demais gates mantidos. Token Sonar temporário e mascarado somente no ambiente da análise via export-env=false, sem token permanente ou publicação em artifacts. PRs internos pressupõem contribuidores confiáveis; configuração OIDC preservada, sem expansão de privilégios.
 - README atualizado com causa, correção e limites de OIDC; roteiro acrescenta item 36 em ordem cronológica, preservando item 35 e histórico. Validações próprias: actionlint 1.7.12 sem diagnósticos, bash -n dos seis blocos shell aprovado (sem execução) e git diff --check aprovado. Nenhum build, teste ou scan pesado executado; download Trivy não repetido.
 - Próxima ação: revisão/versionamento pelo usuário e execução remota para confirmar autenticação, análise, importação JaCoCo, Quality Gate e resolução definitiva do achado. Não considerar a correção local como aprovação Sonar. Commit desta correção ainda pendente.
+
+### 2026-12-09 — M01.05 / Diagnóstico CVE-2026-136270 e proposta de remediação
+
+- Git inicial: main, HEAD `8dea57a8a1a681e9450a8e265e57dc18f3b327c5`, árvore limpa. git show confirma integração Sonar/OIDC e restrição HTTPS nesse commit; itens 35/36 do roteiro recebem a referência, sem afirmar revisão remota não reportada. Último commit com revisão remota confirmada no cabeçalho preservado; HEAD atual não equivale a revisão aprovada.
+- [Run 48354197574](https://github.com/chmoreira12/portal-colaborador/actions/runs/48354197574), commit 8dea57a, diagnóstico confirmado pelo mentor (não execução própria): 32 testes aprovados, imagem construída, bases Trivy atualizadas, POM/JAR sem bloqueios, segredos/configurações sem achados. Trivy reprovado por CVE-2026-136270 HIGH em libc-bin/libc6/locales 2.39-0ubuntu8.12, correção 2.39-0ubuntu8.13. OIDC, análise Sonar e Quality Gate NÃO EXECUTADOS em razão do gate anterior. Aprovação anterior em 4838bf1 permanece histórica e não aprova o estado atual.
+- [USN-9730-1](https://ubuntu.com/security/notices/USN-9730-1) consultado diretamente: publicado em 08/12/2026, correção libc6 Noble 2.39-0ubuntu8.13; CVE envolve OUTPUT_CHARSET em programas AT_SECURE e possibilidade de elevação local de privilégios. Nenhuma supressão, ignore-unfixed ou redução de severidade.
+- Consultados AGENTS, progresso, roadmap, ADR-010/013 e diretrizes de testes/operação. Metadados públicos consultados por HTTPS (API Docker Hub /v2/repositories/library/eclipse-temurin/tags/<tag>) e catálogo oficial docker-library/official-images; sem pull/build/execução de imagem ou download de camadas. Consulta inicialmente bloqueada por DNS no sandbox, realizada com autorização fora dele. Tags versionadas e aliases Java 21/Noble ainda apontam para os digests já fixados. Índices atualizados em 04/12; imagens AMD64/ARM64 publicadas em 02/12, antes do aviso. Não identificada base corrigida nas referências consultadas; não se inventa novo digest nem se alega inspeção dos pacotes de uma imagem nova.
+
+| Stage / tag versionada (alias consultado) | Digest do índice, igual ao Dockerfile | AMD64 | ARM64 |
+|---|---|---|---|
+| build / 21.0.13.1_2-jdk-noble (21-jdk-noble) | sha256:43151467884a80872f6b3683c08969a8d07188ce3d0c357da52bb7e931c350c1 | sha256:abf9481575ec50158e91bca2e040d1b2084a19d1489a8be3ec5867ecb24dc902 | sha256:a14e5d52d41c864d4ca5fdea9d31d3f09efc2c4114a6f53c182204153ee6e73c |
+| runtime / 21.0.13.1_2-jre-noble (21-jre-noble) | sha256:d8c4be3c3bfbb003cf84ce7ad32dd73533cee8f21bd8a0a1f9a38eaddcdfd443 | sha256:4f118fe06b935715b14d033eeb156ceaf9cbd5707ef6d0d668aa9c9159f8a5ef | sha256:25a91951d0d1baa17329ed6989a83e802dea0dda7a4655c6004b820aadefb269 |
+
+- Proposta concreta NÃO IMPLEMENTADA: após decisão do mentor, APT oficial com atualização pontual de libc-bin/libc6/locales para 2.39-0ubuntu8.13 nos dois stages, antes dos comandos existentes; sem upgrade geral. Resolver coerentemente eventuais dependências glibc já instaladas (como libc6-dev/libc-dev-bin no JDK), sem force/ignorar erros; limpar listas APT na mesma camada. Manter tag+digest, Java 21/Noble, multi-stage, usuário 10001:10001 e configurações existentes. Disponibilidade/resolução por arquitetura ainda não validadas; build e gates somente no runner após autorização/implementação. Alternativa: aguardar rebuild oficial e repetir somente consulta estática dos digests.
+- Alterados apenas README, progresso e roteiro (item 37 de diagnóstico, sem alegar remediação concluída). Dockerfile/workflow/POM/infraestrutura inalterados. Verificações próprias: git status, rev-parse HEAD, show do commit, leitura estática e comparação das tags/digests/arquiteturas; git diff --check aprovado. Nenhum build Docker, teste Maven ou scan pesado local; sem commit/push.
+- M01.05 EM ANDAMENTO. Próxima ação exige decisão do mentor sobre atualização APT pontual ou espera da base oficial, conforme instrução explícita do usuário nesta tarefa. Não implementar a alternativa por inferência. Após implementação/revisão/commit/push pelo usuário, CI deverá comprovar correção glibc, demais gates Trivy e execução efetiva OIDC/Sonar/JaCoCo/Quality Gate.
+
+### 2026-12-09 — M01.05 / Aplicação da remediação pontual glibc autorizada
+
+- Continuação do diagnóstico anterior, com autorização explícita do usuário para a alternativa APT; substitui a pendência de decisão, sem apagar seu histórico. main/HEAD 8dea57a8a1a681e9450a8e265e57dc18f3b327c5 preservados; README/progresso/roteiro já alterados no início. Dockerfile agora modificado exclusivamente para remediar CVE-2026-136270 nos dois stages. M01.05 EM ANDAMENTO, validação definitiva pendente no GitHub.
+- Mantidas exatamente as duas referências Temurin Java 21/Noble com seus digests e as demais instruções originais, incluindo Wrapper, empacotamento, COPY, usuário 10001:10001 e ENTRYPOINT. Acrescentado um RUN autocontido após cada FROM; a atualização do stage build não corrige o runtime, que tem base independente.
+- Seleção por dpkg-query dos pacotes com origem glibc e estado installed, mantendo nomes qualificados por arquitetura quando aplicável. Inclui libc-bin/libc6/locales presentes e pacotes relacionados instalados, como libc6-dev/libc-dev-bin, evitando instalar membros ausentes da família. Seleção vazia falha. APT install --only-upgrade --no-install-recommends --no-remove atualiza somente essa família e resolve dependências normalmente; sem upgrade geral, repositórios externos, remoções forçadas ou desativação de integridade. Consultadas as referências oficiais [APT](https://manpages.debian.org/bookworm/apt/apt-get.8.en.html) e [dpkg-query](https://manpages.debian.org/bookworm/dpkg/dpkg-query.1.en.html).
+- No mesmo RUN por stage: set -eu, apt-get update --error-on=any, instalação com DEBIAN_FRONTEND=noninteractive restrito ao comando, comparação de cada versão efetiva por dpkg --compare-versions ge 2.39-0ubuntu8.13 e limpeza dos índices APT. Qualquer falha de índice/instalação/consulta ou versão abaixo do mínimo aborta o build; nenhum erro é ignorado. Não se afirma que o APT já executou ou que o Trivy aprovou esta imagem.
+- Impacto na reprodutibilidade: bases por digest permanecem imutáveis, mas candidatos APT dos repositórios oficiais são móveis; reconstruções sem cache podem incorporar versões posteriores, portanto não há garantia bit a bit. Cache Docker pode reutilizar camada de atualização já construída. A proteção impõe mínimo corrigido e preserva gates HIGH/CRITICAL; não substitui atualização futura dos digests e scans regulares. Remover a medida complementar somente após adotar bases oficiais comprovadamente corrigidas e validar o CI.
+- Verificações próprias exclusivamente estáticas: sh -n dos cinco RUNs aprovado, revisão da seleção/checagem e comparação automática confirmando todas as instruções anteriores e FROMs preservados; dois blocos de remediação idênticos. git diff --check aprovado. Não executados APT, builds Docker, testes Maven ou scans locais; sem alterações no workflow/Sonar/POM/política de segurança, sem commit/push.
+- README, resumo atual e item 37 já iniciado atualizados, sem criar item duplicado da remediação. Evidência remota anterior permanece a reportada pelo mentor no run 48354197574/8dea57a: 32 testes/build aprovados, glibc HIGH bloqueante, OIDC/Sonar/gate não executados. Próxima ação: revisão, commit/push pelo usuário e build/gates no GitHub comprovando correção, dependências coerentes e etapas subsequentes. Não declarar aprovação da remediação antes dessa execução. Sugestão de commit após revisão: `fix: update glibc packages in container stages`.
 
 ## 8. Protocolo de retomada e atualização
 

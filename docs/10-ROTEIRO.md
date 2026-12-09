@@ -217,13 +217,19 @@
 
 - **Revisar:** OIDC com token temporário e outputs da Auth Action; histórico SCM, scanner Maven compatível e fixado, XML JaCoCo combinado, espera do Sonar way e restrições para forks/plano Free.
 - **Por quê:** reutilizar build e relatórios no mesmo job, reduzir credenciais persistentes e falhar quando o gate reprovar, aproveitando mecanismos nativos sem alterar o POM. Implementação estática concluída; validação remota e avaliação do achado público ainda pendentes.
-- **Onde:** [colaborador-ci.yml](../.github/workflows/colaborador-ci.yml), [README.md](../README.md), [06-TESTES.md, §12.1/12.2](06-TESTES.md), [ADR-010](adr/ADR-010-testes-e-quality-gates.md), [ADR-013](adr/ADR-013-ci-cd-e-promocao.md). Commit pendente.
+- **Onde:** [colaborador-ci.yml](../.github/workflows/colaborador-ci.yml), [README.md](../README.md), [06-TESTES.md, §12.1/12.2](06-TESTES.md), [ADR-010](adr/ADR-010-testes-e-quality-gates.md), [ADR-013](adr/ADR-013-ci-cd-e-promocao.md). Commit `8dea57a`.
 
 ### 36. Restrição HTTPS do download Trivy e revisão OIDC — 09/12/2026
 
 - **Revisar:** regra githubactions:S6506; curl --location, --proto e --proto-redir; escopo de permissão OIDC por job, isolamento do token Sonar e proteção em PRs de forks.
 - **Por quê:** impedir downgrade para protocolos sem HTTPS preservando a verificação SHA-256; reconhecer o alcance compartilhado de OIDC no job único e manter a autenticação fora de forks. Complementa o item 35; resolução definitiva do achado depende da análise remota, sem supressões.
-- **Onde:** [colaborador-ci.yml](../.github/workflows/colaborador-ci.yml), [README.md](../README.md), [ADR-013](adr/ADR-013-ci-cd-e-promocao.md). Commit pendente.
+- **Onde:** [colaborador-ci.yml](../.github/workflows/colaborador-ci.yml), [README.md](../README.md), [ADR-013](adr/ADR-013-ci-cd-e-promocao.md). Commit `8dea57a`.
+
+### 37. Diagnóstico e remediação pontual da glibc na imagem Noble — 09/12/2026
+
+- **Revisar:** CVE-2026-136270/USN-9730-1; distinção entre tag, digest do índice e manifestos AMD64/ARM64; atualização de base versus APT pontual dos pacotes glibc instalados; dependências coerentes, versão mínima via dpkg, cache e reprodutibilidade.
+- **Por quê:** manter gates HIGH/CRITICAL e rastreabilidade sem trocar um digest por uma imagem sem correção comprovada. Após diagnóstico e autorização, atualização APT implementada nos dois stages com checagem de versão mínima, preservando digests e usuário não root. Medida complementar removível com bases corrigidas; validação definitiva pendente no GitHub.
+- **Onde:** [Dockerfile](../colaborador-service/Dockerfile), [README.md](../README.md), [08-PROGRESSO.md](08-PROGRESSO.md). Evidência remota referente a `8dea57a`; commit deste registro pendente.
 
 ---
 
