@@ -4,21 +4,21 @@
 **Última atualização:** 2026-12-08\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit com revisão remota confirmada pelo mentor (confirmação reportada pelo usuário):** `7f63a780abb3b01e316d320f13918812d501ef79` — `build: configure JaCoCo test coverage`. Revisão remota confirmada pelo usuário nesta instrução; sem nova revisão remota própria do projeto pelo Codex.
+**Último commit com revisão remota confirmada pelo mentor (confirmação reportada pelo usuário):** `bd6ad3c5bc85f303b86c19cdbae7f447a6bb9c5a` — `ci: configure initial colaborador service workflow`. Revisão remota e run 48180917490 bem-sucedido confirmados pelo usuário; sem nova revisão remota própria do projeto pelo Codex.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | JaCoCo em `7f63a78`, com revisão remota confirmada pelo usuário |
-| Tarefa atual | M01.05 EM ANDAMENTO — CI inicial criado e validado estaticamente; execução remota pendente |
-| Próxima tarefa | Revisão e commit/push pelo usuário; validar execução real do CI e artifacts no GitHub |
-| Desenvolvimento de código | Somente workflow novo e documentação; Java, POM, Dockerfile e infraestrutura preservados |
-| Testes, CI/CD e deploy | Evidências de 32 testes em 7f63a78 aproveitadas; actionlint aprovado; CI remoto não executado; CD pendente |
-| Impedimento atual | CI remoto depende de push pelo usuário e execução no runner GitHub; não declarado aprovado |
+| Última tarefa concluída e versionada | CI inicial em `bd6ad3c`, revisão remota e execução aprovadas conforme usuário |
+| Tarefa atual | M01.05 EM ANDAMENTO — Trivy revisado estaticamente; validação pesada transferida ao GitHub |
+| Próxima tarefa | Revisão, commit/push pelo usuário e execução dos gates Trivy no runner GitHub |
+| Desenvolvimento de código | Somente workflow e documentação; Java, POM, Dockerfile e infraestrutura preservados |
+| Testes, CI/CD e deploy | CI inicial aprovado com 32 testes; estática do Trivy aprovada; scans pendentes não aprovados |
+| Impedimento atual | OOM local e perda das bases/relatórios em tmpfs; sem novas validações pesadas no notebook |
 
-### Próxima ação concreta — M01.05 / CI inicial
+### Próxima ação concreta — M01.05 / Trivy
 
 - M01.03 encerrada: PostgreSQL, Kafka/tópicos, Redis e Mailpit locais implementados e validados nos registros anteriores; Mailpit versionado em `bbd18d5`. Não foram repetidas validações desses serviços.
 - Profiles `dev`, `staging`, `prod` e `test` versionados em `cb0fef4`; `application.yml` comum preservado, sem ativar `dev` por padrão. Flyway habilitado em dev/test e desabilitado no runtime staging/prod para migração por Job.
@@ -30,7 +30,7 @@
 - Estratégia UUID versionada em `4809e25`, revisada conforme confirmação do usuário; item 26 do roteiro atualizado com esse hash. Mapeamento e testes de persistência ficam para M02.
 - Tratamento global de exceções MVC implementado com ProblemDetail, mensagens públicas sanitizadas, status/headers preservados, negociação de conteúdo e proteção a respostas comprometidas; 18 testes MVC e sete integrados aprovados. Versionado em `54b33c2`, confirmado no Git local; item 27 atualizado com esse hash. Nesta entrega, removidos detalhamento individual e negociação manual; item 28 registra a simplificação.
 - Simplificação concluída/versionada em `7216f02`; logs correlacionáveis concluídos/versionados em `eb98075`, com revisão confirmada pelo usuário. Instrumentação HTTP real, MDC, ECS/UTC e exportadores externos desabilitados preservados. Roteiro confirma eb98075 no item 29.
-- Última etapa da M01.04: descoberta Actuator desabilitada, HTTP somente health sem detalhes/componentes e JMX excluído. Quatro testes de Actuator acrescentados ao contexto existente; item 30 do roteiro registra a entrega. Usuário confirmou preservação das probes e groups nativos; testes aprovados com lista sem ordem e apenas campos públicos, incluindo as duas probes. M01.04 concluída e revisada em `a7d4414`, confirmado no Git local e pelo usuário. Migrações reais de domínio e persistência UUID ficam na M02. Dockerfile concluído/versionado em e9bf1d1, com revisão remota confirmada pelo usuário. JaCoCo concluído em 7f63a78, com revisão remota confirmada pelo usuário e 32 testes aprovados. Workflow inicial criado localmente e validado estaticamente; próximo passo é executar no GitHub após push pelo usuário. Sem scanners/Sonar/CD ou mudanças de infraestrutura.
+- Última etapa da M01.04: descoberta Actuator desabilitada, HTTP somente health sem detalhes/componentes e JMX excluído. Quatro testes de Actuator acrescentados ao contexto existente; item 30 do roteiro registra a entrega. Usuário confirmou preservação das probes e groups nativos; testes aprovados com lista sem ordem e apenas campos públicos, incluindo as duas probes. M01.04 concluída e revisada em `a7d4414`, confirmado no Git local e pelo usuário. Migrações reais de domínio e persistência UUID ficam na M02. Dockerfile concluído/versionado em e9bf1d1, com revisão remota confirmada pelo usuário. JaCoCo concluído em 7f63a78, com revisão remota confirmada pelo usuário e 32 testes aprovados. CI inicial versionado em bd6ad3c e aprovado no run 48180917490, conforme usuário: 32 testes, relatórios obrigatórios verificados e artifact 16227640428 retido por 14 dias. Trivy preservado no mesmo job e revisado estaticamente; após OOMs, validação pesada exclusivamente no runner GitHub. Não executar novamente bases/scans/builds/testes no notebook. Sem Sonar/CD ou mudanças de infraestrutura.
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
@@ -46,9 +46,9 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 | `05-CONTRATOS.md` | Correlação real opcional e logs seguros documentados nas seções 2.1/2.2 |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | 7f63a78 revisado remotamente conforme usuário; CI inicial estático aprovado, remoto pendente |
+| `08-PROGRESSO.md` | bd6ad3c/run inicial preservados; diagnóstico de OOM, perda do cache e validação Trivy exclusivamente no GitHub |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
-| `10-ROTEIRO.md` | Item 32 confirmado em 7f63a78; item 33 de CI acrescentado localmente |
+| `10-ROTEIRO.md` | Item 33 confirmado em bd6ad3c; item 34 de Trivy acrescentado localmente |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
@@ -68,9 +68,9 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `infrastructure/docker/kafka/init/01-create-topics.sh` | Concluído e versionado em `b965388`; criação idempotente validada |
 | `.env.example` | Placeholders Redis versionados em `fe36cc9`; inalterado nesta entrega |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
-| `README.md` | Workflow inicial, artifacts e distinção entre validação local/remota documentados localmente |
-| `docs/08-PROGRESSO.md` | 7f63a78 confirmado; estado real do CI inicial registrado |
-| `.github/workflows/colaborador-ci.yml` | Novo; único job de build/testes, lint local aprovado e execução remota pendente |
+| `README.md` | CI inicial aprovado; gates Trivy, segurança dos relatórios e limites documentados localmente |
+| `docs/08-PROGRESSO.md` | bd6ad3c/run/artifact confirmados pelo usuário; Trivy registrado |
+| `.github/workflows/colaborador-ci.yml` | Base em bd6ad3c; Trivy 0.77.0, build/scan de imagem e relatórios seguros acrescentados localmente |
 | `colaborador-service/Dockerfile` | Versionado em e9bf1d1; inalterado nesta entrega |
 | `colaborador-service/.dockerignore` | Versionado em e9bf1d1; inalterado nesta entrega |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java` | Logs seguros e traceId real versionados em eb98075; inalterado nesta entrega |
@@ -121,7 +121,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
 | M01.03 | CONCLUÍDO | Infraestrutura local entregue; encerramento com Mailpit em `bbd18d5` |
 | M01.04 | CONCLUÍDO | a7d4414, revisão confirmada; migrações reais na M02 |
-| M01.05 | EM ANDAMENTO | Dockerfile e JaCoCo versionados; CI inicial com lint aprovado, execução remota pendente; scanners/Sonar não implementados |
+| M01.05 | EM ANDAMENTO | Dockerfile/JaCoCo/CI inicial aprovados; Trivy com estática aprovada, gates remotos pendentes; Sonar não implementado |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
 
@@ -539,6 +539,28 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Ferramenta temporária: actionlint 1.7.12 estável, release oficial https://github.com/rhysd/actionlint/releases/tag/v1.7.12 . Asset linux_amd64 obtido em /tmp, SHA-256 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 conferido contra digest do asset oficial pela API. Download no sandbox falhou por DNS; repetido com autorização fora do sandbox, concluído. Sem dependência permanente ou nova Action de lint no workflow.
 - Validações próprias: `/tmp/portal-actionlint-1.7.12 -version`; `/tmp/portal-actionlint-1.7.12 .github/workflows/colaborador-ci.yml` aprovado, sem diagnósticos. ShellCheck não disponível; análise adicional ShellCheck não executada. Bash -n e execução da etapa Verify required reports aprovados com relatórios locais já existentes; cenário temporário com XML JaCoCo ausente retornou falha esperada. Não foram rerodados testes ou removidos relatórios reais. Revisão manual confirmou eventos, permissões, versões/SHA, cache, ordem/condições e limites de paths de upload. `git diff --check` aprovado, incluindo arquivo novo sem staging.
 - Limitação explícita: CI remoto NÃO EXECUTADO/NÃO APROVADO. Somente após revisão, commit/push pelo usuário, conferir job no GitHub, execução dos 32 testes, relatórios completos/artifact e retenção. M01.05 não encerrada por lint estático; scanners/Sonar continuam pendentes. Sem Trivy, SonarQube, CD, publicação de imagens, deploy, commit ou push. Roteiro confirma 7f63a78 no item 32 e acrescenta item 33. Mensagem sugerida após revisão: `ci: add colaborador service build and test workflow`.
+
+### 2026-12-08 — M01.05 / Trivy e análise de segurança
+
+- Git inicial: `main`, HEAD `bd6ad3c5bc85f303b86c19cdbae7f447a6bb9c5a`, árvore limpa. Revisão remota confirmada pelo usuário; run 48180917490 bem-sucedido com 32 testes aprovados, relatórios obrigatórios verificados e artifact 16227640428 publicado/retido por 14 dias. Evidência reportada pelo usuário, sem alegar nova execução remota própria. Referência: https://github.com/chmoreira12/portal-colaborador/actions/runs/48180917490 . Não repetidos testes Maven.
+- Fontes: AGENTS, ADR-010/013, 06-TESTES §12.2, roadmap e segurança aplicáveis; release oficial https://github.com/aquasecurity/trivy/releases/tag/v0.77.0 , metadados dos assets via API GitHub, checksums oficiais e help do binário efetivo. Trivy 0.77.0 release estável, binário Linux-64bit; SHA-256 c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6 conferido contra digest da API e arquivo oficial de checksums. Instalação temporária /tmp/portal-trivy-0.77.0; nenhuma dependência permanente ou script remoto executado sem verificação.
+- Alterados somente .github/workflows/colaborador-ci.yml, README, progresso e roteiro. Mantidos job Build and Test, runner hospedado, permissões contents:read, Actions/SHAs existentes, cache Maven, verify/testes/JaCoCo e artifact anterior. Timeout ajustado 15→30 minutos para download inicial das bases e construção da imagem. Novos passos instalam binário verificado, constroem imagem local e executam gates HIGH/CRITICAL com exit-code=1; erros ou achados de qualquer scan preservam resultado final não zero, sem continue-on-error. Sem supressões, ignore-unfixed, exclusões de vulnerabilidade, Sonar, CD, publicação ou deploy.
+- Filesystem CI preparado por git archive HEAD em diretório temporário; alvo somente versionados, incluindo POM, Dockerfile e configurações suportadas. Scans vuln e misconfig/secret separados. Imagem colaborador-service:ci construída pelo Dockerfile existente; vuln os/library (Java empacotado) e secret separados. Download explícito prévio das bases vuln/Java em cache temporário novo, sem flags de skip; falha de atualização aborta o passo. Scans de configuração obedecem aos formatos suportados nativamente; não se alega suporte a formatos não reconhecidos.
+- Segurança das saídas: relatórios de vulnerabilidades em table; template de misconfig/secret emite somente ID/RuleID e severidade, sem Match/Code ou trecho sensível. Artifact adicional colaborador-service-security com retenção 14 dias e always(); upload anterior de testes/cobertura preservado integralmente. Sem upload de .env, bases/caches ou JSON bruto de segredos. Não criadas credenciais nem solicitados tokens/cloud.
+- Validação local: cópia /tmp/portal-trivy-source-no18eo4c feita somente de git ls-files, preservando alterações autorizadas e permissões; .env reais e symlinks externos rejeitados, .env.example versionado mantido. Não lidos .env reais ou caches pessoais. Scanner roda em contêiner temporário com binário oficial montado readonly, alvo /scan readonly e cache isolado /tmp/portal-trivy-cache-8oprj6u6; HOME/caches do host não montados. Acesso Docker limitado operacionalmente à imagem autorizada, sem modificar serviços existentes. Orquestração temporária /tmp/portal-run-trivy.py, sem script permanente no projeto.
+- Imagem atual construída a partir da cópia com Dockerfile/POM/fontes existentes: portal-colaborador/colaborador-service:trivy-local; build real aprovado, log /tmp/portal-trivy-image-build.log. Empacotamento manteve skipTests; não é nova evidência de execução de testes. Naquele ponto as bases/scans ainda estavam em execução; as interrupções e a mudança posterior de estratégia estão registradas abaixo. Não representa execução local em andamento atualmente.
+- Workflow aprovado no actionlint 1.7.12; git diff --check aprovado. Roteiro confirma bd6ad3c no item 33 e acrescenta item 34. Validação definitiva do novo CI somente após push pelo usuário. M01.05 EM ANDAMENTO; nenhum commit ou push. Achados bloqueantes exigirão decisão do mentor antes de qualquer mudança em dependências, Dockerfile ou infraestrutura.
+
+### 2026-12-08 — M01.05 / OOMs e transferência da validação Trivy para o GitHub
+
+- Decisão explícita do usuário: preservar a implementação e alterar somente a estratégia de validação. Proibidos novos downloads de bases, scans, builds Docker ou testes Maven locais; validação pesada definitiva no runner GitHub após revisão, commit e push pelo usuário. Esta sessão executou somente inspeções/validações estáticas e baixou novamente apenas actionlint (aproximadamente 2,24 MiB, não uma base Trivy).
+- Diagnóstico preservado das inspeções anteriores: máquina com 7,1 GiB de RAM e 4 GiB de swap; antes do reboot, swap perto de 3,9 GiB e /tmp (tmpfs de 3,6 GiB) com aproximadamente 3,4 GiB ocupados pelo cache. Kernel confirmou OOM global encerrando IntelliJ às 21:02:06 e Chrome às 20:38:56; confirmou OOM de cgroup encerrando sha256sum às 21:16:46 e 21:24:40. Segundo travamento/reboot forçado reportado pelo usuário; não houve log posterior comprovando a causa exata desse último travamento. Não atribuir toda a causa exclusivamente ao Trivy sem evidência.
+- Última etapa comprovada antes da interrupção: cálculo de hashes na realocação do cache, interrompido por sinal 9. Destino colaborador-service/target/trivy-validation/cache vazio após reboot; sem cópia íntegra confirmada. Somente binário, tar de instalação e auditoria parcial sobreviveram no SSD. Origem em tmpfs, bases, cópia de source e relatórios brutos em /tmp desapareceram com reboot (início do sistema 21:39:51). Não tentar recuperar bases a partir de hashes parciais nem tratar arquivos de auditoria como cache válido. Não houve limpeza de volumes, reconstrução ou reinício de serviços pelo Codex.
+- Evidência reportada da sessão anterior: image-vuln retornou exit 0 e relatório então inspecionado indicava zero HIGH/CRITICAL para Ubuntu/OS e Java/JAR. Relatório bruto perdido; resultado não foi reexecutado nem é aprovação atual de todos os gates. Source-vuln/source-security falharam com Maven Central HTTP 429 e Retry-After=1795s; image-security falhou no template .Results. Portanto nenhum resultado válido de aprovação de filesystem, misconfig ou secret foi obtido. Não há identificadores/fixes HIGH/CRITICAL a registrar a partir do scan de imagem reportado; não presumir ausência no filesystem não validado.
+- Workflow revisado: mantidos binário 0.77.0/checksum fixo, job/permissões/Actions, Maven/cache/JaCoCo, quatro gates HIGH/CRITICAL com exit-code=1, ausência de ignore-unfixed e --ignorefile vazio (supressões desabilitadas). Template corrigido usa {{range .}}, lista raiz observada no erro anterior, e emite apenas Severity/ID/RuleID, sem Match/Code/trechos/valores; runtime dessa correção ainda pendente. Vulnerabilidades detalhadas separadas em table. Ambos os artifacts continuam always()/14 dias; dados brutos de segredos e bases não são publicados. Qualquer scan não zero mantém exit final 1; falhas de atualização abortam o passo nativamente.
+- Recursos: timeout do job mantido em 30 minutos para build/download inicial das bases e scans (base Java observada tinha cerca de 966 MiB); timeout Trivy 15m. Acrescentados --parallel 1 aos quatro scans e TMPDIR=$RUNNER_TEMP/trivy-tmp, criado antes dos downloads. Cache/source/reports/TMPDIR distintos em armazenamento do runner, fora do alvo versionado preparado por git archive. Não há modo offline, loops para contornar 429 ou mascaramento de dependências não resolvidas: verify preenche Maven do runner, e eventual 429 residual reprova a execução, respeitando Retry-After antes de nova tentativa autorizada. Duração/consumo reais e conclusão dos gates só poderão ser confirmados no GitHub; timeout não implica aprovação.
+- Validações estáticas próprias: actionlint 1.7.12 baixado oficialmente, SHA-256 do tar conferido (8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8), execução sem diagnósticos; bash -n nos passos run; git diff --check aprovado. ShellCheck não instalado, análise adicional não executada. Nenhum novo build, scan ou teste Maven. Preservadas evidências do CI inicial bd6ad3c/run 48180917490 com 32 testes e artifact 16227640428/14 dias, conforme usuário.
+- README, resumo atual e roteiro item 34 atualizados, sem criar novo incremento independente. M01.05 permanece EM ANDAMENTO; implementação pronta para revisão estática, mas scans pendentes NÃO APROVADOS. Somente após revisão, commit/push pelo usuário: validar bases atualizadas, resolução completa de dependências, gates e artifacts seguros no novo run; reportar bloqueios e aguardar mentor antes de alterar dependências/Dockerfile/infraestrutura. Arquitetura, Java, POM, Dockerfile e infraestrutura inalterados; sem Sonar, CD, publicação, deploy, commit ou push.
 
 ## 8. Protocolo de retomada e atualização
 

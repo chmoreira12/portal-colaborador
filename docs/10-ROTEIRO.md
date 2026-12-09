@@ -205,7 +205,13 @@
 
 - **Revisar:** eventos push/PR/manual, job único, runner hospedado, permissões mínimas, Actions por SHA, checkout sem credenciais persistidas, Temurin/cache e Wrapper; relatórios obrigatórios, artifacts em falha e distinção entre lint local e CI remoto.
 - **Por quê:** automatizar o verify real e guardar evidências por 14 dias, sem privilégios de deploy, mascarar falhas ou antecipar complexidade de múltiplas aplicações. Validação remota depende de push e execução pelo usuário.
-- **Onde:** [colaborador-ci.yml](../.github/workflows/colaborador-ci.yml), [README.md](../README.md), [06-TESTES.md, §12.2](06-TESTES.md#122-pipeline-github-actions), [ADR-013](adr/ADR-013-ci-cd-e-promocao.md). Commit pendente de confirmação.
+- **Onde:** [colaborador-ci.yml](../.github/workflows/colaborador-ci.yml), [README.md](../README.md), [06-TESTES.md, §12.2](06-TESTES.md#122-pipeline-github-actions), [ADR-013](adr/ADR-013-ci-cd-e-promocao.md). Commit `bd6ad3c` (revisão remota e run inicial aprovados conforme usuário).
+
+### 34. Trivy e análise de segurança — 08/12/2026
+
+- **Revisar:** binário oficial por versão/checksum, bases de vulnerabilidades/Java, scans de filesystem versionado e imagem OS/Java; scanners vuln/misconfig/secret, gates HIGH/CRITICAL, sanitização e artifacts em falha; TMPDIR/cache em disco e paralelismo reduzido no runner.
+- **Por quê:** detectar riscos sem expor credenciais ou ocultar achados, reutilizando o job existente; separar análise de remediação e aguardar o mentor para mudanças fora do escopo. Após OOM local, validações pesadas ficam exclusivamente no GitHub; o resultado anterior da imagem é evidência reportada com relatório bruto perdido. Nova execução remota depende de revisão/commit/push pelo usuário.
+- **Onde:** [colaborador-ci.yml](../.github/workflows/colaborador-ci.yml), [README.md](../README.md), [06-TESTES.md, §12.2](06-TESTES.md#122-pipeline-github-actions), [ADR-010](adr/ADR-010-testes-e-quality-gates.md), [ADR-013](adr/ADR-013-ci-cd-e-promocao.md). Commit pendente de confirmação.
 
 ---
 

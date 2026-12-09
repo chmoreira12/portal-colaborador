@@ -14,7 +14,7 @@ jobs:
   build-and-test:
     name: Build and Test
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
@@ -43,6 +43,51 @@ jobs:
           test -s target/site/jacoco/index.html
           test -s target/site/jacoco/jacoco.xml
 
+      - name: Install verified Trivy 0.77.0
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --location --retry 2 \
+            https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz \
+            --output trivy.tar.gz
+          echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy.tar.gz' | sha256sum --check --strict
+          mkdir -p trivy-bin
+          tar -xzf trivy.tar.gz -C trivy-bin trivy
+          echo "$RUNNER_TEMP/trivy-bin" >> "$GITHUB_PATH"
+          ./trivy-bin/trivy --version
+
+      - name: Build local image for security analysis
+        working-directory: ${{ github.workspace }}
+        run: docker build --tag colaborador-service:ci colaborador-service
+
+      - name: Scan source and image with Trivy
+        working-directory: ${{ github.workspace }}
+        env:
+          TRIVY_CACHE_DIR: ${{ runner.temp }}/trivy-cache
+          TRIVY_TIMEOUT: 15m
+          TMPDIR: ${{ runner.temp }}/trivy-tmp
+        run: |
+          source_dir="$RUNNER_TEMP/trivy-source"
+          reports="$RUNNER_TEMP/trivy-reports"
+          mkdir -p "$source_dir" "$reports" "$TMPDIR"
+          git archive HEAD | tar -x -C "$source_dir"
+          trivy image --download-db-only
+          trivy image --download-java-db-only
+          safe_template='{{range .}}{{range .Misconfigurations}}{{printf "MISCONFIG %s %s\n" .Severity .ID}}{{end}}{{range .Secrets}}{{printf "SECRET %s %s\n" .Severity .RuleID}}{{end}}{{end}}'
+          result=0
+          # Run all gates; any finding or scanner error keeps the final exit non-zero.
+          trivy fs --scanners vuln --parallel 1 --severity HIGH,CRITICAL --exit-code 1 --ignorefile '' \
+            --format table --output "$reports/source-vulnerabilities.txt" "$source_dir" || result=1
+          trivy fs --scanners misconfig,secret --parallel 1 --severity HIGH,CRITICAL --exit-code 1 --ignorefile '' \
+            --format template --template "$safe_template" \
+            --output "$reports/source-security.txt" "$source_dir" || result=1
+          trivy image --image-src docker --scanners vuln --parallel 1 --pkg-types os,library \
+            --severity HIGH,CRITICAL --exit-code 1 --ignorefile '' \
+            --format table --output "$reports/image-vulnerabilities.txt" colaborador-service:ci || result=1
+          trivy image --image-src docker --scanners secret --parallel 1 --severity HIGH,CRITICAL --exit-code 1 --ignorefile '' \
+            --format template --template "$safe_template" \
+            --output "$reports/image-security.txt" colaborador-service:ci || result=1
+          exit "$result"
+
       - name: Upload test and coverage reports
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -52,5 +97,14 @@ jobs:
             colaborador-service/target/surefire-reports/
             colaborador-service/target/failsafe-reports/
             colaborador-service/target/site/jacoco/
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Upload sanitized security reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: colaborador-service-security
+          path: ${{ runner.temp }}/trivy-reports/
           retention-days: 14
           if-no-files-found: warn

@@ -806,7 +806,8 @@ SonarQube não foram implementados; M01.05 permanece em andamento.
 O [workflow](.github/workflows/colaborador-ci.yml) **Colaborador Service CI**
 executa em push à main, pull_request com destino main e workflow_dispatch.
 Há um único job estável, `build-and-test` (**Build and Test**), no runner hospedado
-`ubuntu-24.04`, com timeout de 15 minutos e permissão somente `contents: read`.
+`ubuntu-24.04`, com timeout de 30 minutos (incluindo build da imagem e Trivy)
+e permissão somente `contents: read`.
 Checkout não persiste credenciais. As Actions oficiais foram conferidas e
 fixadas por SHA completo, com comentários das versões:
 
@@ -842,8 +843,79 @@ sem dependência permanente. Não houve nova execução de testes Maven: aprovei
 as evidências dos 32 testes aprovados e cobertura combinada em `7f63a78`, cuja
 revisão remota foi confirmada pelo usuário.
 
-**CI remoto ainda não executado ou aprovado.** Após revisão e push pelo usuário,
+**CI inicial aprovado**, conforme confirmação do usuário, no [run 48180917490](https://github.com/chmoreira12/portal-colaborador/actions/runs/48180917490),
+commit `bd6ad3c`: 32 testes aprovados, relatórios verificados e artifact
+`16227640428` publicado com retenção de 14 dias. A integração Trivy desta etapa
+ainda depende de execução remota após revisão e push pelo usuário. Depois,
 conferir na aba Actions o job, os 32 testes, os relatórios obrigatórios e o
 artifact baixável. Não foi alterada proteção de branch nem configurado check
-obrigatório remotamente. M01.05 permanece em andamento; Trivy, SonarQube, CD,
-publicação de imagens e deploy não integram esta entrega.
+obrigatório remotamente. M01.05 permanece em andamento; SonarQube, CD, publicação de imagens e deploy
+não integram esta entrega. A integração Trivy é descrita abaixo.
+
+### Trivy — gates de segurança na M01.05
+
+O mesmo job **Build and Test** passa a instalar o binário oficial Trivy **0.77.0**,
+com versão e SHA-256 fixos antes da extração. Não usa latest, Action adicional
+ou script remoto executado. [Release oficial](https://github.com/aquasecurity/trivy/releases/tag/v0.77.0);
+asset Linux-64bit com SHA-256
+`c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6`.
+
+O workflow constrói localmente `colaborador-service:ci` pelo Dockerfile existente
+e aplica quatro gates, todos com HIGH/CRITICAL e exit-code=1:
+
+- Filesystem versionado do monorepo: dependências com vuln; configurações e
+  arquivos suportados com misconfig/secret, incluindo POM e Dockerfile.
+- Imagem: vuln para pacotes OS e bibliotecas Java empacotadas; secret separado.
+
+`git archive HEAD` prepara o alvo filesystem em diretório temporário, evitando
+.git, target, .env reais e caches não versionados. As bases de vulnerabilidades
+e de análise Java são baixadas antes dos scans em cache temporário novo; não
+há skip de atualização, ignore-unfixed, supressões ou exclusões de vulnerabilidades.
+O timeout do job foi mantido em 30 minutos após revisão dos downloads/build
+iniciais (a base Java baixada anteriormente tinha cerca de 966 MiB). Trivy
+usa timeout de 15 minutos, scans sequenciais com --parallel 1 e TMPDIR/cache
+em diretórios de disco do runner, fora do alvo analisado.
+Cada scan registra falha; o passo só retorna sucesso se todos aprovarem, sem
+continue-on-error. Erros de download ou execução também reprovam o gate.
+
+O artifact adicional `colaborador-service-security`, retido por 14 dias, contém
+apenas relatórios de vulnerabilidades em tabela e saídas de misconfig/secret
+com identificador/severidade, sem Match, Code, trechos de fonte ou valores de
+credenciais. O upload anterior dos relatórios de testes/cobertura foi preservado;
+ambos usam always() para guardar saídas disponíveis mesmo em falha. Bases,
+JSONs brutos de segredos, .env e caches não são artifacts.
+
+**Validação pesada exclusivamente no GitHub.** Por decisão do usuário após
+travamentos/OOM, não baixar bases, reconstruir imagens, executar Maven ou novos
+scans Trivy neste notebook. Localmente validar apenas a configuração de forma
+estática. O runner executará os gates completos após revisão, commit e push
+realizados pelo usuário; não há aprovação dos scans pendentes.
+
+Na sessão anterior houve OOM global com encerramento do IntelliJ, OOM nos
+processos de hash durante a tentativa de realocação e posterior reinicialização
+forçada. O cache de aproximadamente 3,4 GiB estava em /tmp (tmpfs): a transferência
+para disco não foi concluída e o reboot perdeu as bases, a cópia temporária e os
+relatórios brutos. Binário, arquivo de instalação e auditoria parcial em target
+não constituem um cache íntegro. A causa exata do último travamento não foi
+confirmada pelo log do kernel.
+
+Evidência reportada da sessão anterior: scan da imagem retornou zero
+vulnerabilidades HIGH/CRITICAL para OS e Java. O JSON bruto foi perdido; não
+se trata de resultado reproduzido agora nem de aprovação geral. Filesystem
+permaneceu inconclusivo por HTTP 429 do Maven Central; scans de segredo/configuração
+também não têm aprovação válida. O template foi corrigido de .Results para o
+range da lista raiz, compatível com a estrutura observada no Trivy 0.77.0;
+a execução efetiva dessa correção ficará para o runner.
+
+Resolução de dependências permanece online. O verify anterior aos scans preenche
+o cache Maven do runner; se ainda ocorrer 429, respeitar Retry-After e considerar
+a execução falha, sem loops de retry agressivos ou aprovação por modo offline.
+Falhas de resolução/download não são suprimidas. A sanitização limita o template
+a ID/RuleID e severidade, sem Match/Code, valores ou trechos sensíveis.
+
+Validação estática desta revisão: actionlint 1.7.12 oficial com checksum conferido,
+sintaxe bash dos passos e git diff --check aprovados. Nenhum teste ou build
+repetido. As evidências dos 32 testes e do CI inicial em bd6ad3c permanecem;
+resultados completos da integração Trivy dependem da nova execução no GitHub.
+Correções de dependências, Dockerfile ou infraestrutura continuam exigindo
+uma decisão própria do mentor. Detalhes em [08-PROGRESSO.md](docs/08-PROGRESSO.md).
