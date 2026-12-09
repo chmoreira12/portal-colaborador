@@ -210,8 +210,20 @@
 ### 34. Trivy e análise de segurança — 08/12/2026
 
 - **Revisar:** binário oficial por versão/checksum, bases de vulnerabilidades/Java, scans de filesystem versionado e imagem OS/Java; scanners vuln/misconfig/secret, gates HIGH/CRITICAL, sanitização e artifacts em falha; TMPDIR/cache em disco e paralelismo reduzido no runner.
-- **Por quê:** detectar riscos sem expor credenciais ou ocultar achados, reutilizando o job existente; separar análise de remediação e aguardar o mentor para mudanças fora do escopo. Após OOM local, validações pesadas ficam exclusivamente no GitHub; o resultado anterior da imagem é evidência reportada com relatório bruto perdido. Nova execução remota depende de revisão/commit/push pelo usuário.
-- **Onde:** [colaborador-ci.yml](../.github/workflows/colaborador-ci.yml), [README.md](../README.md), [06-TESTES.md, §12.2](06-TESTES.md#122-pipeline-github-actions), [ADR-010](adr/ADR-010-testes-e-quality-gates.md), [ADR-013](adr/ADR-013-ci-cd-e-promocao.md). Commit pendente de confirmação.
+- **Por quê:** detectar riscos sem expor credenciais ou ocultar achados, reutilizando o job existente; separar análise de remediação e aguardar o mentor para mudanças fora do escopo. Após OOM local, validações pesadas ficam exclusivamente no GitHub; o resultado anterior da imagem é evidência reportada com relatório bruto perdido. Gates remotos posteriormente aprovados conforme confirmação do mentor; validações pesadas permanecem no GitHub.
+- **Onde:** [colaborador-ci.yml](../.github/workflows/colaborador-ci.yml), [README.md](../README.md), [06-TESTES.md, §12.2](06-TESTES.md#122-pipeline-github-actions), [ADR-010](adr/ADR-010-testes-e-quality-gates.md), [ADR-013](adr/ADR-013-ci-cd-e-promocao.md). Commit `4838bf1` (aprovação remota do Trivy confirmada pelo mentor).
+
+### 35. SonarQube Cloud, análise estática, Quality Gate e autenticação OIDC — 09/12/2026
+
+- **Revisar:** OIDC com token temporário e outputs da Auth Action; histórico SCM, scanner Maven compatível e fixado, XML JaCoCo combinado, espera do Sonar way e restrições para forks/plano Free.
+- **Por quê:** reutilizar build e relatórios no mesmo job, reduzir credenciais persistentes e falhar quando o gate reprovar, aproveitando mecanismos nativos sem alterar o POM. Implementação estática concluída; validação remota e avaliação do achado público ainda pendentes.
+- **Onde:** [colaborador-ci.yml](../.github/workflows/colaborador-ci.yml), [README.md](../README.md), [06-TESTES.md, §12.1/12.2](06-TESTES.md), [ADR-010](adr/ADR-010-testes-e-quality-gates.md), [ADR-013](adr/ADR-013-ci-cd-e-promocao.md). Commit pendente.
+
+### 36. Restrição HTTPS do download Trivy e revisão OIDC — 09/12/2026
+
+- **Revisar:** regra githubactions:S6506; curl --location, --proto e --proto-redir; escopo de permissão OIDC por job, isolamento do token Sonar e proteção em PRs de forks.
+- **Por quê:** impedir downgrade para protocolos sem HTTPS preservando a verificação SHA-256; reconhecer o alcance compartilhado de OIDC no job único e manter a autenticação fora de forks. Complementa o item 35; resolução definitiva do achado depende da análise remota, sem supressões.
+- **Onde:** [colaborador-ci.yml](../.github/workflows/colaborador-ci.yml), [README.md](../README.md), [ADR-013](adr/ADR-013-ci-cd-e-promocao.md). Commit pendente.
 
 ---
 

@@ -1,24 +1,24 @@
 # Portal do Colaborador — Progresso e continuidade
 
 **Versão-alvo:** 1.0  
-**Última atualização:** 2026-12-08\
+**Última atualização:** 2026-12-09\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit com revisão remota confirmada pelo mentor (confirmação reportada pelo usuário):** `bd6ad3c5bc85f303b86c19cdbae7f447a6bb9c5a` — `ci: configure initial colaborador service workflow`. Revisão remota e run 48180917490 bem-sucedido confirmados pelo usuário; sem nova revisão remota própria do projeto pelo Codex.
+**Último commit com revisão remota confirmada pelo mentor (evidência reportada pelo usuário):** `4838bf1e16d8eed49044db99dbf6d81f1bfefc28` — `ci: integrate Trivy security scanning`. Run 48204479031 aprovado na segunda tentativa, sem alterações no código e sem achados Trivy bloqueantes HIGH/CRITICAL, conforme contexto confirmado pelo mentor; não é nova execução própria do Codex.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | CI inicial em `bd6ad3c`, revisão remota e execução aprovadas conforme usuário |
-| Tarefa atual | M01.05 EM ANDAMENTO — Trivy revisado estaticamente; validação pesada transferida ao GitHub |
-| Próxima tarefa | Revisão, commit/push pelo usuário e execução dos gates Trivy no runner GitHub |
+| Última tarefa concluída e versionada | Trivy em `4838bf1`, execução remota aprovada conforme mentor |
+| Tarefa atual | M01.05 EM ANDAMENTO — integração SonarQube implementada; validação remota e avaliação de achados pendentes |
+| Próxima tarefa | Revisão, commit/push pelo usuário; validar OIDC, análise Sonar, importação JaCoCo e Quality Gate no GitHub |
 | Desenvolvimento de código | Somente workflow e documentação; Java, POM, Dockerfile e infraestrutura preservados |
-| Testes, CI/CD e deploy | CI inicial aprovado com 32 testes; estática do Trivy aprovada; scans pendentes não aprovados |
-| Impedimento atual | OOM local e perda das bases/relatórios em tmpfs; sem novas validações pesadas no notebook |
+| Testes, CI/CD e deploy | Evidências anteriores dos 32 testes preservadas; Trivy remoto aprovado; Sonar somente validado estaticamente |
+| Impedimento atual | Validação Sonar remota pendente; S6506 corrigido localmente, aguardando reanálise; sem execução pesada no notebook após OOMs |
 
-### Próxima ação concreta — M01.05 / Trivy
+### Próxima ação concreta — M01.05 / SonarQube Cloud
 
 - M01.03 encerrada: PostgreSQL, Kafka/tópicos, Redis e Mailpit locais implementados e validados nos registros anteriores; Mailpit versionado em `bbd18d5`. Não foram repetidas validações desses serviços.
 - Profiles `dev`, `staging`, `prod` e `test` versionados em `cb0fef4`; `application.yml` comum preservado, sem ativar `dev` por padrão. Flyway habilitado em dev/test e desabilitado no runtime staging/prod para migração por Job.
@@ -30,7 +30,7 @@
 - Estratégia UUID versionada em `4809e25`, revisada conforme confirmação do usuário; item 26 do roteiro atualizado com esse hash. Mapeamento e testes de persistência ficam para M02.
 - Tratamento global de exceções MVC implementado com ProblemDetail, mensagens públicas sanitizadas, status/headers preservados, negociação de conteúdo e proteção a respostas comprometidas; 18 testes MVC e sete integrados aprovados. Versionado em `54b33c2`, confirmado no Git local; item 27 atualizado com esse hash. Nesta entrega, removidos detalhamento individual e negociação manual; item 28 registra a simplificação.
 - Simplificação concluída/versionada em `7216f02`; logs correlacionáveis concluídos/versionados em `eb98075`, com revisão confirmada pelo usuário. Instrumentação HTTP real, MDC, ECS/UTC e exportadores externos desabilitados preservados. Roteiro confirma eb98075 no item 29.
-- Última etapa da M01.04: descoberta Actuator desabilitada, HTTP somente health sem detalhes/componentes e JMX excluído. Quatro testes de Actuator acrescentados ao contexto existente; item 30 do roteiro registra a entrega. Usuário confirmou preservação das probes e groups nativos; testes aprovados com lista sem ordem e apenas campos públicos, incluindo as duas probes. M01.04 concluída e revisada em `a7d4414`, confirmado no Git local e pelo usuário. Migrações reais de domínio e persistência UUID ficam na M02. Dockerfile concluído/versionado em e9bf1d1, com revisão remota confirmada pelo usuário. JaCoCo concluído em 7f63a78, com revisão remota confirmada pelo usuário e 32 testes aprovados. CI inicial versionado em bd6ad3c e aprovado no run 48180917490, conforme usuário: 32 testes, relatórios obrigatórios verificados e artifact 16227640428 retido por 14 dias. Trivy preservado no mesmo job e revisado estaticamente; após OOMs, validação pesada exclusivamente no runner GitHub. Não executar novamente bases/scans/builds/testes no notebook. Sem Sonar/CD ou mudanças de infraestrutura.
+- Última etapa da M01.04: descoberta Actuator desabilitada, HTTP somente health sem detalhes/componentes e JMX excluído. Quatro testes de Actuator acrescentados ao contexto existente; item 30 do roteiro registra a entrega. Usuário confirmou preservação das probes e groups nativos; testes aprovados com lista sem ordem e apenas campos públicos, incluindo as duas probes. M01.04 concluída e revisada em `a7d4414`, confirmado no Git local e pelo usuário. Migrações reais de domínio e persistência UUID ficam na M02. Dockerfile concluído/versionado em e9bf1d1, com revisão remota confirmada pelo usuário. JaCoCo concluído em 7f63a78, com revisão remota confirmada pelo usuário e 32 testes aprovados. CI inicial versionado em bd6ad3c e aprovado no run 48180917490, conforme usuário: 32 testes, relatórios obrigatórios verificados e artifact 16227640428 retido por 14 dias. Trivy versionado em 4838bf1 e aprovado remotamente no run 48204479031 (segunda tentativa, sem mudanças no código), conforme mentor. Sonar integrado no mesmo job; OIDC/JaCoCo/Quality Gate ainda pendentes de execução remota e avaliação do achado público. Após OOMs, não executar novamente bases/scans/builds/testes no notebook. Sem CD ou mudanças de infraestrutura.
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
@@ -46,9 +46,9 @@ O usuário mantém controle da execução, commits e pushes. Nenhuma autorizaç�
 | `05-CONTRATOS.md` | Correlação real opcional e logs seguros documentados nas seções 2.1/2.2 |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | bd6ad3c/run inicial preservados; diagnóstico de OOM, perda do cache e validação Trivy exclusivamente no GitHub |
+| `08-PROGRESSO.md` | 4838bf1/Trivy remoto confirmados; OOMs preservados; integração Sonar e validação remota pendente registradas |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
-| `10-ROTEIRO.md` | Item 33 confirmado em bd6ad3c; item 34 de Trivy acrescentado localmente |
+| `10-ROTEIRO.md` | Item 34 confirmado em 4838bf1; itens 35 (Sonar/OIDC) e 36 (HTTPS/revisão OIDC) acrescentados |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
@@ -68,9 +68,9 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `infrastructure/docker/kafka/init/01-create-topics.sh` | Concluído e versionado em `b965388`; criação idempotente validada |
 | `.env.example` | Placeholders Redis versionados em `fe36cc9`; inalterado nesta entrega |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
-| `README.md` | CI inicial aprovado; gates Trivy, segurança dos relatórios e limites documentados localmente |
-| `docs/08-PROGRESSO.md` | bd6ad3c/run/artifact confirmados pelo usuário; Trivy registrado |
-| `.github/workflows/colaborador-ci.yml` | Base em bd6ad3c; Trivy 0.77.0, build/scan de imagem e relatórios seguros acrescentados localmente |
+| `README.md` | Trivy remoto aprovado; integração Sonar, versões, segurança OIDC e pendências documentadas |
+| `docs/08-PROGRESSO.md` | Histórico preservado; aprovação Trivy e integração Sonar registradas |
+| `.github/workflows/colaborador-ci.yml` | Base em 4838bf1 preservada; Auth Action v1.2 e scanner Maven 5.8.0.7211 acrescentados |
 | `colaborador-service/Dockerfile` | Versionado em e9bf1d1; inalterado nesta entrega |
 | `colaborador-service/.dockerignore` | Versionado em e9bf1d1; inalterado nesta entrega |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java` | Logs seguros e traceId real versionados em eb98075; inalterado nesta entrega |
@@ -121,7 +121,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
 | M01.03 | CONCLUÍDO | Infraestrutura local entregue; encerramento com Mailpit em `bbd18d5` |
 | M01.04 | CONCLUÍDO | a7d4414, revisão confirmada; migrações reais na M02 |
-| M01.05 | EM ANDAMENTO | Dockerfile/JaCoCo/CI inicial aprovados; Trivy com estática aprovada, gates remotos pendentes; Sonar não implementado |
+| M01.05 | EM ANDAMENTO | Dockerfile/JaCoCo/CI/Trivy aprovados; Sonar implementado, aguardando validação remota e avaliação dos achados |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
 
@@ -561,6 +561,28 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Recursos: timeout do job mantido em 30 minutos para build/download inicial das bases e scans (base Java observada tinha cerca de 966 MiB); timeout Trivy 15m. Acrescentados --parallel 1 aos quatro scans e TMPDIR=$RUNNER_TEMP/trivy-tmp, criado antes dos downloads. Cache/source/reports/TMPDIR distintos em armazenamento do runner, fora do alvo versionado preparado por git archive. Não há modo offline, loops para contornar 429 ou mascaramento de dependências não resolvidas: verify preenche Maven do runner, e eventual 429 residual reprova a execução, respeitando Retry-After antes de nova tentativa autorizada. Duração/consumo reais e conclusão dos gates só poderão ser confirmados no GitHub; timeout não implica aprovação.
 - Validações estáticas próprias: actionlint 1.7.12 baixado oficialmente, SHA-256 do tar conferido (8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8), execução sem diagnósticos; bash -n nos passos run; git diff --check aprovado. ShellCheck não instalado, análise adicional não executada. Nenhum novo build, scan ou teste Maven. Preservadas evidências do CI inicial bd6ad3c/run 48180917490 com 32 testes e artifact 16227640428/14 dias, conforme usuário.
 - README, resumo atual e roteiro item 34 atualizados, sem criar novo incremento independente. M01.05 permanece EM ANDAMENTO; implementação pronta para revisão estática, mas scans pendentes NÃO APROVADOS. Somente após revisão, commit/push pelo usuário: validar bases atualizadas, resolução completa de dependências, gates e artifacts seguros no novo run; reportar bloqueios e aguardar mentor antes de alterar dependências/Dockerfile/infraestrutura. Arquitetura, Java, POM, Dockerfile e infraestrutura inalterados; sem Sonar, CD, publicação, deploy, commit ou push.
+
+### 2026-12-09 — M01.05 / SonarQube Cloud e autenticação OIDC
+
+- Estado: EM ANDAMENTO. Git inicial em main, HEAD `4838bf1e16d8eed49044db99dbf6d81f1bfefc28`, árvore inicialmente limpa. Commit `4838bf1` e run [48204479031](https://github.com/chmoreira12/portal-colaborador/actions/runs/48204479031) aprovados conforme contexto confirmado pelo mentor: segunda tentativa, sem alterações no código, gates Trivy sem bloqueios HIGH/CRITICAL. Evidência reportada, sem alegar execução remota própria. Supera as pendências de validação Trivy dos registros anteriores; os episódios de OOM e perda do cache/relatórios permanecem históricos.
+- Consultados AGENTS, ADR-010/013, 06-TESTES §12.1/12.2, roadmap e documentos pertinentes; workflow, POM e testes inspecionados. Alterados exclusivamente workflow, README, progresso e roteiro. Preservados Java/POM/Dockerfile/infraestrutura, job Build and Test, Temurin 21, Wrapper 3.9.12, cache, verify/Surefire/Failsafe/Testcontainers/JaCoCo, Trivy e uploads always()/14 dias. M02/CD/deploy não iniciados.
+- [Auth Action oficial v1.2](https://github.com/SonarSource/sonarqube-auth-action/tree/v1.2), SHA `b372e2c2930aadfcc4f4399446da1e12772709ad`, tag/release/action.yml conferidos nas fontes oficiais; Node 24 compatível com runner ubuntu-24.04. Checkout fetch-depth=0 e persist-credentials=false. Permissões contents:read e id-token:write no job (GitHub não oferece escopo de permissão por passo). Sem token permanente: export-env=false; token temporário mascarado, por projeto e válido por 30 minutos, passado somente ao ambiente do passo Sonar junto aos outputs organization/project-key. Sem upload do token ou diretório de trabalho do scanner.
+- Auth/análise após Trivy, condicionados ao sucesso anterior, antes dos uploads preservados. PRs de forks omitem Sonar/OIDC: GitHub não concede id-token:write nesses eventos e não há fallback privilegiado. Demais gates permanecem ativos; sem pull_request_target. No Free, análise na main e PRs internos com destino main; dispatch fora da main omite apenas Sonar. Projeto importado e análise automática desativada conforme mentor; [Secretless analysis disponível inclusive no Free](https://www.sonarsource.com/products/sonarqube/cloud/whats-new/), sem custo adicional. Habilitação na organização/vínculo do projeto são pré-requisitos da Action a confirmar na execução; configurações remotas não alteradas.
+- [SonarScanner for Maven](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/scanners/sonarscanner-for-maven) **5.8.0.7211** explicitamente fixado no goal direto, sem fase de build/testes adicional nem alteração do POM. Inspeção estática dos JARs publicados no Maven Central: META-INF/maven/plugin.xml de 5.8 declara requiredMavenVersion=3.6.3 e requiredJavaVersion=11; compatível com Maven 3.9.12/Java 21. Versão estável mais recente 5.9.0.7382 não adotada: descritor efetivo exige Maven 3.10.0. Nenhum scanner Maven foi executado localmente.
+- Importação configurada de target/site/jacoco/jacoco.xml combinado. sonar.qualitygate.wait=true, timeout=600 segundos, sem continue-on-error/exclusões/supressões; falha/reprovação do gate mantém pipeline reprovado. Sonar way nativo e aplicabilidade conforme 06-TESTES §12.1/12.2, sem modificar limites ou confundir baseline de cobertura com código de negócio. Timeout do job 30→40 minutos para acrescentar margem de análise/espera às verificações anteriores; duração real a observar no runner.
+- Achado consultado sem autenticação na API pública SonarCloud (issues/search e rules/show): issue `AaJaz72xMqMWYcCKvrO9`, regra `githubactions:S6506`, VULNERABILITY/MAJOR, OPEN; `.github/workflows/colaborador-ci.yml`, linha 49 da análise inicial. Regra: “HTTPS should be enforced on HTTP clients following redirects”, no cliente HTTP da instalação Trivy. [Achado público](https://sonarcloud.io/project/issues?id=chmoreira12_portal-colaborador&issues=AaJaz72xMqMWYcCKvrO9&open=AaJaz72xMqMWYcCKvrO9). Não houve acesso a credenciais pessoais, correção fora do escopo ou supressão; avaliação/remediação dependem do mentor. A numeração de linha pertence à análise inicial, não ao diff atual.
+- Validação própria exclusivamente estática: actionlint 1.7.12 oficial com SHA-256 `8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8` conferido; workflow aprovado sem diagnósticos. Sintaxe dos seis blocos shell conferida com bash -n (sem executar comandos); git diff --check aprovado. ShellCheck ausente, análise adicional não executada. Ferramentas/descritores temporários, sem dependência permanente no projeto.
+- Evidências anteriores reaproveitadas: 32 testes aprovados (18 Surefire, 14 Failsafe), cobertura combinada JaCoCo de 91,43% linhas e 87,50% branches em 7f63a78, e aprovação remota Trivy reportada acima. Nenhum teste Maven, build Docker, scan Trivy ou análise Sonar local repetido; sem servidor Sonar local. Essas evidências não comprovam a nova integração remota.
+- Pendências: revisão pelo mentor, commit/push pelo usuário, autenticação OIDC real, análise, importação efetiva do XML e Quality Gate no GitHub, avaliação do achado e eventuais novos achados. M01.05 permanece EM ANDAMENTO até aprovação definitiva; nenhum commit/push nesta sessão. Roteiro confirma 4838bf1 no item 34 e acrescenta item 35 com commit pendente. Sugestão após revisão: `ci: integrate SonarQube Cloud with OIDC`.
+
+### 2026-12-09 — M01.05 / Restrição HTTPS do download Trivy e revisão OIDC
+
+- Estado: correção local implementada, resolução remota de S6506 ainda NÃO CONFIRMADA; M01.05 EM ANDAMENTO. Branch main, HEAD 4838bf1e16d8eed49044db99dbf6d81f1bfefc28; quatro arquivos da integração Sonar já alterados no início, preservados integralmente no escopo autorizado. Sem commit/push.
+- Causa confirmada por inspeção de git show 4838bf1:.github/workflows/colaborador-ci.yml: linha 49 usava curl --location sem restrição de protocolo. Metadados oficiais consultados anteriormente na API pública (arquivo temporário preservado) identificam githubactions:S6506, “HTTPS should be enforced on HTTP clients following redirects”, MAJOR. A [publicação oficial Sonar](https://community.sonarsource.com/t/7-additional-new-rules-to-clean-your-dockerfiles/88412) descreve o risco de downgrade para texto claro; o [manual curl](https://curl.se/docs/manpage.html#--proto-redir) confirma as opções de restrição. Nova consulta direta à API SonarCloud indisponível por falha DNS, inclusive fora do sandbox; não foi inventado retorno remoto atualizado.
+- Workflow: acrescidos exclusivamente --proto '=https' e --proto-redir '=https' ao curl, permitindo só HTTPS na transferência/redirecionamentos. Preservados URL, Trivy 0.77.0, checksum c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6, retry, fail, location e demais configurações. Sem supressão, falso positivo ou alteração do estado remoto do achado.
+- Revisão OIDC com [documentação oficial da Auth Action v1.2](https://github.com/SonarSource/sonarqube-auth-action/tree/v1.2#security): contents:read preservado; id-token:write no job é o menor escopo suportado mantendo job único, mas todos os passos desse job compartilham a capacidade de solicitar OIDC. Não concede escrita no repositório. Condição existente permite main/PR interno e exclui forks; GitHub também nega id-token:write nesses PRs conforme documentação da Action. Sem pull_request_target/fallback privilegiado; demais gates mantidos. Token Sonar temporário e mascarado somente no ambiente da análise via export-env=false, sem token permanente ou publicação em artifacts. PRs internos pressupõem contribuidores confiáveis; configuração OIDC preservada, sem expansão de privilégios.
+- README atualizado com causa, correção e limites de OIDC; roteiro acrescenta item 36 em ordem cronológica, preservando item 35 e histórico. Validações próprias: actionlint 1.7.12 sem diagnósticos, bash -n dos seis blocos shell aprovado (sem execução) e git diff --check aprovado. Nenhum build, teste ou scan pesado executado; download Trivy não repetido.
+- Próxima ação: revisão/versionamento pelo usuário e execução remota para confirmar autenticação, análise, importação JaCoCo, Quality Gate e resolução definitiva do achado. Não considerar a correção local como aprovação Sonar. Commit desta correção ainda pendente.
 
 ## 8. Protocolo de retomada e atualização
 

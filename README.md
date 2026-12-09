@@ -845,12 +845,12 @@ revisão remota foi confirmada pelo usuário.
 
 **CI inicial aprovado**, conforme confirmação do usuário, no [run 48180917490](https://github.com/chmoreira12/portal-colaborador/actions/runs/48180917490),
 commit `bd6ad3c`: 32 testes aprovados, relatórios verificados e artifact
-`16227640428` publicado com retenção de 14 dias. A integração Trivy desta etapa
-ainda depende de execução remota após revisão e push pelo usuário. Depois,
+`16227640428` publicado com retenção de 14 dias. A integração Trivy foi posteriormente aprovada no run 48204479031, conforme
+confirmação do mentor registrada abaixo. Para cada nova execução,
 conferir na aba Actions o job, os 32 testes, os relatórios obrigatórios e o
 artifact baixável. Não foi alterada proteção de branch nem configurado check
-obrigatório remotamente. M01.05 permanece em andamento; SonarQube, CD, publicação de imagens e deploy
-não integram esta entrega. A integração Trivy é descrita abaixo.
+obrigatório remotamente. M01.05 permanece em andamento. As integrações Trivy e SonarQube são descritas
+abaixo; CD, publicação de imagens e deploy não integram esta entrega.
 
 ### Trivy — gates de segurança na M01.05
 
@@ -871,7 +871,7 @@ e aplica quatro gates, todos com HIGH/CRITICAL e exit-code=1:
 .git, target, .env reais e caches não versionados. As bases de vulnerabilidades
 e de análise Java são baixadas antes dos scans em cache temporário novo; não
 há skip de atualização, ignore-unfixed, supressões ou exclusões de vulnerabilidades.
-O timeout do job foi mantido em 30 minutos após revisão dos downloads/build
+Na etapa Trivy, o timeout do job foi mantido em 30 minutos após revisão dos downloads/build
 iniciais (a base Java baixada anteriormente tinha cerca de 966 MiB). Trivy
 usa timeout de 15 minutos, scans sequenciais com --parallel 1 e TMPDIR/cache
 em diretórios de disco do runner, fora do alvo analisado.
@@ -884,6 +884,8 @@ com identificador/severidade, sem Match, Code, trechos de fonte ou valores de
 credenciais. O upload anterior dos relatórios de testes/cobertura foi preservado;
 ambos usam always() para guardar saídas disponíveis mesmo em falha. Bases,
 JSONs brutos de segredos, .env e caches não são artifacts.
+
+**Histórico da validação local do Trivy (antes da aprovação remota).**
 
 **Validação pesada exclusivamente no GitHub.** Por decisão do usuário após
 travamentos/OOM, não baixar bases, reconstruir imagens, executar Maven ou novos
@@ -919,3 +921,79 @@ repetido. As evidências dos 32 testes e do CI inicial em bd6ad3c permanecem;
 resultados completos da integração Trivy dependem da nova execução no GitHub.
 Correções de dependências, Dockerfile ou infraestrutura continuam exigindo
 uma decisão própria do mentor. Detalhes em [08-PROGRESSO.md](docs/08-PROGRESSO.md).
+
+### SonarQube Cloud — análise estática e Quality Gate na M01.05
+
+**Trivy aprovado remotamente, conforme confirmação do mentor:** commit
+`4838bf1` (`ci: integrate Trivy security scanning`),
+[run 48204479031](https://github.com/chmoreira12/portal-colaborador/actions/runs/48204479031),
+na segunda tentativa, sem alterações no código e sem bloqueios HIGH/CRITICAL.
+Essa confirmação supera as pendências históricas locais acima; não representa
+nova execução de scans no notebook.
+
+O mesmo job **Build and Test** autentica e analisa no SonarQube Cloud depois
+dos gates Trivy e antes dos uploads com `always()`. O checkout mantém
+`persist-credentials: false` e usa `fetch-depth: 0` para o histórico SCM.
+O projeto foi importado, com análise automática desativada e plano Free,
+conforme o mentor. A [autenticação OIDC está disponível no Free](https://www.sonarsource.com/products/sonarqube/cloud/whats-new/),
+sem contratação ou token permanente. É necessário habilitar **Secretless analysis
+for GitHub Actions** na organização e manter o projeto vinculado ao repositório;
+a configuração remota não foi alterada nesta entrega.
+
+A [SonarQube Auth Action v1.2](https://github.com/SonarSource/sonarqube-auth-action/tree/v1.2),
+SHA `b372e2c2930aadfcc4f4399446da1e12772709ad`, usa Node 24, compatível com o runner
+existente. `id-token: write` fica no job, menor escopo suportado pelo GitHub,
+preservando `contents: read`. `export-env: false` limita o token temporário
+(mascarado, por projeto, válido por 30 minutos) ao ambiente da análise seguinte;
+`organization` e `project-key` vêm dos outputs, sem chaves fixadas no workflow.
+PRs de forks não autenticam nem analisam: o GitHub não concede a permissão OIDC
+de escrita nesses eventos, e código não confiável não recebe a credencial Sonar.
+Os demais gates continuam ativos. Para respeitar o plano Free, a análise é
+executada na main e em PRs internos destinados à main; dispatch em outras
+branches executa os demais gates, sem Sonar. Não há `pull_request_target`.
+
+O [SonarScanner for Maven](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/scanners/sonarscanner-for-maven)
+é fixado em **5.8.0.7211**: seu descritor oficial exige Maven 3.6.3/Java 11 como
+mínimos e é compatível com Wrapper 3.9.12/Temurin 21. A versão estável 5.9.0.7382
+exige Maven 3.10.0 em seu descritor publicado, portanto não foi adotada.
+Executa-se somente `org.sonarsource.scanner.maven:sonar-maven-plugin:5.8.0.7211:sonar`,
+reutilizando compilação, testes e `target/site/jacoco/jacoco.xml` combinados do
+`clean verify`, sem mudanças no POM. `sonar.qualitygate.wait=true` e timeout de
+600 segundos fazem reprovação/erro falhar o pipeline. O job permite 40 minutos,
+acrescentando margem à etapa Trivy anterior e à espera do gate; duração real
+continua pendente de observação no GitHub.
+
+Mantém-se **Sonar way**, sem exclusões, supressões ou relaxamento de critérios.
+Aplicabilidade de cobertura/código novo segue [06-TESTES §12.1/12.2](docs/06-TESTES.md);
+o baseline JaCoCo anterior (91,43% linhas, 87,50% branches) não comprova aprovação
+do gate nem cobertura de regras de negócio ainda não implementadas.
+
+**Achado público com correção local, aguardando reanálise remota:** a API pública do Sonar
+informa a vulnerabilidade aberta `githubactions:S6506`, severidade **MAJOR**,
+no workflow `.github/workflows/colaborador-ci.yml`, linha 49 da análise inicial:
+“HTTPS should be enforced on HTTP clients following redirects”. Refere-se ao
+cliente HTTP da instalação Trivy. [Consultar achado](https://sonarcloud.io/project/issues?id=chmoreira12_portal-colaborador&issues=AaJaz72xMqMWYcCKvrO9&open=AaJaz72xMqMWYcCKvrO9).
+A causa foi confirmada no commit `4838bf1`: `curl --location` seguia
+redirecionamentos sem restringir protocolos. Conforme a [descrição oficial
+S6506 sobre downgrade para texto claro](https://community.sonarsource.com/t/7-additional-new-rules-to-clean-your-dockerfiles/88412)
+e o [manual do curl](https://curl.se/docs/manpage.html#--proto-redir), o comando
+agora usa `--proto '=https' --proto-redir '=https'`, permitindo exclusivamente
+HTTPS na transferência e nos redirecionamentos. URL, Trivy 0.77.0, SHA-256 e
+demais opções permanecem iguais. Não há supressão nem classificação como falso
+positivo; a resolução definitiva ainda depende da próxima análise remota.
+
+Revisão OIDC: a permissão no job é compartilhada pelos seus passos, não apenas
+pela Auth Action. Esse é o menor escopo disponível mantendo o job único;
+`id-token: write` permite solicitar identidade OIDC, sem conceder escrita no
+repositório. A condição exclui PRs de forks, além da restrição nativa documentada
+pela [Auth Action](https://github.com/SonarSource/sonarqube-auth-action/tree/v1.2#security).
+O token Sonar permanece restrito ao ambiente da análise (`export-env: false`);
+os outros gates e uploads continuam preservados. A configuração pressupõe que
+PRs internos sejam de contribuidores confiáveis; não foi ampliado o modelo de
+confiança nem introduzido `pull_request_target`.
+
+Validação local exclusivamente estática: actionlint 1.7.12, `bash -n` dos passos
+e `git diff --check`. Não executados Maven, Docker, Trivy ou análise Sonar local.
+**M01.05 EM ANDAMENTO:** autenticação real, análise, importação do XML JaCoCo,
+Quality Gate e avaliação dos achados dependem da execução remota após revisão,
+commit e push pelo usuário. Nenhuma aprovação Sonar foi antecipada.
