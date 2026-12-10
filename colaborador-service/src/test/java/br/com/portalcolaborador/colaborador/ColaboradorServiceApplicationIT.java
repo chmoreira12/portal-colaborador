@@ -8,6 +8,11 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 
 import javax.sql.DataSource;
@@ -25,6 +30,7 @@ import jakarta.persistence.PersistenceException;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.Location;
 import org.hibernate.SessionFactory;
+import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -678,6 +684,304 @@ class ColaboradorServiceApplicationIT {
                     connection.rollback();
                 }
             }
+        }
+    }
+
+    @Nested
+    class CadastroIntegrity {
+
+        private final ConcurrentLinkedQueue<UUID> pessoasCriadas = new ConcurrentLinkedQueue<>();
+        private final ConcurrentLinkedQueue<UUID> setoresCriados = new ConcurrentLinkedQueue<>();
+
+        @AfterEach
+        void removeTestRecords() {
+            inTransaction(entityManager -> {
+                entityManager.createNativeQuery("SET LOCAL statement_timeout = '10s'").executeUpdate();
+                if (!pessoasCriadas.isEmpty()) {
+                    entityManager.createQuery("delete from Pessoa p where p.id in :ids")
+                            .setParameter("ids", List.copyOf(pessoasCriadas)).executeUpdate();
+                }
+                if (!setoresCriados.isEmpty()) {
+                    entityManager.createQuery("delete from Setor s where s.id in :ids")
+                            .setParameter("ids", List.copyOf(setoresCriados)).executeUpdate();
+                }
+                return null;
+            });
+        }
+
+        @Test
+        void shouldRejectOneConcurrentSetorWithSameNormalizedSigla() throws Exception {
+            var attempts = race(
+                    entityManager -> persistSetor(entityManager, " cc-01 "),
+                    entityManager -> persistSetor(entityManager, "cC-01"));
+            var committed = assertUniqueCommit(attempts, "uk_setores_sigla");
+
+            inTransaction(entityManager -> {
+                var stored = entityManager.createQuery("select s from Setor s where s.sigla = :sigla", Setor.class)
+                        .setParameter("sigla", "CC-01").getResultList();
+                assertThat(stored).singleElement().satisfies(setor -> {
+                    assertThat(setor.getId()).isEqualTo(committed.id());
+                    assertThat(setor.getSigla()).isEqualTo("CC-01");
+                    assertThat(setor.getVersao()).isZero();
+                });
+                return null;
+            });
+        }
+
+        @Test
+        void shouldRejectOneConcurrentPessoaWithSameCpfAcrossRoles() throws Exception {
+            assertPessoaUniqueness("cpf", "uk_pessoas_cpf");
+        }
+
+        @Test
+        void shouldRejectOneConcurrentPessoaWithSameMatriculaAcrossRoles() throws Exception {
+            assertPessoaUniqueness("matricula", "uk_pessoas_matricula");
+        }
+
+        @Test
+        void shouldRejectOneConcurrentPessoaWithSameEmailAcrossRoles() throws Exception {
+            assertPessoaUniqueness("emailCorporativo", "uk_pessoas_email_corporativo");
+        }
+
+        @Test
+        void shouldRejectOneConcurrentPessoaUpdateWithStaleVersion() throws Exception {
+            var id = inTransaction(entityManager -> persistPessoa(entityManager,
+                    novaPessoa(PapelPessoa.GERENTE, null)));
+            var original = inTransaction(entityManager -> entityManager.find(Pessoa.class, id));
+
+            var attempts = race(entityManager -> {
+                entityManager.find(Pessoa.class, id).setNome("Atualização A");
+                return id;
+            }, entityManager -> {
+                entityManager.find(Pessoa.class, id).setNome("Atualização B");
+                return id;
+            });
+            var committed = assertSingleCommit(attempts);
+            var rejected = attempts.stream().filter(attempt -> attempt.failure() != null).findFirst().orElseThrow();
+            assertThat(rejected.failure()).isInstanceOf(OptimisticLockException.class);
+            var expectedName = committed.equals(attempts.getFirst()) ? "Atualização A" : "Atualização B";
+
+            inTransaction(entityManager -> {
+                var stored = entityManager.find(Pessoa.class, id);
+                assertThat(stored.getNome()).isEqualTo(expectedName);
+                assertThat(stored.getVersao()).isEqualTo(original.getVersao() + 1);
+                assertThat(stored.getVersaoIntegracao()).isEqualTo(1L);
+                assertThat(stored.getCriadoEm()).isEqualTo(original.getCriadoEm());
+                assertThat(stored.getPapel()).isEqualTo(original.getPapel());
+                return null;
+            });
+        }
+
+        @Test
+        void shouldMigrateIsolatedSchemaFromV1ToV2PreservingExistingSetor() throws Exception {
+            // Somente identificador gerado pelo teste; nunca recebe entrada externa.
+            var schema = "m0201_evolucao_" + UUID.randomUUID().toString().replace("-", "");
+            var id = UUID.randomUUID();
+            var createdAt = OffsetDateTime.parse("2026-12-10T10:15:30Z");
+            try {
+                migrations(schema, "1").migrate();
+                assertThat(appliedVersions(schema)).containsExactly("1");
+
+                try (var connection = dataSource.getConnection()) {
+                    connection.setAutoCommit(false);
+                    try (var statement = connection.prepareStatement("INSERT INTO " + schema + ".setores "
+                            + "(id, nome, sigla, descricao, situacao, criado_em, versao) VALUES (?, ?, ?, ?, ?, ?, ?)")) {
+                        statement.setObject(1, id);
+                        statement.setString(2, "Setor anterior à V2");
+                        statement.setString(3, "EVOL-V1");
+                        statement.setString(4, "Registro da versão 1");
+                        statement.setString(5, "ATIVO");
+                        statement.setObject(6, createdAt);
+                        statement.setLong(7, 7L);
+                        statement.executeUpdate();
+                        connection.commit();
+                    } finally {
+                        connection.rollback();
+                    }
+                }
+
+                migrations(schema, "2").migrate();
+                assertThat(appliedVersions(schema)).containsExactly("1", "2");
+                try (var connection = dataSource.getConnection();
+                     var statement = connection.prepareStatement("SELECT * FROM " + schema + ".setores WHERE id = ?")) {
+                    statement.setObject(1, id);
+                    try (var result = statement.executeQuery()) {
+                        assertThat(result.next()).isTrue();
+                        assertThat(result.getObject("id", UUID.class)).isEqualTo(id);
+                        assertThat(result.getString("nome")).isEqualTo("Setor anterior à V2");
+                        assertThat(result.getString("sigla")).isEqualTo("EVOL-V1");
+                        assertThat(result.getString("descricao")).isEqualTo("Registro da versão 1");
+                        assertThat(result.getString("situacao")).isEqualTo("ATIVO");
+                        assertThat(result.getObject("criado_em", OffsetDateTime.class).toInstant())
+                                .isEqualTo(createdAt.toInstant());
+                        assertThat(result.getLong("versao")).isEqualTo(7L);
+                        assertThat(result.next()).isFalse();
+                    }
+                }
+                try (var connection = dataSource.getConnection();
+                     var statement = connection.prepareStatement("SELECT to_regclass(?)")) {
+                    statement.setString(1, schema + ".pessoas");
+                    try (var result = statement.executeQuery()) {
+                        assertThat(result.next()).isTrue();
+                        assertThat(result.getString(1)).isEqualTo(schema + ".pessoas");
+                    }
+                }
+                assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("2");
+            } finally {
+                try (var connection = dataSource.getConnection();
+                     var statement = connection.createStatement()) {
+                    statement.setQueryTimeout(10);
+                    statement.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+                }
+            }
+        }
+
+        private void assertPessoaUniqueness(String property, String constraint) throws Exception {
+            var setorId = inTransaction(entityManager -> persistSetor(entityManager, "CC-PESSOA"));
+            var attempts = race(entityManager -> persistPessoa(entityManager,
+                    novaPessoa(PapelPessoa.GERENTE, null)), entityManager -> {
+                var colaborador = novaPessoa(PapelPessoa.COLABORADOR, entityManager.getReference(Setor.class, setorId));
+                switch (property) {
+                    case "cpf" -> colaborador.setCpf(" 22233344455 ");
+                    case "matricula" -> colaborador.setMatricula(" cc-gerente ");
+                    case "emailCorporativo" -> colaborador.setEmailCorporativo(" GERENTE.CC@EXEMPLO.INVALID ");
+                    default -> throw new IllegalArgumentException("Campo de teste desconhecido");
+                }
+                return persistPessoa(entityManager, colaborador);
+            });
+            var committed = assertUniqueCommit(attempts, constraint);
+            var expectedRole = committed.equals(attempts.getFirst()) ? PapelPessoa.GERENTE : PapelPessoa.COLABORADOR;
+            inTransaction(entityManager -> {
+                var stored = entityManager.createQuery("select p from Pessoa p where p.id in :ids", Pessoa.class)
+                        .setParameter("ids", List.copyOf(pessoasCriadas)).getResultList();
+                assertThat(stored).singleElement().satisfies(pessoa -> {
+                    assertThat(pessoa.getId()).isEqualTo(committed.id());
+                    assertThat(pessoa.getPapel()).isEqualTo(expectedRole);
+                    assertThat(pessoa.getVersao()).isZero();
+                    assertThat(pessoa.getVersaoIntegracao()).isEqualTo(1L);
+                    switch (property) {
+                        case "cpf" -> assertThat(pessoa.getCpf()).isEqualTo("22233344455");
+                        case "matricula" -> assertThat(pessoa.getMatricula()).isEqualTo("CC-GERENTE");
+                        case "emailCorporativo" -> assertThat(pessoa.getEmailCorporativo())
+                                .isEqualTo("gerente.cc@exemplo.invalid");
+                        default -> throw new IllegalArgumentException("Campo de teste desconhecido");
+                    }
+                });
+                return null;
+            });
+        }
+
+        private Pessoa novaPessoa(PapelPessoa papel, Setor setor) {
+            boolean gerente = papel == PapelPessoa.GERENTE;
+            return new Pessoa("Pessoa concorrente", gerente ? "222.333.444-55" : "44455566677",
+                    gerente ? "gerente.cc@exemplo.invalid" : "colaborador.cc@exemplo.invalid",
+                    gerente ? "CC-GERENTE" : "CC-COLABORADOR", "Analista", setor,
+                    LocalDate.of(2026, 1, 15), null, SituacaoPessoa.ATIVO, papel);
+        }
+
+        private UUID persistPessoa(EntityManager entityManager, Pessoa pessoa) {
+            entityManager.persist(pessoa);
+            pessoasCriadas.add(pessoa.getId());
+            return pessoa.getId();
+        }
+
+        private UUID persistSetor(EntityManager entityManager, String sigla) {
+            var setor = new Setor("Setor concorrente", sigla, null, SituacaoSetor.ATIVO);
+            entityManager.persist(setor);
+            setoresCriados.add(setor.getId());
+            return setor.getId();
+        }
+
+        private List<Attempt> race(Function<EntityManager, UUID> first, Function<EntityManager, UUID> second)
+                throws Exception {
+            var barrier = new CyclicBarrier(2);
+            var executor = Executors.newFixedThreadPool(2);
+            var futures = new ArrayList<Future<Attempt>>();
+            try {
+                futures.add(executor.submit(() -> attempt(first, barrier)));
+                futures.add(executor.submit(() -> attempt(second, barrier)));
+                return List.of(futures.get(0).get(30, TimeUnit.SECONDS), futures.get(1).get(30, TimeUnit.SECONDS));
+            } finally {
+                futures.forEach(future -> future.cancel(true));
+                executor.shutdownNow();
+                assertThat(executor.awaitTermination(10, TimeUnit.SECONDS))
+                        .as("tarefas concorrentes encerradas antes da limpeza").isTrue();
+            }
+        }
+
+        private Attempt attempt(Function<EntityManager, UUID> operation, CyclicBarrier barrier) throws Exception {
+            try (var entityManager = entityManagerFactory.createEntityManager()) {
+                var transaction = entityManager.getTransaction();
+                UUID id = null;
+                int backendPid = 0;
+                try {
+                    transaction.begin();
+                    entityManager.createNativeQuery("SET LOCAL lock_timeout = '10s'").executeUpdate();
+                    entityManager.createNativeQuery("SET LOCAL statement_timeout = '15s'").executeUpdate();
+                    backendPid = ((Number) entityManager.createNativeQuery("SELECT pg_backend_pid()")
+                            .getSingleResult()).intValue();
+                    id = operation.apply(entityManager);
+                    barrier.await(10, TimeUnit.SECONDS);
+                    entityManager.flush();
+                    transaction.commit();
+                    return new Attempt(id, backendPid, null);
+                } catch (PersistenceException failure) {
+                    return new Attempt(id, backendPid, failure);
+                } finally {
+                    if (transaction.isActive()) {
+                        transaction.rollback();
+                    }
+                }
+            }
+        }
+
+        private Attempt assertSingleCommit(List<Attempt> attempts) {
+            assertThat(attempts).hasSize(2).extracting(Attempt::backendPid).doesNotHaveDuplicates();
+            assertThat(attempts).allSatisfy(attempt -> {
+                assertThat(attempt.backendPid()).isPositive();
+                assertThat(attempt.id()).isNotNull();
+            });
+            var committed = attempts.stream().filter(attempt -> attempt.failure() == null).toList();
+            var rejected = attempts.stream().filter(attempt -> attempt.failure() != null).toList();
+            assertThat(committed).hasSize(1);
+            assertThat(rejected).hasSize(1);
+            return committed.getFirst();
+        }
+
+        private Attempt assertUniqueCommit(List<Attempt> attempts, String constraint) {
+            var committed = assertSingleCommit(attempts);
+            Throwable cause = attempts.stream().filter(attempt -> attempt.failure() != null)
+                    .findFirst().orElseThrow().failure();
+            while (cause != null && !(cause instanceof ConstraintViolationException)) {
+                cause = cause.getCause();
+            }
+            assertThat(cause).isInstanceOf(ConstraintViolationException.class);
+            var violation = (ConstraintViolationException) cause;
+            assertThat(violation.getConstraintName()).isEqualTo(constraint);
+            assertThat(violation.getSQLException().getSQLState()).isEqualTo("23505");
+            return committed;
+        }
+
+        private Flyway migrations(String schema, String target) {
+            return Flyway.configure().dataSource(dataSource)
+                    .locations("classpath:db/migration").schemas(schema).defaultSchema(schema)
+                    .target(target).validateOnMigrate(true).cleanDisabled(true).baselineOnMigrate(false).load();
+        }
+
+        private List<String> appliedVersions(String schema) throws Exception {
+            var versions = new ArrayList<String>();
+            try (var connection = dataSource.getConnection();
+                 var statement = connection.prepareStatement("SELECT version FROM " + schema
+                         + ".flyway_schema_history WHERE success AND version IS NOT NULL ORDER BY installed_rank");
+                 var result = statement.executeQuery()) {
+                while (result.next()) {
+                    versions.add(result.getString(1));
+                }
+            }
+            return versions;
+        }
+
+        private record Attempt(UUID id, int backendPid, PersistenceException failure) {
         }
     }
 
