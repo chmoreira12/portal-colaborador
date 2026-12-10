@@ -1096,3 +1096,49 @@ definitiva de risco. Qualquer remediação independente depende da decisão do m
 M01.05 **EM ANDAMENTO**: após revisão, commit/push pelo usuário, confirmar no
 CI a versão JDBC, testes, Trivy e nova análise de dependências Sonar; não foi
 antecipada redução dos 13 riscos nem aprovação da nova versão pelo pipeline.
+
+### OpenTelemetry — BOM e remediação da CVE-2026-118259 (M01.05)
+
+**Evidência remota confirmada pelo mentor:** commit `e0e7a71`,
+[run 48437167690](https://github.com/chmoreira12/portal-colaborador/actions/runs/48437167690)
+aprovado na segunda tentativa, após HTTP 429 do Maven Central na primeira.
+PostgreSQL JDBC 42.7.15 efetivamente resolvido; 32 testes aprovados, sem falhas,
+erros ou ignorados; Trivy, OIDC e importação JaCoCo aprovados; Quality Gate
+**PASSED**. O indicador de riscos Sonar passou de 13 para 5, consistente com a
+remediação das oito CVEs JDBC. Essa confirmação supera a pendência histórica
+JDBC acima e não aprova antecipadamente a alteração OpenTelemetry atual.
+
+O POM sobrescreve somente `opentelemetry.version=1.67.0`, mantendo o parent
+Spring Boot 4.1.3 e sua importação nativa do BOM OpenTelemetry, sem fixar versões
+isoladas de API/SDK/exportadores. PostgreSQL 42.7.15 permanece preservado.
+O [advisory oficial](https://github.com/open-telemetry/opentelemetry-java/security/advisories/GHSA-ccrj-gw8r-854m)
+confirma que 1.67.0 corrige consumo excessivo de CPU na leitura W3C de tracestate.
+Propagação W3C, instrumentação HTTP, logs ECS correlacionáveis, MDC e exportação
+externa desabilitada permanecem com as configurações existentes.
+
+Verificações leves com JDK 21 e limite Maven de 256 MiB:
+
+- POM efetivo: `./mvnw -B --no-transfer-progress org.apache.maven.plugins:maven-help-plugin:3.5.2:effective-pom -Doutput=/tmp/portal-otel-effective-pom.xml`.
+- Árvore completa: `./mvnw -B --no-transfer-progress org.apache.maven.plugins:maven-dependency-plugin:3.10.0:tree -Dverbose -DoutputFile=/tmp/portal-otel-dependency-tree.txt`.
+
+Ambos retornaram sucesso, sem executar compilação/testes. Os 23 módulos do grupo
+`io.opentelemetry` gerenciados no POM efetivo e os 13 efetivamente selecionados
+na árvore estão alinhados em **1.67.0** (API, Context, Common, SDKs de
+traces/métricas/logs, propagadores e exportadores). Spring Boot **4.1.3** e
+Micrometer Tracing/bridge **1.7.3** permanecem. Não há artefatos do grupo separado
+`io.opentelemetry.instrumentation` nesta árvore; a instrumentação existente é
+fornecida pela integração Boot/Micrometer. SemConv **1.41.1** e Proto
+**1.10.0-alpha** são de grupos/versionamentos independentes e não foram
+atualizados. Não houve conflito de resolução relevante para OpenTelemetry;
+a estabilidade documentada das APIs 1.x apoia a atualização, mas não substitui
+a validação real de integração no CI.
+
+Remover a sobrescrita quando o Spring Boot adotado gerenciar versão corrigida
+e compatível, conferindo novamente o modelo e a árvore. As decisões sobre
+JAXB, HdrHistogram, Logback e Commons Codec acima estão preservadas, sem novas
+atualizações, exclusões ou supressões.
+
+Revisão do diff e `git diff --check` aprovados. Não executados builds Docker,
+testes Maven ou scans locais. **M01.05 EM ANDAMENTO:** compatibilidade funcional,
+testes de logs/MDC, gates e redução efetiva do risco OpenTelemetry serão
+confirmados no GitHub Actions/Sonar após revisão, commit e push pelo usuário.

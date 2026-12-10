@@ -4,21 +4,21 @@
 **Última atualização:** 2026-12-09\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit com revisão remota confirmada pelo mentor (evidência reportada pelo usuário):** `8fe34e0ce466983aaac2a2d244613edc4616da9f` — `fix: remediate glibc vulnerability in Docker images`. Run 48372513981 aprovado: 32 testes, glibc nos dois stages, Trivy, OIDC, importação JaCoCo e Quality Gate PASSED; não é nova execução própria do Codex.
+**Último commit com revisão remota confirmada pelo mentor (evidência reportada pelo usuário):** `e0e7a71f601d5ff1fc3f96e9a5fc31f9ca632f39` — PostgreSQL JDBC 42.7.15. Run 48437167690 aprovado na segunda tentativa (primeira interrompida por HTTP 429): 32 testes sem falhas/erros/ignorados, Trivy, OIDC, importação JaCoCo e Quality Gate PASSED; riscos Sonar 13→5. Sem nova execução remota própria do Codex.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | Glibc em `8fe34e0`; execução remota completa aprovada conforme mentor |
-| Tarefa atual | M01.05 EM ANDAMENTO — PostgreSQL JDBC 42.7.15 efetivo confirmado; validação remota da alteração pendente |
-| Próxima tarefa | Revisão/commit/push pelo usuário; CI e nova análise Sonar do JDBC; mentor decidir demais riscos |
-| Desenvolvimento de código | Somente propriedade JDBC no POM e documentação; Java, Dockerfile, workflow e infraestrutura preservados |
-| Testes, CI/CD e deploy | Run 48372513981/8fe34e0 aprovado; POM efetivo JDBC validado localmente; sem novos builds/testes/scans locais |
-| Impedimento atual | 13 riscos reportados na análise anterior; remediação JDBC ainda não validada remotamente; demais riscos aguardam mentor |
+| Última tarefa concluída e versionada | PostgreSQL JDBC 42.7.15 em e0e7a71; revisão e run aprovados conforme mentor |
+| Tarefa atual | M01.05 EM ANDAMENTO — OpenTelemetry BOM 1.67.0 alinhado; compatibilidade de execução e remediação aguardam CI |
+| Próxima tarefa | Revisão/commit/push pelo usuário; CI de logs correlacionáveis e análise Sonar do OpenTelemetry |
+| Desenvolvimento de código | Somente propriedade OpenTelemetry no POM e documentação; JDBC 42.7.15 e demais arquivos preservados |
+| Testes, CI/CD e deploy | Run 48437167690/e0e7a71 aprovado; POM efetivo e árvore OpenTelemetry validados localmente; sem testes/builds/scans |
+| Impedimento atual | 5 riscos reportados após JDBC; OpenTelemetry ainda não reavaliado remotamente; outros riscos aguardam mentor |
 
-### Próxima ação concreta — M01.05 / PostgreSQL JDBC
+### Próxima ação concreta — M01.05 / OpenTelemetry
 
 - M01.03 encerrada: PostgreSQL, Kafka/tópicos, Redis e Mailpit locais implementados e validados nos registros anteriores; Mailpit versionado em `bbd18d5`. Não foram repetidas validações desses serviços.
 - Profiles `dev`, `staging`, `prod` e `test` versionados em `cb0fef4`; `application.yml` comum preservado, sem ativar `dev` por padrão. Flyway habilitado em dev/test e desabilitado no runtime staging/prod para migração por Job.
@@ -34,7 +34,7 @@
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
-Estado mais recente: integração Sonar/OIDC e restrição HTTPS versionadas em `8dea57a` (HEAD local confirmado). O run 48354197574 reprovou por glibc HIGH, conforme mentor; substitui a aprovação Trivy anterior como evidência do estado atual. A alternativa APT foi posteriormente aprovada no run 48372513981/8fe34e0, conforme mentor. O incremento atual altera somente a propriedade JDBC e aguarda nova validação remota.
+Estado mais recente: integração Sonar/OIDC e restrição HTTPS versionadas em `8dea57a` (HEAD local confirmado). O run 48354197574 reprovou por glibc HIGH, conforme mentor; substitui a aprovação Trivy anterior como evidência do estado atual. A alternativa APT foi posteriormente aprovada no run 48372513981/8fe34e0, conforme mentor. JDBC foi posteriormente aprovado em e0e7a71/run 48437167690. O incremento atual altera somente a propriedade OpenTelemetry e aguarda nova validação remota.
 
 ## 2. Inventário documental
 
@@ -50,7 +50,7 @@ Estado mais recente: integração Sonar/OIDC e restrição HTTPS versionadas em 
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
 | `08-PROGRESSO.md` | 4838bf1/Trivy remoto confirmados; OOMs preservados; integração Sonar e validação remota pendente registradas |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
-| `10-ROTEIRO.md` | Item 37 confirmado em 8fe34e0; item 38 de gerenciamento/JDBC acrescentado |
+| `10-ROTEIRO.md` | Item 38 confirmado em e0e7a71; item 39 de BOM OpenTelemetry/remediação acrescentado |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
@@ -62,7 +62,7 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 
 | Componente / arquivo esperado | Estado |
 |---|---|
-| `colaborador-service/pom.xml` | JaCoCo preservado; postgresql.version=42.7.15, versão efetiva/runtime confirmados |
+| `colaborador-service/pom.xml` | JDBC 42.7.15 preservado; opentelemetry.version=1.67.0 com BOM/modelo/árvore alinhados |
 | `identidade-service/pom.xml` | Ausente; projeto backend a iniciar |
 | `api-gateway/pom.xml` | Ausente; Gateway a iniciar |
 | `frontend/package.json` | Ausente; SPA a iniciar |
@@ -123,7 +123,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
 | M01.03 | CONCLUÍDO | Infraestrutura local entregue; encerramento com Mailpit em `bbd18d5` |
 | M01.04 | CONCLUÍDO | a7d4414, revisão confirmada; migrações reais na M02 |
-| M01.05 | EM ANDAMENTO | Dockerfile/JaCoCo/CI implementados; run 8fe34e0 aprovado; 13 riscos reportados; JDBC atualizado com validação remota pendente |
+| M01.05 | EM ANDAMENTO | Dockerfile/JaCoCo/CI implementados; run e0e7a71 aprovado; riscos 13→5; OpenTelemetry atualizado, pendente de validação remota |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
 
@@ -621,6 +621,17 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Propriedades efetivas conferidas e preservadas: opentelemetry.version 1.62.0, glassfish-jaxb.version 4.0.9, logback.version 1.5.38, commons-codec.version 1.21.0. HdrHistogram permanece 2.2.2 pela dependência Micrometer; nenhuma alteração autorizada nessas bibliotecas. Decisões de triagem: OpenTelemetry tem caminho W3C relevante e requer futura atualização coordenada (1.67.0 corrigida); JAXB sem release corrigida confirmada, sem entrada XML não confiável identificada; Logback sem SiftingAppender no projeto e atualização Classic/Core a avaliar (1.6.5 corrigida); HdrHistogram com CVE disputado e sem release corrigida confirmada; Codec é test/transitivo por Testcontainers e não tem uso Blake3 afetado identificado, com correção documental em 1.23.0. Não representam supressão/aceitação definitiva de risco; aguardar decisão do mentor antes de cada implementação independente.
 - Limites da análise anterior preservados: severidade/fontes/escopos explicam parte da divergência Sonar/Trivy, mas ausência dos HIGH JDBC no Trivy não teve causa conclusiva. A aprovação do gate não elimina os riscos. Consulta pública anterior confirmou análise 8fe34e0 e S6506 CLOSED/FIXED, porém inventário atual só Java/POM, sem workflow; não comprova reanálise da correção HTTPS. Nesta entrega não houve nova consulta/alteração de escopo Sonar.
 - README, progresso e roteiro item 38 atualizados; git diff --check aprovado e revisão do diff confirma somente propriedade JDBC no POM. Nenhum build, teste ou scan pesado local; consulta Maven não executa lifecycle de testes. M01.05 EM ANDAMENTO. Pendentes revisão/commit/push pelo usuário e execução GitHub para testar driver e reanalisar riscos; não declarar os oito CVEs resolvidos no dashboard ou contagem reduzida antes dessa evidência. Sem commit/push nesta sessão. Sugestão após revisão: `fix: upgrade PostgreSQL JDBC to 42.7.15`.
+
+### 2026-12-09 — M01.05 / BOM OpenTelemetry e remediação CVE-2026-118259
+
+- Git inicial: main, HEAD e0e7a71f601d5ff1fc3f96e9a5fc31f9ca632f39, árvore limpa. Evidência reportada pelo mentor/usuário: commit e0e7a71 revisado; [run 48437167690](https://github.com/chmoreira12/portal-colaborador/actions/runs/48437167690) aprovado na segunda tentativa, após HTTP 429 do Maven Central na primeira; PostgreSQL JDBC 42.7.15 resolvido; 32 testes sem falhas, erros ou ignorados; Trivy, OIDC e importação JaCoCo aprovados; Quality Gate PASSED. Riscos no indicador Sonar 13→5, consistente com remediação das oito CVEs JDBC. Sem alegar nova execução remota própria; item 38 confirmado em e0e7a71.
+- Única mudança de implementação: opentelemetry.version=1.67.0 em properties. Preservados Spring Boot 4.1.3 e seu import nativo de opentelemetry-bom, JDBC 42.7.15, demais dependências, Java/configurações W3C/MDC/logs ECS/exportação, Dockerfile, workflow e infraestrutura. Sem dependências redundantes, versões isoladas, filtros ou supressões. [Advisory oficial](https://github.com/open-telemetry/opentelemetry-java/security/advisories/GHSA-ccrj-gw8r-854m) confirma correção em 1.67.0 da extração W3C tracestate com custo quadrático; [política de estabilidade](https://opentelemetry.io/docs/specs/otel/versioning-and-stability/) apoia compatibilidade das APIs estáveis, sem comprovar integração real por si só.
+- Validações leves próprias, JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64, PATH com seu bin, MAVEN_OPTS=-Xmx256m, em colaborador-service: ./mvnw -B --no-transfer-progress org.apache.maven.plugins:maven-help-plugin:3.5.2:effective-pom -Doutput=/tmp/portal-otel-effective-pom.xml; ./mvnw -B --no-transfer-progress org.apache.maven.plugins:maven-dependency-plugin:3.10.0:tree -Dverbose -DoutputFile=/tmp/portal-otel-dependency-tree.txt. Ambos BUILD SUCCESS/exit 0, respectivamente 1,432 s e 3,249 s. Primeira tentativa de effective-pom falhou por cache ~/.m2 somente leitura no sandbox (com mensagens iniciais de stream fd); repetida com autorização fora dele e download online de metadados, sem offline ou mascaramento de falha. Nenhum HTTP 429 observado nessas consultas. Não executados lifecycle de build/testes ou scans.
+- POM efetivo: 23 coordenadas do grupo io.opentelemetry gerenciadas em 1.67.0. Árvore completa/verbose: 13 módulos desse grupo selecionados e todos em 1.67.0: api, common, context, sdk, sdk-common, sdk-trace, sdk-metrics, sdk-logs, extension-trace-propagators, exporter-common, exporter-otlp, exporter-otlp-common, exporter-sender-okhttp. Pedidos transitivos 1.62.0 de Boot/bridge gerenciados para 1.67.0, sem coexistência selecionada de versões antigas. API/SDK compile; propagadores/exportador OTLP runtime conforme árvore. Nenhum conflito relevante OpenTelemetry ou necessidade identificada de alteração adicional nesta inspeção.
+- Boot/instrumentação integrada em 4.1.3; Micrometer Tracing e bridge-otel em 1.7.3. Não há coordenadas io.opentelemetry.instrumentation na árvore; instrumentação HTTP atual continua pela integração Boot/Micrometer. SemConv 1.41.1 e Proto 1.10.0-alpha são de grupos separados/versionamento próprio, fora do BOM estável io.opentelemetry, e permanecem inalterados; não forçar número 1.67.0 nesses módulos. A árvore contém mediação unrelated de org.jetbrains:annotations 13.0→17.0.0; isso não demonstra incompatibilidade OpenTelemetry. Compatibilidade binária/comportamental de toda a integração só será comprovada com os testes reais no CI.
+- Conferidos e preservados na árvore: PostgreSQL 42.7.15/runtime, JAXB Core 4.0.9/runtime, HdrHistogram 2.2.2/runtime, Logback Classic 1.5.38/compile e Commons Codec 1.21.0/test. Decisões anteriores dessas quatro famílias continuam: acompanhar release corrigida JAXB sem introduzir XML desnecessário, avaliar cenário/appender e atualização conjunta Logback, acompanhar disputa/ausência de release HdrHistogram, avaliar uso Blake3 e atualização documental Codec; nenhuma dessas mudanças autorizada agora.
+- Sobrescrita temporária: remover quando o BOM Spring Boot adotado incorporar versão corrigida e compatível, conferindo modelo, árvore e CI; não é nova política permanente de versionamento independente. README, resumo de progresso e roteiro item 39 atualizados. Revisão do diff confirma somente a nova propriedade OpenTelemetry no POM; git diff --check aprovado. Sem builds Docker, testes Maven, scans locais, commit ou push.
+- M01.05 EM ANDAMENTO. Próxima ação: revisão e commit/push pelo usuário, CI com testes de correlação real/MDC e segurança, análise Sonar confirmando remediação e nova contagem de riscos. Não antecipar aprovação de compatibilidade funcional nem redução de 5 para 4 riscos antes da execução remota. Se o CI demonstrar incompatibilidade que exija outras alterações, apresentar diagnóstico e aguardar mentor. Sugestão após revisão: fix: align OpenTelemetry BOM to 1.67.0.
 
 ## 8. Protocolo de retomada e atualização
 

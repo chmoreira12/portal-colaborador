@@ -234,8 +234,14 @@
 ### 38. Gerenciamento de dependências e remediação do PostgreSQL JDBC — 09/12/2026
 
 - **Revisar:** parent/BOM Spring Boot, sobrescrita pontual de postgresql.version, escopo runtime, versão efetiva Maven e distinção entre código, dependências e gates de segurança.
-- **Por quê:** corrigir os oito CVEs JDBC com 42.7.15 sem duplicar versões ou atualizar outras famílias; retirar a sobrescrita quando o BOM incorporar versão corrigida. POM efetivo confirmado; validação definitiva no CI pendente, demais riscos aguardam decisão própria do mentor.
-- **Onde:** [pom.xml](../colaborador-service/pom.xml), [README.md](../README.md), [06-TESTES.md](06-TESTES.md), [ADR-010](adr/ADR-010-testes-e-quality-gates.md). Commit pendente.
+- **Por quê:** corrigir os oito CVEs JDBC com 42.7.15 sem duplicar versões ou atualizar outras famílias; retirar a sobrescrita quando o BOM incorporar versão corrigida. POM efetivo confirmado e CI aprovado em e0e7a71 conforme mentor; demais riscos aguardam decisão própria.
+- **Onde:** [pom.xml](../colaborador-service/pom.xml), [README.md](../README.md), [06-TESTES.md](06-TESTES.md), [ADR-010](adr/ADR-010-testes-e-quality-gates.md). Commit `e0e7a71` (revisão remota e run aprovados conforme mentor).
+
+### 39. Gerenciamento do BOM OpenTelemetry e remediação de vulnerabilidade — 09/12/2026
+
+- **Revisar:** opentelemetry.version e BOM importado pelo Boot; alinhamento API/SDK/exportadores, mediação Maven, Micrometer Tracing, versões independentes de SemConv/Proto e CVE-2026-118259 na propagação W3C.
+- **Por quê:** corrigir o parser de tracestate com atualização coordenada para 1.67.0, preservando tracing/MDC/configurações e JDBC 42.7.15. Retirar sobrescrita quando o Boot incorporar versão corrigida compatível; modelo e árvore conferidos, validação funcional/remota ainda pendente.
+- **Onde:** [pom.xml](../colaborador-service/pom.xml), [application.yml preservado](../colaborador-service/src/main/resources/application.yml), [CorrelatedLoggingIT preservado](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/CorrelatedLoggingIT.java), [README.md](../README.md). Commit pendente.
 
 ---
 
