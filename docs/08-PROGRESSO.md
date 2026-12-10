@@ -1,24 +1,24 @@
 # Portal do Colaborador — Progresso e continuidade
 
 **Versão-alvo:** 1.0  
-**Última atualização:** 2026-12-09\
+**Última atualização:** 2026-12-10\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit com evidências remotas confirmadas pelo mentor (reportadas pelo usuário):** `d83a242fe439fce90c5c87fd0f751d05fc792e85` — Buildx/cache de camadas. Run 48452999714 aprovado nas duas tentativas: exportação/recuperação BuildKit, dependency:go-offline CACHED, cache Maven recuperado, 32 testes, Trivy, OIDC, JaCoCo e Quality Gate aprovados. Sem nova execução remota própria do Codex.
+**Último commit com evidências remotas aprovadas pelo mentor (reportadas pelo usuário):** `a6b9666fe76f71c28d9bdb6617ba00700522185c` — integridade Wrapper. Run 48458382533 aprovado na segunda tentativa: bootstrap novo com checksum, cache Maven por prefixo, 32 testes, Trivy e Quality Gate aprovados; quatro riscos Sonar e zero novos problemas. Sem nova execução remota própria do Codex.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | Buildx/cache de camadas em d83a242, duas tentativas aprovadas conforme mentor |
-| Tarefa atual | M01.05 EM ANDAMENTO — checksum ZIP configurado e unzip no build; validação remota com download novo pendente |
-| Próxima tarefa | Revisão/commit/push pelo usuário; comprovar bootstrap Docker não CACHED e checksum de download novo |
-| Desenvolvimento de código | Property SHA-256, uma instalação unzip no build e documentação; scripts/runtime/glibc/workflow/cache preservados |
-| Testes, CI/CD e deploy | Run 48452999714/d83a242 aprovado duas vezes; validação local somente do arquivo de distribuição e estática |
-| Impedimento atual | Configuração nova ainda sem execução remota; cache hit isolado não comprova a verificação do download |
+| Última tarefa concluída e versionada | Integridade Wrapper em a6b9666; bootstrap novo e run aprovados conforme mentor |
+| Tarefa atual | M01.05 EM ANDAMENTO — agregador/scanAll implementados; inventário, cobertura, dependências e S6506 aguardam análise remota |
+| Próxima tarefa | Revisão/commit/push pelo usuário; comprovar workflow/Dockerfile/YAML, testes UTS, JaCoCo do módulo e gates no Sonar |
+| Desenvolvimento de código | pom-sonar.xml novo e somente passo Sonar ajustado; POM serviço/Java/Dockerfile/Wrapper/caches preservados |
+| Testes, CI/CD e deploy | Run 48458382533/a6b9666 aprovado; modelo agregado e estática validados localmente, sem novos testes/scans |
+| Impedimento atual | Escopo ampliado não executado; S6506 CLOSED/FIXED anterior sem workflow no inventário não comprova reanálise |
 
-### Próxima ação concreta — M01.05 / integridade Wrapper
+### Próxima ação concreta — M01.05 / escopo Sonar em monorepo
 
 - M01.03 encerrada: PostgreSQL, Kafka/tópicos, Redis e Mailpit locais implementados e validados nos registros anteriores; Mailpit versionado em `bbd18d5`. Não foram repetidas validações desses serviços.
 - Profiles `dev`, `staging`, `prod` e `test` versionados em `cb0fef4`; `application.yml` comum preservado, sem ativar `dev` por padrão. Flyway habilitado em dev/test e desabilitado no runtime staging/prod para migração por Job.
@@ -34,7 +34,7 @@
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
-Estado mais recente: integração Sonar/OIDC e restrição HTTPS versionadas em `8dea57a` (HEAD local confirmado). O run 48354197574 reprovou por glibc HIGH, conforme mentor; substitui a aprovação Trivy anterior como evidência do estado atual. A alternativa APT foi posteriormente aprovada no run 48372513981/8fe34e0, conforme mentor. JDBC foi posteriormente aprovado em e0e7a71/run 48437167690. OpenTelemetry foi aprovado em b400ae6/run 48445521039. Cache Maven teve criação/hit exato aprovados em 175b094. BuildKit foi aprovado em d83a242/run 48452999714, conforme mentor. Após a proposta, usuário autorizou unzip no build; checksum Wrapper implementado, aguardando bootstrap novo remoto.
+Estado mais recente: integração Sonar/OIDC e restrição HTTPS versionadas em `8dea57a` (HEAD local confirmado). O run 48354197574 reprovou por glibc HIGH, conforme mentor; substitui a aprovação Trivy anterior como evidência do estado atual. A alternativa APT foi posteriormente aprovada no run 48372513981/8fe34e0, conforme mentor. JDBC foi posteriormente aprovado em e0e7a71/run 48437167690. OpenTelemetry foi aprovado em b400ae6/run 48445521039. Cache Maven teve criação/hit exato aprovados em 175b094. BuildKit foi aprovado em d83a242/run 48452999714, conforme mentor. Após a proposta, usuário autorizou unzip no build; checksum Wrapper aprovado em a6b9666/run 48458382533. Incremento atual amplia o escopo Sonar, aguardando comprovação remota.
 
 ## 2. Inventário documental
 
@@ -50,7 +50,7 @@ Estado mais recente: integração Sonar/OIDC e restrição HTTPS versionadas em 
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
 | `08-PROGRESSO.md` | 4838bf1/Trivy remoto confirmados; OOMs preservados; integração Sonar e validação remota pendente registradas |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
-| `10-ROTEIRO.md` | Item 41 confirmado em d83a242; item 42 concluído na implementação/documentação, aguardando validação remota |
+| `10-ROTEIRO.md` | Item 42 confirmado em a6b9666; item 43 de escopo monorepo acrescentado |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
@@ -62,6 +62,7 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 
 | Componente / arquivo esperado | Estado |
 |---|---|
+| `pom-sonar.xml` | Novo agregador exclusivamente de análise; módulo colaborador-service independente, sem novo parent/dependências |
 | `colaborador-service/pom.xml` | JDBC 42.7.15 preservado; opentelemetry.version=1.67.0 com BOM/modelo/árvore alinhados |
 | `identidade-service/pom.xml` | Ausente; projeto backend a iniciar |
 | `api-gateway/pom.xml` | Ausente; Gateway a iniciar |
@@ -123,7 +124,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
 | M01.03 | CONCLUÍDO | Infraestrutura local entregue; encerramento com Mailpit em `bbd18d5` |
 | M01.04 | CONCLUÍDO | a7d4414, revisão confirmada; migrações reais na M02 |
-| M01.05 | EM ANDAMENTO | Dockerfile/JaCoCo/CI implementados; Buildx/cache aprovado em d83a242; integridade Wrapper implementada, bootstrap novo remoto pendente |
+| M01.05 | EM ANDAMENTO | Dockerfile/JaCoCo/CI implementados; integridade Wrapper aprovada em a6b9666; escopo Sonar ampliado localmente, comprovação remota pendente |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
 
@@ -679,6 +680,18 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Limite nativo e critério remoto obrigatório: checksum verifica download/instalação, não distribuição já instalada. Primeira execução do novo commit deve comprovar RUN APT com unzip e dependency:go-offline executados, sem CACHED. A alteração do RUN anterior invalida camadas seguintes; stage build não monta .m2 do runner e ainda não instalou Maven antes dessa chamada. Com unzip e property nova, bootstrap deve baixar ZIP, validar hash e só então executar Maven. Exigir esses logs e os gates completos; se só houver cache hit ou evidência insuficiente, não considerar validado.
 - Alternativa leve remota documentada (NÃO EXECUTADA nem adicionada ao workflow): em colaborador-service, MAVEN_USER_HOME="$RUNNER_TEMP/maven-wrapper-integrity-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" MVNW_VERBOSE=true ./mvnw -version, com diretório novo/inexistente; força download sem apagar caches, compilar ou testar. Não alterar a estratégia de cache. Evidência Windows de bootstrap novo permanece pendente, sem declarar execução multiplataforma concluída.
 - README/progresso/item 42 atualizados sem duplicar registro no roteiro. Implementação do item concluída, validação definitiva remota pendente e M01.05 EM ANDAMENTO. Aprovação anterior d83a242/run 48452999714 permanece evidência do estado anterior, não do checksum atual. Próxima ação: revisão/commit/push pelo usuário e conferência de bootstrap novo, testes e gates no GitHub. Sugestão após revisão: build: verify Maven Wrapper distribution checksum.
+
+### 2026-12-10 — M01.05 / Escopo SonarQube em monorepo
+
+- Git inicial main, HEAD a6b9666fe76f71c28d9bdb6617ba00700522185c, árvore limpa. Mentor aprovou [run 48458382533](https://github.com/chmoreira12/portal-colaborador/actions/runs/48458382533) na segunda tentativa: bootstrap novo com checksum configurado, cache Maven recuperado por prefixo, 32 testes, Trivy e Quality Gate aprovados; quatro riscos de dependências Sonar e zero novos problemas. Sem inventar motivo da primeira tentativa ou execução própria. Item 42 confirmado em a6b9666; cache Maven ausência de gravação em PRs ainda exige evidência específica.
+- Diagnóstico prévio confirmado por API pública sem credenciais: análise a6b9666 em 2026-12-10T02:48:48Z, relativePathFromScmRoot=colaborador-service. Inventário: dois Java de produção FIL, três Java de teste UTS e pom.xml; Dockerfile/configurações/workflow ausentes. Não há migrations reais. S6506 issue AaJaz72xMqMWYcCKvrO9 continua CLOSED/FIXED, atualizado/fechado 2026-12-09T18:22:24Z; isso não comprova reanálise de arquivo fora do escopo. Consulta inicialmente impedida por DNS no sandbox, realizada com autorização fora dele; nenhuma configuração remota alterada.
+- Implementação autorizada: novo pom-sonar.xml na raiz, groupId br.com.portalcolaborador, artifactId portal-colaborador-sonar, versão 0.0.1-SNAPSHOT, packaging pom, único módulo colaborador-service, sem parent/dependências/plugins. Agregação para análise, não herança: POM do serviço mantém parent Boot 4.1.3, versões próprias e build independente. Não executar clean verify pelo agregador como substituto do build aprovado do serviço.
+- Somente passo Sonar do workflow passa à raiz GITHUB_WORKSPACE, executando ./colaborador-service/mvnw -B -f pom-sonar.xml org.sonarsource.scanner.maven:sonar-maven-plugin:5.8.0.7211:sonar. Acrescentado sonar.maven.scanAll=true e XML JaCoCo absoluto $GITHUB_WORKSPACE/colaborador-service/target/site/jacoco/jacoco.xml. Preservados outputs organização/projeto OIDC, token temporário, versão scanner, mesmo projeto Sonar, wait=true/timeout=600 e demais gates. Nenhuma fase de build/testes adicional, scanner/projeto novo, migração artificial ou exclusão/supressão.
+- Raiz real do projeto Maven agregador abrange .github; scanner 5.8 inclui essa pasta nativamente. scanAll coleta arquivos não JVM elegíveis; não definidos sonar.sources/sonar.tests, pois isso desativaria coleta adicional. Fontes/testes/classes e dependências do módulo continuam pelo modelo Maven. JaCoCo é importado para o módulo Java que detém src/main/java e target/classes; agregador não tem Java. Configurações como application-test.yml são arquivos elegíveis, não novos testes Java. Futuras migrations exigem comprovação de indexação/suporte do analisador, sem presumir semântica completa de PostgreSQL. Fontes: [Maven scanner](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/scanners/sonarscanner-for-maven), [JaCoCo](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/test-coverage/java-test-coverage).
+- Validação leve própria: JDK /usr/lib/jvm/java-21-openjdk-amd64 em JAVA_HOME/PATH, MAVEN_OPTS=-Xmx256m; na raiz, ./colaborador-service/mvnw -B --no-transfer-progress -f pom-sonar.xml org.apache.maven.plugins:maven-help-plugin:3.5.2:effective-pom -Doutput=/tmp/portal-sonar-aggregate-effective-pom.xml. BUILD SUCCESS/exit 0, 0,895 s, goal de modelo somente. XML contém agregador e serviço; parent Boot 4.1.3, Java 21, JDBC 42.7.15/OTel 1.67.0 e sourceDirectory/testSourceDirectory/outputDirectory/testOutputDirectory do serviço conferidos. Módulo SKIPPED no resumo do help não significa testes ignorados: nenhum lifecycle de build/teste foi invocado. Não foi executada análise Sonar local.
+- Validações próprias adicionais: actionlint 1.7.12 sem diagnósticos, bash -n dos cinco run blocos, parse XML e revisão da preservação do workflow/POM do serviço; git diff --check aprovado inclusive novo agregador. Alterados somente pom-sonar.xml, passo Sonar do workflow, README, progresso e roteiro item 43. Dockerfile/Wrapper/caches/POM do serviço/Java e demais gates preservados, sem builds Docker, testes ou scans pesados.
+- Estado da reanálise: NÃO EXECUTADA nesta entrega, pois alterações são locais e não houve commit/push. API ainda mostra a6b9666 e workflow fora do inventário. Não afirmar resolução revalidada só por CLOSED/FIXED. Após revisão/commit/push pelo usuário, confirmar no mesmo projeto: raiz repositório, workflow original e sensor GitHub Actions, Dockerfile/YAMLs elegíveis, três Java UTS, JaCoCo importado no colaborador-service com cobertura Java preservada, análise de dependências e gates aprovados; S6506 deve continuar resolvido após reanálise efetiva. Revisar impacto nos caminhos/chaves de histórico decorrente da mudança de raiz, sem ocultar novos problemas.
+- M01.05 EM ANDAMENTO até comprovação remota e revisão do mentor. Demais riscos de dependência e limites de cache mantidos; sem melhorias independentes, commit ou push. Sugestão após revisão: ci: expand Sonar analysis scope through Maven aggregator.
 
 ## 8. Protocolo de retomada e atualização
 

@@ -1372,3 +1372,69 @@ SHA-512 oficial; sh -n dos cinco RUNs e mvnw; comparação confirma apenas a
 adição de unzip no build e preservação dos scripts/runtime/glibc; git diff --check.
 Não executados builds, testes Maven ou scans. Item 42 implementado e documentado,
 **M01.05 EM ANDAMENTO** até validação remota e revisão do mentor; sem commit/push.
+
+### Escopo SonarQube em monorepo — M01.05
+
+**Evidência aprovada pelo mentor:** commit `a6b9666`,
+[run 48458382533](https://github.com/chmoreira12/portal-colaborador/actions/runs/48458382533)
+aprovado na segunda tentativa: bootstrap Maven novo com checksum configurado,
+recuperação do cache Maven por prefixo, 32 testes, Trivy e Quality Gate aprovados;
+Sonar com quatro riscos de dependências e zero novos problemas. Não é execução
+própria local nem aprovação antecipada do escopo ampliado abaixo.
+
+O [pom-sonar.xml](pom-sonar.xml) é um agregador **exclusivo para análise**, com
+packaging pom e somente colaborador-service como módulo. Não é parent do serviço,
+não contém dependências/plugins e não substitui o build independente. O comando
+`./mvnw -B clean verify` continua executado dentro de colaborador-service.
+O agregador é usado apenas pelo goal Sonar; não executar clean/verify nele como
+substituto da rotina de build aprovada.
+
+Somente o passo Sonar passa a trabalhar na raiz e executar
+`./colaborador-service/mvnw -B -f pom-sonar.xml org.sonarsource.scanner.maven:sonar-maven-plugin:5.8.0.7211:sonar`,
+com os outputs de organização/projeto da Auth Action, token OIDC temporário e
+Quality Gate existentes. `sonar.maven.scanAll=true` amplia a coleta de arquivos
+não JVM elegíveis; não há sonar.sources/sonar.tests próprios nem exclusões
+artificiais. Não há outro scanner/projeto Sonar ou alteração de dependências.
+[Referência oficial](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/scanners/sonarscanner-for-maven#analysis-scope).
+
+A raiz Maven real agora é o repositório. O scanner inclui sua .github pelo
+mecanismo nativo e preserva as origens do módulo; scanAll coleta Dockerfile,
+configurações e demais arquivos não JVM elegíveis na árvore. Os três testes Java
+continuam associados a src/test/java pelo modelo Maven, sem duplicação como
+fontes de produção. Arquivos application-test.yml são configurações elegíveis,
+não novos testes Java. Não há migrations reais; nenhuma foi criada. Quando
+existirem, confirmar inclusão e suporte do analisador ao SQL correspondente,
+sem presumir análise semântica completa de PostgreSQL.
+
+O XML JaCoCo combinado é referenciado por caminho absoluto
+`$GITHUB_WORKSPACE/colaborador-service/target/site/jacoco/jacoco.xml`.
+O módulo conserva src/main/java, src/test/java, target/classes e
+target/test-classes nativos; é nele que a cobertura Java deve ser importada.
+O agregador não tem código Java próprio. Apenas os resultados do verify anterior
+são reutilizados, sem nova compilação/testes ou relatório agregado artificial.
+[Importação JaCoCo](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/test-coverage/java-test-coverage).
+
+**Estado remoto observado antes do push desta mudança:** API pública identifica
+a análise de a6b9666 ainda com raiz colaborador-service, dois arquivos Java de
+produção, três de teste (UTS) e pom.xml; Dockerfile/YAML/workflow ausentes.
+O [S6506](https://sonarcloud.io/project/issues?id=chmoreira12_portal-colaborador&issues=AaJaz72xMqMWYcCKvrO9)
+permanece CLOSED/FIXED, fechamento em 09/12/2026 18:22:24 UTC. Como o workflow
+estava fora do escopo, isso não comprova reanálise da correção HTTPS. Reanálise
+do arquivo original e permanência da resolução continuam pendentes.
+
+Validações leves locais: help:effective-pom 3.5.2 pelo Wrapper, com JDK 21 e
+MAVEN_OPTS=-Xmx256m, confirmou os dois projetos, parent Boot 4.1.3 do serviço,
+Java 21, caminhos nativos e versões JDBC/OTel preservadas; sem compilar/testar.
+Actionlint 1.7.12, bash -n e git diff --check aprovados. Dockerfile, Wrapper,
+POM do serviço, caches e demais gates permanecem intactos.
+
+**Critério remoto de conclusão:** após revisão/commit/push pelo usuário,
+confirmar raiz SCM do repositório, workflow .github/workflows/colaborador-ci.yml,
+Dockerfile e YAMLs elegíveis no inventário; três arquivos Java de teste como UTS;
+importação do XML no módulo colaborador-service e cobertura Java preservada;
+análise de dependências e gates aprovados; sensor GitHub Actions executado sobre
+o workflow e S6506 ainda resolvido, sem exclusões/supressões. Conferir o relatório
+de análise/logs além do simples estado CLOSED. A mudança da raiz pode alterar
+as chaves/caminhos exibidos no histórico; isso deve ser revisado na execução,
+sem mascarar novos problemas ou ajustar critérios para obter aprovação.
+**M01.05 EM ANDAMENTO**, sem builds, testes ou scans pesados locais.

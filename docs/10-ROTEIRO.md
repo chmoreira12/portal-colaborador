@@ -258,8 +258,14 @@
 ### 42. Integridade da distribuição Maven Wrapper — 09/12/2026
 
 - **Revisar:** SHA-256 derivado de ZIP conferido contra SHA-512 oficial Apache; distributionSha256Sum, distinção ZIP/TAR.GZ, pré-requisito unzip Linux e validação PowerShell Windows; bootstrap versus instalação já em cache.
-- **Por quê:** preservar Wrapper/Maven e usar verificação nativa sem editar scripts gerados. Após autorização, checksum ZIP configurado e unzip instalado apenas no stage build; glibc/runtime preservados. Implementação concluída, validação remota exige bootstrap novo, sem depender de distribuição em cache.
-- **Onde:** [maven-wrapper.properties](../colaborador-service/.mvn/wrapper/maven-wrapper.properties), [mvnw](../colaborador-service/mvnw), [mvnw.cmd](../colaborador-service/mvnw.cmd), [Dockerfile](../colaborador-service/Dockerfile), [README.md](../README.md). Commit pendente; validação definitiva remota pendente.
+- **Por quê:** preservar Wrapper/Maven e usar verificação nativa sem editar scripts gerados. Após autorização, checksum ZIP configurado e unzip instalado apenas no stage build; glibc/runtime preservados. Bootstrap novo com checksum e recuperação Maven por prefixo aprovados no run de a6b9666 conforme mentor.
+- **Onde:** [maven-wrapper.properties](../colaborador-service/.mvn/wrapper/maven-wrapper.properties), [mvnw](../colaborador-service/mvnw), [mvnw.cmd](../colaborador-service/mvnw.cmd), [Dockerfile](../colaborador-service/Dockerfile), [README.md](../README.md). Commit `a6b9666` (evidências remotas aprovadas pelo mentor).
+
+### 43. Escopo de análise SonarQube em monorepo — 10/12/2026
+
+- **Revisar:** agregação Maven versus herança, raiz real da análise, scanAll, inclusão nativa .github, classificação Java de testes e XML JaCoCo absoluto no módulo.
+- **Por quê:** incluir arquivos elegíveis de configuração/infraestrutura sem outro scanner/projeto Sonar, preservando autonomia e resultados do verify. Modelo conferido; inventário ampliado, cobertura/dependências e S6506 ainda exigem reanálise remota.
+- **Onde:** [pom-sonar.xml](../pom-sonar.xml), [colaborador-ci.yml](../.github/workflows/colaborador-ci.yml), [pom.xml independente](../colaborador-service/pom.xml), [README.md](../README.md). Commit pendente.
 
 ---
 
