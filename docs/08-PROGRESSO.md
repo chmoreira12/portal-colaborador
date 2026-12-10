@@ -4,37 +4,59 @@
 **Última atualização:** 2026-12-10\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit com evidências remotas aprovadas pelo mentor (reportadas pelo usuário):** `a6b9666fe76f71c28d9bdb6617ba00700522185c` — integridade Wrapper. Run 48458382533 aprovado na segunda tentativa: bootstrap novo com checksum, cache Maven por prefixo, 32 testes, Trivy e Quality Gate aprovados; quatro riscos Sonar e zero novos problemas. Sem nova execução remota própria do Codex.
+**Último commit técnico com evidências finais aprovadas pelo mentor (reportadas pelo usuário):** `f92b864dfe6ac2b6159d2402fd9526b68c4bb474` — escopo Sonar em monorepo. Run 48462707917 integralmente aprovado na primeira tentativa: 32 testes sem falhas/erros/ignorados, caches Maven/Docker, Trivy, OIDC, JaCoCo e Quality Gate aprovados. API pública confirma a análise, inventário ampliado e S6506 CLOSED/FIXED. M01/M01.05 CONCLUÍDOS; este fechamento documental ainda sem commit.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
-| Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | Integridade Wrapper em a6b9666; bootstrap novo e run aprovados conforme mentor |
-| Tarefa atual | M01.05 EM ANDAMENTO — agregador/scanAll implementados; inventário, cobertura, dependências e S6506 aguardam análise remota |
-| Próxima tarefa | Revisão/commit/push pelo usuário; comprovar workflow/Dockerfile/YAML, testes UTS, JaCoCo do módulo e gates no Sonar |
-| Desenvolvimento de código | pom-sonar.xml novo e somente passo Sonar ajustado; POM serviço/Java/Dockerfile/Wrapper/caches preservados |
-| Testes, CI/CD e deploy | Run 48458382533/a6b9666 aprovado; modelo agregado e estática validados localmente, sem novos testes/scans |
-| Impedimento atual | Escopo ampliado não executado; S6506 CLOSED/FIXED anterior sem workflow no inventário não comprova reanálise |
+| Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
+| Última tarefa técnica concluída e versionada | M01.05, escopo Sonar em f92b864; aprovação final do mentor |
+| Tarefa desta sessão | Fechamento exclusivamente documental da M01/M01.05 concluído, aguardando versionamento pelo usuário |
+| Próxima tarefa | M02.01 — modelagem de setor/pessoa/papéis, unicidade, UUID/versões, constraints e migrations reais; PENDENTE de autorização |
+| Código e infraestrutura | Preservados; nenhum incremento M02 iniciado |
+| Evidência final | Run 48462707917 aprovado na primeira tentativa, 32 testes; caches, Trivy/OIDC/JaCoCo/gate aprovados (mentor) |
+| Sonar | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B |
+| Bloqueios de encerramento | Nenhum nos critérios aplicáveis do roadmap; limitações e pendências não bloqueantes explícitas abaixo |
 
-### Próxima ação concreta — M01.05 / escopo Sonar em monorepo
+### Critérios de encerramento conferidos — roadmap §4
 
-- M01.03 encerrada: PostgreSQL, Kafka/tópicos, Redis e Mailpit locais implementados e validados nos registros anteriores; Mailpit versionado em `bbd18d5`. Não foram repetidas validações desses serviços.
-- Profiles `dev`, `staging`, `prod` e `test` versionados em `cb0fef4`; `application.yml` comum preservado, sem ativar `dev` por padrão. Flyway habilitado em dev/test e desabilitado no runtime staging/prod para migração por Job.
-- DataSource dev versionado em `0445c30`; validações de startup/health com `colaborador_user` preservadas sem repetição. Staging/prod continuam exigindo conexão inteiramente externa.
-- HikariCP versionado em `0e10e5f`; parâmetros e obtenção de conexão após devolução preservados.
-- Flyway/Hibernate consolidados e versionados em `052d04a`; configurações de segurança, profiles e quatro testes anteriores preservados.
-- UTC concluído e versionado em `ded73bb`; convenções temporais preservadas; os sete testes foram novamente executados no build desta refatoração.
-- Roteiro incorporado em `ab13740`, com revisão remota já confirmada pelo mentor conforme reportado pelo usuário nesta instrução. AGENTS exige atualização cronológica a cada implementação concluída.
-- Estratégia UUID versionada em `4809e25`, revisada conforme confirmação do usuário; item 26 do roteiro atualizado com esse hash. Mapeamento e testes de persistência ficam para M02.
-- Tratamento global de exceções MVC implementado com ProblemDetail, mensagens públicas sanitizadas, status/headers preservados, negociação de conteúdo e proteção a respostas comprometidas; 18 testes MVC e sete integrados aprovados. Versionado em `54b33c2`, confirmado no Git local; item 27 atualizado com esse hash. Nesta entrega, removidos detalhamento individual e negociação manual; item 28 registra a simplificação.
-- Simplificação concluída/versionada em `7216f02`; logs correlacionáveis concluídos/versionados em `eb98075`, com revisão confirmada pelo usuário. Instrumentação HTTP real, MDC, ECS/UTC e exportadores externos desabilitados preservados. Roteiro confirma eb98075 no item 29.
-- Última etapa da M01.04: descoberta Actuator desabilitada, HTTP somente health sem detalhes/componentes e JMX excluído. Quatro testes de Actuator acrescentados ao contexto existente; item 30 do roteiro registra a entrega. Usuário confirmou preservação das probes e groups nativos; testes aprovados com lista sem ordem e apenas campos públicos, incluindo as duas probes. M01.04 concluída e revisada em `a7d4414`, confirmado no Git local e pelo usuário. Migrações reais de domínio e persistência UUID ficam na M02. Dockerfile concluído/versionado em e9bf1d1, com revisão remota confirmada pelo usuário. JaCoCo concluído em 7f63a78, com revisão remota confirmada pelo usuário e 32 testes aprovados. CI inicial versionado em bd6ad3c e aprovado no run 48180917490, conforme usuário: 32 testes, relatórios obrigatórios verificados e artifact 16227640428 retido por 14 dias. Trivy versionado em 4838bf1 e aprovado remotamente no run 48204479031 (segunda tentativa, sem mudanças no código), conforme mentor. Sonar integrado no mesmo job; OIDC/JaCoCo/Quality Gate ainda pendentes de execução remota e avaliação do achado público. Após OOMs, não executar novamente bases/scans/builds/testes no notebook. Sem CD ou mudanças de infraestrutura.
+| Critério aplicável | Evidência preservada |
+|---|---|
+| Ambiente e versões compatíveis, Wrapper/BOM e configuração externa | M01.01/193e67b, M01.02/60e9977; versões fixadas e confirmações efetivas posteriores |
+| Backend inicial compila/inicia com dependências reais | colaborador-service com PostgreSQL real/Testcontainers; histórico M01.02/M01.04 e 32 testes finais aprovados |
+| Infraestrutura local e isolamento dos bancos | PostgreSQL, Kafka/tópicos, Redis e Mailpit entregues em M01.03; isolamento/persistência confirmados pelo usuário em 956caa6 |
+| Configuração técnica do serviço | M01.04 concluída em a7d4414: profiles, DataSource/Hikari, Flyway/Hibernate, UTC/UUID documental, erros/logs e Actuator restrito |
+| Dockerfile e smoke | Histórico de e9bf1d1: build, startup PostgreSQL/health, loopback, UID/GID 10001, encerramento gracioso, runtime sem ferramentas de compilação; AMD64 efetivamente testado |
+| CI real, cobertura e segurança avaliadas | Run final f92b864 aprovado, JaCoCo, Trivy, OIDC, Quality Gate e escopo Sonar confirmados; quatro riscos triados explicitamente |
+| Nenhum endpoint de negócio desprotegido | Ainda não há controllers/entidades/regras de negócio em produção; requisitos funcionais não são declarados entregues |
 
-O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
+Migrações reais de domínio, mapeamento/persistência UUID e testes concorrentes
+não foram executados na M01: pertencem à M02 por decisão já registrada. Na M01
+foram validados contexto PostgreSQL e configuração Flyway/Hibernate, sem migrações
+artificiais. identidade-service é condicional à necessidade da fundação no
+roadmap; sua implementação continua no incremento correspondente. Gateway e
+frontend não foram antecipados. Não há critério aplicável de encerramento do
+roadmap sem evidência identificada nesta revisão; isso não declara tecnologias
+planejadas, deploy ou controles remotos não verificados como implementados.
 
-Estado mais recente: integração Sonar/OIDC e restrição HTTPS versionadas em `8dea57a` (HEAD local confirmado). O run 48354197574 reprovou por glibc HIGH, conforme mentor; substitui a aprovação Trivy anterior como evidência do estado atual. A alternativa APT foi posteriormente aprovada no run 48372513981/8fe34e0, conforme mentor. JDBC foi posteriormente aprovado em e0e7a71/run 48437167690. OpenTelemetry foi aprovado em b400ae6/run 48445521039. Cache Maven teve criação/hit exato aprovados em 175b094. BuildKit foi aprovado em d83a242/run 48452999714, conforme mentor. Após a proposta, usuário autorizou unzip no build; checksum Wrapper aprovado em a6b9666/run 48458382533. Incremento atual amplia o escopo Sonar, aguardando comprovação remota.
+### Próxima ação concreta — M02.01, ainda não iniciada
+
+Após revisão/versionamento documental pelo usuário e autorização específica,
+definir/documentar o mapeamento JPA de setor, pessoa e papéis; identidade UUID,
+versão cadastral distinta da versão de integração, unicidade global de CPF/e-mail/
+matrícula, constraints/índices/referências e migrations SQL reais. Consultar
+requisitos/contratos/segurança antes do código e validar com PostgreSQL real,
+incluindo concorrência, conforme roadmap. Nenhuma dessas decisões de modelagem
+ou implementações foi realizada neste fechamento.
+
+Permanecem as pendências não bloqueantes previamente triadas de JAXB,
+HdrHistogram, Logback e Commons Codec, limites de análise YAML/cache/rede,
+revisão futura de BOM/digests/glibc e ausência de execução própria Windows/ARM64.
+Restrição de gravação de cache em PRs está implementada/revisada, sem evidência
+remota específica; proteção remota de branch não foi configurada/verificada
+nesta sessão e não é declarada entregue. Não há supressões novas nem redução
+dos gates HIGH/CRITICAL. Detalhes e origem das evidências na seção 7.
 
 ## 2. Inventário documental
 
@@ -48,9 +70,9 @@ Estado mais recente: integração Sonar/OIDC e restrição HTTPS versionadas em 
 | `05-CONTRATOS.md` | Correlação real opcional e logs seguros documentados nas seções 2.1/2.2 |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | 4838bf1/Trivy remoto confirmados; OOMs preservados; integração Sonar e validação remota pendente registradas |
+| `08-PROGRESSO.md` | M01/M01.05 concluídos; evidência f92b864/run final, inventário/S6506, limites e próxima M02.01 registrados |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
-| `10-ROTEIRO.md` | Item 42 confirmado em a6b9666; item 43 de escopo monorepo acrescentado |
+| `10-ROTEIRO.md` | Item 43 confirmado em f92b864; item 44 registra fechamento documental e revisão dos critérios |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
@@ -62,7 +84,7 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 
 | Componente / arquivo esperado | Estado |
 |---|---|
-| `pom-sonar.xml` | Novo agregador exclusivamente de análise; módulo colaborador-service independente, sem novo parent/dependências |
+| `pom-sonar.xml` | Versionado em f92b864; agregador exclusivo de análise, módulo independente e escopo remoto aprovado |
 | `colaborador-service/pom.xml` | JDBC 42.7.15 preservado; opentelemetry.version=1.67.0 com BOM/modelo/árvore alinhados |
 | `identidade-service/pom.xml` | Ausente; projeto backend a iniciar |
 | `api-gateway/pom.xml` | Ausente; Gateway a iniciar |
@@ -71,10 +93,10 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `infrastructure/docker/kafka/init/01-create-topics.sh` | Concluído e versionado em `b965388`; criação idempotente validada |
 | `.env.example` | Placeholders Redis versionados em `fe36cc9`; inalterado nesta entrega |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
-| `README.md` | Trivy remoto aprovado; integração Sonar, versões, segurança OIDC e pendências documentadas |
-| `docs/08-PROGRESSO.md` | Histórico preservado; aprovação Trivy e integração Sonar registradas |
-| `.github/workflows/colaborador-ci.yml` | Base em 4838bf1 preservada; Auth Action v1.2 e scanner Maven 5.8.0.7211 acrescentados |
-| `colaborador-service/Dockerfile` | Base em e9bf1d1 preservada; atualização pontual glibc em ambos os stages, validação remota pendente |
+| `README.md` | Estado inicial corrigido, M01 concluída, evidências finais/limites e próxima M02.01 consolidados |
+| `docs/08-PROGRESSO.md` | Histórico preservado; encerramento documental com evidências finais e pendências explícitas |
+| `.github/workflows/colaborador-ci.yml` | Cache Maven/BuildKit, integridade e Sonar agregado em f92b864 aprovados; inalterado no fechamento |
+| `colaborador-service/Dockerfile` | Glibc nos dois stages e unzip só no build, digests preservados; execução remota aprovada, inalterado no fechamento |
 | `colaborador-service/.dockerignore` | Versionado em e9bf1d1; inalterado nesta entrega |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java` | Logs seguros e traceId real versionados em eb98075; inalterado nesta entrega |
 | `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java` | Simplificação em 7216f02; 18 testes preservados integralmente nesta entrega |
@@ -84,7 +106,7 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `colaborador-service/src/test/resources/application-test.yml` | Versionado em `cb0fef4`, somente no classpath de testes; inalterado nesta entrega |
 | `docs/09-OPERACAO.md` | Versionado (`7c53158`) |
 
-Não há evidência de implementação ou execução dos RF-001 a RF-021 nesta revisão. Todos permanecem pendentes de implementação e aceite. Versões-base selecionadas em M01.01 (seção 5.1) e fixadas no build local de M01.02. Não há migrações de negócio, contratos executáveis, credenciais reais, resultados de cobertura ou deploy confirmados. A persistência do PostgreSQL local após remoção e recriação do contêiner foi confirmada pelo usuário; o Codex não repetiu essa validação. Os resultados locais de build e integração de M01.02 constam no registro desta tarefa abaixo. O usuário confirmou HEAD local `e04f574` e árvore de trabalho limpa no início de M01.01. Arquivos ignorados não foram inspecionados.
+Não há evidência de implementação ou execução dos RF-001 a RF-021 nesta revisão. Todos permanecem pendentes de implementação e aceite. Versões-base selecionadas em M01.01 (seção 5.1) e fixadas no build local de M01.02. Não há migrações de negócio, contratos executáveis de domínio ou deploy entregues. Cobertura está confirmada: Sonar 89,8% no fechamento. Nenhuma credencial real é parte da entrega versionada. A persistência do PostgreSQL local após remoção e recriação do contêiner foi confirmada pelo usuário; o Codex não repetiu essa validação. Os resultados locais de build e integração de M01.02 constam no registro desta tarefa abaixo. O usuário confirmou HEAD local `e04f574` e árvore de trabalho limpa no início de M01.01. Arquivos ignorados não foram inspecionados.
 
 ## 4. Controle dos marcos
 
@@ -93,7 +115,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | Marco | Entrega | Estado |
 |---|---|---|
 | M00 | Base documental e prontidão | CONCLUÍDO — fechamento confirmado em `e04f574` |
-| M01 | Fundação técnica e CI inicial | EM ANDAMENTO |
+| M01 | Fundação técnica e CI inicial | CONCLUÍDO — f92b864/run 48462707917 e revisão final do mentor |
 | M02 | Núcleo cadastral, setores, pessoas e Outbox | PENDENTE |
 | M03 | Kafka, identidade, convite e primeiro gerente | PENDENTE |
 | M04 | Autenticação, sessão, autorização e Gateway | PENDENTE |
@@ -124,7 +146,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
 | M01.03 | CONCLUÍDO | Infraestrutura local entregue; encerramento com Mailpit em `bbd18d5` |
 | M01.04 | CONCLUÍDO | a7d4414, revisão confirmada; migrações reais na M02 |
-| M01.05 | EM ANDAMENTO | Dockerfile/JaCoCo/CI implementados; integridade Wrapper aprovada em a6b9666; escopo Sonar ampliado localmente, comprovação remota pendente |
+| M01.05 | CONCLUÍDO | f92b864/run 48462707917 aprovado; escopo Sonar, S6506, cobertura/gates confirmados, riscos não bloqueantes registrados |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
 
@@ -692,6 +714,30 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Validações próprias adicionais: actionlint 1.7.12 sem diagnósticos, bash -n dos cinco run blocos, parse XML e revisão da preservação do workflow/POM do serviço; git diff --check aprovado inclusive novo agregador. Alterados somente pom-sonar.xml, passo Sonar do workflow, README, progresso e roteiro item 43. Dockerfile/Wrapper/caches/POM do serviço/Java e demais gates preservados, sem builds Docker, testes ou scans pesados.
 - Estado da reanálise: NÃO EXECUTADA nesta entrega, pois alterações são locais e não houve commit/push. API ainda mostra a6b9666 e workflow fora do inventário. Não afirmar resolução revalidada só por CLOSED/FIXED. Após revisão/commit/push pelo usuário, confirmar no mesmo projeto: raiz repositório, workflow original e sensor GitHub Actions, Dockerfile/YAMLs elegíveis, três Java UTS, JaCoCo importado no colaborador-service com cobertura Java preservada, análise de dependências e gates aprovados; S6506 deve continuar resolvido após reanálise efetiva. Revisar impacto nos caminhos/chaves de histórico decorrente da mudança de raiz, sem ocultar novos problemas.
 - M01.05 EM ANDAMENTO até comprovação remota e revisão do mentor. Demais riscos de dependência e limites de cache mantidos; sem melhorias independentes, commit ou push. Sugestão após revisão: ci: expand Sonar analysis scope through Maven aggregator.
+
+### 2026-12-10 — Fechamento documental da M01 — Fundação técnica e CI inicial
+
+- Estado: M01.05 CONCLUÍDO e M01 CONCLUÍDO. Git inicial main, HEAD f92b864dfe6ac2b6159d2402fd9526b68c4bb474, árvore limpa. Somente README, progresso e roteiro alterados. Sem código/POM/workflow/Dockerfile/infraestrutura/arquitetura novos, sem commit/push e sem início de M02. Próxima tarefa M02.01 permanece PENDENTE de autorização.
+- Evidência final confirmada pelo mentor: [run 48462707917](https://github.com/chmoreira12/portal-colaborador/actions/runs/48462707917), commit f92b864, aprovado integralmente na primeira tentativa; 32 testes sem falhas/erros/ignorados; caches Maven e Docker recuperados; Trivy, OIDC, JaCoCo e Quality Gate aprovados. Sonar: 6→49 arquivos indexados, 563 linhas, segurança/confiabilidade/manutenibilidade A, sem problemas abertos, cobertura 89,8%, duplicação 0%, zero Security Hotspots, quatro Dependency Risks/classificação B. Evidência reportada; não alegar execução independente dos testes/gates nesta sessão.
+- Conferência própria por consultas HTTPS anônimas à API pública Sonar (sem credenciais/configuração remota): project_analyses/search confirmou revision=f92b864dfe6ac2b6159d2402fd9526b68c4bb474, análise 2026-12-10T03:15:19Z, sem subdiretório relativo de raiz informado; componentes usam caminhos a partir da raiz do repositório. measures/component confirmou ncloc=563, coverage=89.8, duplicated_lines_density=0.0, security/reliability/sqale_rating=1.0 (A), bugs/vulnerabilities/code_smells/security_hotspots=0 e alert_status=OK. Quatro riscos/B e 49 arquivos indexados são métricas reportadas pelo mentor, sem inventar confirmação própria do endpoint SCA ou equivalência entre indexação e publicação. DNS no sandbox impediu consulta inicial; leitura autorizada fora dele concluída.
+- Inventário próprio completo de components/tree (strategy=all, ps=500): 26 componentes no total, 14 arquivos FIL/UTS publicados, sem paginação adicional. Não confundir esse total com os 49 arquivos indexados do log. Distribuição publicada abaixo.
+
+| Grupo | Arquivos publicados na API |
+|---|---|
+| Produção Java (FIL) | colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplication.java; exception/GlobalExceptionHandler.java no mesmo pacote-base |
+| Testes Java (UTS) | colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java; exception/CorrelatedLoggingIT.java; exception/GlobalExceptionHandlerTest.java |
+| Build/análise XML | pom-sonar.xml; colaborador-service/pom.xml |
+| Docker | colaborador-service/Dockerfile (language=docker) |
+| GitHub Actions | .github/workflows/colaborador-ci.yml (language=yaml) |
+| YAML da aplicação | colaborador-service/src/main/resources/application.yml; application-staging.yml; application-prod.yml |
+| Inicialização shell | infrastructure/docker/postgres/init/01-create-databases.sh; infrastructure/docker/kafka/init/01-create-topics.sh |
+
+- [Achado individual S6506](https://sonarcloud.io/project/issues?id=chmoreira12_portal-colaborador&issues=AaJaz72xMqMWYcCKvrO9): issues/search retornou exatamente a issue AaJaz72xMqMWYcCKvrO9, CLOSED/FIXED, componente do workflow original. updateDate/closeDate continuam 2026-12-09T18:22:24Z; não houve novo fechamento a inventar. Diferentemente das consultas anteriores, agora a análise f92b864 inclui o workflow no inventário e o mentor confirmou sua análise efetiva. S6506 permanece resolvido após essa reanálise, sem supressão, falso positivo ou alteração remota do estado pelo Codex.
+- Limite YAML explicitado: arquivos indexados não têm necessariamente resultados/sensores publicados; application-dev.yml/application-test.yml não aparecem nos 14 arquivos da API. Não se declara semântica Spring/profiles/binding/env validada pelo Sonar nem aplicação das regras específicas GitHub Actions a YAML genérico. Validações reais do contexto/profiles/configuração estão no histórico dos testes; ausência de achado estático não garante comportamento operacional. Não criadas migrations artificiais nem alegada análise de PostgreSQL SQL inexistente.
+- Critérios do roadmap §4 conferidos no histórico e resumidos na seção 1: ambiente/versões; compilação/startup real colaborador-service e Testcontainers; infraestrutura M01.03 e isolamento/persistência de bancos reportados em 956caa6; configurações M01.04/a7d4414; build/smoke da imagem AMD64 não root, health via loopback e shutdown em e9bf1d1; CI final e cobertura/segurança com evidência. Produção ainda sem endpoints/regras de negócio. identidade-service é condicional à necessidade da fundação, não antecipado; migrações reais/UUID persistido/testes de concorrência foram explicitamente reservados à M02. Não identificado critério aplicável do roadmap sem evidência suficiente para o encerramento aprovado; não se transfere esse aceite para funcionalidades planejadas.
+- Pendências não bloqueantes previamente triadas, sem nova implementação ou aceitação permanente/supressão de risco: JAXB 4.0.9 (release corrigida/aplicabilidade XML a acompanhar), HdrHistogram 2.2.2 (CVE disputado, sem release corrigida confirmada na triagem), Logback 1.5.38 (cenário de appender não usado, atualização coordenada a avaliar), Commons Codec 1.21.0 (test/transitivo, padrão Blake3 não usado identificado, correção documental a avaliar). Manter critérios HIGH/CRITICAL; seguir decisões do mentor para cada remediação futura. Sobrescritas JDBC/OTel e glibc APT devem ser revistas ao adotar BOM/digests corrigidos. Ausência de execução própria Windows/ARM64, evidência específica de PR sem gravação de cache e falha controlada de exportação são limites declarados, sem testes artificiais para encerramento; cache/cotas/rede e reprodutibilidade APT continuam condicionantes operacionais. Proteção remota de branch não configurada/verificada nesta sessão e não declarada entregue; obrigações normativas não foram alteradas.
+- Corrigidos estados atuais de README/resumos/inventários, inclusive menção incorreta a ausência de agregador e ausência de cobertura. Histórico cronológico da seção 7 preservado, incluindo falhas reais/estados pendentes à época; não reinterpretar registros antigos como estado atual. Item 43 confirmado em f92b864 e item 44 registra exclusivamente este fechamento documental. M02.01 definida como próxima tarefa: decisão de mapeamento antes do código, setor/pessoa/papéis, unicidade global, UUID/versões, constraints/índices, migrations e testes PostgreSQL/concorrência, sem implementação nesta sessão.
+- Validação desta entrega exclusivamente documental: revisão dos três diffs, links/referências/estados e git diff --check aprovados. Não executados Maven, actionlint, builds, testes ou scans; somente leituras Git/documentais e API pública. Documento pronto para revisão/versionamento pelo usuário; nenhum commit/push. Sugestão: docs: close M01 foundation and initial CI milestone.
 
 ## 8. Protocolo de retomada e atualização
 

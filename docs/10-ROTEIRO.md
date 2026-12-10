@@ -264,8 +264,14 @@
 ### 43. Escopo de análise SonarQube em monorepo — 10/12/2026
 
 - **Revisar:** agregação Maven versus herança, raiz real da análise, scanAll, inclusão nativa .github, classificação Java de testes e XML JaCoCo absoluto no módulo.
-- **Por quê:** incluir arquivos elegíveis de configuração/infraestrutura sem outro scanner/projeto Sonar, preservando autonomia e resultados do verify. Modelo conferido; inventário ampliado, cobertura/dependências e S6506 ainda exigem reanálise remota.
-- **Onde:** [pom-sonar.xml](../pom-sonar.xml), [colaborador-ci.yml](../.github/workflows/colaborador-ci.yml), [pom.xml independente](../colaborador-service/pom.xml), [README.md](../README.md). Commit pendente.
+- **Por quê:** incluir arquivos elegíveis de configuração/infraestrutura sem outro scanner/projeto Sonar, preservando autonomia e resultados do verify. Inventário ampliado, cobertura/dependências e gates aprovados em f92b864; workflow/Dockerfile presentes e S6506 permanece resolvido após reanálise.
+- **Onde:** [pom-sonar.xml](../pom-sonar.xml), [colaborador-ci.yml](../.github/workflows/colaborador-ci.yml), [pom.xml independente](../colaborador-service/pom.xml), [README.md](../README.md). Commit `f92b864` (run final aprovado pelo mentor; inventário/S6506 conferidos na API pública).
+
+### 44. Fechamento documental da M01 — 10/12/2026
+
+- **Revisar:** critérios de encerramento do roadmap, evidência executada versus reportada, indexação versus análise publicada, limites de YAML, riscos de dependências e continuidade para M02.01.
+- **Por quê:** encerrar fundação e CI com rastreabilidade, preservando limitações e pendências sem transformar planejamento em entrega. M01/M01.05 concluídos; M02 ainda não iniciada.
+- **Onde:** [README.md](../README.md), [08-PROGRESSO.md](08-PROGRESSO.md), [critérios M01/M02](07-ROADMAP.md). Evidência técnica `f92b864`; commit deste fechamento documental pendente.
 
 ---
 
