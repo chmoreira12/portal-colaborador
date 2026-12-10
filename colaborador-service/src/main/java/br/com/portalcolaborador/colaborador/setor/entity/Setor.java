@@ -1,9 +1,9 @@
 package br.com.portalcolaborador.colaborador.setor.entity;
 
 import java.time.Instant;
-import java.util.Locale;
 import java.util.UUID;
 
+import br.com.portalcolaborador.colaborador.setor.normalizacao.NormalizacaoSetor;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -78,7 +78,7 @@ public class Setor {
     }
 
     public void setNome(String nome) {
-        this.nome = nome == null ? null : nome.trim();
+        this.nome = NormalizacaoSetor.nome(nome);
     }
 
     public String getSigla() {
@@ -86,7 +86,7 @@ public class Setor {
     }
 
     public void setSigla(String sigla) {
-        this.sigla = sigla == null ? null : sigla.trim().toUpperCase(Locale.ROOT);
+        this.sigla = NormalizacaoSetor.sigla(sigla);
     }
 
     public String getDescricao() {
@@ -94,7 +94,7 @@ public class Setor {
     }
 
     public void setDescricao(String descricao) {
-        this.descricao = descricao == null || descricao.trim().isEmpty() ? null : descricao.trim();
+        this.descricao = NormalizacaoSetor.descricao(descricao);
     }
 
     public SituacaoSetor getSituacao() {

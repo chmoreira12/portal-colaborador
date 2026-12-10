@@ -2,7 +2,7 @@
 
 **Base:** commit `7c531587bada2ef1c94eabcf8111f419b097efb5`, branch `main`, consultado em 2026-11-28.
 
-ADRs 001–013 consolidados em M00.04; ADR-014 acrescentado na M02.01 antes da implementação cadastral. Status Aceita representa escolha de arquitetura, não implementação ou validação. Nos registros iniciais, alternativas foram explicitadas retrospectivamente a partir das decisões vigentes; não constituem histórico de experimentos ou benchmarks. A documentação oficial e AGENTS permanecem fontes normativas; não usar ADR para redefinir requisitos silenciosamente.
+ADRs 001–013 consolidados em M00.04; ADR-014 acrescentado na M02.01 antes da implementação cadastral e ADR-015 na M02.02 antes dos DTOs/Mapper. Status Aceita representa escolha de arquitetura, não implementação ou validação. Nos registros iniciais, alternativas foram explicitadas retrospectivamente a partir das decisões vigentes; não constituem histórico de experimentos ou benchmarks. A documentação oficial e AGENTS permanecem fontes normativas; não usar ADR para redefinir requisitos silenciosamente.
 
 | ADR | Decisão | Marco(s) | Status |
 |---|---|---|---|
@@ -20,6 +20,7 @@ ADRs 001–013 consolidados em M00.04; ADR-014 acrescentado na M02.01 antes da i
 | [012](ADR-012-kubernetes-aws-e-terraform.md) | Docker, Kubernetes, Helm e AWS com Terraform | M01, M10–M12 | Aceita |
 | [013](ADR-013-ci-cd-e-promocao.md) | CI/CD e promoção imutável de releases | M01, M09–M12 | Aceita |
 | [014](ADR-014-modelagem-cadastral.md) | Setor e Pessoa, sem herança e com unicidade global entre papéis | M02 | Aceita; implementação incremental |
+| [015](ADR-015-mapstruct-e-dtos.md) | MapStruct e DTOs em Java Records | M02.02 | Aceita; validação no CI pendente |
 
 ## Manutenção
 

@@ -19,9 +19,11 @@ na primeira tentativa: **55 testes (18 unitários e 37 de integração), zero
 falhas, erros ou ignorados**, Trivy e SonarQube Quality Gate aprovados.
 O serviço mantém build e parent independentes. O `pom-sonar.xml` na raiz é
 exclusivo para análise Sonar, sem ser parent do serviço.
-Não há endpoints de negócio. **Próxima tarefa: M02.02 — Domínio de setores,
-começando pelo SetorRepository**, mediante autorização específica. M02 permanece
-em andamento; nenhum repository ou outro componente da M02.02 foi implementado.
+Não há endpoints de negócio. **M02.02 — Domínio de setores EM ANDAMENTO**:
+SetorRepository aprovado em `499336e`, run `48662055543` na primeira tentativa,
+com 58 testes (18 unitários e 40 de integração), Trivy, JaCoCo e SonarQube
+Quality Gate aprovados pelo mentor. O CI `48622914447` do fechamento `1e1d31c`
+também teve aprovação confirmada. DTOs/Mapper estão escritos; seu CI é pendente.
 
 ### M02.01 — Entidade Setor e persistência
 
@@ -83,9 +85,11 @@ movido ao escopo externo para reutilização. Pessoa/V2 foram aprovados em
 55 testes e a regressão completa, conforme mentor. Nada foi reexecutado localmente
 neste fechamento documental.
 
-Validação semântica de CPF/e-mail e de setor ativo, normalização completa de
-telefone permanecem para os incrementos de domínio autorizados correspondentes. Sem repositories, services, DTOs,
-controllers, endpoints, Kafka, Outbox ou Saga nesta etapa.
+Validação semântica de CPF/e-mail e de setor ativo e normalização completa de
+telefone permanecem para os incrementos de domínio correspondentes. A M02.01
+não criou services, repositories, DTOs ou endpoints; SetorRepository e DTOs/Mapper
+de Setor são incrementos posteriores da M02.02. Sem services, controllers,
+endpoints, Kafka, Outbox ou Saga entregues.
 
 ### M02.01 — Integridade concorrente e encerramento
 
@@ -106,6 +110,46 @@ representa aceite funcional dos cadastros: services, DTOs, endpoints, regras de
 setor ativo, Outbox/Saga e fluxo de incremento da versão de integração continuam
 nos incrementos previstos. Ver evidências e continuidade em
 [08-PROGRESSO.md](docs/08-PROGRESSO.md).
+
+### M02.02 — MapStruct, DTOs e normalização
+
+[MapStruct 1.6.3](https://mapstruct.org/documentation/stable/reference/html/)
+é o padrão oficial entidade/DTO nos microsserviços Java, registrado antes do
+código em AGENTS, arquitetura e [ADR-015](docs/adr/ADR-015-mapstruct-e-dtos.md).
+Mapeamentos são gerados em compilação, com chamadas Java tipadas; sem Lombok,
+ModelMapper ou BaseMapper. `mapstruct.version` centraliza annotations e processor,
+este somente em annotationProcessorPaths do Compiler Plugin. Boot 4.1.3 mantém
+seu gerenciamento: Compiler Plugin 3.15.0, release 21 e parameters=true herdados,
+conferidos nos POMs parent/BOM disponíveis localmente, sem executar Maven.
+A configuração utiliza mecanismos documentados de annotation processing e Spring;
+a compatibilidade executável será comprovada no CI, sem alegar compilação local.
+
+Em `setor.dto`, os Records SetorCreateRequest, SetorUpdateRequest e SituacaoRequest
+validam campos do contrato. Os construtores compactos normalizam antes da validação
+da instância: nome trim (1–150), sigla trim/uppercase Locale.ROOT (ASCII, 1–20),
+descrição trim (até 500, vazia vira null) e situação obrigatória. A classe
+`setor.normalizacao.NormalizacaoSetor` compartilha exatamente as três regras
+existentes com Setor; não acrescenta validação ou regra de negócio. Respostas
+SetorResponse/SetorResumoResponse mantêm os campos do contrato, UUID/Instant/Long
+e enum tipados; não expõem a entidade como resposta HTTP.
+
+[SetorMapper](colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/mapper/SetorMapper.java)
+usa componentModel spring e unmappedTargetPolicy ERROR. Cria Setor pelo construtor
+público existente e converte para os dois Records de resposta. A atualização
+MappingTarget permite apenas nome/sigla/descricao, com ignoreByDefault e
+SET_TO_NULL explícitos: PUT com descrição null remove o valor anterior. ID,
+versão, situação e criação são preservados. O mapper não valida, consulta ou
+controla transações; a validação dos requests deverá ser acionada na futura
+fronteira de entrada, depois de construídos/normalizados.
+
+SetorRequestTest usa Validator real; SetorMapperTest usa a fábrica oficial
+Mappers.getMapper para carregar a implementação gerada, sem mock, contexto
+Spring ou PostgreSQL. Metadata persistida da entidade é somente fixture de teste.
+Os 58 testes anteriores foram preservados. Nenhum build/teste/scan foi executado
+localmente neste incremento; geração, compilação, testes e análise da nova
+dependência aguardam GitHub Actions. Fontes em `target/generated-sources/annotations`
+ficam ignoradas pelo Git; não criar ou versionar SetorMapperImpl.
+Próximo passo é revisão/versionamento e CI, sem antecipar services ou endpoints.
 
 ## Pré-requisitos e validação
 

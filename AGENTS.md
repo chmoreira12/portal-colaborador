@@ -21,6 +21,7 @@ Priorizar agilidade sem comprometer aprendizado, qualidade ou segurança. Utiliz
 - Java 21 LTS, Spring Boot 4.x, Maven, Spring MVC.
 - Spring Security, OAuth2 Resource Server, OAuth2 Client, Authorization Server, JWT e BCrypt.
 - Spring Data JPA, Hibernate, PostgreSQL e Flyway.
+- MapStruct para mapeamento entre entidades e DTOs nos microsserviços Java, com geração em compilação; padrão adotado a partir da M02.02.
 - Apache Kafka, Spring Kafka e Transactional Outbox.
 - Redis, Spring Cache e Spring Data Redis.
 - Spring Cloud Gateway, HTTP Service Clients, RestClient e Resilience4j.

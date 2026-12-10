@@ -4,7 +4,7 @@
 **Última atualização:** 2026-12-10\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit revisado e aprovado pelo mentor (evidência reportada pelo usuário):** `26740ba` — integridade concorrente e evolução de schema. Run `48619483091` aprovado na primeira tentativa: 55 testes (18 unitários e 37 de integração), zero falhas/erros/ignorados; quatro disputas de unicidade, controle otimista de Pessoa e evolução V1→V2 preservando dados comprovados; Trivy e SonarQube Quality Gate aprovados. Produção e migrations preservadas. **M02.01 CONCLUÍDA**, fechamento documental versionado em `1e1d31c`. O CI `48622914447` estava em execução na última conferência do mentor; resultado final não confirmado e não tratado como aprovado. **M02.02 EM ANDAMENTO**, exclusivamente SetorRepository e seus testes escritos, ainda sem commit ou execução local.
+**Último commit revisado e aprovado pelo mentor (evidência reportada pelo usuário):** `499336e` — SetorRepository. Run `48662055543` aprovado na primeira tentativa: 58 testes (18 unitários e 40 de integração), Trivy, JaCoCo e SonarQube Quality Gate aprovados. Fechamento M02.01 em `1e1d31c`, run `48622914447`, também aprovado conforme confirmação do mentor. **M02.02 EM ANDAMENTO**: MapStruct 1.6.3, DTOs e Mapper de Setor escritos neste incremento, com geração/compilação/testes e análise da dependência pendentes no CI; sem commit ou execução pesada local.
 
 ## 1. Estado atual e próxima ação
 
@@ -12,10 +12,10 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M02.01 — modelagem cadastral e persistência; evidência final 26740ba/run 48619483091 |
-| Tarefa desta sessão | M02.02 EM ANDAMENTO — SetorRepository e três testes de integração dos métodos derivados |
-| Próxima ação | Revisão/versionamento pelo usuário e CI do SetorRepository; aguardar aprovação e autorização antes do próximo incremento |
-| Código e infraestrutura | Novo repository; testes/progresso/roteiro atualizados; entidades, migrations, configurações, infraestrutura e gates preservados |
-| Última evidência remota aprovada | Run 48619483091 em 26740ba: 55 testes sem falhas/erros/ignorados e gates aprovados; origem: mentor |
+| Tarefa desta sessão | M02.02 EM ANDAMENTO — decisão MapStruct, configuração Maven, DTOs/Mapper de Setor e testes unitários |
+| Próxima ação | Revisão/versionamento pelo usuário e CI de DTOs/MapStruct; aguardar aprovação e autorização antes do próximo incremento |
+| Código e infraestrutura | Maven, DTOs/Mapper e extração mínima da normalização de Setor; repository, migrations, workflows, Dockerfile e gates preservados |
+| Última evidência remota aprovada | Run 48662055543 em 499336e: 58 testes/gates aprovados; não valida DTOs/MapStruct deste incremento; origem: mentor |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -57,22 +57,19 @@ repositories de negócio, DTOs, endpoints ou aceite funcional dos cadastros.
 Validação semântica de CPF/e-mail, telefone local, setor ativo, Outbox/Saga e
 incremento da versão de integração pertencem aos incrementos previstos.
 
-### Próxima ação — validar SetorRepository, M02.02 EM ANDAMENTO
+### Próxima ação — validar DTOs/MapStruct de Setor, M02.02 EM ANDAMENTO
 
-Fechamento M02.01 versionado em 1e1d31c; CI 48622914447 sem resultado final
-confirmado (em execução na última conferência reportada pelo mentor). A evidência
-técnica aprovada permanece 26740ba/run 48619483091, com 55 testes/gates aprovados.
-SetorRepository criado em setor.repository, estendendo JpaRepository<Setor, UUID>,
-com existsBySigla e existsBySiglaAndIdNot derivados. Siglas devem chegar previamente
-normalizadas; o repository não adiciona normalização nem substitui a constraint
-UNIQUE, que é a garantia definitiva sob concorrência já aprovada na M02.01.
-Três testes novos reutilizam contexto/Testcontainers, com saveAndFlush e rollback
-automático. Aguardar revisão/versionamento e CI real para confirmar descoberta
-do repository, queries e regressão dos 55 testes anteriores. Não executar ou
-antecipar Service, DTO, Mapper, Controller, endpoints, paginação dinâmica,
-Specifications ou locks. Nenhuma operação de exclusão física de negócio foi
-criada; os métodos CRUD internos herdados de JpaRepository não são expostos em
-serviços/HTTP. Próximo incremento depende de aprovação e autorização específica.
+Fechamento M02.01 em 1e1d31c/run 48622914447 e SetorRepository em
+499336e/run 48662055543 aprovados pelo mentor. Este incremento adota MapStruct
+como padrão oficial, registrado em AGENTS/arquitetura/ADR-015 antes do código.
+Cinco Records e SetorMapper escritos, normalização compartilhada com Setor e
+unitários sem contexto Spring/PostgreSQL. Maven centraliza mapstruct.version=1.6.3
+para annotations/processor, sem processor de runtime ou mudança de versão dos
+plugins gerenciados pelo Boot. Aguardar revisão/versionamento e CI para comprovar
+geração, compilação e unitários, regressão dos 58 anteriores e análise da nova
+dependência pelos gates. Somente inspeção estática e validações leves locais.
+Não iniciar services, controllers, endpoints, paginação ou idempotência sem
+nova autorização. Repository, migrations, workflows, Dockerfile e gates inalterados.
 
 Permanecem as pendências não bloqueantes previamente triadas de JAXB,
 HdrHistogram, Logback e Commons Codec, limites de análise YAML/cache/rede,
@@ -86,18 +83,18 @@ dos gates HIGH/CRITICAL. Detalhes e origem das evidências na seção 7.
 
 | Documento | Estado nesta revisão |
 |---|---|
-| `AGENTS.md` | Diretrizes de simplicidade versionadas em 7216f02; inalterado nesta entrega |
+| `AGENTS.md` | MapStruct acrescentado às tecnologias aprovadas por decisão do mentor antes da implementação |
 | `01-VISAO-GERAL.md` | Versionado; escopo e finalidade |
 | `02-REQUISITOS.md` | Versionado; RF-001 a RF-021 |
-| `03-ARQUITETURA.md` | UUID em §6.3; Setor/Pessoa, relacionamento e versões independentes em §6.4 |
+| `03-ARQUITETURA.md` | Modelo cadastral preservado; padrão MapStruct/Records/normalização registrado antes do código |
 | `04-SEGURANCA.md` | Versionado; mecanismos de segurança e consistência |
 | `05-CONTRATOS.md` | Correlação real opcional e logs seguros documentados nas seções 2.1/2.2 |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | Fechamento M02.01 em 1e1d31c, CI ainda não confirmado; M02.02/SetorRepository em andamento |
+| `08-PROGRESSO.md` | CI 1e1d31c confirmado, repository aprovado em 499336e; DTOs/MapStruct aguardam CI, M02.02 em andamento |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
-| `10-ROTEIRO.md` | Item 48 confirmado em 1e1d31c; item 49 registra Spring Data JPA e SetorRepository |
-| `docs/adr/` | 13 ADRs históricos preservados; ADR-014 registra decisão prévia e conclusão/validação da M02.01 |
+| `10-ROTEIRO.md` | Item 49 confirmado em 499336e; item 50 registra MapStruct, annotation processing, Records, DTOs e Bean Validation |
+| `docs/adr/` | ADRs históricos preservados; ADR-015 registra MapStruct antes do código, com validação pendente no CI |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
 A existência dos documentos não comprova a execução das respectivas funcionalidades. Em M00.05, foram verificadas a árvore remota completa, as decisões normativas e os ADRs em `4febb55`, bem como a correspondência com a saída dos comandos Git locais fornecida pelo usuário. Os ajustes editoriais desta entrega não alteram decisões arquiteturais.
@@ -109,7 +106,7 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | Componente / arquivo esperado | Estado |
 |---|---|
 | `pom-sonar.xml` | Versionado em f92b864; agregador exclusivo de análise, módulo independente e escopo remoto aprovado |
-| `colaborador-service/pom.xml` | JDBC 42.7.15 preservado; opentelemetry.version=1.67.0 com BOM/modelo/árvore alinhados |
+| `colaborador-service/pom.xml` | MapStruct 1.6.3 adicionado, processor somente no Compiler Plugin herdado; JDBC/OTel e demais dependências preservados |
 | `identidade-service/pom.xml` | Ausente; projeto backend a iniciar |
 | `api-gateway/pom.xml` | Ausente; Gateway a iniciar |
 | `frontend/package.json` | Ausente; SPA a iniciar |
@@ -117,8 +114,8 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `infrastructure/docker/kafka/init/01-create-topics.sh` | Concluído e versionado em `b965388`; criação idempotente validada |
 | `.env.example` | Placeholders Redis versionados em `fe36cc9`; inalterado nesta entrega |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
-| `README.md` | M02.01 concluída, evidências consolidadas, limites e próxima M02.02/SetorRepository explícitos |
-| `docs/08-PROGRESSO.md` | Histórico preservado; início M02.02 e distinção entre CI aprovado anterior e CI não confirmado |
+| `README.md` | Repository aprovado e DTOs/MapStruct escritos; normalização, PUT e validação pendente no CI documentados |
+| `docs/08-PROGRESSO.md` | Histórico preservado; aprovação 499336e/1e1d31c e novo incremento DTOs/MapStruct registrados |
 | `.github/workflows/colaborador-ci.yml` | Cache Maven/BuildKit, integridade e Sonar agregado em f92b864 aprovados; inalterado no fechamento |
 | `colaborador-service/Dockerfile` | Glibc nos dois stages e unzip só no build, digests preservados; execução remota aprovada, inalterado no fechamento |
 | `colaborador-service/.dockerignore` | Versionado em e9bf1d1; inalterado nesta entrega |
@@ -126,9 +123,13 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java` | Simplificação em 7216f02; 18 testes preservados integralmente nesta entrega |
 | `colaborador-service/src/main/resources/application*.yml` | Versionados em a7d4414; inalterados nesta entrega |
 | `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/CorrelatedLoggingIT.java` | Versionado em eb98075; três testes preservados integralmente |
-| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java` | 34 testes anteriores preservados; três novos em SetorRepositoryQueries, mesmo contexto/PostgreSQL; execução pendente |
-| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/repository/SetorRepository.java` | JpaRepository<Setor, UUID>, existsBySigla e existsBySiglaAndIdNot; validação no CI pendente |
-| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/entity/` | Setor/SituacaoSetor aprovados em 0b478b1; inalterados |
+| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java` | 37 testes aprovados em 499336e, inalterados neste incremento |
+| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/repository/SetorRepository.java` | Queries aprovadas em 499336e, inalterado |
+| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/entity/` | Setor delega as mesmas três normalizações extraídas; mapeamento JPA/invariantes preservados |
+| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/dto/` | Cinco Records do contrato, requests normalizados antes da validação da instância |
+| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/mapper/SetorMapper.java` | Interface MapStruct Spring, allowlist de atualização e PUT null; geração pendente no CI |
+| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/normalizacao/NormalizacaoSetor.java` | Três funções puras extraídas sem mudança de comportamento |
+| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/setor/` | Novos SetorRequestTest e SetorMapperTest, sem contexto/banco, execução pendente |
 | `colaborador-service/src/main/resources/db/migration/V1__criar_setores.sql` | Aplicação aprovada em 0b478b1; conteúdo integralmente preservado |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/entity/` | Pessoa/PapelPessoa/SituacaoPessoa aprovados em 1313dd6; inalterados |
 | `colaborador-service/src/main/resources/db/migration/V2__criar_pessoas.sql` | Aplicação aprovada em 1313dd6; conteúdo integralmente preservado |
@@ -136,11 +137,11 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `docs/09-OPERACAO.md` | Versionado (`7c53158`) |
 
 A M02.01 contém a base de persistência de Setor e Pessoa, sem aceite funcional
-dos RFs: não há services, DTOs ou endpoints. SetorRepository inicia apenas
-o acesso à persistência na M02.02. Setor/Pessoa
+dos RFs: não há services ou endpoints. SetorRepository foi aprovado e DTOs/Mapper
+iniciam os contratos/mapeamento da M02.02, ainda sem validação de execução. Setor/Pessoa
 e V1/V2, concorrência e evolução V1→V2 têm evidência aprovada em 26740ba.
-M02.01 concluída; domínio de setores (M02.02) iniciado exclusivamente pelo repository,
-com execução dos novos testes ainda pendente.
+M02.01 concluída; M02.02 contém repository aprovado e DTOs/Mapper escritos,
+com geração/compilação e novos unitários pendentes no CI.
 Cobertura de 89,8% permanece baseline da M01, sem nova medição nesta sessão.
 Nenhuma credencial real foi incluída e arquivos .env não foram inspecionados.
 Resultados históricos de ambiente e testes permanecem na seção 7.
@@ -189,8 +190,8 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 
 | Tarefa | Estado | Evidência / próximo resultado |
 |---|---|---|
-| M02.01 | CONCLUÍDO | Técnica aprovada em 26740ba/run 48619483091; fechamento documental 1e1d31c, sem aprovação confirmada do respectivo CI |
-| M02.02 | EM ANDAMENTO | SetorRepository e três cenários escritos; execução no CI e demais componentes do domínio ainda pendentes |
+| M02.01 | CONCLUÍDO | Técnica aprovada em 26740ba; fechamento 1e1d31c/run 48622914447 aprovado conforme mentor |
+| M02.02 | EM ANDAMENTO | SetorRepository aprovado em 499336e; DTOs/MapStruct escritos, aguardando CI; services e demais componentes ainda pendentes |
 | M02.03 a M02.05 | PENDENTE | Domínio de pessoas, fluxos de integração, Outbox, DTOs/endpoints e demais entregas não antecipados |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
@@ -1037,6 +1038,74 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
   1e1d31c e item 49 acrescentado. Commit deste incremento pendente. Aguardar
   revisão/versionamento pelo usuário, validação remota e autorização antes de
   iniciar outro incremento da M02.02; não declarar a tarefa inteira concluída.
+
+### 2026-12-10 — M02.02 — MapStruct, Records e DTOs de Setor
+
+- **Estado:** EM ANDAMENTO. Somente configuração MapStruct, cinco DTOs, Mapper,
+  extração mínima da normalização de Setor e unitários deste incremento.
+- **Evidências reportadas pelo mentor:** fechamento M02.01 `1e1d31c`, run
+  `48622914447` aprovado; SetorRepository `499336e`, run `48662055543` aprovado
+  na primeira tentativa, 58 testes (18 unitários e 40 de integração), Trivy,
+  JaCoCo e SonarQube Quality Gate aprovados. Item 49 confirmado. Os resultados
+  não validam a nova dependência, código gerado ou os unitários desta sessão.
+- **Inspeção inicial própria:** main acompanhando origin/main, HEAD 499336e,
+  árvore limpa. Lidos AGENTS, progresso, contratos §4.1/normalização, requisitos
+  de setores, arquitetura, ADR-002, roadmap M02.02, testes e segurança/operação.
+  Inspecionados Setor, POM e estrutura existente; sem leitura de .env.
+- **Decisão registrada antes do código:** MapStruct como padrão entidade/DTO
+  nos microsserviços Java em AGENTS, arquitetura e ADR-015/índice. Mapeamento
+  gerado e tipado em compilação, sem bibliotecas reflexivas alternativas,
+  Lombok, BaseMapper ou configuração compartilhada prematura.
+- **Fontes/compatibilidade:** guia oficial MapStruct estável consultado e
+  identificado como 1.6.3, configuração Maven/annotationProcessorPaths e seleção
+  do único construtor público documentadas. POMs parent/BOM 4.1.3 disponíveis
+  localmente confirmam Compiler Plugin 3.15.0 gerenciado, parameters=true e
+  maven.compiler.release=${java.version}=21. Revisão estática da herança, sem
+  executar help:effective-pom, javac ou Maven. Não há conflito de configuração
+  identificado; comprovação executável Java 21/Boot/processamento fica no CI.
+- **Maven:** mapstruct.version=1.6.3 centraliza org.mapstruct:mapstruct e
+  mapstruct-processor; processor exclusivamente no annotationProcessorPaths,
+  não como dependência de runtime. Sem override da versão do Compiler Plugin,
+  release, parent/BOM ou demais dependências. Nenhum download/resolução Maven
+  próprio da nova dependência foi realizado; resolução e análise ficam no CI.
+- **Normalização:** NormalizacaoSetor em setor.normalizacao extrai exatamente
+  as expressões existentes de nome, sigla e descrição. Setor delega apenas seus
+  três setters; campos, validações, construtor, lifecycle, UUID/JPA e comportamento
+  permanecem iguais. Sem trocar trim por strip/isBlank ou mudar Locale.ROOT.
+- **DTOs:** SetorCreateRequest/SetorUpdateRequest/SituacaoRequest em setor.dto,
+  Records com Bean Validation e campos do contrato. Construtores compactos
+  normalizam antes da validação da instância; nome 1–150, sigla ASCII 1–20,
+  descrição opcional até 500/vazia para null, situação obrigatória. Respostas
+  SetorResponse/SetorResumoResponse têm os campos tipados previstos, com optional
+  descricao retornado como null quando ausente. Validação deverá ser acionada
+  pela futura fronteira de entrada após construção; o mapper não a executa.
+- **Mapper:** SetorMapper interface Spring/ReportingPolicy.ERROR, criação pelo
+  construtor público de Setor e conversões completa/resumida. update com
+  MappingTarget, ignoreByDefault e três mappings explícitos: nome/sigla/descricao.
+  SET_TO_NULL mantém semântica PUT de remoção da descrição. Não altera ID,
+  versão, situação ou criação; sem consultas, regras de negócio ou transações.
+- **Unitários escritos:** SetorRequestTest cria/fecha ValidatorFactory real e
+  valida normalização anterior aos limites, obrigatórios, siglas inválidas,
+  limites mínimo/máximo, descrição opcional e situações. SetorMapperTest usa
+  Mappers.getMapper para carregar implementação efetivamente gerada, sem mock,
+  SpringBootTest ou PostgreSQL; testa criação, respostas, update/atributos
+  imutáveis e remoção da descrição null/vazia. ReflectionTestUtils apenas
+  preenche metadata fictícia na fixture, sem alegar persistência. Os 58 testes
+  anteriores estão preservados e não foram reexecutados.
+- **Validações leves próprias:** revisão estática de Java/XML/herança e do diff,
+  comparação da extração com as três expressões originais, preservação dos
+  arquivos de teste/repository/migrations e git diff --check aprovado. Nenhum
+  build, teste, scan, geração ou compilação local. target já é ignorado pelo Git;
+  não foram criados/versionados SetorMapperImpl ou outros Java gerados.
+- **Arquivos/documentos:** POM, NormalizacaoSetor, três setters/imports de Setor,
+  cinco Records, SetorMapper e dois testes novos; AGENTS, arquitetura, ADR-015 e
+  índice, README, progresso e item 50 do roteiro. Repository, V1/V2, workflows,
+  Dockerfile, configurações de produção e gates preservados. Sem services,
+  controllers, endpoints, paginação ou idempotência. Commit pendente.
+- **Próxima ação:** revisão/versionamento pelo usuário e CI para geração/compilação,
+  execução dos novos unitários e regressão dos 58 anteriores, análise da nova
+  dependência e gates. Só após avaliação do mentor e nova autorização seguir
+  para outro incremento da M02.02; a tarefa não está concluída.
 
 ## 8. Protocolo de retomada e atualização
 

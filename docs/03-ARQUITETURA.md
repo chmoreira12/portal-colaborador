@@ -28,6 +28,7 @@ A arquitetura deverá garantir:
 | Cloud | AWS |
 | Infraestrutura como código | Terraform |
 | Persistência | Spring Data JPA e Hibernate |
+| Mapeamento entidade/DTO | MapStruct; versão inicial 1.6.3 |
 | Banco de dados | PostgreSQL |
 | Migrações | Flyway |
 | Mensageria | Apache Kafka e Spring Kafka |
@@ -166,6 +167,30 @@ setor/
 | Entity | Representação das entidades persistidas. |
 | DTO | Representação dos dados de entrada e saída. |
 | Mapper | Conversão entre entidades e DTOs. |
+
+#### Padrão de mapeamento — decisão da M02.02
+
+MapStruct é o padrão oficial de mapeamento entidade/DTO dos microsserviços Java,
+por decisão do mentor registrada antes do código, em 10/12/2026. A versão inicial
+é 1.6.3. Geração em compilação oferece segurança de tipos, produtividade e
+integração com Spring, sem reflexão em runtime; ver [ADR-015](adr/ADR-015-mapstruct-e-dtos.md).
+DTOs utilizam Java Records; requests são normalizados em seus construtores
+compactos, antes da validação Bean Validation da instância. Setor compartilha
+somente suas três funções puras de normalização com a entidade, preservando
+trim, Locale.ROOT e descrição vazia para null.
+
+Mappers usam componentModel spring e unmappedTargetPolicy ERROR. Atualização
+cadastral de Setor usa MappingTarget e allowlist nome/sigla/descricao, com
+SET_TO_NULL para descrição ausente no PUT; não altera ID, versão, situação ou
+criação. Criação utiliza o construtor público existente da entidade. Consultas,
+regras de negócio e transações permanecem fora dos mappers. Sem BaseMapper,
+configurações genéricas ou bibliotecas alternativas de mapeamento.
+
+Maven centraliza mapstruct.version para annotations e processor, este somente
+em annotationProcessorPaths do Compiler Plugin gerenciado pelo Spring Boot.
+Java gerado permanece em target, ignorado pelo Git. A compatibilidade de
+configuração foi revisada com Java 21/Boot 4.1.3/Compiler 3.15.0 herdado; geração,
+compilação, testes e análise da dependência aguardam CI neste incremento.
 
 Componentes transversais, como configurações, segurança, tratamento de exceções e infraestrutura de mensageria, deverão possuir organização própria.
 
