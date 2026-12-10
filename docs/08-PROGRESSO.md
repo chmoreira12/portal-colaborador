@@ -4,21 +4,21 @@
 **Última atualização:** 2026-12-09\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit com revisão remota confirmada pelo mentor (evidência reportada pelo usuário):** `e0e7a71f601d5ff1fc3f96e9a5fc31f9ca632f39` — PostgreSQL JDBC 42.7.15. Run 48437167690 aprovado na segunda tentativa (primeira interrompida por HTTP 429): 32 testes sem falhas/erros/ignorados, Trivy, OIDC, importação JaCoCo e Quality Gate PASSED; riscos Sonar 13→5. Sem nova execução remota própria do Codex.
+**Último commit com revisão remota confirmada pelo mentor (evidência reportada pelo usuário):** `b400ae6d35b0baa842f04bcf6f8592c1abce98d9` — OpenTelemetry 1.67.0. Run 48445521039 aprovado na segunda tentativa após HTTP 429: 32 testes (incluindo três CorrelatedLoggingIT), Trivy, OIDC, importação JaCoCo e Quality Gate PASSED; riscos Sonar 5→4, acumulado 13→4. Sem nova execução remota própria do Codex.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | PostgreSQL JDBC 42.7.15 em e0e7a71; revisão e run aprovados conforme mentor |
-| Tarefa atual | M01.05 EM ANDAMENTO — OpenTelemetry BOM 1.67.0 alinhado; compatibilidade de execução e remediação aguardam CI |
-| Próxima tarefa | Revisão/commit/push pelo usuário; CI de logs correlacionáveis e análise Sonar do OpenTelemetry |
-| Desenvolvimento de código | Somente propriedade OpenTelemetry no POM e documentação; JDBC 42.7.15 e demais arquivos preservados |
-| Testes, CI/CD e deploy | Run 48437167690/e0e7a71 aprovado; POM efetivo e árvore OpenTelemetry validados localmente; sem testes/builds/scans |
-| Impedimento atual | 5 riscos reportados após JDBC; OpenTelemetry ainda não reavaliado remotamente; outros riscos aguardam mentor |
+| Última tarefa concluída e versionada | OpenTelemetry 1.67.0 em b400ae6; revisão e run aprovados conforme mentor |
+| Tarefa atual | M01.05 EM ANDAMENTO — cache Maven explícito com restore-keys implementado; validação remota pendente |
+| Próxima tarefa | Revisão/commit/push pelo usuário; comprovar criação e hit exato, depois prefixo em mudança legítima |
+| Desenvolvimento de código | Somente cache no workflow e documentação; POM, Java, Dockerfile e infraestrutura preservados |
+| Testes, CI/CD e deploy | Run 48445521039/b400ae6 aprovado; cache validado estaticamente; sem builds/testes/scans locais |
+| Impedimento atual | 4 riscos reportados; novo cache ainda sem evidência remota; primeira execução poderá ser fria/sofrer 429 |
 
-### Próxima ação concreta — M01.05 / OpenTelemetry
+### Próxima ação concreta — M01.05 / cache Maven
 
 - M01.03 encerrada: PostgreSQL, Kafka/tópicos, Redis e Mailpit locais implementados e validados nos registros anteriores; Mailpit versionado em `bbd18d5`. Não foram repetidas validações desses serviços.
 - Profiles `dev`, `staging`, `prod` e `test` versionados em `cb0fef4`; `application.yml` comum preservado, sem ativar `dev` por padrão. Flyway habilitado em dev/test e desabilitado no runtime staging/prod para migração por Job.
@@ -34,7 +34,7 @@
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
-Estado mais recente: integração Sonar/OIDC e restrição HTTPS versionadas em `8dea57a` (HEAD local confirmado). O run 48354197574 reprovou por glibc HIGH, conforme mentor; substitui a aprovação Trivy anterior como evidência do estado atual. A alternativa APT foi posteriormente aprovada no run 48372513981/8fe34e0, conforme mentor. JDBC foi posteriormente aprovado em e0e7a71/run 48437167690. O incremento atual altera somente a propriedade OpenTelemetry e aguarda nova validação remota.
+Estado mais recente: integração Sonar/OIDC e restrição HTTPS versionadas em `8dea57a` (HEAD local confirmado). O run 48354197574 reprovou por glibc HIGH, conforme mentor; substitui a aprovação Trivy anterior como evidência do estado atual. A alternativa APT foi posteriormente aprovada no run 48372513981/8fe34e0, conforme mentor. JDBC foi posteriormente aprovado em e0e7a71/run 48437167690. OpenTelemetry foi aprovado em b400ae6/run 48445521039. O incremento atual altera somente a estratégia de cache Maven e aguarda validação remota.
 
 ## 2. Inventário documental
 
@@ -50,7 +50,7 @@ Estado mais recente: integração Sonar/OIDC e restrição HTTPS versionadas em 
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
 | `08-PROGRESSO.md` | 4838bf1/Trivy remoto confirmados; OOMs preservados; integração Sonar e validação remota pendente registradas |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
-| `10-ROTEIRO.md` | Item 38 confirmado em e0e7a71; item 39 de BOM OpenTelemetry/remediação acrescentado |
+| `10-ROTEIRO.md` | Item 39 confirmado em b400ae6; item 40 de cache Maven/restore-keys acrescentado |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
@@ -123,7 +123,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
 | M01.03 | CONCLUÍDO | Infraestrutura local entregue; encerramento com Mailpit em `bbd18d5` |
 | M01.04 | CONCLUÍDO | a7d4414, revisão confirmada; migrações reais na M02 |
-| M01.05 | EM ANDAMENTO | Dockerfile/JaCoCo/CI implementados; run e0e7a71 aprovado; riscos 13→5; OpenTelemetry atualizado, pendente de validação remota |
+| M01.05 | EM ANDAMENTO | Dockerfile/JaCoCo/CI implementados; run b400ae6 aprovado; riscos 13→4; cache explícito implementado, validação remota pendente |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
 
@@ -632,6 +632,18 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Conferidos e preservados na árvore: PostgreSQL 42.7.15/runtime, JAXB Core 4.0.9/runtime, HdrHistogram 2.2.2/runtime, Logback Classic 1.5.38/compile e Commons Codec 1.21.0/test. Decisões anteriores dessas quatro famílias continuam: acompanhar release corrigida JAXB sem introduzir XML desnecessário, avaliar cenário/appender e atualização conjunta Logback, acompanhar disputa/ausência de release HdrHistogram, avaliar uso Blake3 e atualização documental Codec; nenhuma dessas mudanças autorizada agora.
 - Sobrescrita temporária: remover quando o BOM Spring Boot adotado incorporar versão corrigida e compatível, conferindo modelo, árvore e CI; não é nova política permanente de versionamento independente. README, resumo de progresso e roteiro item 39 atualizados. Revisão do diff confirma somente a nova propriedade OpenTelemetry no POM; git diff --check aprovado. Sem builds Docker, testes Maven, scans locais, commit ou push.
 - M01.05 EM ANDAMENTO. Próxima ação: revisão e commit/push pelo usuário, CI com testes de correlação real/MDC e segurança, análise Sonar confirmando remediação e nova contagem de riscos. Não antecipar aprovação de compatibilidade funcional nem redução de 5 para 4 riscos antes da execução remota. Se o CI demonstrar incompatibilidade que exija outras alterações, apresentar diagnóstico e aguardar mentor. Sugestão após revisão: fix: align OpenTelemetry BOM to 1.67.0.
+
+### 2026-12-09 — M01.05 / Cache Maven explícito e restore-keys
+
+- Git inicial main, HEAD b400ae6d35b0baa842f04bcf6f8592c1abce98d9, árvore limpa. Mentor confirmou revisão do commit e [run 48445521039](https://github.com/chmoreira12/portal-colaborador/actions/runs/48445521039) aprovado na segunda tentativa: primeira interrompida por HTTP 429; 32 testes aprovados, inclusive três CorrelatedLoggingIT; módulos principais OpenTelemetry 1.67.0; Trivy, OIDC, importação JaCoCo e Quality Gate PASSED. Riscos Sonar 5→4, acumulado 13→4. Contexto reportado: primeiras tentativas de 48437167690 e 48445521039 falharam por 429 na resolução do parent Boot, com cache miss após mudanças do POM; segundas aprovadas. Não são novas execuções próprias do Codex. Item 39 confirmado em b400ae6.
+- Substituído somente cache automático do setup-java, removendo cache/cache-dependency-path. Temurin 21 preservado; Actions oficiais actions/cache/restore e save v6.1.0, SHA 55cc8345863c7cc4c66a329aec7e433d2d1c52a9. Release estável/tag/SHA e action.yml verificados via fontes oficiais GitHub; runtime node24 compatível com runner ubuntu-24.04. Referências: [release](https://github.com/actions/cache/releases/tag/v6.1.0), [tag](https://api.github.com/repos/actions/cache/git/ref/tags/v6.1.0), [restrições nativas](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching).
+- Um cache composto com paths idênticos restore/save: ~/.m2/repository e ~/.m2/wrapper/dists, excluindo !~/.m2/**/settings*.xml inclusive modelos dentro da distribuição. Não incluídos ~/.m2 inteiro, settings.xml/settings-security.xml/toolchains, credenciais, .env, tokens ou target/app build. Dependências Maven e distribuição são conteúdo esperado; cache não é artifact da compilação da aplicação nem armazenamento de segredos. Sem mecanismos duplicados, dependências permanentes, novos jobs ou alteração de permissões.
+- Chave maven-v1-colaborador-service-ubuntu-24.04-${runner.os}-${runner.arch}-temurin-21-${hashFiles(pom.xml,.mvn/**,mvnw,mvnw.cmd do serviço)}. Único restore-key: mesmo prefixo completo sem hash. Considera SO, arquitetura, imagem runner, Java/distribuição, serviço, versão de esquema e arquivos relevantes. Hit exato usa entrada imutável e dispensa save; prefixo recupera entrada compatível mais recente para Maven completar diferenças; miss total baixa normalmente. Cache-hit false não significa necessariamente cache vazio: conferir cache-matched-key nos logs da Action. Modelo Maven/resolução/compilação/testes nunca pulados; ./mvnw -B clean verify preservado integralmente e incondicional.
+- Restore antes de verify, em todos os eventos existentes; save somente após gates/uploads bem-sucedidos, ref refs/heads/main, evento push/workflow_dispatch e sem hit exato. PR interno/fork e dispatch não-main não executam save. Limites nativos GitHub mantêm main isolada dos caches de PRs/branches filhas; leitura da base por branches/PRs autorizados é esperada. Prefixo compartilhado permite reutilizar main sem misturar outros serviços/ambientes; não equivale a disponibilizar credenciais a forks, pois cache não contém configurações sensíveis.
+- Transição avaliada pelo código oficial setup-java v6.3.0: chaves setup-java-<SO>-<arch>-maven-<hash> e maven-wrapper separado não codificam serviço/Java; paths antigos e novos também têm versões internas diferentes. Nenhum fallback legado amplo ou migração de arquivos antigos: primeira execução potencialmente fria. Não removidos caches remotos. Reutilização segura passa a ocorrer entre novas chaves do mesmo prefixo. Cache reduz downloads desnecessários, mas não elimina 429, dependências novas, falhas de restauração, evicção/cotas ou indisponibilidade Central. Não adicionados retry/backoff/mirror/offline.
+- Validações próprias leves: actionlint 1.7.12 sem diagnósticos; bash -n dos seis passos run aprovado, sem executar comandos; revisão estática da ordem/condições/paths confirma verify e gates, artifacts, permissões e demais Actions preservados; git diff --check aprovado. Nenhum build, teste ou scan pesado local; Java/POM/Dockerfile/infraestrutura inalterados. Alterados somente workflow, README, progresso e roteiro item 40.
+- Comprovação remota pendente: primeira main aprovada deverá criar chave completa; reexecução do mesmo commit/dispatch main comprova hit exato e save omitido. Próxima mudança legítima em POM/Wrapper/configuração deverá restaurar chave anterior por prefixo, completar dependências e salvar nova chave apenas na main aprovada. PR comprova save omitido. Comparar chaves pedida/recuperada e logs das Actions; confirmar clean verify/32 testes/gates em todos os cenários. Não fabricar alteração de dependência, apagar cache ou afrouxar prefixo para demonstrar fallback. Até surgir mudança real, prefixo permanece sem comprovação em execução.
+- README, cabeçalho/resumo atual e roteiro atualizados; decisões sobre os quatro riscos restantes preservadas, sem supressões ou novas remediações. M01.05 EM ANDAMENTO até revisão e validação definitiva no GitHub. Sem commit/push; sugestão após revisão: ci: improve Maven cache fallback and isolation.
 
 ## 8. Protocolo de retomada e atualização
 

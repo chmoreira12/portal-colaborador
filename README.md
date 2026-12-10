@@ -1142,3 +1142,75 @@ Revisão do diff e `git diff --check` aprovados. Não executados builds Docker,
 testes Maven ou scans locais. **M01.05 EM ANDAMENTO:** compatibilidade funcional,
 testes de logs/MDC, gates e redução efetiva do risco OpenTelemetry serão
 confirmados no GitHub Actions/Sonar após revisão, commit e push pelo usuário.
+
+### Cache Maven explícito com restore-keys — M01.05
+
+**Revisão e execução remotas confirmadas pelo mentor:** commit `b400ae6`,
+[run 48445521039](https://github.com/chmoreira12/portal-colaborador/actions/runs/48445521039),
+aprovado na segunda tentativa após HTTP 429 do Maven Central na primeira.
+32 testes aprovados, incluindo os três `CorrelatedLoggingIT`; módulos principais
+OpenTelemetry 1.67.0 confirmados; Trivy, OIDC, importação JaCoCo e Quality Gate
+**PASSED**. Indicador Sonar de riscos 5→4, redução acumulada 13→4, consistente
+com a remediação OpenTelemetry. Evidência reportada pelo mentor, sem nova
+execução local. Supera as pendências OpenTelemetry acima para esse commit.
+
+O [workflow](.github/workflows/colaborador-ci.yml) mantém Temurin 21 e substitui
+o cache automático do setup-java pelas Actions oficiais
+[actions/cache/restore e save v6.1.0](https://github.com/actions/cache/releases/tag/v6.1.0),
+fixadas no SHA `55cc8345863c7cc4c66a329aec7e433d2d1c52a9`, verificado na tag
+oficial. Runtime Node 24, compatível com o runner ubuntu-24.04 existente.
+Há um único mecanismo, sem novos jobs, retries, mirrors ou alteração dos gates.
+
+A chave tem o formato
+`maven-v1-colaborador-service-ubuntu-24.04-<runner.os>-<runner.arch>-temurin-21-<hash>`.
+O hash combina `colaborador-service/pom.xml`, `.mvn/**`, `mvnw` e `mvnw.cmd`.
+O único restore-key termina antes do hash, mantendo serviço, esquema v1,
+Ubuntu, sistema, arquitetura e Java/distribuição. Alterar POM/configuração Maven
+muda a chave exata, mas permite aproveitar dependências de um cache anterior
+compatível. Os paths de restore/save são iguais: `~/.m2/repository` e
+`~/.m2/wrapper/dists`, com exclusão de `~/.m2/**/settings*.xml` (inclusive modelos
+dentro da distribuição). Não são incluídos o restante de ~/.m2, settings.xml,
+settings-security.xml, toolchains, .env, credenciais, tokens ou target/artefatos
+de compilação da aplicação. Os JARs de dependências são o conteúdo esperado
+do repositório Maven; o cache não é um artifact de build da aplicação.
+
+| Resultado da restauração | Comportamento |
+|---|---|
+| Exata (cache-hit=true) | Recupera a chave completa; Maven continua normal; não grava novamente a entrada imutável |
+| Parcial por prefixo (cache-hit=false e chave recuperada diferente) | Recupera o cache compatível mais recente; Maven resolve diferenças; main aprovada grava sob a nova chave completa |
+| Miss total (nenhuma chave recuperada) | Maven/Wrapper baixam o necessário; main aprovada pode criar a primeira entrada |
+
+Restore ocorre antes do `./mvnw -B clean verify`, que permanece incondicional:
+cache hit nunca pula resolução, compilação ou testes. Save fica após todos os
+gates e uploads, condicionado a sucesso, ref main, evento push/workflow_dispatch
+e ausência de hit exato. PRs internos/forks e dispatch fora da main não executam
+save. Nenhuma permissão foi ampliada. Aplicam-se também as
+[restrições nativas de branch do GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching):
+branches/PRs podem ler caches da main quando permitido, e main não lê caches
+de PRs ou branches filhas. O cache contém apenas dependências/distribuição sem
+configurações sensíveis; não é cofre, e PRs de forks podem ler o cache da base.
+
+**Transição:** os caches setup-java anteriores usavam chaves sem serviço/Java,
+com repository e Wrapper separados. Além da nova chave, a versão interna do
+cache depende dos paths/compressão. Não há fallback legado nem prefixo amplo
+para tentar reutilizá-los. A primeira main poderá ser fria; não são apagados
+caches remotos. O uso de restore-keys reduz downloads nas mudanças seguintes,
+mas **não garante eliminar HTTP 429**, especialmente para dependências novas,
+cache ausente/evicto ou falha de restauração. Cache não substitui Maven Central,
+validação de dependências nem os gates de segurança. A distribuição restaurada
+não inclui settings*.xml; configurações padrão do Maven e settings gerados pelo
+setup-java fora dos paths do cache continuam aplicáveis.
+
+**Comprovação remota pendente, sem alterações artificiais de dependências:**
+primeiro run bem-sucedido na main deverá registrar criação sob a chave completa;
+reexecutar o mesmo commit ou dispatch na main comprova recuperação exata e save
+omitido. Na próxima alteração legítima de POM/Wrapper/configuração, comparar chave
+solicitada e chave recuperada para comprovar prefixo, downloads incrementais e,
+na main aprovada, gravação da nova entrada. Em PR, conferir save omitido.
+Não afirmar recuperação por prefixo antes de existir esse cenário real; não
+mudar dependências, apagar caches ou enfraquecer prefixos só para demonstrá-lo.
+
+Validação local: actionlint 1.7.12, sintaxe shell e git diff --check aprovados;
+revisão confirma clean verify, permissions, Trivy, OIDC, Sonar, artifacts e demais
+gates preservados. Nenhum build, teste ou scan pesado executado. **M01.05 EM
+ANDAMENTO** até revisão e validação definitiva do cache no GitHub.

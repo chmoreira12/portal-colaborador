@@ -240,8 +240,14 @@
 ### 39. Gerenciamento do BOM OpenTelemetry e remediação de vulnerabilidade — 09/12/2026
 
 - **Revisar:** opentelemetry.version e BOM importado pelo Boot; alinhamento API/SDK/exportadores, mediação Maven, Micrometer Tracing, versões independentes de SemConv/Proto e CVE-2026-118259 na propagação W3C.
-- **Por quê:** corrigir o parser de tracestate com atualização coordenada para 1.67.0, preservando tracing/MDC/configurações e JDBC 42.7.15. Retirar sobrescrita quando o Boot incorporar versão corrigida compatível; modelo e árvore conferidos, validação funcional/remota ainda pendente.
-- **Onde:** [pom.xml](../colaborador-service/pom.xml), [application.yml preservado](../colaborador-service/src/main/resources/application.yml), [CorrelatedLoggingIT preservado](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/CorrelatedLoggingIT.java), [README.md](../README.md). Commit pendente.
+- **Por quê:** corrigir o parser de tracestate com atualização coordenada para 1.67.0, preservando tracing/MDC/configurações e JDBC 42.7.15. Retirar sobrescrita quando o Boot incorporar versão corrigida compatível; modelo e árvore conferidos, execução remota aprovada em b400ae6 conforme mentor.
+- **Onde:** [pom.xml](../colaborador-service/pom.xml), [application.yml preservado](../colaborador-service/src/main/resources/application.yml), [CorrelatedLoggingIT preservado](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/CorrelatedLoggingIT.java), [README.md](../README.md). Commit `b400ae6` (revisão remota e run aprovados conforme mentor).
+
+### 40. Resiliência de CI/CD e cache Maven com restore-keys — 09/12/2026
+
+- **Revisar:** restore/save separados, chave com SO/arquitetura/Temurin 21/serviço/hash Maven, prefixo restrito, hit exato versus parcial/miss, imutabilidade e escopo nativo de branches; PR somente restaura, main aprovada grava.
+- **Por quê:** reduzir downloads após mudanças legítimas no POM e exposição ao 429 sem pular verify/gates, duplicar cache ou ampliar confiança. Novo namespace evita fallback legado amplo; comprovação remota ainda pendente e cache não garante eliminar rate limiting.
+- **Onde:** [colaborador-ci.yml](../.github/workflows/colaborador-ci.yml), [README.md](../README.md), [06-TESTES.md](06-TESTES.md), [ADR-013](adr/ADR-013-ci-cd-e-promocao.md). Commit pendente.
 
 ---
 
