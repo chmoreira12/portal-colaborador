@@ -22,6 +22,7 @@ import br.com.portalcolaborador.colaborador.pessoa.entity.Pessoa;
 import br.com.portalcolaborador.colaborador.pessoa.entity.SituacaoPessoa;
 import br.com.portalcolaborador.colaborador.setor.entity.Setor;
 import br.com.portalcolaborador.colaborador.setor.entity.SituacaoSetor;
+import br.com.portalcolaborador.colaborador.setor.repository.SetorRepository;
 import com.zaxxer.hikari.HikariDataSource;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
@@ -44,6 +45,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -982,6 +984,45 @@ class ColaboradorServiceApplicationIT {
         }
 
         private record Attempt(UUID id, int backendPid, PersistenceException failure) {
+        }
+    }
+
+    @Nested
+    @Transactional
+    class SetorRepositoryQueries {
+
+        @Autowired
+        private SetorRepository setorRepository;
+
+        @Test
+        void shouldFindExistingSiglasRegardlessOfSituacaoAndRejectMissingSigla() {
+            setorRepository.saveAndFlush(new Setor("Setor ativo", " repo-at ", null, SituacaoSetor.ATIVO));
+            setorRepository.saveAndFlush(new Setor("Setor inativo", " repo-in ", null, SituacaoSetor.INATIVO));
+
+            assertThat(setorRepository.existsBySigla("REPO-AT")).isTrue();
+            assertThat(setorRepository.existsBySigla("REPO-IN")).isTrue();
+            assertThat(setorRepository.existsBySigla("REPO-AUSENTE")).isFalse();
+        }
+
+        @Test
+        void shouldExcludeOnlyOwnIdentifierWhenCheckingSiglaUniqueness() {
+            var first = setorRepository.saveAndFlush(
+                    new Setor("Primeiro setor", "REPO-PRIMEIRO", null, SituacaoSetor.ATIVO));
+            var second = setorRepository.saveAndFlush(
+                    new Setor("Segundo setor", "REPO-SEGUNDO", null, SituacaoSetor.INATIVO));
+
+            assertThat(setorRepository.existsBySiglaAndIdNot(first.getSigla(), first.getId())).isFalse();
+            assertThat(setorRepository.existsBySiglaAndIdNot(first.getSigla(), second.getId())).isTrue();
+            assertThat(setorRepository.existsBySiglaAndIdNot(second.getSigla(), second.getId())).isFalse();
+            assertThat(setorRepository.existsBySiglaAndIdNot(second.getSigla(), first.getId())).isTrue();
+        }
+
+        @Test
+        void shouldReturnFalseWhenNoSiglaMatchesEvenWithAnotherIdentifier() {
+            var setor = setorRepository.saveAndFlush(
+                    new Setor("Setor existente", "REPO-EXISTENTE", null, SituacaoSetor.ATIVO));
+
+            assertThat(setorRepository.existsBySiglaAndIdNot("REPO-AUSENTE", setor.getId())).isFalse();
         }
     }
 

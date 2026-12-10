@@ -4,7 +4,7 @@
 **Última atualização:** 2026-12-10\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit revisado e aprovado pelo mentor (evidência reportada pelo usuário):** `26740ba` — integridade concorrente e evolução de schema. Run `48619483091` aprovado na primeira tentativa: 55 testes (18 unitários e 37 de integração), zero falhas/erros/ignorados; quatro disputas de unicidade, controle otimista de Pessoa e evolução V1→V2 preservando dados comprovados; Trivy e SonarQube Quality Gate aprovados. Produção e migrations preservadas. **M02.01 CONCLUÍDA**; M02 permanece EM ANDAMENTO. Este fechamento exclusivamente documental ainda sem commit.
+**Último commit revisado e aprovado pelo mentor (evidência reportada pelo usuário):** `26740ba` — integridade concorrente e evolução de schema. Run `48619483091` aprovado na primeira tentativa: 55 testes (18 unitários e 37 de integração), zero falhas/erros/ignorados; quatro disputas de unicidade, controle otimista de Pessoa e evolução V1→V2 preservando dados comprovados; Trivy e SonarQube Quality Gate aprovados. Produção e migrations preservadas. **M02.01 CONCLUÍDA**, fechamento documental versionado em `1e1d31c`. O CI `48622914447` estava em execução na última conferência do mentor; resultado final não confirmado e não tratado como aprovado. **M02.02 EM ANDAMENTO**, exclusivamente SetorRepository e seus testes escritos, ainda sem commit ou execução local.
 
 ## 1. Estado atual e próxima ação
 
@@ -12,9 +12,9 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M02.01 — modelagem cadastral e persistência; evidência final 26740ba/run 48619483091 |
-| Tarefa desta sessão | Encerramento exclusivamente documental da M02.01 concluído; aguardando revisão/versionamento pelo usuário |
-| Próxima tarefa | M02.02 — Domínio de setores, começando pelo SetorRepository; PENDENTE de autorização, sem implementação iniciada |
-| Código e infraestrutura | Preservados; somente README, progresso, ADR-014 e roteiro alterados nesta sessão |
+| Tarefa desta sessão | M02.02 EM ANDAMENTO — SetorRepository e três testes de integração dos métodos derivados |
+| Próxima ação | Revisão/versionamento pelo usuário e CI do SetorRepository; aguardar aprovação e autorização antes do próximo incremento |
+| Código e infraestrutura | Novo repository; testes/progresso/roteiro atualizados; entidades, migrations, configurações, infraestrutura e gates preservados |
 | Última evidência remota aprovada | Run 48619483091 em 26740ba: 55 testes sem falhas/erros/ignorados e gates aprovados; origem: mentor |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
@@ -57,15 +57,22 @@ repositories de negócio, DTOs, endpoints ou aceite funcional dos cadastros.
 Validação semântica de CPF/e-mail, telefone local, setor ativo, Outbox/Saga e
 incremento da versão de integração pertencem aos incrementos previstos.
 
-### Próxima tarefa — M02.02, começando pelo SetorRepository
+### Próxima ação — validar SetorRepository, M02.02 EM ANDAMENTO
 
-Após revisão/versionamento documental pelo usuário e autorização específica,
-iniciar exclusivamente SetorRepository no pacote funcional de setor, seguindo
-Spring Data JPA e a modelagem aprovada. Não há arquivo ou implementação desse
-repository nesta entrega. Os demais componentes de domínio e regras da M02.02
-continuam pendentes; não iniciar services, DTOs, controllers ou endpoints por
-inferência. Critério do próximo incremento: repository delimitado à tarefa
-autorizada e validado com PostgreSQL real, preservando a regressão e os gates.
+Fechamento M02.01 versionado em 1e1d31c; CI 48622914447 sem resultado final
+confirmado (em execução na última conferência reportada pelo mentor). A evidência
+técnica aprovada permanece 26740ba/run 48619483091, com 55 testes/gates aprovados.
+SetorRepository criado em setor.repository, estendendo JpaRepository<Setor, UUID>,
+com existsBySigla e existsBySiglaAndIdNot derivados. Siglas devem chegar previamente
+normalizadas; o repository não adiciona normalização nem substitui a constraint
+UNIQUE, que é a garantia definitiva sob concorrência já aprovada na M02.01.
+Três testes novos reutilizam contexto/Testcontainers, com saveAndFlush e rollback
+automático. Aguardar revisão/versionamento e CI real para confirmar descoberta
+do repository, queries e regressão dos 55 testes anteriores. Não executar ou
+antecipar Service, DTO, Mapper, Controller, endpoints, paginação dinâmica,
+Specifications ou locks. Nenhuma operação de exclusão física de negócio foi
+criada; os métodos CRUD internos herdados de JpaRepository não são expostos em
+serviços/HTTP. Próximo incremento depende de aprovação e autorização específica.
 
 Permanecem as pendências não bloqueantes previamente triadas de JAXB,
 HdrHistogram, Logback e Commons Codec, limites de análise YAML/cache/rede,
@@ -87,9 +94,9 @@ dos gates HIGH/CRITICAL. Detalhes e origem das evidências na seção 7.
 | `05-CONTRATOS.md` | Correlação real opcional e logs seguros documentados nas seções 2.1/2.2 |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | M02.01 concluída, evidências finais 26740ba/run 48619483091 e continuidade M02.02/SetorRepository |
+| `08-PROGRESSO.md` | Fechamento M02.01 em 1e1d31c, CI ainda não confirmado; M02.02/SetorRepository em andamento |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
-| `10-ROTEIRO.md` | Item 47 confirmado em 26740ba; item 48 registra encerramento da modelagem e persistência |
+| `10-ROTEIRO.md` | Item 48 confirmado em 1e1d31c; item 49 registra Spring Data JPA e SetorRepository |
 | `docs/adr/` | 13 ADRs históricos preservados; ADR-014 registra decisão prévia e conclusão/validação da M02.01 |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
@@ -111,7 +118,7 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `.env.example` | Placeholders Redis versionados em `fe36cc9`; inalterado nesta entrega |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
 | `README.md` | M02.01 concluída, evidências consolidadas, limites e próxima M02.02/SetorRepository explícitos |
-| `docs/08-PROGRESSO.md` | Histórico preservado; fechamento M02.01 e aprovação 26740ba/run 48619483091 registrados |
+| `docs/08-PROGRESSO.md` | Histórico preservado; início M02.02 e distinção entre CI aprovado anterior e CI não confirmado |
 | `.github/workflows/colaborador-ci.yml` | Cache Maven/BuildKit, integridade e Sonar agregado em f92b864 aprovados; inalterado no fechamento |
 | `colaborador-service/Dockerfile` | Glibc nos dois stages e unzip só no build, digests preservados; execução remota aprovada, inalterado no fechamento |
 | `colaborador-service/.dockerignore` | Versionado em e9bf1d1; inalterado nesta entrega |
@@ -119,7 +126,8 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java` | Simplificação em 7216f02; 18 testes preservados integralmente nesta entrega |
 | `colaborador-service/src/main/resources/application*.yml` | Versionados em a7d4414; inalterados nesta entrega |
 | `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/CorrelatedLoggingIT.java` | Versionado em eb98075; três testes preservados integralmente |
-| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java` | 34 testes aprovados, incluindo os seis de CadastroIntegrity; mesmo contexto/contêiner; inalterado nesta sessão |
+| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java` | 34 testes anteriores preservados; três novos em SetorRepositoryQueries, mesmo contexto/PostgreSQL; execução pendente |
+| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/repository/SetorRepository.java` | JpaRepository<Setor, UUID>, existsBySigla e existsBySiglaAndIdNot; validação no CI pendente |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/entity/` | Setor/SituacaoSetor aprovados em 0b478b1; inalterados |
 | `colaborador-service/src/main/resources/db/migration/V1__criar_setores.sql` | Aplicação aprovada em 0b478b1; conteúdo integralmente preservado |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/entity/` | Pessoa/PapelPessoa/SituacaoPessoa aprovados em 1313dd6; inalterados |
@@ -128,9 +136,11 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `docs/09-OPERACAO.md` | Versionado (`7c53158`) |
 
 A M02.01 contém a base de persistência de Setor e Pessoa, sem aceite funcional
-dos RFs: não há services, repositories de negócio, DTOs ou endpoints. Setor/Pessoa
+dos RFs: não há services, DTOs ou endpoints. SetorRepository inicia apenas
+o acesso à persistência na M02.02. Setor/Pessoa
 e V1/V2, concorrência e evolução V1→V2 têm evidência aprovada em 26740ba.
-M02.01 concluída; domínio de setores (M02.02) ainda não iniciado.
+M02.01 concluída; domínio de setores (M02.02) iniciado exclusivamente pelo repository,
+com execução dos novos testes ainda pendente.
 Cobertura de 89,8% permanece baseline da M01, sem nova medição nesta sessão.
 Nenhuma credencial real foi incluída e arquivos .env não foram inspecionados.
 Resultados históricos de ambiente e testes permanecem na seção 7.
@@ -143,7 +153,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 |---|---|---|
 | M00 | Base documental e prontidão | CONCLUÍDO — fechamento confirmado em `e04f574` |
 | M01 | Fundação técnica e CI inicial | CONCLUÍDO — fechamento 7a1ef2f/run 48601196280 aprovado pelo mentor |
-| M02 | Núcleo cadastral, setores, pessoas e Outbox | EM ANDAMENTO — M02.01 concluída; M02.02 é a próxima tarefa |
+| M02 | Núcleo cadastral, setores, pessoas e Outbox | EM ANDAMENTO — M02.01 concluída; M02.02 iniciada por SetorRepository |
 | M03 | Kafka, identidade, convite e primeiro gerente | PENDENTE |
 | M04 | Autenticação, sessão, autorização e Gateway | PENDENTE |
 | M05 | Fluxos administrativos e consulta própria integrados | PENDENTE |
@@ -179,8 +189,8 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 
 | Tarefa | Estado | Evidência / próximo resultado |
 |---|---|---|
-| M02.01 | CONCLUÍDO | Setor/Pessoa/V1/V2, integridade concorrente e evolução com dados aprovados em 26740ba/run 48619483091; fechamento documental nesta sessão |
-| M02.02 | PENDENTE | Domínio de setores, começando pelo SetorRepository; ainda não implementado, aguarda autorização |
+| M02.01 | CONCLUÍDO | Técnica aprovada em 26740ba/run 48619483091; fechamento documental 1e1d31c, sem aprovação confirmada do respectivo CI |
+| M02.02 | EM ANDAMENTO | SetorRepository e três cenários escritos; execução no CI e demais componentes do domínio ainda pendentes |
 | M02.03 a M02.05 | PENDENTE | Domínio de pessoas, fluxos de integração, Outbox, DTOs/endpoints e demais entregas não antecipados |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
@@ -983,6 +993,50 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - **Próxima ação:** usuário revisa/versiona este fechamento; mediante autorização
   própria, M02.02 começa exclusivamente pelo SetorRepository. Nenhuma nova
   implementação foi iniciada neste encerramento.
+
+### 2026-12-10 — M02.02 — Spring Data JPA e SetorRepository
+
+- **Estado:** EM ANDAMENTO. Escopo exclusivamente SetorRepository e seus testes,
+  sem implementar os demais componentes do domínio de setores.
+- **Continuidade:** fechamento documental da M02.01 versionado em `1e1d31c`,
+  confirmado no item 48. CI `48622914447` estava em execução na última conferência
+  reportada pelo mentor; resultado final não confirmado nesta sessão, sem alegar
+  aprovação. A evidência técnica aprovada continua sendo `26740ba`, run
+  `48619483091`, com 55 testes/gates aprovados. Esses resultados não validam o
+  repository novo ou seus três testes.
+- **Inspeção própria:** main acompanhando origin/main, HEAD 1e1d31c e árvore
+  inicialmente limpa; Git/histórico, AGENTS, progresso, RF-001–004, contratos de
+  normalização/unicidade, arquitetura/ADR-002, testes de persistência real,
+  roadmap M02.02, segurança/operação e Setor/testes existentes consultados.
+- **Produção:** `setor/repository/SetorRepository.java`, interface estendendo
+  JpaRepository<Setor, UUID>, com boolean existsBySigla(String) e boolean
+  existsBySiglaAndIdNot(String, UUID). Implementação gerada pelo Spring Data JPA,
+  sem @Query, SQL nativo, customizações, annotations redundantes ou dependências.
+  Sigla deve estar previamente normalizada. As consultas são apoio à futura
+  validação e não garantem unicidade concorrente; UNIQUE permanece definitiva.
+- **Testes escritos:** três cenários em SetorRepositoryQueries, aninhada no
+  ColaboradorServiceApplicationIT, sem novo contexto/contêiner. Injeta o bean
+  real e usa o PostgreSQL 18.7/Testcontainers existente. Confere existsBySigla
+  para ativo/inativo e sigla ausente; existsBySiglaAndIdNot exclui somente o
+  próprio ID, encontra outro cadastro (também inativo) e retorna false se não
+  houver sigla correspondente. saveAndFlush materializa o SQL; @Transactional
+  do Spring Test reverte cada cenário, inclusive após falha, sem chamar delete.
+  Não é teste de commit ou nova corrida; essas garantias pertencem à M02.01.
+- **Validações próprias leves:** revisão estática do repository e dos testes,
+  comparação dos 34 métodos @Test anteriores deste arquivo e dos arquivos já
+  versionados em src/main contra HEAD; revisão do diff e git diff --check
+  aprovado. Os 55 testes anteriores foram preservados. Sem compilação, Maven,
+  build Docker, execução de testes ou scans locais. Queries e auto-configuração
+  do repository aguardam execução real no GitHub Actions; não há sucesso inventado.
+- **Escopo preservado:** entidades, V1/V2, dependências, configurações, workflow,
+  Dockerfile e gates inalterados. Sem Service, DTO, Mapper, Controller, endpoints,
+  paginação dinâmica, Specifications ou locks de negócio. JpaRepository herda
+  operações CRUD internas; não foi criada operação de exclusão física na camada
+  de negócio/HTTP nem serviço que a disponibilize.
+- **Documentação/próxima ação:** progresso atualizado, item 48 confirmado em
+  1e1d31c e item 49 acrescentado. Commit deste incremento pendente. Aguardar
+  revisão/versionamento pelo usuário, validação remota e autorização antes de
+  iniciar outro incremento da M02.02; não declarar a tarefa inteira concluída.
 
 ## 8. Protocolo de retomada e atualização
 
