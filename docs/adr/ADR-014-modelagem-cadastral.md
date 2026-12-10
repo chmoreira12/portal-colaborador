@@ -1,6 +1,6 @@
 # ADR-014 — Modelagem cadastral com Setor e Pessoa
 
-**Status:** Aceita pelo mentor; implementação incremental e validação de persistência em andamento.  
+**Status:** Aceita; modelagem e persistência da M02.01 concluídas e aprovadas pelo mentor. Regras de domínio posteriores continuam pendentes.
 **Data do registro:** 2026-12-10  
 **Marco(s):** M02
 
@@ -44,6 +44,21 @@ versão de integração são independentes; a segunda inicia em 1, sem fluxo de
 incremento ainda. Validação de Pessoa no CI e testes concorrentes específicos
 de unicidade permanecem pendentes. Regras semânticas de CPF/e-mail, telefone
 local e setor ativo serão consolidadas no incremento de domínio.
+
+**Encerramento da M02.01 em 10/12/2026:** Pessoa/V2 e relacionamento aprovados
+em `1313dd6`; integridade concorrente e evolução V1→V2 aprovadas em `26740ba`,
+run `48619483091` na primeira tentativa, conforme evidência reportada pelo mentor.
+Os 55 testes (18 unitários e 37 de integração) passaram sem falhas, erros ou
+ignorados. As quatro disputas de unicidade, o controle otimista de Pessoa e a
+preservação do setor na evolução do schema foram comprovados; Trivy e SonarQube
+Quality Gate aprovados. Produção e migrations foram preservadas no incremento
+de testes. O encerramento é documental, sem nova execução local.
+
+A decisão está implementada no escopo de modelagem/persistência, sem representar
+aceite funcional dos cadastros. Semântica de CPF/e-mail, telefone local, setor
+ativo, serviços/APIs e integração continuam nos incrementos previstos.
+Próxima tarefa: M02.02 — domínio de setores, começando pelo SetorRepository,
+ainda não implementado e dependente de autorização específica.
 
 ## Referências normativas
 

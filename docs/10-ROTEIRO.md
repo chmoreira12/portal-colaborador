@@ -288,8 +288,14 @@
 ### 47. Integridade cadastral, concorrência e evolução de schema — 10/12/2026
 
 - **Revisar:** barreira e executor Java com timeouts, conexões/EntityManagers/transações independentes, unicidade concorrente entre papéis, SQLSTATE 23505 e constraint, conflito otimista, releitura após commit/rollback e Flyway target em schema isolado.
-- **Por quê:** provar a integridade sob sobreposição real de operações e a preservação de dados V1→V2 sem modificar produção ou o schema compartilhado. Sem sleeps, um único commit por corrida, cleanup dos dados próprios e encerramento dos executores; código escrito, execução remota pendente. M02.01 continua em andamento.
-- **Onde:** [ColaboradorServiceApplicationIT — CadastroIntegrity](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [V1 preservada](../colaborador-service/src/main/resources/db/migration/V1__criar_setores.sql), [V2 preservada](../colaborador-service/src/main/resources/db/migration/V2__criar_pessoas.sql), [estratégia de persistência real](06-TESTES.md#43-persistência-real), [08-PROGRESSO.md](08-PROGRESSO.md). Commit pendente.
+- **Por quê:** provar a integridade sob sobreposição real de operações e a preservação de dados V1→V2 sem modificar produção ou o schema compartilhado. Sem sleeps, um único commit por corrida, cleanup dos dados próprios e encerramento dos executores; execução remota aprovada pelo mentor em 26740ba, permitindo o fechamento documental da M02.01.
+- **Onde:** [ColaboradorServiceApplicationIT — CadastroIntegrity](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [V1 preservada](../colaborador-service/src/main/resources/db/migration/V1__criar_setores.sql), [V2 preservada](../colaborador-service/src/main/resources/db/migration/V2__criar_pessoas.sql), [estratégia de persistência real](06-TESTES.md#43-persistência-real), [08-PROGRESSO.md](08-PROGRESSO.md). Commit `26740ba` (revisão e execução remota aprovadas pelo mentor).
+
+### 48. Encerramento da modelagem cadastral e persistência — 10/12/2026
+
+- **Revisar:** critérios da M02.01, rastreabilidade Setor/Pessoa e V1/V2, integridade concorrente, evolução com dados, alcance das evidências e distinção entre persistência concluída e funcionalidades futuras.
+- **Por quê:** consolidar modelagem simples e persistência aprovadas sem antecipar regras de domínio ou APIs. M02.01 concluída; M02 continua em andamento. Próxima tarefa M02.02, começando pelo SetorRepository, ainda não iniciado.
+- **Onde:** [README.md](../README.md), [08-PROGRESSO.md](08-PROGRESSO.md), [ADR-014](adr/ADR-014-modelagem-cadastral.md), [roadmap M02](07-ROADMAP.md#5-m02--núcleo-cadastral-setores-pessoas-e-outbox). Evidência técnica `26740ba`; commit deste fechamento documental pendente.
 
 ---
 

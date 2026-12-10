@@ -11,14 +11,17 @@ As evidências anteriores de `f92b864` e limitações estão consolidadas ao fin
 deste README e em [08-PROGRESSO.md](docs/08-PROGRESSO.md).
 
 Existe a fundação do colaborador-service, com infraestrutura local, testes,
-Dockerfile e CI/gates aprovados. A **M02.01 está EM ANDAMENTO**: Setor/V1
-aprovados em `0b478b1`, run `48606307271` na primeira tentativa, com 40 testes
-(18 unitários e 22 de integração), persistência/UUID/constraints/controle otimista,
-Trivy e Quality Gate aprovados conforme mentor. Pessoa/V2 aguardam validação no CI.
+Dockerfile e CI/gates aprovados. A **M02.01 — Modelagem cadastral e persistência
+está CONCLUÍDA**, com Setor/Pessoa, relacionamento JPA, V1/V2, integridade
+concorrente e evolução do schema aprovados pelo mentor no commit `26740ba`,
+[run 48619483091](https://github.com/chmoreira12/portal-colaborador/actions/runs/48619483091),
+na primeira tentativa: **55 testes (18 unitários e 37 de integração), zero
+falhas, erros ou ignorados**, Trivy e SonarQube Quality Gate aprovados.
 O serviço mantém build e parent independentes. O `pom-sonar.xml` na raiz é
 exclusivo para análise Sonar, sem ser parent do serviço.
-Não há endpoints de negócio. O próximo passo é revisar/versionar e validar
-Pessoa no CI; os demais incrementos exigem autorização própria.
+Não há endpoints de negócio. **Próxima tarefa: M02.02 — Domínio de setores,
+começando pelo SetorRepository**, mediante autorização específica. M02 permanece
+em andamento; nenhum repository ou outro componente da M02.02 foi implementado.
 
 ### M02.01 — Entidade Setor e persistência
 
@@ -75,13 +78,34 @@ na suíte PessoaPersistence reutilizam contexto/Testcontainers: V1/V2 aplicadas,
 atributos e lazy loading, gerente com/sem setor, colaborador com/sem setor,
 FK, unicidade entre papéis, versões independentes, imutabilidade e constraints SQL.
 Os 40 testes anteriores foram preservados; somente o helper transacional foi
-movido ao escopo externo para reutilização. **Os novos testes, build e aplicação
-da V2 não foram executados localmente e aguardam CI.**
+movido ao escopo externo para reutilização. Pessoa/V2 foram aprovados em
+`1313dd6`, run `48615291205`, com 49 testes; o run final de `26740ba` confirma
+55 testes e a regressão completa, conforme mentor. Nada foi reexecutado localmente
+neste fechamento documental.
 
 Validação semântica de CPF/e-mail e de setor ativo, normalização completa de
-telefone e testes concorrentes específicos de unicidade permanecem para os
-incrementos autorizados correspondentes. Sem repositories, services, DTOs,
+telefone permanecem para os incrementos de domínio autorizados correspondentes. Sem repositories, services, DTOs,
 controllers, endpoints, Kafka, Outbox ou Saga nesta etapa.
+
+### M02.01 — Integridade concorrente e encerramento
+
+A suíte CadastroIntegrity do teste existente comprova quatro disputas concorrentes
+de unicidade (sigla de setor e CPF/matrícula/e-mail entre gerente e colaborador),
+com um único commit e uma rejeição pela constraint esperada/SQLSTATE 23505.
+Também comprova conflito otimista de Pessoa e evolução Flyway V1→V2 em schema
+isolado, preservando os dados de um setor previamente confirmado. Usa conexões,
+EntityManagers e transações independentes, barreira, timeouts finitos e cleanup,
+sem Thread.sleep. Os seis cenários e os testes anteriores foram aprovados no run
+final, conforme evidência reportada pelo mentor; não houve nova execução local.
+
+Critérios da M02.01 conferidos no [roadmap](docs/07-ROADMAP.md#5-m02--núcleo-cadastral-setores-pessoas-e-outbox):
+modelagem sem herança artificial, UUID, versões independentes, unicidade global,
+constraints/índice/FK, migrations e concorrência PostgreSQL. Produção e V1/V2
+foram preservadas no incremento de testes e neste fechamento. A conclusão não
+representa aceite funcional dos cadastros: services, DTOs, endpoints, regras de
+setor ativo, Outbox/Saga e fluxo de incremento da versão de integração continuam
+nos incrementos previstos. Ver evidências e continuidade em
+[08-PROGRESSO.md](docs/08-PROGRESSO.md).
 
 ## Pré-requisitos e validação
 
@@ -108,8 +132,9 @@ O parent Spring Boot 4.1.3 gerencia dependências e plugins; a aplicação é um
 `br.com.portalcolaborador:colaborador-service:0.0.1-SNAPSHOT` para Java 21.
 
 Surefire executa `*Test` na fase `test`; Failsafe executa `*IT` em
-`integration-test` e verifica o resultado em `verify`. Neste incremento há
-somente `ColaboradorServiceApplicationIT`: ele inicia o contexto Spring com
+`integration-test` e verifica o resultado em `verify`. A persistência é testada
+em `ColaboradorServiceApplicationIT`; há também `CorrelatedLoggingIT` para logs.
+O primeiro inicia o contexto Spring com
 `@SpringBootTest`, conecta ao PostgreSQL 18.7 via `@ServiceConnection`, confirma
 JPA/Flyway disponíveis e executa SQL real. Consulte
 `target/failsafe-reports/` para os resultados. `./mvnw test` isoladamente não
@@ -536,7 +561,8 @@ Os scripts SQL reais seguem `V<versao>__<descricao>.sql`: prefixo `V`, versão
 única e crescente, dois underscores, descrição e extensão `.sql`. Scripts
 aplicados são imutáveis; mudanças posteriores exigem nova migração. O diretório
 foi criado na M02.01 com `V1__criar_setores.sql`, aplicada e aprovada em
-`0b478b1`. `V2__criar_pessoas.sql` é o incremento atual, ainda sem execução confirmada.
+`0b478b1`. V2 foi aprovada em `1313dd6`; evolução V1→V2 com dados existentes
+foi aprovada em `26740ba`, sem alterar as migrations.
 
 O Flyway gerencia automaticamente `flyway_schema_history`, com informações de
 versão, descrição, checksum e execução. Esse histórico não deve ser editado
@@ -550,8 +576,8 @@ O teste integrado verifica as opções efetivas do bean Flyway,
 `hibernate.hbm2ddl.auto` no EntityManagerFactory e `open-in-view` nas propriedades
 JPA aplicadas, no mesmo contexto com PostgreSQL Testcontainers. O sucesso da
 fundação na M01 não comprovava evolução do schema de negócio. A M02.01 acrescenta
-testes reais de Setor/V1 já aprovados; Pessoa/V2 e novos cenários ainda aguardam
-execução remota. Os testes anteriores são preservados.
+testes reais de Setor/Pessoa, V1/V2, concorrência e evolução de schema aprovados
+no encerramento em `26740ba`, conforme mentor. Os testes anteriores foram preservados.
 
 ### Convenções temporais em UTC — M01.04
 
