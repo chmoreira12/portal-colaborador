@@ -4,21 +4,21 @@
 **Última atualização:** 2026-12-09\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit com revisão remota confirmada pelo mentor (evidência reportada pelo usuário):** `b400ae6d35b0baa842f04bcf6f8592c1abce98d9` — OpenTelemetry 1.67.0. Run 48445521039 aprovado na segunda tentativa após HTTP 429: 32 testes (incluindo três CorrelatedLoggingIT), Trivy, OIDC, importação JaCoCo e Quality Gate PASSED; riscos Sonar 5→4, acumulado 13→4. Sem nova execução remota própria do Codex.
+**Último commit com evidências remotas confirmadas pelo mentor (reportadas pelo usuário):** `175b094eb19264ae5f15b4c116ebb4941b546ea5` — cache Maven explícito. Run 48449392556: tentativa 1 integralmente aprovada/cache criado; tentativas 2/3 com hit exato (~132 MB) e 32 testes aprovados, mas Docker Build falhou no download Maven, sem código HTTP confirmado. Sem nova execução remota própria do Codex.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | OpenTelemetry 1.67.0 em b400ae6; revisão e run aprovados conforme mentor |
-| Tarefa atual | M01.05 EM ANDAMENTO — cache Maven explícito com restore-keys implementado; validação remota pendente |
-| Próxima tarefa | Revisão/commit/push pelo usuário; comprovar criação e hit exato, depois prefixo em mudança legítima |
-| Desenvolvimento de código | Somente cache no workflow e documentação; POM, Java, Dockerfile e infraestrutura preservados |
-| Testes, CI/CD e deploy | Run 48445521039/b400ae6 aprovado; cache validado estaticamente; sem builds/testes/scans locais |
-| Impedimento atual | 4 riscos reportados; novo cache ainda sem evidência remota; primeira execução poderá ser fria/sofrer 429 |
+| Última tarefa concluída e versionada | Cache Maven em 175b094: criação/hit exato aprovados; prefixo e gravação PR ainda pendentes |
+| Tarefa atual | M01.05 EM ANDAMENTO — Buildx/cache gha de camadas implementados, validação remota pendente |
+| Próxima tarefa | Revisão/commit/push pelo usuário; validar exportação/importação BuildKit, imagem local AMD64 e gates |
+| Desenvolvimento de código | Somente passo de build Docker no workflow e documentação; cache Maven, POM/Java/Dockerfile/Wrapper preservados |
+| Testes, CI/CD e deploy | Run 48449392556: tentativa 1 aprovada; 2/3 falharam no build Docker após 32 testes; Buildx novo somente estática |
+| Impedimento atual | Cache Docker ainda sem comprovação; builds frios podem falhar por rede, sem atribuir código HTTP; checksum Wrapper pendente |
 
-### Próxima ação concreta — M01.05 / cache Maven
+### Próxima ação concreta — M01.05 / cache BuildKit
 
 - M01.03 encerrada: PostgreSQL, Kafka/tópicos, Redis e Mailpit locais implementados e validados nos registros anteriores; Mailpit versionado em `bbd18d5`. Não foram repetidas validações desses serviços.
 - Profiles `dev`, `staging`, `prod` e `test` versionados em `cb0fef4`; `application.yml` comum preservado, sem ativar `dev` por padrão. Flyway habilitado em dev/test e desabilitado no runtime staging/prod para migração por Job.
@@ -34,7 +34,7 @@
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
-Estado mais recente: integração Sonar/OIDC e restrição HTTPS versionadas em `8dea57a` (HEAD local confirmado). O run 48354197574 reprovou por glibc HIGH, conforme mentor; substitui a aprovação Trivy anterior como evidência do estado atual. A alternativa APT foi posteriormente aprovada no run 48372513981/8fe34e0, conforme mentor. JDBC foi posteriormente aprovado em e0e7a71/run 48437167690. OpenTelemetry foi aprovado em b400ae6/run 48445521039. O incremento atual altera somente a estratégia de cache Maven e aguarda validação remota.
+Estado mais recente: integração Sonar/OIDC e restrição HTTPS versionadas em `8dea57a` (HEAD local confirmado). O run 48354197574 reprovou por glibc HIGH, conforme mentor; substitui a aprovação Trivy anterior como evidência do estado atual. A alternativa APT foi posteriormente aprovada no run 48372513981/8fe34e0, conforme mentor. JDBC foi posteriormente aprovado em e0e7a71/run 48437167690. OpenTelemetry foi aprovado em b400ae6/run 48445521039. Cache Maven teve criação/hit exato aprovados em 175b094. O incremento atual adiciona persistência das camadas BuildKit, sem alterar essa estratégia Maven.
 
 ## 2. Inventário documental
 
@@ -50,7 +50,7 @@ Estado mais recente: integração Sonar/OIDC e restrição HTTPS versionadas em 
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
 | `08-PROGRESSO.md` | 4838bf1/Trivy remoto confirmados; OOMs preservados; integração Sonar e validação remota pendente registradas |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
-| `10-ROTEIRO.md` | Item 39 confirmado em b400ae6; item 40 de cache Maven/restore-keys acrescentado |
+| `10-ROTEIRO.md` | Item 40 confirmado em 175b094; item 41 de Buildx/cache de camadas acrescentado |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
@@ -123,7 +123,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
 | M01.03 | CONCLUÍDO | Infraestrutura local entregue; encerramento com Mailpit em `bbd18d5` |
 | M01.04 | CONCLUÍDO | a7d4414, revisão confirmada; migrações reais na M02 |
-| M01.05 | EM ANDAMENTO | Dockerfile/JaCoCo/CI implementados; run b400ae6 aprovado; riscos 13→4; cache explícito implementado, validação remota pendente |
+| M01.05 | EM ANDAMENTO | Dockerfile/JaCoCo/CI implementados; cache Maven criado/hit exato em 175b094; builds Docker falharam nas tentativas 2/3; Buildx/cache novo pendente |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
 
@@ -644,6 +644,20 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Validações próprias leves: actionlint 1.7.12 sem diagnósticos; bash -n dos seis passos run aprovado, sem executar comandos; revisão estática da ordem/condições/paths confirma verify e gates, artifacts, permissões e demais Actions preservados; git diff --check aprovado. Nenhum build, teste ou scan pesado local; Java/POM/Dockerfile/infraestrutura inalterados. Alterados somente workflow, README, progresso e roteiro item 40.
 - Comprovação remota pendente: primeira main aprovada deverá criar chave completa; reexecução do mesmo commit/dispatch main comprova hit exato e save omitido. Próxima mudança legítima em POM/Wrapper/configuração deverá restaurar chave anterior por prefixo, completar dependências e salvar nova chave apenas na main aprovada. PR comprova save omitido. Comparar chaves pedida/recuperada e logs das Actions; confirmar clean verify/32 testes/gates em todos os cenários. Não fabricar alteração de dependência, apagar cache ou afrouxar prefixo para demonstrar fallback. Até surgir mudança real, prefixo permanece sem comprovação em execução.
 - README, cabeçalho/resumo atual e roteiro atualizados; decisões sobre os quatro riscos restantes preservadas, sem supressões ou novas remediações. M01.05 EM ANDAMENTO até revisão e validação definitiva no GitHub. Sem commit/push; sugestão após revisão: ci: improve Maven cache fallback and isolation.
+
+### 2026-12-09 — M01.05 / Buildx e cache persistente de camadas Docker
+
+- Git inicial main, HEAD 175b094eb19264ae5f15b4c116ebb4941b546ea5, árvore limpa. Mentor confirmou [run 48449392556](https://github.com/chmoreira12/portal-colaborador/actions/runs/48449392556): tentativa 1 integralmente aprovada e cache Maven criado; tentativas 2 e 3 com recuperação exata (~132 MB), 32 testes aprovados e falha no Docker Build em RUN ./mvnw -B dependency:go-offline durante download apache-maven-3.9.12-bin.tar.gz. Código HTTP não confirmado, não atribuir a 429. Criação/hit exato Maven aprovados; recuperação por prefixo e restrição de save em PRs pendentes. Evidência reportada, não execução própria. Item 40 confirmado em 175b094.
+- Diagnóstico estático preservado: cache runner ~/.m2 é independente do stage Docker; Wrapper obtém sua própria distribuição, alternando ZIP→TAR.GZ na ausência de unzip. Docker Build anterior sem import/export persistente. Cache local de builder efêmero não garante recuperação entre runners. Não alterados Wrapper, Dockerfile, POM/Java, remediação glibc dos dois stages ou imagens/digests.
+- Actions oficiais confirmadas por release, referência de tag e action.yml: [setup-buildx-action v4.4.1](https://github.com/docker/setup-buildx-action/releases/tag/v4.4.1), SHA f87e5991a6d7451dcb8d9637bfbc97413f497069; [build-push-action v7.4.0](https://github.com/docker/build-push-action/releases/tag/v7.4.0), SHA c3c9e263c25d99ce0380d002d59b67737d91b0dc. Ambas node24, compatíveis com ubuntu-24.04. Driver explícito docker-container, builder referenciado pelo output; cache-binary=false evita cache automático extra da ferramenta. Sem novos jobs, permissões ou infraestrutura paga.
+- Substituído somente passo docker build por Action com context ./colaborador-service (contexto local), platforms linux/amd64, tags colaborador-service:ci, load=true e push=false. Imagem carregada no daemon local para trivy image --image-src docker existente; nenhum registry recebe imagem. Não declarada execução ARM64. Build-record upload, summary e checks annotations desativados por env oficial; provenance/sbom false, sem atestações adicionais. Uploads anteriores/testes/JaCoCo/Trivy/OIDC/Sonar/Quality Gate e cache Maven preservados integralmente.
+- Cache-from type=gha,scope=colaborador-service-linux-amd64-v1. Cache-to mesmo escopo com mode=max,ignore-error=true, somente push/workflow_dispatch na refs/heads/main; outros eventos/refs recebem string vazia e não exportam. PRs apenas importam; limites nativos GitHub mantêm isolamento da main de caches das branches/PRs filhas. Autenticação do backend nativa da Action, sem novos secrets ou uso de credenciais em build-args/COPY. Contexto/cópias/.dockerignore não ampliados.
+- Exportação ocorre dentro do build, antes dos gates posteriores; cache exportado NÃO comprova aprovação da imagem. ignore-error=true aplica-se apenas a erros de exportação, como otimização indisponível; falhas reais de construção/load, Trivy ou Sonar continuam reprovando o pipeline. Sem continue-on-error de passo/gate ou skip por hit. Cache Maven continua gravando só no final de main bem-sucedida. Fontes: [gha](https://docs.docker.com/build/cache/backends/gha/), [modos/camadas intermediárias](https://docs.docker.com/build/cache/backends/), [mounts não exportados por padrão](https://docs.docker.com/build/ci/github-actions/cache/#cache-mounts).
+- Cache Maven restaura diretórios no runner; camadas BuildKit guardam resultados do stage (inclusive distribuição/dependências Maven quando presentes) e mode=max exporta intermediários; cache mounts são separados e não persistem no gha automaticamente. Não implementados cache mounts/cache-dance. Builds frios/invalidados podem continuar baixando Maven/dependências/APT/bases e falhar por rede; cotas/evicção/cache API/serviços externos podem limitar a otimização. Não promete eliminar HTTP 429 ou toda indisponibilidade.
+- Procedimento documentado, NÃO EXECUTADO: para atualização de segurança, revisar digests quando disponíveis; temporariamente no-cache=true e omitir cache-from para rebuild sem camadas; renovar ambos os escopos v1→nova versão para repovoar cache externo sem usar o anterior. Trocar escopo não elimina eventual cache local por si só. Após build/gates aprovados, retirar no-cache temporário. RUN APT em cache não procura pacotes novos; pull=true não muda digest fixo nem garante reexecução. Nenhum cache, volume ou infraestrutura removido.
+- Pendência explícita independente: Wrapper não define distributionSha256Sum; suporta validação SHA-256, mas ZIP/TAR.GZ têm hashes distintos e a configuração futura precisa considerar o formato efetivo. Não foi implementada agora nem desabilitada integridade. Cache não substitui verificação de distribuição/dependências.
+- Validações próprias exclusivamente leves: actionlint 1.7.12 sem diagnósticos; bash -n dos cinco run blocos restantes aprovado, sem execução; revisão do diff/preservação dos demais passos e git diff --check aprovados. Alterados somente workflow, README, progresso e roteiro item 41. Nenhum build Docker, teste Maven ou scan local; sem commit/push.
+- M01.05 EM ANDAMENTO. Após revisão/commit/push pelo usuário: primeira main deverá construir/carregar imagem AMD64 e tentar exportar gha; reexecutar mesmo commit em novo runner e conferir importação e camada dependency:go-offline CACHED. Confirmar 32 testes/gates em ambos, PR sem exportação, e ausência de novos artifacts além dos anteriores. Erro de exportação deve ser visível nos logs, sem transformar falha real em sucesso; não executar testes destrutivos/artificialmente provocar falhas para demonstrar isso. Cache Maven prefixo/PR segue pendente de evidência própria. Sugestão após revisão: ci: persist Docker build layers with Buildx.
 
 ## 8. Protocolo de retomada e atualização
 

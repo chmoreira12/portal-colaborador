@@ -246,8 +246,14 @@
 ### 40. Resiliência de CI/CD e cache Maven com restore-keys — 09/12/2026
 
 - **Revisar:** restore/save separados, chave com SO/arquitetura/Temurin 21/serviço/hash Maven, prefixo restrito, hit exato versus parcial/miss, imutabilidade e escopo nativo de branches; PR somente restaura, main aprovada grava.
-- **Por quê:** reduzir downloads após mudanças legítimas no POM e exposição ao 429 sem pular verify/gates, duplicar cache ou ampliar confiança. Novo namespace evita fallback legado amplo; comprovação remota ainda pendente e cache não garante eliminar rate limiting.
-- **Onde:** [colaborador-ci.yml](../.github/workflows/colaborador-ci.yml), [README.md](../README.md), [06-TESTES.md](06-TESTES.md), [ADR-013](adr/ADR-013-ci-cd-e-promocao.md). Commit pendente.
+- **Por quê:** reduzir downloads após mudanças legítimas no POM e exposição ao 429 sem pular verify/gates, duplicar cache ou ampliar confiança. Novo namespace evita fallback legado amplo; criação/hit exato aprovados em 175b094; prefixo e ausência de gravação em PRs ainda pendentes. Cache não garante eliminar rate limiting.
+- **Onde:** [colaborador-ci.yml](../.github/workflows/colaborador-ci.yml), [README.md](../README.md), [06-TESTES.md](06-TESTES.md), [ADR-013](adr/ADR-013-ci-cd-e-promocao.md). Commit `175b094` (criação e recuperação exata confirmadas pelo mentor).
+
+### 41. Docker Buildx, cache de camadas e resiliência de builds — 09/12/2026
+
+- **Revisar:** builder docker-container, contexto local, load sem push, cache-from/cache-to gha com escopo serviço/plataforma e mode=max; cache Maven versus camadas versus mounts, exportação opcional e isolamento main/PR.
+- **Por quê:** preservar Dockerfile autônomo e reduzir downloads repetidos em runners efêmeros; cache exportado antes dos gates não aprova a imagem. Builds frios, invalidação/segurança, checksum Wrapper e limites externos continuam exigindo atenção; validação remota pendente.
+- **Onde:** [colaborador-ci.yml](../.github/workflows/colaborador-ci.yml), [Dockerfile preservado](../colaborador-service/Dockerfile), [maven-wrapper.properties preservado](../colaborador-service/.mvn/wrapper/maven-wrapper.properties), [README.md](../README.md). Commit pendente.
 
 ---
 

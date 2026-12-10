@@ -1214,3 +1214,98 @@ Validação local: actionlint 1.7.12, sintaxe shell e git diff --check aprovados
 revisão confirma clean verify, permissions, Trivy, OIDC, Sonar, artifacts e demais
 gates preservados. Nenhum build, teste ou scan pesado executado. **M01.05 EM
 ANDAMENTO** até revisão e validação definitiva do cache no GitHub.
+
+### Docker Buildx — cache persistente de camadas (M01.05)
+
+**Evidências confirmadas pelo mentor, commit `175b094`,
+[run 48449392556](https://github.com/chmoreira12/portal-colaborador/actions/runs/48449392556):**
+a primeira tentativa foi integralmente aprovada e criou o cache Maven do runner;
+a segunda e a terceira recuperaram exatamente esse cache (aproximadamente
+132 MB), aprovaram os 32 testes e falharam no Docker Build ao baixar a distribuição
+Maven 3.9.12, na instrução `RUN ./mvnw -B dependency:go-offline`. Os logs não
+confirmam o código HTTP; não atribuir essas falhas especificamente a HTTP 429.
+Criação e hit exato Maven estão aprovados; fallback por prefixo e ausência de
+gravação em PRs ainda aguardam evidência remota.
+
+O workflow agora usa Actions oficiais, com releases/SHAs verificados:
+
+| Action | Versão | SHA completo |
+|---|---|---|
+| [docker/setup-buildx-action](https://github.com/docker/setup-buildx-action/releases/tag/v4.4.1) | v4.4.1 | f87e5991a6d7451dcb8d9637bfbc97413f497069 |
+| [docker/build-push-action](https://github.com/docker/build-push-action/releases/tag/v7.4.0) | v7.4.0 | c3c9e263c25d99ce0380d002d59b67737d91b0dc |
+
+Ambas usam Node 24, compatível com ubuntu-24.04. O builder usa explicitamente
+`docker-container`, compatível com o backend `gha`, sem depender do image store
+do driver Docker padrão. `cache-binary: false` evita outro cache automático de
+ferramenta. A construção usa contexto local `./colaborador-service`, plataforma
+`linux/amd64`, tag `colaborador-service:ci`, `load: true` e `push: false`.
+A imagem é carregada no Docker do runner para o Trivy; nenhuma imagem é publicada
+em registry. Dockerfile multi-stage, bases/digests, correção glibc dos dois stages,
+usuário não root, Wrapper, cache Maven, verify e gates não foram alterados.
+
+[Cache externo BuildKit](https://docs.docker.com/build/cache/backends/gha/):
+`cache-from` importa `type=gha,scope=colaborador-service-linux-amd64-v1`.
+`cache-to` usa o mesmo escopo, `mode=max` para incluir camadas intermediárias do
+stage build, e `ignore-error=true` exclusivamente no exportador. O destino só
+é definido para push/workflow_dispatch em refs/heads/main; nos PRs e dispatch de
+outras branches fica vazio, sem exportação. Mantidas as restrições nativas de
+branch/contexto do GitHub. Nenhuma permissão adicional ou credencial permanente.
+Não são enviados settings, tokens, .env ou credenciais por build-args/secrets/COPY;
+contexto e arquivos copiados continuam sujeitos ao Dockerfile/.dockerignore.
+
+**Falha de exportação é perda de otimização:** ignore-error não ignora erros de
+construção, carregamento da imagem ou gates Trivy/Sonar, nem foi adicionado
+continue-on-error. A exportação acontece durante o build, **antes** dos gates
+seguintes: cache salvo não significa imagem aprovada. Apenas a validação completa
+aprova o pipeline. O cache Maven, diferente do BuildKit, continua sendo salvo
+somente ao final da main bem-sucedida. Nenhuma verificação é pulada por cache hit.
+
+Não há novos artifacts, build records, summaries, annotations ou atestações
+publicados: DOCKER_BUILD_RECORD_UPLOAD, DOCKER_BUILD_SUMMARY e
+DOCKER_BUILD_CHECKS_ANNOTATIONS=false; provenance=false e sbom=false.
+Permanecem somente os uploads de relatórios de testes/cobertura/segurança já
+existentes. Logs normais de execução continuam disponíveis no job.
+
+| Mecanismo | Conteúdo e persistência |
+|---|---|
+| Cache Maven do runner | ~/.m2/repository e wrapper/dists, restaurados pelas Actions cache; não entram automaticamente no build Docker |
+| Camadas BuildKit | Resultados das instruções, incluindo .m2 dentro do stage build, exportados/importados via gha/mode=max entre runners |
+| Cache mounts | Diretórios separados das camadas; não são exportados automaticamente pelo gha. Não foram implementados mounts ou cache-dance |
+
+A ordenação COPY/POM antes dos fontes permite reutilizar a camada de dependências
+quando somente o código muda. Alterações no POM, Wrapper, Dockerfile, digests ou
+camadas anteriores podem invalidá-la. Primeiro build, cache evicto/ausente ou
+falhas de serviços externos ainda podem exigir downloads de Maven, dependências,
+bases e pacotes APT. Cache aumenta consumo das cotas GitHub, pode sofrer evicção,
+rate limiting ou indisponibilidade, e não garante eliminar falhas de rede. Não
+foi introduzida infraestrutura paga nem persistência em runner privado.
+
+**Atualizações de segurança e reconstrução fria:** o cache de RUN não verifica
+se há novas versões nos repositórios APT. Quando uma correção exigir reexecução,
+revisar/adotar digests corrigidos quando disponíveis e, em alteração controlada
+do workflow, definir temporariamente `no-cache: true` no build e omitir
+`cache-from`. Para renovar o namespace persistente, trocar v1 por uma nova versão
+em ambos os escopos; isso sozinho não substitui no-cache quando houver cache
+local. A main poderá exportar o novo cache, mas os gates continuam obrigatórios.
+Depois da validação, retirar a opção temporária para reutilizar as novas camadas.
+Não apagar caches/volumes/infraestrutura por inferência. `pull: true` sozinho
+não atualiza bases fixadas por digest nem refaz as instruções RUN.
+
+**Pendência Wrapper:** distributionSha256Sum não está configurado. O script
+suporta verificação SHA-256 e troca ZIP por TAR.GZ quando não encontra unzip;
+os arquivos têm checksums diferentes. A futura correção precisa considerar o
+formato realmente baixado, sem desabilitar validação. Não foi implementada aqui.
+
+**Validação remota pendente:** na primeira main após revisão/commit/push,
+conferir construção AMD64, carregamento local, exportação gha e todos os gates.
+Reexecutar o mesmo commit em runner novo e conferir importação e indicação
+CACHED na camada dependency:go-offline, mantendo verify/testes/Trivy/Sonar.
+Em PR, conferir importação permitida e ausência de exportação; conferir também
+que só os artifacts anteriores foram publicados. Falha de exportação deve ficar
+visível nos logs como perda de cache, sem aprovação de falha real de build.
+Não simular indisponibilidade nem alterar dependências para produzir evidência.
+
+Validação local somente estática: actionlint 1.7.12, bash -n dos cinco blocos
+shell restantes, revisão de preservação dos demais passos e git diff --check
+aprovados. Não executados builds, testes Maven ou scans locais. **M01.05 EM
+ANDAMENTO** até comprovação remota do novo cache BuildKit e revisão do mentor.
