@@ -4,21 +4,21 @@
 **Última atualização:** 2026-12-09\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit com revisão remota confirmada pelo mentor (evidência reportada pelo usuário):** `4838bf1e16d8eed49044db99dbf6d81f1bfefc28` — `ci: integrate Trivy security scanning`. Run 48204479031 aprovado na segunda tentativa, sem alterações no código e sem achados Trivy bloqueantes HIGH/CRITICAL, conforme contexto confirmado pelo mentor; não é nova execução própria do Codex.
+**Último commit com revisão remota confirmada pelo mentor (evidência reportada pelo usuário):** `8fe34e0ce466983aaac2a2d244613edc4616da9f` — `fix: remediate glibc vulnerability in Docker images`. Run 48372513981 aprovado: 32 testes, glibc nos dois stages, Trivy, OIDC, importação JaCoCo e Quality Gate PASSED; não é nova execução própria do Codex.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | Trivy em `4838bf1`, execução remota aprovada conforme mentor |
-| Tarefa atual | M01.05 EM ANDAMENTO — Remediação pontual glibc implementada; versões e gates aguardam validação remota |
-| Próxima tarefa | Revisão/commit/push pelo usuário e CI: validar atualização glibc, Trivy e execução OIDC/Sonar/Quality Gate |
-| Desenvolvimento de código | Dockerfile e documentação alterados; workflow, Java, POM e infraestrutura preservados |
-| Testes, CI/CD e deploy | Run 48354197574: 32 testes/build aprovados; Trivy reprovado por glibc HIGH; OIDC/Sonar/gate não executados (mentor) |
-| Impedimento atual | Sem comprovação remota da atualização APT; nenhum build ou scan pesado local autorizado |
+| Última tarefa concluída e versionada | Glibc em `8fe34e0`; execução remota completa aprovada conforme mentor |
+| Tarefa atual | M01.05 EM ANDAMENTO — PostgreSQL JDBC 42.7.15 efetivo confirmado; validação remota da alteração pendente |
+| Próxima tarefa | Revisão/commit/push pelo usuário; CI e nova análise Sonar do JDBC; mentor decidir demais riscos |
+| Desenvolvimento de código | Somente propriedade JDBC no POM e documentação; Java, Dockerfile, workflow e infraestrutura preservados |
+| Testes, CI/CD e deploy | Run 48372513981/8fe34e0 aprovado; POM efetivo JDBC validado localmente; sem novos builds/testes/scans locais |
+| Impedimento atual | 13 riscos reportados na análise anterior; remediação JDBC ainda não validada remotamente; demais riscos aguardam mentor |
 
-### Próxima ação concreta — M01.05 / remediação glibc
+### Próxima ação concreta — M01.05 / PostgreSQL JDBC
 
 - M01.03 encerrada: PostgreSQL, Kafka/tópicos, Redis e Mailpit locais implementados e validados nos registros anteriores; Mailpit versionado em `bbd18d5`. Não foram repetidas validações desses serviços.
 - Profiles `dev`, `staging`, `prod` e `test` versionados em `cb0fef4`; `application.yml` comum preservado, sem ativar `dev` por padrão. Flyway habilitado em dev/test e desabilitado no runtime staging/prod para migração por Job.
@@ -34,7 +34,7 @@
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
-Estado mais recente: integração Sonar/OIDC e restrição HTTPS versionadas em `8dea57a` (HEAD local confirmado). O run 48354197574 reprovou por glibc HIGH, conforme mentor; substitui a aprovação Trivy anterior como evidência do estado atual. Após o diagnóstico abaixo, o usuário autorizou a alternativa APT; ela foi implementada sem alterar os digests e aguarda validação no GitHub.
+Estado mais recente: integração Sonar/OIDC e restrição HTTPS versionadas em `8dea57a` (HEAD local confirmado). O run 48354197574 reprovou por glibc HIGH, conforme mentor; substitui a aprovação Trivy anterior como evidência do estado atual. A alternativa APT foi posteriormente aprovada no run 48372513981/8fe34e0, conforme mentor. O incremento atual altera somente a propriedade JDBC e aguarda nova validação remota.
 
 ## 2. Inventário documental
 
@@ -50,7 +50,7 @@ Estado mais recente: integração Sonar/OIDC e restrição HTTPS versionadas em 
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
 | `08-PROGRESSO.md` | 4838bf1/Trivy remoto confirmados; OOMs preservados; integração Sonar e validação remota pendente registradas |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
-| `10-ROTEIRO.md` | Itens 35/36 confirmados em 8dea57a; item 37 atualizado com diagnóstico e remediação glibc autorizada, sem duplicação |
+| `10-ROTEIRO.md` | Item 37 confirmado em 8fe34e0; item 38 de gerenciamento/JDBC acrescentado |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
@@ -62,7 +62,7 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 
 | Componente / arquivo esperado | Estado |
 |---|---|
-| `colaborador-service/pom.xml` | JaCoCo versionado em 7f63a78; POM inalterado nesta entrega |
+| `colaborador-service/pom.xml` | JaCoCo preservado; postgresql.version=42.7.15, versão efetiva/runtime confirmados |
 | `identidade-service/pom.xml` | Ausente; projeto backend a iniciar |
 | `api-gateway/pom.xml` | Ausente; Gateway a iniciar |
 | `frontend/package.json` | Ausente; SPA a iniciar |
@@ -123,7 +123,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
 | M01.03 | CONCLUÍDO | Infraestrutura local entregue; encerramento com Mailpit em `bbd18d5` |
 | M01.04 | CONCLUÍDO | a7d4414, revisão confirmada; migrações reais na M02 |
-| M01.05 | EM ANDAMENTO | Dockerfile/JaCoCo/CI implementados; último run bloqueado por glibc HIGH; remediação implementada e pendente de CI; Sonar não executou |
+| M01.05 | EM ANDAMENTO | Dockerfile/JaCoCo/CI implementados; run 8fe34e0 aprovado; 13 riscos reportados; JDBC atualizado com validação remota pendente |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
 
@@ -611,6 +611,16 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Impacto na reprodutibilidade: bases por digest permanecem imutáveis, mas candidatos APT dos repositórios oficiais são móveis; reconstruções sem cache podem incorporar versões posteriores, portanto não há garantia bit a bit. Cache Docker pode reutilizar camada de atualização já construída. A proteção impõe mínimo corrigido e preserva gates HIGH/CRITICAL; não substitui atualização futura dos digests e scans regulares. Remover a medida complementar somente após adotar bases oficiais comprovadamente corrigidas e validar o CI.
 - Verificações próprias exclusivamente estáticas: sh -n dos cinco RUNs aprovado, revisão da seleção/checagem e comparação automática confirmando todas as instruções anteriores e FROMs preservados; dois blocos de remediação idênticos. git diff --check aprovado. Não executados APT, builds Docker, testes Maven ou scans locais; sem alterações no workflow/Sonar/POM/política de segurança, sem commit/push.
 - README, resumo atual e item 37 já iniciado atualizados, sem criar item duplicado da remediação. Evidência remota anterior permanece a reportada pelo mentor no run 48354197574/8dea57a: 32 testes/build aprovados, glibc HIGH bloqueante, OIDC/Sonar/gate não executados. Próxima ação: revisão, commit/push pelo usuário e build/gates no GitHub comprovando correção, dependências coerentes e etapas subsequentes. Não declarar aprovação da remediação antes dessa execução. Sugestão de commit após revisão: `fix: update glibc packages in container stages`.
+
+### 2026-12-09 — M01.05 / Gerenciamento de dependências e remediação PostgreSQL JDBC
+
+- Git inicial: main, HEAD 8fe34e0ce466983aaac2a2d244613edc4616da9f, árvore limpa. Revisão remota desse commit e [run 48372513981](https://github.com/chmoreira12/portal-colaborador/actions/runs/48372513981) explicitamente confirmados pelo mentor/usuário: 32 testes aprovados; remediação glibc aprovada nos stages build e runtime; Trivy aprovado; OIDC aprovado; importação JaCoCo confirmada; Quality Gate PASSED. Dashboard reportado: segurança A, confiabilidade A, manutenibilidade A, cobertura Sonar 89,8%, duplicação 0%, 13 riscos de dependências/classificação C. Evidência reportada, sem alegar nova execução remota pelo Codex; supera bloqueio glibc histórico de 8dea57a. Item 37 confirmado em 8fe34e0.
+- Escopo único autorizado: postgresql.version=42.7.15 nas properties do POM. Dependência JDBC continua sem versão explícita e com scope runtime, sob parent/dependencyManagement Spring Boot 4.1.3. Nenhuma outra dependência ou configuração alterada. Preservados Java, Dockerfile, workflow, Sonar, testes, JaCoCo, infraestrutura e gates; nenhuma supressão.
+- Base técnica reaproveitada da análise anterior: [release oficial pgJDBC 42.7.15](https://jdbc.postgresql.org/changelogs/2026-11-23-42.7.15-release/) corrige CVE-2026-134841 a CVE-2026-134848. Atualização estável na mesma linha, requisitos publicados Java 8+ e PostgreSQL 8.4+ compatíveis com Java 21/PostgreSQL 18 adotados; compatibilidade integrada ainda exige CI. Propriedade permite exceção pontual sem abandonar BOM nem duplicar versões na declaração. Remover sobrescrita quando o BOM adotado trouxer versão estável corrigida >=42.7.15, verificando previamente a versão efetiva.
+- Validação própria leve: JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64, PATH com seu bin e MAVEN_OPTS=-Xmx256m; em colaborador-service, ./mvnw -B --no-transfer-progress org.apache.maven.plugins:maven-help-plugin:3.5.2:effective-pom -Doutput=/tmp/portal-jdbc-effective-pom.xml. BUILD SUCCESS, exit 0, 0,925 s. Houve mensagens iniciais “Failed to create stream fd: Operation not permitted” no ambiente; não impediram o Maven de gerar o POM efetivo e retornar sucesso. XML inspecionado: dependencyManagement org.postgresql:postgresql 42.7.15; dependência efetiva 42.7.15/runtime. Não confundir geração do modelo com download do JAR, compilação ou testes.
+- Propriedades efetivas conferidas e preservadas: opentelemetry.version 1.62.0, glassfish-jaxb.version 4.0.9, logback.version 1.5.38, commons-codec.version 1.21.0. HdrHistogram permanece 2.2.2 pela dependência Micrometer; nenhuma alteração autorizada nessas bibliotecas. Decisões de triagem: OpenTelemetry tem caminho W3C relevante e requer futura atualização coordenada (1.67.0 corrigida); JAXB sem release corrigida confirmada, sem entrada XML não confiável identificada; Logback sem SiftingAppender no projeto e atualização Classic/Core a avaliar (1.6.5 corrigida); HdrHistogram com CVE disputado e sem release corrigida confirmada; Codec é test/transitivo por Testcontainers e não tem uso Blake3 afetado identificado, com correção documental em 1.23.0. Não representam supressão/aceitação definitiva de risco; aguardar decisão do mentor antes de cada implementação independente.
+- Limites da análise anterior preservados: severidade/fontes/escopos explicam parte da divergência Sonar/Trivy, mas ausência dos HIGH JDBC no Trivy não teve causa conclusiva. A aprovação do gate não elimina os riscos. Consulta pública anterior confirmou análise 8fe34e0 e S6506 CLOSED/FIXED, porém inventário atual só Java/POM, sem workflow; não comprova reanálise da correção HTTPS. Nesta entrega não houve nova consulta/alteração de escopo Sonar.
+- README, progresso e roteiro item 38 atualizados; git diff --check aprovado e revisão do diff confirma somente propriedade JDBC no POM. Nenhum build, teste ou scan pesado local; consulta Maven não executa lifecycle de testes. M01.05 EM ANDAMENTO. Pendentes revisão/commit/push pelo usuário e execução GitHub para testar driver e reanalisar riscos; não declarar os oito CVEs resolvidos no dashboard ou contagem reduzida antes dessa evidência. Sem commit/push nesta sessão. Sugestão após revisão: `fix: upgrade PostgreSQL JDBC to 42.7.15`.
 
 ## 8. Protocolo de retomada e atualização
 

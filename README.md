@@ -998,7 +998,7 @@ e `git diff --check`. Não executados Maven, Docker, Trivy ou análise Sonar loc
 Quality Gate e avaliação dos achados dependem da execução remota após revisão,
 commit e push pelo usuário. Nenhuma aprovação Sonar foi antecipada.
 
-### Bloqueio atual — glibc da imagem Noble (09/12/2026)
+### Histórico da remediação — glibc da imagem Noble (09/12/2026)
 
 No commit `8dea57a`, o [run 48354197574](https://github.com/chmoreira12/portal-colaborador/actions/runs/48354197574)
 reprovou no Trivy por **CVE-2026-136270 (HIGH)** em `libc-bin`, `libc6` e
@@ -1048,3 +1048,51 @@ preservação das instruções anteriores e `git diff --check`. Nenhum build, te
 Maven ou scan local. M01.05 permanece EM ANDAMENTO até o CI comprovar as versões,
 os gates Trivy e as etapas OIDC/Sonar/Quality Gate após revisão, commit e push
 pelo usuário.
+
+### PostgreSQL JDBC — remediação pontual (M01.05)
+
+**Revisão remota confirmada pelo mentor:** commit `8fe34e0`,
+[run 48372513981](https://github.com/chmoreira12/portal-colaborador/actions/runs/48372513981):
+32 testes aprovados, remediação glibc aprovada nos dois stages, Trivy aprovado,
+autenticação OIDC aprovada, importação JaCoCo confirmada e Quality Gate **PASSED**.
+Dashboard reportado: segurança, confiabilidade e manutenibilidade **A**,
+cobertura **89,8%**, duplicação **0%**, **13 riscos de dependências**, classificação
+**C**. Essa evidência reportada supera as pendências históricas de execução
+acima para aquele commit; não constitui aprovação da alteração JDBC atual.
+
+O [pom.xml](colaborador-service/pom.xml) sobrescreve somente
+`postgresql.version=42.7.15`, preservando o parent/BOM Spring Boot 4.1.3,
+a dependência sem versão própria e seu escopo `runtime`.
+A [release oficial 42.7.15](https://jdbc.postgresql.org/changelogs/2026-11-23-42.7.15-release/)
+corrige os oito CVEs PostgreSQL identificados, CVE-2026-134841 a
+CVE-2026-134848. Essa versão estável na mesma linha é compatível, segundo os
+requisitos publicados do driver, com Java 21 e PostgreSQL 18; a validação
+integrada da alteração permanece pendente no GitHub.
+
+A sobrescrita é complementar: removê-la quando o BOM do Spring Boot adotado
+incorporar 42.7.15 ou versão estável posterior corrigida, conferindo a versão
+efetiva antes de removê-la. Não foram adicionados novos BOMs, dependências ou
+versões diretamente na declaração JDBC.
+
+Validação local leve com JDK 21: `./mvnw -B --no-transfer-progress
+org.apache.maven.plugins:maven-help-plugin:3.5.2:effective-pom
+-Doutput=/tmp/portal-jdbc-effective-pom.xml` retornou sucesso; POM efetivo confirma
+42.7.15 tanto no gerenciamento quanto na dependência `runtime`.
+Não houve execução de testes, build Docker ou scan local; gerar POM
+efetivo não comprova download do JAR nem aprovação funcional/segurança no CI.
+`git diff --check` aprovado.
+
+**Demais riscos — sem alterações nesta entrega:** OpenTelemetry 1.62.0 requer
+avaliação de atualização coordenada pelo seu BOM (correção em 1.67.0); JAXB
+4.0.9 aguarda release corrigida confirmada e não tem entrada XML não confiável
+identificada no código atual; Logback 1.5.38 requer avaliação conjunta Classic/Core
+(correção em 1.6.5), sem o appender vulnerável configurado atualmente;
+HdrHistogram 2.2.2 permanece com CVE disputado e sem release corrigida confirmada;
+Commons Codec 1.21.0 chega por testes/Testcontainers, sem uso identificado do
+padrão Blake3 afetado (1.23.0 corrige documentação, não o uso incorreto).
+Essas avaliações não são supressões, falsos positivos declarados ou aceitação
+definitiva de risco. Qualquer remediação independente depende da decisão do mentor.
+
+M01.05 **EM ANDAMENTO**: após revisão, commit/push pelo usuário, confirmar no
+CI a versão JDBC, testes, Trivy e nova análise de dependências Sonar; não foi
+antecipada redução dos 13 riscos nem aprovação da nova versão pelo pipeline.

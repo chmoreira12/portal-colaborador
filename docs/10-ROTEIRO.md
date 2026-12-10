@@ -228,8 +228,14 @@
 ### 37. Diagnóstico e remediação pontual da glibc na imagem Noble — 09/12/2026
 
 - **Revisar:** CVE-2026-136270/USN-9730-1; distinção entre tag, digest do índice e manifestos AMD64/ARM64; atualização de base versus APT pontual dos pacotes glibc instalados; dependências coerentes, versão mínima via dpkg, cache e reprodutibilidade.
-- **Por quê:** manter gates HIGH/CRITICAL e rastreabilidade sem trocar um digest por uma imagem sem correção comprovada. Após diagnóstico e autorização, atualização APT implementada nos dois stages com checagem de versão mínima, preservando digests e usuário não root. Medida complementar removível com bases corrigidas; validação definitiva pendente no GitHub.
-- **Onde:** [Dockerfile](../colaborador-service/Dockerfile), [README.md](../README.md), [08-PROGRESSO.md](08-PROGRESSO.md). Evidência remota referente a `8dea57a`; commit deste registro pendente.
+- **Por quê:** manter gates HIGH/CRITICAL e rastreabilidade sem trocar um digest por uma imagem sem correção comprovada. Após diagnóstico e autorização, atualização APT implementada nos dois stages com checagem de versão mínima, preservando digests e usuário não root. Medida complementar removível com bases corrigidas; validação remota aprovada conforme mentor em 8fe34e0.
+- **Onde:** [Dockerfile](../colaborador-service/Dockerfile), [README.md](../README.md), [08-PROGRESSO.md](08-PROGRESSO.md). Commit `8fe34e0` (revisão remota e run aprovados conforme mentor).
+
+### 38. Gerenciamento de dependências e remediação do PostgreSQL JDBC — 09/12/2026
+
+- **Revisar:** parent/BOM Spring Boot, sobrescrita pontual de postgresql.version, escopo runtime, versão efetiva Maven e distinção entre código, dependências e gates de segurança.
+- **Por quê:** corrigir os oito CVEs JDBC com 42.7.15 sem duplicar versões ou atualizar outras famílias; retirar a sobrescrita quando o BOM incorporar versão corrigida. POM efetivo confirmado; validação definitiva no CI pendente, demais riscos aguardam decisão própria do mentor.
+- **Onde:** [pom.xml](../colaborador-service/pom.xml), [README.md](../README.md), [06-TESTES.md](06-TESTES.md), [ADR-010](adr/ADR-010-testes-e-quality-gates.md). Commit pendente.
 
 ---
 
