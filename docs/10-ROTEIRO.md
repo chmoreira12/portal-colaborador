@@ -252,8 +252,14 @@
 ### 41. Docker Buildx, cache de camadas e resiliência de builds — 09/12/2026
 
 - **Revisar:** builder docker-container, contexto local, load sem push, cache-from/cache-to gha com escopo serviço/plataforma e mode=max; cache Maven versus camadas versus mounts, exportação opcional e isolamento main/PR.
-- **Por quê:** preservar Dockerfile autônomo e reduzir downloads repetidos em runners efêmeros; cache exportado antes dos gates não aprova a imagem. Builds frios, invalidação/segurança, checksum Wrapper e limites externos continuam exigindo atenção; validação remota pendente.
-- **Onde:** [colaborador-ci.yml](../.github/workflows/colaborador-ci.yml), [Dockerfile preservado](../colaborador-service/Dockerfile), [maven-wrapper.properties preservado](../colaborador-service/.mvn/wrapper/maven-wrapper.properties), [README.md](../README.md). Commit pendente.
+- **Por quê:** preservar Dockerfile autônomo e reduzir downloads repetidos em runners efêmeros; cache exportado antes dos gates não aprova a imagem. Builds frios, invalidação/segurança, checksum Wrapper e limites externos continuam exigindo atenção; exportação/recuperação remotas aprovadas em d83a242 conforme mentor.
+- **Onde:** [colaborador-ci.yml](../.github/workflows/colaborador-ci.yml), [Dockerfile preservado](../colaborador-service/Dockerfile), [maven-wrapper.properties preservado](../colaborador-service/.mvn/wrapper/maven-wrapper.properties), [README.md](../README.md). Commit `d83a242` (run aprovado nas duas tentativas conforme mentor).
+
+### 42. Integridade da distribuição Maven Wrapper — 09/12/2026
+
+- **Revisar:** SHA-256 derivado de ZIP conferido contra SHA-512 oficial Apache; distributionSha256Sum, distinção ZIP/TAR.GZ, pré-requisito unzip Linux e validação PowerShell Windows; bootstrap versus instalação já em cache.
+- **Por quê:** preservar Wrapper/Maven e usar verificação nativa sem editar scripts gerados. Após autorização, checksum ZIP configurado e unzip instalado apenas no stage build; glibc/runtime preservados. Implementação concluída, validação remota exige bootstrap novo, sem depender de distribuição em cache.
+- **Onde:** [maven-wrapper.properties](../colaborador-service/.mvn/wrapper/maven-wrapper.properties), [mvnw](../colaborador-service/mvnw), [mvnw.cmd](../colaborador-service/mvnw.cmd), [Dockerfile](../colaborador-service/Dockerfile), [README.md](../README.md). Commit pendente; validação definitiva remota pendente.
 
 ---
 

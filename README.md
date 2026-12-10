@@ -1309,3 +1309,66 @@ Validação local somente estática: actionlint 1.7.12, bash -n dos cinco blocos
 shell restantes, revisão de preservação dos demais passos e git diff --check
 aprovados. Não executados builds, testes Maven ou scans locais. **M01.05 EM
 ANDAMENTO** até comprovação remota do novo cache BuildKit e revisão do mentor.
+
+### Integridade da distribuição Maven Wrapper — M01.05
+
+**Evidências confirmadas pelo mentor:** commit `d83a242`,
+[run 48452999714](https://github.com/chmoreira12/portal-colaborador/actions/runs/48452999714)
+aprovado nas duas tentativas, com exportação/recuperação BuildKit confirmadas,
+camada dependency:go-offline CACHED, cache Maven recuperado, 32 testes e gates
+Trivy, OIDC, JaCoCo e Quality Gate aprovados. Não é execução própria local e
+não comprova a nova configuração de checksum.
+
+O ZIP oficial Maven 3.9.12 (9.347.376 bytes), obtido pelo Maven Central sem
+executá-lo, foi conferido contra o [SHA-512 oficial Apache](https://archive.apache.org/dist/maven/maven-3/3.9.12/binaries/apache-maven-3.9.12-bin.zip.sha512).
+Seu SHA-256 foi calculado e configurado em
+[distributionSha256Sum](colaborador-service/.mvn/wrapper/maven-wrapper.properties):
+`305773a68d6ddfd413df58c82b3f8050e89778e777f3a745c8e5b8cbea4018ef`.
+A tentativa anterior pelo Archive excedeu 60 segundos e ficou incompleta;
+não foi usada na validação. Nenhum novo download foi necessário na aplicação
+da mudança: o arquivo completo já validado foi novamente conferido.
+
+Mantidos Maven **3.9.12**, Wrapper **3.3.4**, tipo **only-script**, URL ZIP e
+scripts gerados intactos. O Wrapper aceita um único checksum: Windows usa ZIP;
+Linux sem unzip troca o download por TAR.GZ, que tem hash diferente.
+Por autorização explícita, o [Dockerfile](colaborador-service/Dockerfile) agora
+instala **unzip somente no stage build**, no RUN APT existente, após update e
+antes da limpeza, com --no-install-recommends e sem --only-upgrade no unzip.
+A remediação glibc e sua comparação de versões permanecem integrais; runtime,
+bases/digests e usuário final não mudaram.
+
+**Pré-requisitos Linux:** unzip e pelo menos um dos comandos sha256sum ou
+shasum, além das ferramentas já exigidas pelo Wrapper. unzip mantém o download
+em ZIP; não usar o checksum ZIP para TAR.GZ nem remover a validação para
+contornar incompatibilidade. Windows via mvnw.cmd utiliza extração e
+Get-FileHash SHA256 do PowerShell. O mesmo ZIP/hash atende os ambientes assim
+preparados. Este Linux tem unzip/sha256sum/sha512sum; Windows não foi executado.
+
+A [verificação nativa](https://maven.apache.org/tools/wrapper/#checksum-verification-of-downloaded-binaries)
+ocorre no download/instalação e falha se o hash divergir. Distribuição já
+instalada em cache é reutilizada sem rehash: cache hit não comprova bootstrap
+verificado. Não foram alteradas estratégias de cache, workflow ou gates.
+
+**Critério obrigatório de validação remota:** na primeira execução do novo
+commit, conferir no build Docker que o RUN APT com unzip e
+`RUN ./mvnw -B dependency:go-offline` foram executados, **não CACHED**. A instrução
+APT modificada invalida as camadas de build seguintes; antes da primeira
+chamada do Wrapper não há distribuição Maven instalada por essas instruções.
+O cache .m2 do runner não é montado no build. Com unzip instalado e a property
+presente, esse bootstrap novo deve baixar ZIP e passar pela comparação SHA-256
+antes de o Maven executar. Exigir evidência dessa execução e sucesso dos gates;
+uma reexecução só com camadas CACHED não comprova a validação nova.
+
+Se essa evidência estiver ausente, a entrega permanece sem validação definitiva.
+Alternativa leve para a sessão remota autorizada: executar, em colaborador-service,
+`MAVEN_USER_HOME="$RUNNER_TEMP/maven-wrapper-integrity-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" MVNW_VERBOSE=true ./mvnw -version`,
+com diretório inicialmente inexistente. Isso força download novo sem apagar
+caches e permite observar a origem/formato; não executa testes ou compilação.
+Esse comando foi documentado, não executado nem adicionado ao workflow.
+Validação Windows exige sua própria evidência de bootstrap novo.
+
+Validações locais leves aprovadas: SHA-256 configurado confere com ZIP e
+SHA-512 oficial; sh -n dos cinco RUNs e mvnw; comparação confirma apenas a
+adição de unzip no build e preservação dos scripts/runtime/glibc; git diff --check.
+Não executados builds, testes Maven ou scans. Item 42 implementado e documentado,
+**M01.05 EM ANDAMENTO** até validação remota e revisão do mentor; sem commit/push.

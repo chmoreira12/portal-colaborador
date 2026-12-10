@@ -7,6 +7,7 @@ RUN set -eu; \
     test -n "$glibc_packages"; \
     apt-get update --error-on=any; \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends --only-upgrade --no-remove $glibc_packages; \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends unzip; \
     for package in $glibc_packages; do \
         dpkg --compare-versions "$(dpkg-query -W -f='${Version}' "$package")" ge '2.39-0ubuntu8.13'; \
     done; \

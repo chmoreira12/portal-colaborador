@@ -4,21 +4,21 @@
 **Última atualização:** 2026-12-09\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit com evidências remotas confirmadas pelo mentor (reportadas pelo usuário):** `175b094eb19264ae5f15b4c116ebb4941b546ea5` — cache Maven explícito. Run 48449392556: tentativa 1 integralmente aprovada/cache criado; tentativas 2/3 com hit exato (~132 MB) e 32 testes aprovados, mas Docker Build falhou no download Maven, sem código HTTP confirmado. Sem nova execução remota própria do Codex.
+**Último commit com evidências remotas confirmadas pelo mentor (reportadas pelo usuário):** `d83a242fe439fce90c5c87fd0f751d05fc792e85` — Buildx/cache de camadas. Run 48452999714 aprovado nas duas tentativas: exportação/recuperação BuildKit, dependency:go-offline CACHED, cache Maven recuperado, 32 testes, Trivy, OIDC, JaCoCo e Quality Gate aprovados. Sem nova execução remota própria do Codex.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco atual | M01 — Fundação técnica e CI inicial |
-| Última tarefa concluída e versionada | Cache Maven em 175b094: criação/hit exato aprovados; prefixo e gravação PR ainda pendentes |
-| Tarefa atual | M01.05 EM ANDAMENTO — Buildx/cache gha de camadas implementados, validação remota pendente |
-| Próxima tarefa | Revisão/commit/push pelo usuário; validar exportação/importação BuildKit, imagem local AMD64 e gates |
-| Desenvolvimento de código | Somente passo de build Docker no workflow e documentação; cache Maven, POM/Java/Dockerfile/Wrapper preservados |
-| Testes, CI/CD e deploy | Run 48449392556: tentativa 1 aprovada; 2/3 falharam no build Docker após 32 testes; Buildx novo somente estática |
-| Impedimento atual | Cache Docker ainda sem comprovação; builds frios podem falhar por rede, sem atribuir código HTTP; checksum Wrapper pendente |
+| Última tarefa concluída e versionada | Buildx/cache de camadas em d83a242, duas tentativas aprovadas conforme mentor |
+| Tarefa atual | M01.05 EM ANDAMENTO — checksum ZIP configurado e unzip no build; validação remota com download novo pendente |
+| Próxima tarefa | Revisão/commit/push pelo usuário; comprovar bootstrap Docker não CACHED e checksum de download novo |
+| Desenvolvimento de código | Property SHA-256, uma instalação unzip no build e documentação; scripts/runtime/glibc/workflow/cache preservados |
+| Testes, CI/CD e deploy | Run 48452999714/d83a242 aprovado duas vezes; validação local somente do arquivo de distribuição e estática |
+| Impedimento atual | Configuração nova ainda sem execução remota; cache hit isolado não comprova a verificação do download |
 
-### Próxima ação concreta — M01.05 / cache BuildKit
+### Próxima ação concreta — M01.05 / integridade Wrapper
 
 - M01.03 encerrada: PostgreSQL, Kafka/tópicos, Redis e Mailpit locais implementados e validados nos registros anteriores; Mailpit versionado em `bbd18d5`. Não foram repetidas validações desses serviços.
 - Profiles `dev`, `staging`, `prod` e `test` versionados em `cb0fef4`; `application.yml` comum preservado, sem ativar `dev` por padrão. Flyway habilitado em dev/test e desabilitado no runtime staging/prod para migração por Job.
@@ -34,7 +34,7 @@
 
 O usuário mantém controle da execução, commits e pushes. Nenhuma autorização automática para executar Codex, alterar diretamente o GitHub ou provisionar recursos decorre deste registro.
 
-Estado mais recente: integração Sonar/OIDC e restrição HTTPS versionadas em `8dea57a` (HEAD local confirmado). O run 48354197574 reprovou por glibc HIGH, conforme mentor; substitui a aprovação Trivy anterior como evidência do estado atual. A alternativa APT foi posteriormente aprovada no run 48372513981/8fe34e0, conforme mentor. JDBC foi posteriormente aprovado em e0e7a71/run 48437167690. OpenTelemetry foi aprovado em b400ae6/run 48445521039. Cache Maven teve criação/hit exato aprovados em 175b094. O incremento atual adiciona persistência das camadas BuildKit, sem alterar essa estratégia Maven.
+Estado mais recente: integração Sonar/OIDC e restrição HTTPS versionadas em `8dea57a` (HEAD local confirmado). O run 48354197574 reprovou por glibc HIGH, conforme mentor; substitui a aprovação Trivy anterior como evidência do estado atual. A alternativa APT foi posteriormente aprovada no run 48372513981/8fe34e0, conforme mentor. JDBC foi posteriormente aprovado em e0e7a71/run 48437167690. OpenTelemetry foi aprovado em b400ae6/run 48445521039. Cache Maven teve criação/hit exato aprovados em 175b094. BuildKit foi aprovado em d83a242/run 48452999714, conforme mentor. Após a proposta, usuário autorizou unzip no build; checksum Wrapper implementado, aguardando bootstrap novo remoto.
 
 ## 2. Inventário documental
 
@@ -50,7 +50,7 @@ Estado mais recente: integração Sonar/OIDC e restrição HTTPS versionadas em 
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
 | `08-PROGRESSO.md` | 4838bf1/Trivy remoto confirmados; OOMs preservados; integração Sonar e validação remota pendente registradas |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
-| `10-ROTEIRO.md` | Item 40 confirmado em 175b094; item 41 de Buildx/cache de camadas acrescentado |
+| `10-ROTEIRO.md` | Item 41 confirmado em d83a242; item 42 concluído na implementação/documentação, aguardando validação remota |
 | `docs/adr/` | 13 ADRs e índice versionados em `4febb55` |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
@@ -123,7 +123,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | M01.02 | CONCLUÍDO | `60e9977` — fundação, documentação e metodologia incremental versionadas |
 | M01.03 | CONCLUÍDO | Infraestrutura local entregue; encerramento com Mailpit em `bbd18d5` |
 | M01.04 | CONCLUÍDO | a7d4414, revisão confirmada; migrações reais na M02 |
-| M01.05 | EM ANDAMENTO | Dockerfile/JaCoCo/CI implementados; cache Maven criado/hit exato em 175b094; builds Docker falharam nas tentativas 2/3; Buildx/cache novo pendente |
+| M01.05 | EM ANDAMENTO | Dockerfile/JaCoCo/CI implementados; Buildx/cache aprovado em d83a242; integridade Wrapper implementada, bootstrap novo remoto pendente |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
 
@@ -658,6 +658,27 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Pendência explícita independente: Wrapper não define distributionSha256Sum; suporta validação SHA-256, mas ZIP/TAR.GZ têm hashes distintos e a configuração futura precisa considerar o formato efetivo. Não foi implementada agora nem desabilitada integridade. Cache não substitui verificação de distribuição/dependências.
 - Validações próprias exclusivamente leves: actionlint 1.7.12 sem diagnósticos; bash -n dos cinco run blocos restantes aprovado, sem execução; revisão do diff/preservação dos demais passos e git diff --check aprovados. Alterados somente workflow, README, progresso e roteiro item 41. Nenhum build Docker, teste Maven ou scan local; sem commit/push.
 - M01.05 EM ANDAMENTO. Após revisão/commit/push pelo usuário: primeira main deverá construir/carregar imagem AMD64 e tentar exportar gha; reexecutar mesmo commit em novo runner e conferir importação e camada dependency:go-offline CACHED. Confirmar 32 testes/gates em ambos, PR sem exportação, e ausência de novos artifacts além dos anteriores. Erro de exportação deve ser visível nos logs, sem transformar falha real em sucesso; não executar testes destrutivos/artificialmente provocar falhas para demonstrar isso. Cache Maven prefixo/PR segue pendente de evidência própria. Sugestão após revisão: ci: persist Docker build layers with Buildx.
+
+### 2026-12-09 — M01.05 / Integridade Wrapper: hash validado e proposta ZIP
+
+- Git inicial main, HEAD d83a242fe439fce90c5c87fd0f751d05fc792e85, árvore limpa. Mentor confirmou [run 48452999714](https://github.com/chmoreira12/portal-colaborador/actions/runs/48452999714) aprovado nas duas tentativas: exportação e recuperação BuildKit, dependency:go-offline CACHED, cache Maven recuperado, 32 testes aprovados, Trivy/OIDC/JaCoCo/Quality Gate aprovados. Evidência reportada, não execução própria. Item 41 confirmado em d83a242; não inferir validação dos cenários Maven prefixo/PR anteriormente pendentes.
+- Fontes: [Wrapper oficial](https://maven.apache.org/tools/wrapper/), scripts gerados versionados, [distribuição Apache](https://archive.apache.org/dist/maven/maven-3/3.9.12/binaries/) e [SHA-512 ZIP oficial](https://archive.apache.org/dist/maven/maven-3/3.9.12/binaries/apache-maven-3.9.12-bin.zip.sha512). SHA-512 publicado: 0ef0d074761a55e7b982fd7f2cd6ea2da028289c73156ebd488c0513efbff8a64ac5bc0c11c3b8bbced930ce15238ecef344b0e065ae54f7cdca8c86cf39e736. HTTPS sem credenciais. Primeiro curl no sandbox falhou por DNS; autorizado fora dele, Apache Archive excedeu max-time=60 s com 1.575.946/9.347.376 bytes, saída 28, arquivo parcial não usado para validação. Obtido uma vez o mesmo ZIP pelo Maven Central oficial, exit 0, 9.347.376 bytes em /tmp/portal-maven-3.9.12-central-bin.zip; sem instalação/execução de Maven ou extração.
+- Hashes calculados com hashlib em chunks de 1 MiB: SHA-512 correspondeu exatamente ao publicado pela Apache; SHA-256 confiável derivado: 305773a68d6ddfd413df58c82b3f8050e89778e777f3a745c8e5b8cbea4018ef. Hash corresponde ao ZIP, não ao TAR.GZ. Não foram inventados checksums nem tratados arquivos incompletos como válidos.
+- Compatibilidade: Wrapper 3.3.4 only-script tem uma única distributionSha256Sum; mvnw Linux troca ZIP por TAR.GZ se unzip ausente; mvnw.cmd Windows baixa ZIP e usa Get-FileHash. URL TAR.GZ não é aceita como configuração comum pelo Wrapper atual. Ferramentas locais conferidas: /usr/bin/unzip, sha256sum e sha512sum. Nenhum Windows/Docker executado. Runtime não utiliza Wrapper e não precisa de unzip.
+- Proposta concreta, NÃO IMPLEMENTADA: manter Maven 3.9.12/Wrapper 3.3.4/only-script e URL ZIP; no RUN APT existente somente do stage build, acrescentar DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends unzip antes da comparação glibc/limpeza, aproveitando apt-get update já existente. Depois configurar distributionSha256Sum com hash ZIP e documentar unzip como requisito Linux. Preservar runtime, bases/digests/glibc e scripts gerados. Nenhuma edição manual de scripts nem troca para wrapper bin/JAR/gerador personalizado necessária. Instalação via repositórios oficiais, verificação APT preservada.
+- Por que aguarda decisão: usuário determinou apresentar proposta antes de alteração adicional no Dockerfile/ferramentas. Aplicar apenas a property ZIP deixaria o bootstrap Docker incompatível com o TAR.GZ atualmente baixado. Portanto properties e Dockerfile continuam intactos; não se declara a verificação de integridade implementada. Após decisão, concluir este mesmo item 42, sem duplicação.
+- Limite nativo: checksum validado no download/instalação, não quando diretório Maven já existe. Cache Maven restaurado por prefixo pode conter instalação anterior; hit não comprova validação de novo arquivo. Proposta de validação leve futura em MAVEN_USER_HOME isolado, sem apagar/alterar caches existentes, além de evidência real Windows/Docker quando autorizada. Cache BuildKit também não substitui integridade do bootstrap. Não alterar caches/gates por inferência.
+- Alterados somente README, progresso e roteiro item 42 de preparação. Validações próprias: integridade SHA-512/SHA-256 do ZIP completo, leitura scripts/properties, sh -n colaborador-service/mvnw e git diff --check aprovados. Não executados builds, testes Maven ou scans pesados. Sem commit/push. M01.05 EM ANDAMENTO; próxima ação requerida é decisão do mentor sobre a proposta unzip antes da aplicação conjunta da property/Dockerfile.
+
+### 2026-12-09 — M01.05 / Aplicação autorizada da integridade Maven Wrapper
+
+- Continuação do item 42 após autorização explícita de unzip no stage build; supera a pendência de decisão do registro anterior, preservando histórico. main/HEAD d83a242fe439fce90c5c87fd0f751d05fc792e85; README/progresso/roteiro já modificados da preparação. Não houve commit/push.
+- Implementação delimitada: acrescentada distributionSha256Sum=305773a68d6ddfd413df58c82b3f8050e89778e777f3a745c8e5b8cbea4018ef em .mvn/wrapper/maven-wrapper.properties. URL ZIP, Maven 3.9.12, Wrapper 3.3.4 e only-script preservados. Dockerfile recebe somente uma instrução apt-get install -y --no-install-recommends unzip (DEBIAN_FRONTEND=noninteractive restrito ao comando), dentro do RUN APT do build, sem --only-upgrade para unzip, após update e antes da verificação glibc/limpeza. Runtime, bases/digests, remediação glibc completa, scripts gerados e demais instruções preservados byte a byte, descontada apenas a linha unzip no build.
+- Pré-requisitos documentados: Linux com unzip e sha256sum ou shasum; Windows/mvnw.cmd usa ZIP e Get-FileHash SHA256/extração PowerShell. Sem unzip, mvnw faz fallback TAR.GZ incompatível com o hash ZIP; não remover checksum para acomodar isso. Runtime não recebe ferramenta extra. Sem dependências Java, mudanças de cache/workflow/gates ou scripts auxiliares.
+- Evidência leve própria: reutilizado /tmp/portal-maven-3.9.12-central-bin.zip completo da preparação, sem novo download; hashlib em chunks de 1 MiB confirma novamente SHA-512 oficial Apache e SHA-256 configurado. sh -n dos cinco RUNs e mvnw aprovados. Comparação automática com HEAD confirmou apenas a adição unzip no Dockerfile e igualdade integral de mvnw/mvnw.cmd; property/versões/URL revisadas; git diff --check aprovado. Não executados builds, testes Maven, scans ou ferramentas Windows.
+- Limite nativo e critério remoto obrigatório: checksum verifica download/instalação, não distribuição já instalada. Primeira execução do novo commit deve comprovar RUN APT com unzip e dependency:go-offline executados, sem CACHED. A alteração do RUN anterior invalida camadas seguintes; stage build não monta .m2 do runner e ainda não instalou Maven antes dessa chamada. Com unzip e property nova, bootstrap deve baixar ZIP, validar hash e só então executar Maven. Exigir esses logs e os gates completos; se só houver cache hit ou evidência insuficiente, não considerar validado.
+- Alternativa leve remota documentada (NÃO EXECUTADA nem adicionada ao workflow): em colaborador-service, MAVEN_USER_HOME="$RUNNER_TEMP/maven-wrapper-integrity-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" MVNW_VERBOSE=true ./mvnw -version, com diretório novo/inexistente; força download sem apagar caches, compilar ou testar. Não alterar a estratégia de cache. Evidência Windows de bootstrap novo permanece pendente, sem declarar execução multiplataforma concluída.
+- README/progresso/item 42 atualizados sem duplicar registro no roteiro. Implementação do item concluída, validação definitiva remota pendente e M01.05 EM ANDAMENTO. Aprovação anterior d83a242/run 48452999714 permanece evidência do estado anterior, não do checksum atual. Próxima ação: revisão/commit/push pelo usuário e conferência de bootstrap novo, testes e gates no GitHub. Sugestão após revisão: build: verify Maven Wrapper distribution checksum.
 
 ## 8. Protocolo de retomada e atualização
 
