@@ -271,7 +271,13 @@
 
 - **Revisar:** critérios de encerramento do roadmap, evidência executada versus reportada, indexação versus análise publicada, limites de YAML, riscos de dependências e continuidade para M02.01.
 - **Por quê:** encerrar fundação e CI com rastreabilidade, preservando limitações e pendências sem transformar planejamento em entrega. M01/M01.05 concluídos; M02 ainda não iniciada.
-- **Onde:** [README.md](../README.md), [08-PROGRESSO.md](08-PROGRESSO.md), [critérios M01/M02](07-ROADMAP.md). Evidência técnica `f92b864`; commit deste fechamento documental pendente.
+- **Onde:** [README.md](../README.md), [08-PROGRESSO.md](08-PROGRESSO.md), [critérios M01/M02](07-ROADMAP.md). Commit `7a1ef2f` (fechamento e execução remota aprovados pelo mentor).
+
+### 45. Entidade Setor, mapeamento JPA e primeira migration Flyway — 10/12/2026
+
+- **Revisar:** organização por funcionalidade, decisão Setor/Pessoa sem herança, UUID nativo, enum STRING, normalização, Instant/timestamptz, lifecycle JPA, @Version, constraints e índices implícitos, transações independentes em testes.
+- **Por quê:** iniciar o domínio por um cadastro real e simples, com integridade no PostgreSQL e schema versionado, preservando criação e detectando atualizações obsoletas. Pessoa permanece planejada; código e testes de Setor escritos, execução no CI pendente. M02.01 em andamento.
+- **Onde:** [Setor.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/entity/Setor.java), [SituacaoSetor.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/entity/SituacaoSetor.java), [V1__criar_setores.sql](../colaborador-service/src/main/resources/db/migration/V1__criar_setores.sql), [ColaboradorServiceApplicationIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [arquitetura §6.4](03-ARQUITETURA.md#64-modelagem-cadastral--setor-e-pessoa), [ADR-014](adr/ADR-014-modelagem-cadastral.md). Commit pendente.
 
 ---
 

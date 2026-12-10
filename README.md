@@ -4,17 +4,54 @@ Plataforma corporativa educacional e de portfólio. A documentação normativa e
 em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 [08-PROGRESSO.md](docs/08-PROGRESSO.md).
 
-**M01 — Fundação técnica e CI inicial e M01.05 CONCLUÍDAS.** Fechamento
-apoiado no commit `f92b864` e no run `48462707917`, aprovado pelo mentor na
-primeira tentativa. Evidências finais e limitações estão consolidadas ao final
+**M01 — Fundação técnica e CI inicial e M01.05 CONCLUÍDAS.**
+Fechamento documental versionado em `7a1ef2f`, com run `48601196280` aprovado
+na primeira tentativa: 32 testes, caches e todos os gates, conforme mentor.
+As evidências anteriores de `f92b864` e limitações estão consolidadas ao final
 deste README e em [08-PROGRESSO.md](docs/08-PROGRESSO.md).
 
 Existe a fundação do colaborador-service, com infraestrutura local, testes,
-Dockerfile e CI/gates aprovados, ainda sem funcionalidades de negócio.
+Dockerfile e CI/gates aprovados. A **M02.01 está EM ANDAMENTO**, iniciada
+exclusivamente com a entidade Setor e sua primeira migration; validação no CI pendente.
 O serviço mantém build e parent independentes. O `pom-sonar.xml` na raiz é
 exclusivo para análise Sonar, sem ser parent do serviço.
-**Próxima tarefa: M02.01**, modelagem cadastral e migrations reais, após decisão
-e autorização do mentor; nenhuma implementação da M02 foi iniciada.
+Não há endpoints de negócio. O próximo passo é revisar/versionar e validar
+Setor no CI; Pessoa e os demais incrementos exigem autorização própria.
+
+### M02.01 — Entidade Setor e persistência
+
+A decisão do mentor estabelece **Setor e Pessoa** como entidades principais.
+Pessoa representará futuramente os dois papéis na mesma tabela, com unicidade
+global de CPF, matrícula e e-mail. Não há herança JPA ou classes-base; Pessoa
+ainda não foi criada. Ver [arquitetura §6.4](docs/03-ARQUITETURA.md#64-modelagem-cadastral--setor-e-pessoa)
+e [ADR-014](docs/adr/ADR-014-modelagem-cadastral.md).
+
+[Setor](colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/entity/Setor.java)
+fica no pacote funcional `setor.entity`: UUID gerado por `GenerationType.UUID`,
+nome (1–150), sigla ASCII normalizada com trim/uppercase Locale.ROOT (1–20),
+descrição opcional com trim (até 500, vazia vira null), situação textual ATIVO/
+INATIVO, Instant de criação e versão otimista Long. ID, criação e versão não
+possuem setters; `@PrePersist` atribui o instante e `updatable=false` preserva
+a criação nas atualizações JPA. Isso não equivale a bloquear SQL administrativo
+direto por trigger.
+
+A [V1__criar_setores.sql](colaborador-service/src/main/resources/db/migration/V1__criar_setores.sql)
+cria `setores`, com UUID e timestamptz nativos, NOT NULL, PK, UNIQUE da sigla
+normalizada e CHECKs de forma/situação/versão. A comparação ASCII da sigla usa
+collation C. Não há índices redundantes: PK e UNIQUE já criam seus índices.
+Flyway mantém a responsabilidade pelo DDL e Hibernate continua em validate.
+
+Oito novos cenários aninhados em
+[ColaboradorServiceApplicationIT](colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java)
+reutilizam contexto, profile test e PostgreSQL 18.7 via `@ServiceConnection`:
+migration aplicada, UUID/atributos normalizados, limites/descrição nula,
+unicidade, NOT NULL, CHECKs/limites SQL, preservação da criação e versão,
+conflito otimista entre transações independentes. Os testes usam commits de
+transação, leitura em novos persistence contexts e limpeza dos registros; SQL inválido usa
+rollback. Os 32 testes anteriores foram preservados. **Nenhum teste/build foi
+executado localmente neste incremento; execução e compatibilidade aguardam CI.**
+
+Sem repositories, services, DTOs, controllers, Pessoa, Kafka ou Outbox nesta etapa.
 
 ## Pré-requisitos e validação
 
@@ -465,11 +502,11 @@ explicita as responsabilidades da persistência:
 | `clean-disabled` | `true` | Impedir `clean` por esta configuração; não usar exclusão de schema para corrigir falhas |
 | `baseline-on-migrate` | `false` | Não adotar automaticamente um schema existente sem histórico durante migrate |
 
-Os scripts SQL reais seguirão `V<versao>__<descricao>.sql`: prefixo `V`, versão
+Os scripts SQL reais seguem `V<versao>__<descricao>.sql`: prefixo `V`, versão
 única e crescente, dois underscores, descrição e extensão `.sql`. Scripts
 aplicados são imutáveis; mudanças posteriores exigem nova migração. O diretório
-será criado junto aos scripts reais na M02, sem arquivos vazios ou scripts
-artificiais neste incremento.
+foi criado na M02.01 com `V1__criar_setores.sql`, primeira migração real,
+cuja execução ainda depende do CI deste incremento.
 
 O Flyway gerencia automaticamente `flyway_schema_history`, com informações de
 versão, descrição, checksum e execução. Esse histórico não deve ser editado
@@ -481,10 +518,10 @@ executadas com outra configuração ou credencial.
 
 O teste integrado verifica as opções efetivas do bean Flyway,
 `hibernate.hbm2ddl.auto` no EntityManagerFactory e `open-in-view` nas propriedades
-JPA aplicadas, no mesmo contexto com PostgreSQL Testcontainers. Os três testes
-anteriores foram preservados. Sem entidades e migrações de domínio, o sucesso
-não comprova evolução ou compatibilidade do schema de negócio: execução e
-validação das migrações reais serão realizadas na M02, junto à modelagem.
+JPA aplicadas, no mesmo contexto com PostgreSQL Testcontainers. O sucesso da
+fundação na M01 não comprovava evolução do schema de negócio. A M02.01 acrescenta
+agora testes da migration real e persistência de Setor, ainda sem execução
+remota confirmada; os testes anteriores são preservados.
 
 ### Convenções temporais em UTC — M01.04
 
@@ -1489,7 +1526,8 @@ validação de migrations reais: elas e persistência UUID pertencem à M02 por
 decisão registrada. Identidade/Gateway/frontend seguem seus incrementos,
 sem antecipação. Não houve deploy/publicação de imagens ou infraestrutura cloud.
 
-**Próxima tarefa: M02.01**, modelar setor, pessoa e papéis, unicidade global,
+**Próxima tarefa definida no fechamento da M01: M02.01**, modelar setor, pessoa e papéis, unicidade global,
 UUID/versões cadastral e de integração, constraints/índices e migrations reais,
 com decisão de mapeamento documentada antes do código e testes PostgreSQL.
-Nenhuma implementação da M02 foi iniciada; depende de autorização específica.
+Naquele fechamento a M02 ainda não havia sido iniciada. O incremento atual
+de Setor e seu estado de validação estão descritos no início deste README.

@@ -222,9 +222,35 @@ O Flyway será responsável pelo gerenciamento das alterações estruturais dos 
 - Manter os identificadores imutáveis após atribuição. Garantir integridade no banco com chave primária/NOT NULL, constraints UNIQUE de negócio e FKs aplicáveis dentro do domínio; não criar FKs entre bancos de serviços. A chave primária garante identidade única, mas a proibição de alterar o ID também deve ser respeitada pela aplicação.
 - UUID não substitui autenticação, autorização por papel/titularidade ou validação de referência. Também não substitui as regras e constraints de unicidade cadastral de CPF, matrícula e e-mail.
 
-Esta etapa padroniza a estratégia documentalmente. Mapeamento JPA, geração e persistência dos UUIDs serão implementados e testados na M02 com entidades e migrações reais; não criar entidades demonstrativas, classes-base, utilitários ou geradores antecipadamente.
+Na M01 a estratégia foi padronizada documentalmente. A M02.01 inicia o mapeamento e os testes de persistência com Setor e sua migration real; a validação de execução deste incremento ocorrerá no CI. Não criar entidades demonstrativas, classes-base, utilitários ou geradores antecipadamente.
 
 Referências técnicas: [Hibernate — geração UUID](https://docs.hibernate.org/orm/7.4/userguide/html_single/#identifiers-generators-uuid), [Java 21 — UUID](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html) e [PostgreSQL 18 — tipo UUID](https://www.postgresql.org/docs/18/datatype-uuid.html).
+
+### 6.4. Modelagem cadastral — Setor e Pessoa
+
+Decisão do mentor registrada antes da implementação da M02.01 em 10/12/2026,
+formalizada no [ADR-014](adr/ADR-014-modelagem-cadastral.md): duas entidades
+principais, **Setor** e **Pessoa**. Gerentes e colaboradores serão linhas da
+mesma tabela de pessoas, diferenciadas pelo papel GERENTE ou COLABORADOR.
+Constraints únicas nessa tabela garantirão a unicidade global de CPF, matrícula
+e e-mail normalizados, inclusive entre papéis. Não utilizar herança JPA,
+tabelas separadas por papel ou classes-base genéricas. Pessoa, seus vínculos e
+constraints permanecem pendentes; não são implementados neste incremento.
+
+Setor inicia a persistência em `setor.entity`, tabela `setores`, com UUID
+gerado pelo provedor JPA, nome/sigla/descrição conforme normalização e limites
+do contrato §4, situação ATIVO/INATIVO em STRING, `criadoEm` como Instant em
+`timestamptz` e `versao` Long com `@Version`. A criação atribui o instante via
+`@PrePersist`; não há setter para ID, data ou versão, e a coluna de criação
+não participa de updates JPA. Essa imutabilidade é garantida pelo mapeamento
+e API da entidade, sem antecipar triggers ou auditoria genérica.
+
+Flyway cria a tabela na primeira migration versionada real. PostgreSQL garante
+PK, NOT NULL, UNIQUE da sigla já normalizada e CHECKs de forma, situação e
+versão não negativa. Os índices da PK/UNIQUE são suficientes neste incremento;
+não adicionar índices duplicados nem índices para consultas ainda inexistentes.
+Hibernate continua exclusivamente com `ddl-auto=validate`. A versão de Setor
+é cadastral, sem antecipar versão de integração ou Outbox.
 
 ## 7. Comunicação síncrona
 

@@ -1,17 +1,28 @@
 package br.com.portalcolaborador.colaborador;
 
+import java.sql.SQLException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
+import java.util.function.Function;
 
 import javax.sql.DataSource;
 
+import br.com.portalcolaborador.colaborador.setor.entity.Setor;
+import br.com.portalcolaborador.colaborador.setor.entity.SituacaoSetor;
 import com.zaxxer.hikari.HikariDataSource;
+import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.OptimisticLockException;
+import jakarta.persistence.PersistenceException;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.Location;
 import org.hibernate.SessionFactory;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -28,6 +39,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.aMapWithSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -192,6 +204,232 @@ class ColaboradorServiceApplicationIT {
             assertThat(result.next()).isTrue();
             assertThat(result.getInt(1)).isEqualTo(1);
             assertThat(result.getString(2)).startsWith("18.7");
+        }
+    }
+
+    @Nested
+    class SetorPersistence {
+
+        private final List<UUID> setoresCriados = new ArrayList<>();
+
+        @AfterEach
+        void removeTestRecords() {
+            inTransaction(entityManager -> {
+                for (var id : setoresCriados) {
+                    entityManager.createQuery("delete from Setor s where s.id = :id")
+                            .setParameter("id", id)
+                            .executeUpdate();
+                }
+                return null;
+            });
+        }
+
+        @Test
+        void shouldApplyFirstRealMigration() throws Exception {
+            assertThat(flyway.info().pending()).isEmpty();
+            try (var connection = dataSource.getConnection();
+                 var statement = connection.prepareStatement("""
+                         SELECT success FROM flyway_schema_history
+                         WHERE version = '1' AND script = 'V1__criar_setores.sql'
+                         """);
+                 var result = statement.executeQuery()) {
+                assertThat(result.next()).isTrue();
+                assertThat(result.getBoolean("success")).isTrue();
+                assertThat(result.next()).isFalse();
+            }
+        }
+
+        @Test
+        void shouldGenerateUuidAndRoundTripNormalizedAttributes() {
+            var beforeCreation = Instant.now();
+            var id = persist(new Setor(" Tecnologia da Informação ", " ti-01_ ",
+                    " Infraestrutura e sistemas ", SituacaoSetor.INATIVO));
+            var afterCreation = Instant.now();
+
+            assertThat(id.version()).isEqualTo(4);
+            var stored = load(id);
+            assertThat(stored.getId()).isEqualTo(id);
+            assertThat(stored.getNome()).isEqualTo("Tecnologia da Informação");
+            assertThat(stored.getSigla()).isEqualTo("TI-01_");
+            assertThat(stored.getDescricao()).isEqualTo("Infraestrutura e sistemas");
+            assertThat(stored.getSituacao()).isEqualTo(SituacaoSetor.INATIVO);
+            assertThat(stored.getVersao()).isZero();
+            // PostgreSQL armazena microssegundos; os limites não dependem de esperas.
+            assertThat(stored.getCriadoEm()).isBetween(beforeCreation.minusNanos(1000),
+                    afterCreation.plusNanos(1000));
+        }
+
+        @Test
+        void shouldAcceptContractLimitsAndNormalizeEmptyDescriptionToNull() {
+            var id = persist(new Setor("N".repeat(150), "A".repeat(20),
+                    "D".repeat(500), SituacaoSetor.ATIVO));
+            var stored = load(id);
+            assertThat(stored.getNome()).hasSize(150);
+            assertThat(stored.getSigla()).hasSize(20);
+            assertThat(stored.getDescricao()).hasSize(500);
+
+            var withoutDescription = persist(new Setor("Sem descrição", "SD", " \t ",
+                    SituacaoSetor.ATIVO));
+            assertThat(load(withoutDescription).getDescricao()).isNull();
+        }
+
+        @Test
+        void shouldRejectDuplicateNormalizedSigla() {
+            var id = persist(new Setor("Primeiro", " ti ", null, SituacaoSetor.ATIVO));
+
+            assertThatThrownBy(() -> persist(new Setor("Segundo", "Ti", null, SituacaoSetor.INATIVO)))
+                    .isInstanceOf(PersistenceException.class)
+                    .hasMessageContaining("uk_setores_sigla");
+            assertThat(load(id).getNome()).isEqualTo("Primeiro");
+        }
+
+        @Test
+        void shouldRejectNullMandatoryColumnsInPostgresql() throws Exception {
+            // SQL direto comprova NOT NULL sem a proteção prévia do Bean Validation.
+            for (var column : List.of(0, 1, 2, 4, 5, 6)) {
+                var row = validRow();
+                row[column] = null;
+                assertRejectedRow(row, "23502");
+            }
+        }
+
+        @Test
+        void shouldEnforceFormatsLimitsAndCheckConstraintsInPostgresql() throws Exception {
+            var invalidValues = new Object[][] {
+                    {1, " ", "23514"},
+                    {1, "\t", "23514"},
+                    {1, " Nome ", "23514"},
+                    {1, "N".repeat(151), "22001"},
+                    {2, "ti", "23514"},
+                    {2, "", "23514"},
+                    {2, "TÍ", "23514"},
+                    {2, "TI!", "23514"},
+                    {2, "A".repeat(21), "22001"},
+                    {3, "", "23514"},
+                    {3, " descrição ", "23514"},
+                    {3, "D".repeat(501), "22001"},
+                    {4, "OUTRO", "23514"},
+                    {6, -1L, "23514"}
+            };
+            for (var invalidValue : invalidValues) {
+                var row = validRow();
+                row[(Integer) invalidValue[0]] = invalidValue[1];
+                assertRejectedRow(row, (String) invalidValue[2]);
+            }
+        }
+
+        @Test
+        void shouldPreserveCreationTimeAndIncrementVersionWhenUpdating() {
+            var id = persist(new Setor("Original", "OR", null, SituacaoSetor.ATIVO));
+            var original = load(id);
+
+            inTransaction(entityManager -> {
+                var setor = entityManager.find(Setor.class, id);
+                setor.setNome(" Atualizado ");
+                setor.setSigla(" at ");
+                setor.setDescricao(" Descrição atualizada ");
+                setor.setSituacao(SituacaoSetor.INATIVO);
+                return null;
+            });
+
+            var updated = load(id);
+            assertThat(updated.getId()).isEqualTo(id);
+            assertThat(updated.getNome()).isEqualTo("Atualizado");
+            assertThat(updated.getSigla()).isEqualTo("AT");
+            assertThat(updated.getDescricao()).isEqualTo("Descrição atualizada");
+            assertThat(updated.getSituacao()).isEqualTo(SituacaoSetor.INATIVO);
+            assertThat(updated.getCriadoEm()).isEqualTo(original.getCriadoEm());
+            assertThat(updated.getVersao()).isEqualTo(original.getVersao() + 1);
+        }
+
+        @Test
+        void shouldRejectStaleUpdateUsingIndependentTransactions() {
+            var id = persist(new Setor("Original", "OPT", null, SituacaoSetor.ATIVO));
+            var original = load(id);
+
+            try (var first = entityManagerFactory.createEntityManager();
+                 var second = entityManagerFactory.createEntityManager()) {
+                var firstTransaction = first.getTransaction();
+                var secondTransaction = second.getTransaction();
+                try {
+                    firstTransaction.begin();
+                    secondTransaction.begin();
+                    var firstCopy = first.find(Setor.class, id);
+                    var staleCopy = second.find(Setor.class, id);
+
+                    firstCopy.setNome("Primeira atualização");
+                    firstTransaction.commit();
+
+                    staleCopy.setNome("Atualização obsoleta");
+                    assertThatThrownBy(second::flush).isInstanceOf(OptimisticLockException.class);
+                } finally {
+                    if (firstTransaction.isActive()) {
+                        firstTransaction.rollback();
+                    }
+                    if (secondTransaction.isActive()) {
+                        secondTransaction.rollback();
+                    }
+                }
+            }
+
+            var stored = load(id);
+            assertThat(stored.getNome()).isEqualTo("Primeira atualização");
+            assertThat(stored.getVersao()).isEqualTo(original.getVersao() + 1);
+            assertThat(stored.getCriadoEm()).isEqualTo(original.getCriadoEm());
+        }
+
+        private UUID persist(Setor setor) {
+            var id = inTransaction(entityManager -> {
+                entityManager.persist(setor);
+                entityManager.flush();
+                return setor.getId();
+            });
+            setoresCriados.add(id);
+            return id;
+        }
+
+        private Setor load(UUID id) {
+            return inTransaction(entityManager -> entityManager.find(Setor.class, id));
+        }
+
+        private <T> T inTransaction(Function<EntityManager, T> operation) {
+            try (var entityManager = entityManagerFactory.createEntityManager()) {
+                var transaction = entityManager.getTransaction();
+                try {
+                    transaction.begin();
+                    var result = operation.apply(entityManager);
+                    transaction.commit();
+                    return result;
+                } finally {
+                    if (transaction.isActive()) {
+                        transaction.rollback();
+                    }
+                }
+            }
+        }
+
+        private Object[] validRow() {
+            return new Object[] {UUID.randomUUID(), "Setor", "SQL", null, "ATIVO",
+                    OffsetDateTime.now(ZoneOffset.UTC), 0L};
+        }
+
+        private void assertRejectedRow(Object[] row, String sqlState) throws Exception {
+            try (var connection = dataSource.getConnection()) {
+                connection.setAutoCommit(false);
+                try (var statement = connection.prepareStatement("""
+                        INSERT INTO setores (id, nome, sigla, descricao, situacao, criado_em, versao)
+                        VALUES (?, ?, ?, ?, ?, ?, ?)
+                        """)) {
+                    for (int index = 0; index < row.length; index++) {
+                        statement.setObject(index + 1, row[index]);
+                    }
+                    assertThatThrownBy(statement::executeUpdate)
+                            .isInstanceOfSatisfying(SQLException.class,
+                                    exception -> assertThat(exception.getSQLState()).isEqualTo(sqlState));
+                } finally {
+                    connection.rollback();
+                }
+            }
         }
     }
 }
