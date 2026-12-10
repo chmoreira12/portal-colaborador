@@ -11,19 +11,21 @@ As evidências anteriores de `f92b864` e limitações estão consolidadas ao fin
 deste README e em [08-PROGRESSO.md](docs/08-PROGRESSO.md).
 
 Existe a fundação do colaborador-service, com infraestrutura local, testes,
-Dockerfile e CI/gates aprovados. A **M02.01 está EM ANDAMENTO**, iniciada
-exclusivamente com a entidade Setor e sua primeira migration; validação no CI pendente.
+Dockerfile e CI/gates aprovados. A **M02.01 está EM ANDAMENTO**: Setor/V1
+aprovados em `0b478b1`, run `48606307271` na primeira tentativa, com 40 testes
+(18 unitários e 22 de integração), persistência/UUID/constraints/controle otimista,
+Trivy e Quality Gate aprovados conforme mentor. Pessoa/V2 aguardam validação no CI.
 O serviço mantém build e parent independentes. O `pom-sonar.xml` na raiz é
 exclusivo para análise Sonar, sem ser parent do serviço.
 Não há endpoints de negócio. O próximo passo é revisar/versionar e validar
-Setor no CI; Pessoa e os demais incrementos exigem autorização própria.
+Pessoa no CI; os demais incrementos exigem autorização própria.
 
 ### M02.01 — Entidade Setor e persistência
 
 A decisão do mentor estabelece **Setor e Pessoa** como entidades principais.
-Pessoa representará futuramente os dois papéis na mesma tabela, com unicidade
-global de CPF, matrícula e e-mail. Não há herança JPA ou classes-base; Pessoa
-ainda não foi criada. Ver [arquitetura §6.4](docs/03-ARQUITETURA.md#64-modelagem-cadastral--setor-e-pessoa)
+Pessoa representa os dois papéis na mesma tabela, com unicidade global de CPF,
+matrícula e e-mail. Não há herança JPA ou classes-base. Ver
+[arquitetura §6.4](docs/03-ARQUITETURA.md#64-modelagem-cadastral--setor-e-pessoa)
 e [ADR-014](docs/adr/ADR-014-modelagem-cadastral.md).
 
 [Setor](colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/entity/Setor.java)
@@ -41,17 +43,45 @@ normalizada e CHECKs de forma/situação/versão. A comparação ASCII da sigla 
 collation C. Não há índices redundantes: PK e UNIQUE já criam seus índices.
 Flyway mantém a responsabilidade pelo DDL e Hibernate continua em validate.
 
-Oito novos cenários aninhados em
+Oito cenários de Setor aninhados em
 [ColaboradorServiceApplicationIT](colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java)
 reutilizam contexto, profile test e PostgreSQL 18.7 via `@ServiceConnection`:
 migration aplicada, UUID/atributos normalizados, limites/descrição nula,
 unicidade, NOT NULL, CHECKs/limites SQL, preservação da criação e versão,
 conflito otimista entre transações independentes. Os testes usam commits de
 transação, leitura em novos persistence contexts e limpeza dos registros; SQL inválido usa
-rollback. Os 32 testes anteriores foram preservados. **Nenhum teste/build foi
-executado localmente neste incremento; execução e compatibilidade aguardam CI.**
+rollback. A execução de Setor foi aprovada pelo mentor no run acima, com
+40 testes totais. Nenhuma execução pesada foi repetida localmente.
 
-Sem repositories, services, DTOs, controllers, Pessoa, Kafka ou Outbox nesta etapa.
+### M02.01 — Entidade Pessoa e relacionamento com Setor
+
+[Pessoa](colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/entity/Pessoa.java)
+e os enums PapelPessoa/SituacaoPessoa ficam em `pessoa.entity`. CPF é persistido
+com 11 dígitos, matrícula em uppercase e e-mail em lowercase Locale.ROOT,
+preservando zeros da matrícula. Nome/cargo usam trim, admissão usa LocalDate,
+criação usa Instant UTC e enums usam STRING. Telefone deve ser E.164 ou null;
+não há conversão de formatos locais nesta camada. ID, criação e papel não têm
+setters e são `updatable=false` no JPA; isso não bloqueia SQL administrativo direto.
+
+A [V2__criar_pessoas.sql](colaborador-service/src/main/resources/db/migration/V2__criar_pessoas.sql)
+cria a tabela única para GERENTE/COLABORADOR e UNIQUE globais de CPF, matrícula
+e e-mail. A FK para Setor é unidirecional, LAZY e sem cascade no JPA. Um CHECK
+exige setor para colaborador, enquanto gerente pode não ter setor. Há índice
+em setor_id, sem duplicar os índices de PK/UNIQUE. V1 e ddl-auto=validate preservados.
+
+`versao` usa @Version; `versaoIntegracao` inicia em 1, sem @Version e sem
+incremento automático ou API de alteração neste incremento. Nove novos testes
+na suíte PessoaPersistence reutilizam contexto/Testcontainers: V1/V2 aplicadas,
+atributos e lazy loading, gerente com/sem setor, colaborador com/sem setor,
+FK, unicidade entre papéis, versões independentes, imutabilidade e constraints SQL.
+Os 40 testes anteriores foram preservados; somente o helper transacional foi
+movido ao escopo externo para reutilização. **Os novos testes, build e aplicação
+da V2 não foram executados localmente e aguardam CI.**
+
+Validação semântica de CPF/e-mail e de setor ativo, normalização completa de
+telefone e testes concorrentes específicos de unicidade permanecem para os
+incrementos autorizados correspondentes. Sem repositories, services, DTOs,
+controllers, endpoints, Kafka, Outbox ou Saga nesta etapa.
 
 ## Pré-requisitos e validação
 
@@ -505,8 +535,8 @@ explicita as responsabilidades da persistência:
 Os scripts SQL reais seguem `V<versao>__<descricao>.sql`: prefixo `V`, versão
 única e crescente, dois underscores, descrição e extensão `.sql`. Scripts
 aplicados são imutáveis; mudanças posteriores exigem nova migração. O diretório
-foi criado na M02.01 com `V1__criar_setores.sql`, primeira migração real,
-cuja execução ainda depende do CI deste incremento.
+foi criado na M02.01 com `V1__criar_setores.sql`, aplicada e aprovada em
+`0b478b1`. `V2__criar_pessoas.sql` é o incremento atual, ainda sem execução confirmada.
 
 O Flyway gerencia automaticamente `flyway_schema_history`, com informações de
 versão, descrição, checksum e execução. Esse histórico não deve ser editado
@@ -520,8 +550,8 @@ O teste integrado verifica as opções efetivas do bean Flyway,
 `hibernate.hbm2ddl.auto` no EntityManagerFactory e `open-in-view` nas propriedades
 JPA aplicadas, no mesmo contexto com PostgreSQL Testcontainers. O sucesso da
 fundação na M01 não comprovava evolução do schema de negócio. A M02.01 acrescenta
-agora testes da migration real e persistência de Setor, ainda sem execução
-remota confirmada; os testes anteriores são preservados.
+testes reais de Setor/V1 já aprovados; Pessoa/V2 e novos cenários ainda aguardam
+execução remota. Os testes anteriores são preservados.
 
 ### Convenções temporais em UTC — M01.04
 

@@ -234,8 +234,9 @@ principais, **Setor** e **Pessoa**. Gerentes e colaboradores serão linhas da
 mesma tabela de pessoas, diferenciadas pelo papel GERENTE ou COLABORADOR.
 Constraints únicas nessa tabela garantirão a unicidade global de CPF, matrícula
 e e-mail normalizados, inclusive entre papéis. Não utilizar herança JPA,
-tabelas separadas por papel ou classes-base genéricas. Pessoa, seus vínculos e
-constraints permanecem pendentes; não são implementados neste incremento.
+tabelas separadas por papel ou classes-base genéricas. Setor foi aprovado em
+`0b478b1`; o incremento seguinte implementa Pessoa, seu vínculo e constraints,
+com validação de execução ainda pendente no CI.
 
 Setor inicia a persistência em `setor.entity`, tabela `setores`, com UUID
 gerado pelo provedor JPA, nome/sigla/descrição conforme normalização e limites
@@ -251,6 +252,36 @@ versão não negativa. Os índices da PK/UNIQUE são suficientes neste increment
 não adicionar índices duplicados nem índices para consultas ainda inexistentes.
 Hibernate continua exclusivamente com `ddl-auto=validate`. A versão de Setor
 é cadastral, sem antecipar versão de integração ou Outbox.
+
+Pessoa fica em `pessoa.entity`, tabela `pessoas`, com UUID, nome (150), CPF
+canônico com 11 dígitos, e-mail corporativo normalizado (254), matrícula
+ASCII normalizada (40), cargo (100), LocalDate/DATE de admissão, telefone
+E.164 ou null (até 16 caracteres incluindo `+`), situação ATIVO/INATIVO e
+papel GERENTE/COLABORADOR em STRING. Nome/cargo usam trim; CPF perde a máscara;
+e-mail usa trim/lowercase Locale.ROOT e matrícula trim/uppercase Locale.ROOT.
+Instant/timestamptz de criação é atribuído por PrePersist. ID, criação e papel
+não têm setters e não participam de updates JPA; não há trigger de imutabilidade
+contra SQL administrativo. Nenhuma credencial ou estado de segurança é armazenado.
+
+`Pessoa.setor` usa ManyToOne LAZY unidirecional, sem cascade. GERENTE pode
+ter setor nulo; COLABORADOR deve possuir referência não nula, garantida por
+CHECK e FK. A V2 cria NOT NULL, UNIQUE globais de CPF/matrícula/e-mail e CHECKs
+de forma canônica, enums e versões. O único índice adicional é `setor_id`,
+pois PostgreSQL não cria automaticamente índice na coluna que referencia a FK;
+PK/UNIQUE já possuem índices próprios. A V1 permanece integralmente preservada.
+
+`versao` Long com @Version controla concorrência cadastral. `versaoIntegracao`
+Long é independente, inicia em 1 na aplicação e por default no SQL, sem
+@Version e sem setter/fluxo de incremento nesta etapa. Alterações cadastrais
+não a incrementam automaticamente. Outbox e Saga permanecem pendentes.
+
+As validações atuais garantem forma e persistência, sem antecipar dígitos
+verificadores de CPF, semântica/domínios de e-mail ou consulta de setor ativo.
+Telefone deve chegar canônico: não há conversão de formatos locais ou vazios
+para E.164 nesta camada. A consolidação dessas regras ocorrerá no domínio,
+sem duplicar validadores nem adicionar dependências neste incremento. Testes
+de unicidade atuais são sequenciais entre papéis; corridas específicas de
+unicidade serão cobertas no próximo incremento autorizado da M02.01.
 
 ## 7. Comunicação síncrona
 

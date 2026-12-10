@@ -33,8 +33,17 @@ garantir essa integridade no PostgreSQL. Setor é um cadastro próprio, com sigl
 
 Integridade global no próprio banco e mapeamento simples. As regras por papel
 continuam exigindo validação de domínio; o atributo papel não substitui
-autorização. A decisão não cria endpoints nem implementa Pessoa. Testes de
-Setor usarão PostgreSQL real e migration aplicada, com execução pendente no CI.
+autorização. A decisão por si só não cria endpoints nem implementa entidades. Testes de
+Setor foram inicialmente escritos para PostgreSQL real e migration aplicada.
+
+**Evolução em 10/12/2026:** Setor e V1 aprovados pelo mentor no commit `0b478b1`,
+run `48606307271`. O incremento seguinte implementa Pessoa/V2 com papel
+imutável, vínculo ManyToOne LAZY unidirecional sem cascade, setor obrigatório
+por CHECK para colaborador e unicidade global no banco. Versão cadastral e
+versão de integração são independentes; a segunda inicia em 1, sem fluxo de
+incremento ainda. Validação de Pessoa no CI e testes concorrentes específicos
+de unicidade permanecem pendentes. Regras semânticas de CPF/e-mail, telefone
+local e setor ativo serão consolidadas no incremento de domínio.
 
 ## Referências normativas
 

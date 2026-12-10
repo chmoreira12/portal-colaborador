@@ -4,18 +4,18 @@
 **Última atualização:** 2026-12-10\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit revisado e aprovado pelo mentor (evidência reportada pelo usuário):** `7a1ef2f` — fechamento documental da M01. Run `48601196280` integralmente aprovado na primeira tentativa: 32 testes, caches e todos os gates aprovados. M01/M01.05 CONCLUÍDOS. M02.01 EM ANDAMENTO: Setor e primeira migration escritos, ainda sem commit ou execução de testes/builds deste incremento; validação definitiva no GitHub Actions.
+**Último commit revisado e aprovado pelo mentor (evidência reportada pelo usuário):** `0b478b1` — Setor e migration V1. Run `48606307271` aprovado na primeira tentativa: 40 testes (18 unitários e 22 de integração), V1, persistência/UUID/constraints/controle otimista, Trivy e SonarQube Quality Gate aprovados. M01 concluída; M02.01 EM ANDAMENTO. Pessoa/V2 e nove novos testes escritos nesta sessão, sem execução local nem commit; validação definitiva no CI.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
-| Última entrega concluída e versionada | Fechamento M01 em 7a1ef2f; execução remota e revisão aprovadas pelo mentor |
-| Tarefa desta sessão | M02.01 EM ANDAMENTO — exclusivamente entidade Setor, enum, migration real e testes de persistência |
-| Próxima ação | Revisão/versionamento pelo usuário e validação de Setor no CI; aguardar resultado antes de outro incremento |
+| Última entrega concluída e versionada | Setor/V1 em 0b478b1, run 48606307271 aprovado pelo mentor |
+| Tarefa desta sessão | M02.01 EM ANDAMENTO — Pessoa, enums, vínculo com Setor, V2 e testes de persistência |
+| Próxima ação | Revisão/versionamento pelo usuário e validação Pessoa/V2 no CI; próximo incremento proposto, mediante autorização: testes concorrentes de unicidade |
 | Código e infraestrutura | Entidade/migration/testes novos; fundação, dependências, infraestrutura e gates preservados |
-| Última evidência remota aprovada | Run 48601196280 em 7a1ef2f: 32 testes, caches e todos os gates; não valida os novos testes de Setor |
+| Última evidência remota aprovada | Run 48606307271 em 0b478b1: 40 testes; não valida Pessoa/V2 ou os nove testes novos |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Bloqueios de encerramento | Nenhum nos critérios aplicáveis do roadmap; limitações e pendências não bloqueantes explícitas abaixo |
 
@@ -40,17 +40,19 @@ frontend não foram antecipados. Não há critério aplicável de encerramento d
 roadmap sem evidência identificada nesta revisão; isso não declara tecnologias
 planejadas, deploy ou controles remotos não verificados como implementados.
 
-### Próxima ação concreta — validar Setor, M02.01 EM ANDAMENTO
+### Próxima ação concreta — validar Pessoa/V2, M02.01 EM ANDAMENTO
 
-Decisão Setor/Pessoa registrada antes do código em arquitetura §6.4 e ADR-014.
-Setor, enum e `V1__criar_setores.sql` implementados; oito novos cenários de
-persistência reutilizam o contexto PostgreSQL/Testcontainers existente.
-Revisar o diff, versionar pelo usuário e obter execução remota do CI com
-migration, validação Hibernate e todos os testes/gates. Testes e compilação
-deste incremento não foram executados localmente por instrução expressa.
-Não marcar M02.01 concluída: Pessoa, papéis, unicidade global, vínculos e
-demais constraints/testes do escopo completo permanecem pendentes. Aguardar
-autorização do mentor antes da próxima implementação independente.
+Setor e V1 aprovados pelo mentor em 0b478b1. Pessoa, enums e V2 implementados
+conforme ADR-014, com referência unidirecional LAZY sem cascade, CHECK de setor
+obrigatório por papel e unicidade global na mesma tabela. A versão de integração
+inicia em 1, independente de @Version e sem fluxo de incremento antecipado.
+Nove cenários novos reutilizam o contexto PostgreSQL/Testcontainers existente.
+Aguardar revisão, versionamento pelo usuário e execução real do CI para validar
+V1/V2, Hibernate validate, testes novos e regressão dos 40 testes anteriores.
+Não houve compilação ou teste local. Testes concorrentes específicos de
+unicidade ficam para o próximo incremento, sob autorização própria. Validação
+semântica de CPF/e-mail, normalização completa do telefone e setor ativo serão
+consolidados no domínio. M02.01 não está concluída; nenhum endpoint foi criado.
 
 Permanecem as pendências não bloqueantes previamente triadas de JAXB,
 HdrHistogram, Logback e Commons Codec, limites de análise YAML/cache/rede,
@@ -67,14 +69,14 @@ dos gates HIGH/CRITICAL. Detalhes e origem das evidências na seção 7.
 | `AGENTS.md` | Diretrizes de simplicidade versionadas em 7216f02; inalterado nesta entrega |
 | `01-VISAO-GERAL.md` | Versionado; escopo e finalidade |
 | `02-REQUISITOS.md` | Versionado; RF-001 a RF-021 |
-| `03-ARQUITETURA.md` | UUID em §6.3; decisão Setor/Pessoa e persistência inicial de Setor em §6.4 |
+| `03-ARQUITETURA.md` | UUID em §6.3; Setor/Pessoa, relacionamento e versões independentes em §6.4 |
 | `04-SEGURANCA.md` | Versionado; mecanismos de segurança e consistência |
 | `05-CONTRATOS.md` | Correlação real opcional e logs seguros documentados nas seções 2.1/2.2 |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | M01 concluída em 7a1ef2f/run 48601196280; M02.01 iniciada por Setor, validação pendente |
+| `08-PROGRESSO.md` | Setor aprovado em 0b478b1; Pessoa/V2 com validação pendente; M02.01 em andamento |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
-| `10-ROTEIRO.md` | Item 44 confirmado em 7a1ef2f; item 45 registra Setor e primeira migration |
+| `10-ROTEIRO.md` | Item 45 confirmado em 0b478b1; item 46 registra Pessoa, relacionamento e V2 |
 | `docs/adr/` | 13 ADRs históricos preservados; ADR-014 registra modelagem cadastral antes do código |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
@@ -95,8 +97,8 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `infrastructure/docker/kafka/init/01-create-topics.sh` | Concluído e versionado em `b965388`; criação idempotente validada |
 | `.env.example` | Placeholders Redis versionados em `fe36cc9`; inalterado nesta entrega |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
-| `README.md` | M01 concluída e M02.01/Setor em andamento, responsabilidades JPA/Flyway e validação pendente |
-| `docs/08-PROGRESSO.md` | Histórico preservado; continuidade 7a1ef2f e início de Setor registrados |
+| `README.md` | Setor aprovado, Pessoa/V2 implementados com validação pendente e limites de domínio explícitos |
+| `docs/08-PROGRESSO.md` | Histórico preservado; evidências 0b478b1 e incremento Pessoa registrados |
 | `.github/workflows/colaborador-ci.yml` | Cache Maven/BuildKit, integridade e Sonar agregado em f92b864 aprovados; inalterado no fechamento |
 | `colaborador-service/Dockerfile` | Glibc nos dois stages e unzip só no build, digests preservados; execução remota aprovada, inalterado no fechamento |
 | `colaborador-service/.dockerignore` | Versionado em e9bf1d1; inalterado nesta entrega |
@@ -104,20 +106,20 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java` | Simplificação em 7216f02; 18 testes preservados integralmente nesta entrega |
 | `colaborador-service/src/main/resources/application*.yml` | Versionados em a7d4414; inalterados nesta entrega |
 | `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/CorrelatedLoggingIT.java` | Versionado em eb98075; três testes preservados integralmente |
-| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java` | Onze testes existentes preservados; oito cenários Setor em suíte aninhada, mesmo contexto/contêiner, execução pendente |
-| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/entity/` | Setor e SituacaoSetor implementados, ainda não validados em execução |
-| `colaborador-service/src/main/resources/db/migration/V1__criar_setores.sql` | Primeira migration real, tabela setores e constraints; aplicação pendente no CI |
+| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java` | Onze testes da fundação e oito de Setor preservados; nove de Pessoa acrescentados, mesmo contexto/contêiner; helper transacional compartilhado |
+| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/entity/` | Setor/SituacaoSetor aprovados em 0b478b1; inalterados |
+| `colaborador-service/src/main/resources/db/migration/V1__criar_setores.sql` | Aplicação aprovada em 0b478b1; conteúdo integralmente preservado |
+| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/entity/` | Pessoa, PapelPessoa e SituacaoPessoa escritos; validação no CI pendente |
+| `colaborador-service/src/main/resources/db/migration/V2__criar_pessoas.sql` | Tabela pessoas, FK/índice, unicidade global e CHECKs; aplicação pendente no CI |
 | `colaborador-service/src/test/resources/application-test.yml` | Versionado em `cb0fef4`, somente no classpath de testes; inalterado nesta entrega |
 | `docs/09-OPERACAO.md` | Versionado (`7c53158`) |
 
-A M02.01 inicia apenas a base de persistência de RF-001 a RF-004 com Setor,
-sem aceite funcional: não há services, repositories de negócio, DTOs ou endpoints.
-A migration real foi escrita, mas sua execução e os novos testes ainda não têm
-evidência remota. Não há contratos executáveis de domínio ou deploy entregues.
-Cobertura de 89,8% é o baseline confirmado no fechamento da M01, não uma medição
-do código novo. Nenhuma credencial real é parte da entrega versionada; arquivos
-ignorados não foram inspecionados. Resultados históricos de ambiente,
-persistência do Compose e testes anteriores permanecem na seção 7.
+A M02.01 contém a base de persistência de Setor e Pessoa, sem aceite funcional
+dos RFs: não há services, repositories de negócio, DTOs ou endpoints. Setor/V1
+têm evidência aprovada, enquanto Pessoa/V2 e seus novos testes aguardam CI.
+Cobertura de 89,8% permanece baseline da M01, sem nova medição nesta sessão.
+Nenhuma credencial real foi incluída e arquivos .env não foram inspecionados.
+Resultados históricos de ambiente e testes permanecem na seção 7.
 
 ## 4. Controle dos marcos
 
@@ -127,7 +129,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 |---|---|---|
 | M00 | Base documental e prontidão | CONCLUÍDO — fechamento confirmado em `e04f574` |
 | M01 | Fundação técnica e CI inicial | CONCLUÍDO — fechamento 7a1ef2f/run 48601196280 aprovado pelo mentor |
-| M02 | Núcleo cadastral, setores, pessoas e Outbox | EM ANDAMENTO — M02.01 iniciada exclusivamente por Setor |
+| M02 | Núcleo cadastral, setores, pessoas e Outbox | EM ANDAMENTO — Setor aprovado, Pessoa/V2 com validação pendente |
 | M03 | Kafka, identidade, convite e primeiro gerente | PENDENTE |
 | M04 | Autenticação, sessão, autorização e Gateway | PENDENTE |
 | M05 | Fluxos administrativos e consulta própria integrados | PENDENTE |
@@ -163,8 +165,8 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 
 | Tarefa | Estado | Evidência / próximo resultado |
 |---|---|---|
-| M02.01 | EM ANDAMENTO | Setor e V1 escritos; testes de persistência pendentes no CI; Pessoa e restante do escopo ainda não implementados |
-| M02.02 a M02.05 | PENDENTE | Nenhum repository/service/DTO/endpoint, Pessoa ou Outbox antecipado |
+| M02.01 | EM ANDAMENTO | Setor/V1 aprovados; Pessoa/V2 escritos, validação no CI e testes concorrentes específicos de unicidade pendentes |
+| M02.02 a M02.05 | PENDENTE | Nenhum repository/service/DTO/endpoint, fluxo de domínio, Outbox ou Saga antecipado |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
 
@@ -175,7 +177,7 @@ Esta seção é um índice para retomada, não uma nova especificação. Em caso
 | Assunto | Fonte oficial |
 |---|---|
 | Escopo de setores, pessoas e identidade; apenas GERENTE e COLABORADOR | `01-VISAO-GERAL.md`, `02-REQUISITOS.md` |
-| Setor e Pessoa, mesma tabela para os dois papéis e unicidade global, sem herança artificial | `03-ARQUITETURA.md` §6.4, ADR-014; Pessoa ainda pendente |
+| Setor e Pessoa, mesma tabela para os dois papéis e unicidade global, sem herança artificial | `03-ARQUITETURA.md` §6.4, ADR-014; validação Pessoa/V2 ainda pendente |
 | Java 21, Spring Boot 4.1.3, Maven Wrapper 3.9.12; microsserviços independentes, PostgreSQL por domínio, Flyway e package by feature | `03-ARQUITETURA.md` |
 | Kafka, Outbox/Inbox, polling, snapshots, versões, idempotência, retry/DLT | `03-ARQUITETURA.md`, `05-CONTRATOS.md` |
 | JWT RS256, refresh opaco rotativo, BCrypt, sessões PostgreSQL, OAuth2 Client Credentials, fail closed, saga e proteção do último gerente | `04-SEGURANCA.md`, `05-CONTRATOS.md` |
@@ -812,6 +814,64 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
   persistência e regressão dos testes/gates existentes. Só após avaliação dos
   resultados e autorização específica, prosseguir ao próximo incremento da
   M02.01; não declarar RF-001–004 ou M02.01 concluídos.
+
+### 2026-12-10 — M02.01 — Pessoa, relacionamento JPA e migration V2
+
+- **Estado:** EM ANDAMENTO. Somente entidade Pessoa, enums, vínculo com Setor,
+  V2 e testes de persistência. Sem aceite funcional dos cadastros ou conclusão
+  da M02.01; concorrência específica de unicidade fica no próximo incremento.
+- **Evidência anterior confirmada pelo mentor:** commit `0b478b1`, run
+  `48606307271` aprovado na primeira tentativa, 40 testes (18 unitários e 22
+  de integração), V1 aplicada, persistência/UUID/constraints/controle otimista
+  de Setor, Trivy e SonarQube Quality Gate aprovados. Item 45 confirmado.
+  Esses resultados antecedem Pessoa/V2 e não comprovam os nove testes novos.
+- **Inspeção inicial própria:** main acompanhando origin/main, HEAD 0b478b1 e
+  árvore limpa (`git status --short --branch`, `git log -2 --oneline`). Lidos
+  AGENTS, progresso, requisitos cadastrais, contratos §4, arquitetura §6.4,
+  ADR-014, roadmap M02.01, estratégia de persistência real, segurança e operação
+  PostgreSQL; inspecionados Setor/V1 e testes existentes. Sem leitura de .env.
+- **Produção:** `pessoa/entity/Pessoa.java`, `PapelPessoa.java` e
+  `SituacaoPessoa.java`. Mesma tabela para GERENTE/COLABORADOR, UUID gerado,
+  nome/cargo com trim, CPF sem máscara (11 dígitos), e-mail lowercase e matrícula
+  uppercase Locale.ROOT com trim/limites do contrato. Data de admissão em
+  LocalDate/DATE, criação em Instant/timestamptz, enums STRING; telefone recebe
+  exclusivamente E.164 ou null. ID/criação/papel sem setters e updatable=false.
+  Nenhuma credencial/conta/bloqueio/estado de segurança de identidade armazenado.
+- **Relacionamento e versões:** ManyToOne LAZY unidirecional, sem cascade.
+  Setor opcional para gerente e obrigatório por CHECK para colaborador; FK
+  mantém existência da referência. Não foi implementada validação de setor ativo.
+  Versão cadastral Long com @Version; versão de integração Long inicial 1,
+  default SQL 1 e CHECK >= 1, sem @Version, setter ou fluxo de incremento.
+- **Migration:** `V2__criar_pessoas.sql`, com PK, NOT NULL, UNIQUE globais
+  CPF/matrícula/e-mail, FK e CHECKs de forma canônica, enums, setor por papel e
+  versões. Índice adicional somente em setor_id; sem duplicar PK/UNIQUE. V1
+  integralmente preservada, assim como Setor, propriedades e ddl-auto=validate.
+- **Testes escritos:** nove cenários PessoaPersistence no contexto existente:
+  V1/V2 aplicadas; atributos/UUID/lazy loading; gerente com e sem setor;
+  colaborador com setor (round trip) e rejeição sem setor; FK contra referência
+  inexistente e exclusão do setor referenciado; três unicidades entre papéis;
+  duas atualizações cadastrais mantendo versão de integração 1 e ID/criação/
+  papel; NOT NULL; formas/limites/CHECKs SQL. Os 40 testes anteriores foram
+  preservados. O helper inTransaction foi apenas movido do nested Setor ao
+  escopo externo, sem mudança de comportamento, para uso pelas duas suítes.
+  Sem novo contexto/contêiner ou infraestrutura genérica; cleanup exclui pessoas
+  antes dos setores próprios, SQL inválido usa rollback e leituras usam novos
+  persistence contexts. Testes de unicidade são sequenciais, sem alegar corridas.
+- **Validação leve própria:** revisão estática de Java/SQL/mapeamentos,
+  preservação de V1 e testes anteriores conferida contra HEAD, revisão do diff
+  e `git diff --check` aprovado. Não executados compilação, Maven, testes,
+  Docker ou scans. V2, lazy loading e comportamento dos novos testes ainda
+  dependem de execução real no GitHub Actions; não há resultado inventado.
+- **Documentação:** README, arquitetura, evolução do ADR-014, progresso e item
+  46 do roteiro atualizados. Histórico preservado. Sem novas dependências,
+  services, repositories, DTOs, controllers, endpoints, Kafka, Outbox ou Saga;
+  workflow, Dockerfile e gates inalterados. Commit deste incremento pendente.
+- **Limites e próxima ação:** semântica/dígitos verificadores de CPF, formato e
+  domínios de e-mail, normalização completa do telefone e regra de setor ativo
+  ficam para o domínio, sem validadores duplicados. Imutabilidade é garantida
+  pela API/mapeamento JPA, sem trigger contra SQL administrativo. Aguardar
+  revisão/versionamento pelo usuário e CI; depois, sob autorização específica,
+  implementar os testes concorrentes de unicidade da M02.01.
 
 ## 8. Protocolo de retomada e atualização
 
