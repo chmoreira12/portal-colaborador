@@ -1793,6 +1793,34 @@ class ColaboradorServiceApplicationIT {
         }
     }
 
+    @Nested
+    class PessoaRepositoryQueries {
+        @Autowired private br.com.portalcolaborador.colaborador.pessoa.repository.PessoaRepository repository;
+        private UUID id;
+        @AfterEach
+        void cleanup() {
+            if (id != null) { inTransaction(em -> { em.remove(em.find(Pessoa.class, id)); return null; }); }
+        }
+        @Test
+        void shouldFindGlobalUniqueKeysAndSegregateRoleInDerivedQuery() {
+            id = inTransaction(em -> {
+                var pessoa = new Pessoa("Repository", "52998224725", "repo@empresa.example", "PR_001", "Cargo", null,
+                        LocalDate.of(2026, 1, 15), null, SituacaoPessoa.INATIVO, PapelPessoa.GERENTE);
+                em.persist(pessoa);
+                return pessoa.getId();
+            });
+            assertThat(repository.existsByCpf("52998224725")).isTrue();
+            assertThat(repository.existsByCpf("11122233344")).isFalse();
+            assertThat(repository.existsByMatricula("PR_001")).isTrue();
+            assertThat(repository.existsByMatricula("PR_MISSING")).isFalse();
+            assertThat(repository.existsByEmailCorporativo("repo@empresa.example")).isTrue();
+            assertThat(repository.existsByEmailCorporativo("missing@empresa.example")).isFalse();
+            assertThat(repository.findByIdAndPapel(id, PapelPessoa.GERENTE)).isPresent();
+            assertThat(repository.findByIdAndPapel(id, PapelPessoa.COLABORADOR)).isEmpty();
+            assertThat(repository.findByIdAndPapel(UUID.randomUUID(), PapelPessoa.GERENTE)).isEmpty();
+        }
+    }
+
     private <T> T inTransaction(Function<EntityManager, T> operation) {
         try (var entityManager = entityManagerFactory.createEntityManager()) {
             var transaction = entityManager.getTransaction();

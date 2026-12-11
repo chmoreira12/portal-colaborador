@@ -361,7 +361,13 @@
 
 - **Revisar:** normalizações compartilhadas, máscara estrita, @CPF nativo, libphonenumber 9.0.45 e lista corporativa externa fail-closed.
 - **Por quê:** Validar entrada sem mudar invariantes semânticas das fixtures de armazenamento ou inferir domínios.
-- **Onde:** pessoa/normalizacao/NormalizacaoPessoa.java, pessoa/validation/, pessoa/config/DominiosCorporativos.java, Pessoa.java, pom.xml e NormalizacaoPessoaTest. Commit pendente.
+- **Onde:** pessoa/normalizacao/NormalizacaoPessoa.java, pessoa/validation/, pessoa/config/DominiosCorporativos.java, Pessoa.java, pom.xml e NormalizacaoPessoaTest. Commit `a8ef0d5`; confirmação do histórico local, sem inferir aprovação individual no CI.
+
+### 60. Repository, DTOs por papel, MapStruct e associação ManyToOne LAZY — 11/12/2026
+
+- **Revisar:** records de criação por papel, atualização interna não sensível, constraints após normalização, mapper gerado e consultas derivadas globais/por papel.
+- **Por quê:** Não aceitar papel na entrada, não expor dados indevidos no resumo e resolver associação explicitamente no Service.
+- **Onde:** pessoa/dto/, pessoa/repository/PessoaRepository.java, pessoa/mapper/PessoaMapper.java, PessoaDtoMapperTest e ColaboradorServiceApplicationIT.PessoaRepositoryQueries. Commit pendente.
 
 ---
 

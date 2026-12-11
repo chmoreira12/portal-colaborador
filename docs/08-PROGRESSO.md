@@ -1393,6 +1393,13 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 
 - Revisão estática e git diff --check executados; builds/testes/scans locais não executados. Commit anterior confirmado: `977bf20`. Commit deste incremento autorizado; hash será confirmado no seguinte. Sem push.
 
+### 2026-12-11 — Bloco 02 — Repository, DTOs por papel, MapStruct e associação ManyToOne LAZY
+
+- DTOs por papel e requests internos não sensíveis, sem CPF/e-mail/matrícula editáveis. Respostas exatas do contrato, sem versão de integração; resumo sem CPF/telefone. Mapper Spring/ERROR com allowlist; setor passado explicitamente na criação e resolvido fora do mapper.
+- Repository usa consultas derivadas globais e por papel, JpaSpecificationExecutor. Não foram criadas consultas de exclusão do próprio ID sem necessidade de alteração de identificadores únicos. Testes de DTOs/mapper gerado e repository escritos, aguardam CI.
+
+- Revisão estática e git diff --check executados; builds/testes/scans locais não executados. Commit anterior confirmado: `a8ef0d5`. Commit deste incremento autorizado; hash será confirmado no seguinte. Sem push.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:
