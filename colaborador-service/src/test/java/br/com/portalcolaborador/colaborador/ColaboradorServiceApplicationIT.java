@@ -1917,6 +1917,85 @@ class ColaboradorServiceApplicationIT {
             assertThat(gerente("52998224725", "fail@empresa.example", "P_FAIL", null).id()).isNotNull();
         }
 
+        @Test
+        void shouldSegregateDetailsAndPaginatedQueriesByRoleIncludingInactivePeople() {
+            var setor = novoSetor(SituacaoSetor.ATIVO);
+            var gerente = gerente("52998224725", "g@empresa.example", "QUERY_G", setor.id());
+            var colaborador = pessoas.cadastrarColaborador(new ColaboradorCreateRequest("Nome literal %_!", "11144477735",
+                    "c@empresa.example", "QUERY_C", "Cargo", setor.id(), admissao, null, SituacaoPessoa.INATIVO));
+            pessoasCriadas.add(colaborador.id());
+            assertThat(pessoas.buscarGerentePorId(gerente.id()).id()).isEqualTo(gerente.id());
+            assertThat(pessoas.buscarColaboradorPorId(colaborador.id()).id()).isEqualTo(colaborador.id());
+            assertThatThrownBy(() -> pessoas.buscarGerentePorId(colaborador.id())).isInstanceOf(PessoaNaoEncontradaException.class);
+            assertThatThrownBy(() -> pessoas.buscarColaboradorPorId(gerente.id())).isInstanceOf(PessoaNaoEncontradaException.class);
+            assertThatThrownBy(() -> pessoas.buscarGerentePorId(UUID.randomUUID())).isInstanceOf(PessoaNaoEncontradaException.class);
+            var all = pessoas.listarColaboradores(new PessoaFiltro(null, null, null), PageRequest.of(0, 20));
+            assertThat(all.items()).extracting(PessoaResumoResponse::id).containsExactly(colaborador.id());
+            assertThat(all.items().getFirst().situacao()).isEqualTo(SituacaoPessoa.INATIVO);
+            for (var filtro : List.of(new PessoaFiltro(" LITERAL ", null, null),
+                    new PessoaFiltro("%_!", null, null), new PessoaFiltro(null, SituacaoPessoa.INATIVO, null),
+                    new PessoaFiltro(null, null, setor.id()), new PessoaFiltro("LITERAL", SituacaoPessoa.INATIVO, setor.id()))) {
+                assertThat(pessoas.listarColaboradores(filtro, PageRequest.of(0, 20)).items())
+                        .extracting(PessoaResumoResponse::id).containsExactly(colaborador.id());
+            }
+            assertThat(pessoas.listarColaboradores(new PessoaFiltro("LITERAL", SituacaoPessoa.ATIVO, setor.id()),
+                    PageRequest.of(0, 20)).items()).isEmpty();
+            assertThat(pessoas.listarColaboradores(new PessoaFiltro(null, null, UUID.randomUUID()),
+                    PageRequest.of(0, 20)).totalElements()).isZero();
+        }
+
+        @Test
+        void shouldReturnDeterministicPagesMetadataAndAvoidLoadingSectorEntities() {
+            var setor = novoSetor(SituacaoSetor.ATIVO);
+            var first = gerente("52998224725", "p1@empresa.example", "QUERY_A", setor.id());
+            var second = gerente("11144477735", "p2@empresa.example", "QUERY_B", setor.id());
+            var filter = new PessoaFiltro("Gerente", null, null);
+            var orderedIds = java.util.stream.Stream.of(first.id(), second.id()).sorted(Comparator.comparing(UUID::toString)).toList();
+            var page0 = pessoas.listarGerentes(filter, PageRequest.of(0, 1));
+            var page1 = pessoas.listarGerentes(filter, PageRequest.of(1, 1));
+            assertThat(page0.items().getFirst().id()).isEqualTo(orderedIds.getFirst());
+            assertThat(page1.items().getFirst().id()).isEqualTo(orderedIds.getLast());
+            assertThat(page0.page()).isZero();
+            assertThat(page0.size()).isEqualTo(1);
+            assertThat(page0.totalElements()).isEqualTo(2);
+            assertThat(page0.totalPages()).isEqualTo(2);
+            var empty = pessoas.listarGerentes(filter, PageRequest.of(4, 1));
+            assertThat(empty.items()).isEmpty();
+            assertThat(empty.totalElements()).isEqualTo(2);
+            assertThat(empty.totalPages()).isEqualTo(2);
+            var sorted = pessoas.listarGerentes(filter, PageRequest.of(0, 20,
+                    Sort.by(Sort.Order.desc("matricula"), Sort.Order.asc("cargo"))));
+            assertThat(sorted.items()).extracting(PessoaResumoResponse::id).containsExactly(second.id(), first.id());
+            var statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+            statistics.setStatisticsEnabled(true);
+            statistics.clear();
+            try {
+                assertThat(pessoas.listarGerentes(filter, PageRequest.of(0, 20)).items()).hasSize(2);
+                assertThat(statistics.getEntityStatistics(Setor.class.getName()).getLoadCount()).isZero();
+            } finally {
+                statistics.setStatisticsEnabled(false);
+                statistics.clear();
+            }
+        }
+
+        @Test
+        void shouldRejectInvalidPersonQueryParametersWithoutSensitiveFilters() {
+            var filter = new PessoaFiltro(null, null, null);
+            assertThatThrownBy(() -> pessoas.listarGerentes(filter, Pageable.unpaged())).isInstanceOf(ConsultaPessoaInvalidaException.class);
+            assertThatThrownBy(() -> pessoas.listarGerentes(filter, PageRequest.of(0, 101))).isInstanceOf(ConsultaPessoaInvalidaException.class);
+            assertThatThrownBy(() -> pessoas.listarGerentes(filter, PageRequest.of(Integer.MAX_VALUE, 100)))
+                    .isInstanceOf(ConsultaPessoaInvalidaException.class);
+            for (var property : List.of("cpf", "emailCorporativo", "setor.nome", "unknown")) {
+                assertThatThrownBy(() -> pessoas.listarGerentes(filter, PageRequest.of(0, 20, Sort.by(property))))
+                        .isInstanceOf(ConsultaPessoaInvalidaException.class);
+            }
+            assertThatThrownBy(() -> pessoas.listarColaboradores(new PessoaFiltro("N".repeat(151), null, null), PageRequest.of(0, 20)))
+                    .isInstanceOf(jakarta.validation.ConstraintViolationException.class);
+            assertThatThrownBy(() -> pessoas.listarGerentes(null, PageRequest.of(0, 20)))
+                    .isInstanceOf(jakarta.validation.ConstraintViolationException.class);
+            assertThatThrownBy(() -> pessoas.buscarGerentePorId(null)).isInstanceOf(jakarta.validation.ConstraintViolationException.class);
+        }
+
         private SetorResponse novoSetor(SituacaoSetor situacao) {
             var setor = setores.cadastrar(new SetorCreateRequest("Pessoas", "P_SET_" + setoresCriados.size(), null, situacao));
             setoresCriados.add(setor.id());

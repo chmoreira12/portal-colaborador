@@ -1,6 +1,11 @@
 package br.com.portalcolaborador.colaborador.pessoa.service;
 
 import java.util.Map;
+import java.util.Set;
+import br.com.portalcolaborador.colaborador.common.dto.PageResponse;
+import br.com.portalcolaborador.colaborador.common.pagination.Paginacao;
+import br.com.portalcolaborador.colaborador.pessoa.specification.PessoaSpecification;
+import org.springframework.data.domain.Pageable;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -54,6 +59,35 @@ public class PessoaService {
     public PessoaResponse cadastrarGerente(@NotNull @Valid GerenteCreateRequest request) {
         return cadastrar(request.cpf(), request.emailCorporativo(), request.matricula(), request.setorId(),
                 setor -> mapper.toEntity(request, setor));
+    }
+
+    @Transactional(readOnly = true)
+    public PessoaResponse buscarColaboradorPorId(@NotNull UUID id) { return buscar(id, PapelPessoa.COLABORADOR); }
+
+    @Transactional(readOnly = true)
+    public PessoaResponse buscarGerentePorId(@NotNull UUID id) { return buscar(id, PapelPessoa.GERENTE); }
+
+    @Transactional(readOnly = true)
+    public PageResponse<PessoaResumoResponse> listarColaboradores(@NotNull @Valid PessoaFiltro filtro, @NotNull Pageable pageable) {
+        return listar(PapelPessoa.COLABORADOR, filtro, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<PessoaResumoResponse> listarGerentes(@NotNull @Valid PessoaFiltro filtro, @NotNull Pageable pageable) {
+        return listar(PapelPessoa.GERENTE, filtro, pageable);
+    }
+
+    private PessoaResponse buscar(UUID id, PapelPessoa papel) {
+        return repository.findByIdAndPapel(id, papel).map(mapper::toResponse).orElseThrow(PessoaNaoEncontradaException::new);
+    }
+
+    private PageResponse<PessoaResumoResponse> listar(PapelPessoa papel, PessoaFiltro filtro, Pageable pageable) {
+        var paginacao = Paginacao.validar(pageable,
+                Set.of("nome", "matricula", "cargo", "dataAdmissao", "situacao", "criadoEm", "id"),
+                ConsultaPessoaInvalidaException::new);
+        var page = repository.findAll(PessoaSpecification.comFiltro(papel, filtro), paginacao);
+        return new PageResponse<>(page.getContent().stream().map(mapper::toResumoResponse).toList(),
+                page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages());
     }
 
     private PessoaResponse cadastrar(String cpf, String email, String matricula, UUID setorId,

@@ -1407,6 +1407,13 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 
 - Revisão estática e git diff --check executados; builds/testes/scans locais não executados. Commit anterior confirmado: `89ddedd`. Commit deste incremento autorizado; hash será confirmado no seguinte. Sem push.
 
+### 2026-12-11 — Bloco 02 — Specifications, paginação e consultas segregadas por papel
+
+- Consultas readOnly segregadas por papel; papel incompatível retorna recurso inexistente. Nome literal case-insensitive com escape !/%/_, situação/setorId por AND, sem filtros sensíveis. Defaults 0/20, máximo 100, offset JPA limitado e desempate ID; validação comum extraída sem mudar allowlists/erros de Setor.
+- Testes escritos para filtros, papéis, metadados, páginas vazias, ordenação e contagem real de carregamento de Setor via estatísticas Hibernate somente no teste (não deve carregar entidades Setor para mapear IDs). Execução pendente no CI.
+
+- Revisão estática e git diff --check executados; builds/testes/scans locais não executados. Commit anterior confirmado: `f981d7a`. Commit deste incremento autorizado; hash será confirmado no seguinte. Sem push.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:

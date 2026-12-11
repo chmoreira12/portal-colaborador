@@ -373,7 +373,13 @@
 
 - **Revisar:** Service Validated/transacional, papéis definidos no servidor, domínio explícito, consultas de unicidade e tradução por metadata/23505, lock do destino até commit.
 - **Por quê:** Aplicar o protocolo ADR-016 efetivamente no núcleo interno, sem provisionamento de conta ou publicação de endpoints.
-- **Onde:** pessoa/service/PessoaService.java, pessoa/exception/, PessoaServiceTest, ColaboradorServiceApplicationIT.PessoaDomain e application-test.yml. Commit pendente.
+- **Onde:** pessoa/service/PessoaService.java, pessoa/exception/, PessoaServiceTest, ColaboradorServiceApplicationIT.PessoaDomain e application-test.yml. Commit `f981d7a`; confirmação do histórico local, sem inferir aprovação individual no CI.
+
+### 62. Specifications, paginação e consultas segregadas por papel — 11/12/2026
+
+- **Revisar:** papel obrigatório em detalhe/listagem, Criteria AND, LIKE literal, PageResponse e paginação comum com allowlists específicas.
+- **Por quê:** Impedir mistura entre papéis e filtros sensíveis, preservar inativos e mapear só ID do proxy LAZY sem N+1.
+- **Onde:** PessoaService.buscarColaboradorPorId/buscarGerentePorId/listarColaboradores/listarGerentes, PessoaSpecification, PessoaFiltro, common/pagination/Paginacao, PessoaConsultaTest e IT.PessoaDomain. Commit pendente.
 
 ---
 
