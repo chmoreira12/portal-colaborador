@@ -4,7 +4,7 @@
 **Última atualização:** 2026-12-11\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit técnico revisado e aprovado pelo mentor (evidência reportada pelo usuário):** `02dc41f` — consultas de setores, Specifications e paginação. Run `48690647707` aprovado na primeira tentativa: 139 testes (78 unitários e 61 de integração), zero falhas/erros/ignorados; Trivy, JaCoCo e SonarQube Quality Gate aprovados. **M02.02 EM ANDAMENTO.** Metodologia versionada em `9a71de91`, confirmada pelo mentor; run documental `48837900422` ainda sem aprovação confirmada. Bloco técnico autorizado em três commits locais, sem push; atualização cadastral no commit local `ab3ff52`, situação em `e9cfa55` e testes concorrentes escritos; todo o bloco aguarda CI.
+**Último commit técnico revisado e aprovado pelo mentor (evidência reportada pelo usuário):** `02dc41f` — consultas de setores, Specifications e paginação. Run `48690647707` aprovado na primeira tentativa: 139 testes (78 unitários e 61 de integração), zero falhas/erros/ignorados; Trivy, JaCoCo e SonarQube Quality Gate aprovados. **M02.02 EM ANDAMENTO.** Metodologia versionada em `9a71de91`; run documental `48837900422` aprovado conforme mentor. Bloco técnico em `ab3ff52` (atualização), `e9cfa55` (situação) e `4e59765` (concorrência). Run `48844161182` em `4e59765`: compilação e 91 unitários aprovados; 80 testes de integração executados, uma falha no dado sintético de rollback; oito novos testes concorrentes aprovados. Demais gates não executados após falha no Failsafe. Correção restrita ao dado do teste implementada, aguardando novo CI; evidências remotas reportadas pelo mentor.
 
 ## 1. Estado atual e próxima ação
 
@@ -12,10 +12,10 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M02.01 — modelagem cadastral e persistência; evidência final 26740ba/run 48619483091 |
-| Tarefa desta sessão | Bloco autorizado M02.02: Três atividades implementadas: atualização, situação e testes concorrentes; aguardando CI |
-| Próxima ação | Revisão e push pelo usuário, depois validar o bloco no CI; não iniciar M02.03 |
-| Código e infraestrutura | Service/Repository, exceção e testes de atualização/situação/concorrência alterados; migrations, dependências, infraestrutura e gates preservados |
-| Última evidência remota aprovada | Run 48690647707 em 02dc41f: 139 testes/gates aprovados; origem: mentor; novas implementações aguardam CI; nenhuma aprovação inferida do run documental |
+| Tarefa desta sessão | Corrigir exclusivamente o dado do teste de rollback que falhou no run 48844161182; correção aguardando CI |
+| Próxima ação | Push pelo usuário e nova execução do CI para validar a correção e os gates restantes; não iniciar M02.03 |
+| Código e infraestrutura | Nesta correção, somente dado de teste/progresso/roteiro alterados; produção, normalização, contratos, migrations e gates preservados |
+| Última evidência remota aprovada | Run 48690647707 em 02dc41f: 139 testes/gates aprovados; origem: mentor; run documental 48837900422 aprovado pelo mentor; run técnico 48844161182 com uma falha, sem aprovação integral |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -1366,6 +1366,16 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - README, índice de ADRs, inventário atual e roteiro item 56 atualizados; item 55 confirma e9cfa55. Arquivos produtivos, migrations, dependências, workflows e gates não foram alterados nesta terceira atividade.
 - Validação própria exclusivamente estática e git diff --check, sem erros. Nenhum build, teste ou scan executado; compilação, totais finais, comportamento concorrente e gates aguardam GitHub Actions. Os 139 testes aprovados anteriormente continuam preservados; não se declara aprovação dos novos casos. M02.02 EM ANDAMENTO; M02.03 não iniciada.
 - Três commits locais autorizados: atualização ab3ff52 e situação e9cfa55 realizados; concorrência compõe o terceiro commit autorizado, cujo hash será confirmado no próximo incremento, sem autorreferência artificial. Sem push. Próxima ação: revisão do bloco pelo usuário/mentor, publicação autorizada e validação remota antes de encerrar M02.02.
+
+
+### 2026-12-11 — M02.02 — Correção do dado do teste de rollback
+
+- Evidência reportada e verificada pelo mentor: run `48844161182` do commit `4e59765` compilou, aprovou 91 testes unitários e executou 80 testes de integração com uma falha. Todos os oito novos testes de concorrência passaram. Demais gates não foram executados devido à reprovação do Maven Failsafe; não há aprovação integral do bloco.
+- Falha em `ColaboradorServiceApplicationIT.SetorUpdates.shouldRollbackDirtyChangesAfterRealDatabaseFailure`: nenhuma exceção lançada, pois o nulo no final do nome sintético era removido pela normalização com String.trim(). O dado não chegava inválido ao PostgreSQL e não exercitava o rollback pretendido.
+- Correção exclusiva da fixture: nulo no interior do nome, seguido de texto, para sobreviver ao trim. Mantidas integralmente as verificações de DataIntegrityViolationException, estado persistido após rollback e atualização posterior com incremento de versão. Nenhuma alteração em produção, normalização, contratos, migrations ou quality gates.
+- Referências reais conferidas no histórico local: `ab3ff52` — atualização; `e9cfa55` — situação; `4e59765` — concorrência (confirmado no item 56). Aprovação do run documental `48837900422` em `9a71de91` confirmada pelo mentor; isso não representa aprovação do bloco funcional.
+- Roteiro item 57 registra interação entre normalização, String.trim() e teste de rollback. Revisão estática e git diff --check sem erros; nenhum build, teste ou scan local executado. A correção depende de nova execução remota; M02.02 EM ANDAMENTO e M02.03 não iniciada.
+- Um commit local autorizado: `test: fix setor update rollback scenario`, reunindo somente teste, progresso e roteiro; hash a confirmar no próximo incremento. Sem push.
 
 
 ## 8. Protocolo de retomada e atualização

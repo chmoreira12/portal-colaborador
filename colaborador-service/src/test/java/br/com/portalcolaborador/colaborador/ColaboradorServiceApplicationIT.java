@@ -1420,7 +1420,7 @@ class ColaboradorServiceApplicationIT {
         void shouldRollbackDirtyChangesAfterRealDatabaseFailure() {
             var before = seed(SituacaoSetor.ATIVO);
             assertThatThrownBy(() -> service.atualizar(before.id(), before.versao(),
-                    new SetorUpdateRequest("Nome" + (char) 0, "UPD_FAILED", null)))
+                    new SetorUpdateRequest("Nome" + (char) 0 + "Invalido", "UPD_FAILED", null)))
                     .isInstanceOf(DataIntegrityViolationException.class);
             assertThat(service.buscarPorId(before.id())).isEqualTo(before);
             var after = service.atualizar(before.id(), before.versao(),

@@ -325,7 +325,7 @@
 
 - **Revisar:** diretrizes de blocos com atividades relacionadas ou marcos autorizados; autonomia em decisões ordinárias e continuidade segura diante de impedimentos; planejamento de commits lógicos e distinção entre implementação, commit local e CI aprovado. Revisão das seções do AGENTS e do protocolo de retomada, com roteiro individual por implementação.
 - **Por quê:** acelerar conclusão e publicação mantendo arquitetura, testes, segurança e rastreabilidade, sem aprovações intermediárias dentro do escopo. Aprofundamento didático principalmente após a publicação, com código, Git e roteiro, sem transformar os registros atuais em apostila.
-- **Onde:** [AGENTS — autonomia](../AGENTS.md#7-regras-para-implementação-e-autonomia), [AGENTS — versionamento](../AGENTS.md#12-git-e-github), [08-PROGRESSO.md](08-PROGRESSO.md), [roteiro técnico](10-ROTEIRO.md). Somente diretrizes/documentação alteradas; commit `9a71de91`, confirmado pelo mentor. Run documental `48837900422` sem aprovação confirmada.
+- **Onde:** [AGENTS — autonomia](../AGENTS.md#7-regras-para-implementação-e-autonomia), [AGENTS — versionamento](../AGENTS.md#12-git-e-github), [08-PROGRESSO.md](08-PROGRESSO.md), [roteiro técnico](10-ROTEIRO.md). Somente diretrizes/documentação alteradas; commit `9a71de91`, confirmado pelo mentor. Run documental `48837900422` aprovado conforme confirmação posterior do mentor.
 
 ### 54. Atualização cadastral, Dirty Checking, Persistence Context, MapStruct e controle de versão — 11/12/2026
 
@@ -342,8 +342,14 @@
 ### 56. Concorrência no Service, integridade transacional e protocolo de bloqueio entre setores e pessoas — 11/12/2026
 
 - **Revisar:** transações/conexões independentes via TransactionTemplate e Service real, latches/timeouts, flush antes do commit, pg_blocking_pids, disputas de UNIQUE/23505 e versão, releitura independente, rollback e limpeza explícita.
-- **Por quê:** exercitar conflitos reais no PostgreSQL e a mesma trava de linha entre cadastro e situação. Simular as duas ordens da associação com inativação prova o protocolo futuro, sem implementar PessoaService. Testes escritos, aguardando CI; não há aprovação local de execução.
-- **Onde:** `ColaboradorServiceApplicationIT.SetorServiceConcurrency` (contend/attempt/awaitDatabaseBlocking/associateFollowingFutureProtocol), no contexto Testcontainers existente; `SetorService` e `SetorRepository.findByIdForUpdate`; [ADR-016](adr/ADR-016-concorrencia-setores.md) e [progresso](08-PROGRESSO.md). Commit pendente.
+- **Por quê:** exercitar conflitos reais no PostgreSQL e a mesma trava de linha entre cadastro e situação. Simular as duas ordens da associação com inativação prova o protocolo futuro, sem implementar PessoaService. Execução dos oito testes concorrentes aprovada conforme mentor; aprovação integral do bloco pendente devido à falha de rollback registrada no item 57.
+- **Onde:** `ColaboradorServiceApplicationIT.SetorServiceConcurrency` (contend/attempt/awaitDatabaseBlocking/associateFollowingFutureProtocol), no contexto Testcontainers existente; `SetorService` e `SetorRepository.findByIdForUpdate`; [ADR-016](adr/ADR-016-concorrencia-setores.md) e [progresso](08-PROGRESSO.md). Commit `4e59765`; oito testes concorrentes aprovados no run `48844161182` conforme mentor, com falha em outro teste e gates posteriores não executados.
+
+### 57. Normalização com String.trim() e correção do teste de rollback — 11/12/2026
+
+- **Revisar:** dado sintético com nulo interno, normalização antes da persistência, rejeição real pelo PostgreSQL, rollback e releitura independente; preservação das verificações de exceção, estado persistido e atualização posterior.
+- **Por quê:** String.trim() removia o nulo final, tornando válido o dado que deveria provocar a falha. Movê-lo para o interior corrige o cenário sem alterar produção ou relaxar asserções. Nova execução no CI pendente.
+- **Onde:** [ColaboradorServiceApplicationIT — SetorUpdates.shouldRollbackDirtyChangesAfterRealDatabaseFailure](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [NormalizacaoSetor.nome — comportamento preservado](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/normalizacao/NormalizacaoSetor.java), [progresso](08-PROGRESSO.md). Commit pendente.
 
 ---
 
