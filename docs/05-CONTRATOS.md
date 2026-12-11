@@ -96,6 +96,28 @@ Listagens administrativas: `page=0`, `size=20`, máximo 100, `sort=nome,asc` (pa
 
 Não expor diretamente `PageImpl` como contrato. Filtros combinados por AND. Consultas não filtradas incluem ativos e inativos. Filtros e ordenação com allowlist; sem busca por CPF, e-mail ou matrícula em query strings na versão inicial.
 
+**Decisões de implementação de consulta de setores (M02.02):** filtros textuais
+usam trim antes da validação de tamanho; vazio após trim equivale a filtro ausente.
+Nome preserva capitalização no filtro e é comparado parcialmente sem distinção
+de caixa; sigla usa uppercase Locale.ROOT para igualdade. Ambos aceitam até 150
+caracteres normalizados para consulta, sem reutilizar o limite de cadastro de sigla.
+O LIKE trata `%`, `_` e o escape `!` como texto literal; valores são fornecidos
+pela Criteria API, sem SQL concatenado. Barra invertida não é o escape escolhido.
+
+O Service recebe SetorFiltro e Pageable não nulos, exige consulta paginada e
+valida página >= 0, tamanho 1–100 e allowlist de ordenação. O deslocamento deve
+caber no int exigido pelo offset JPA; valores superiores são consulta inválida,
+sem redefinir o tamanho máximo. SetorPaginacao.padrao fornece 0/20 e nome ASC,
+id ASC; a futura interpretação de parâmetros HTTP deverá aplicar esses defaults,
+sem ser implementada nesta etapa. Ordem/direção dos critérios explícitos são
+preservadas e id ASC é acrescentado somente se id ainda não estiver presente.
+PageResponse contém exclusivamente items/page/size/totalElements/totalPages;
+página válida além da última mantém os totais e retorna items vazio.
+
+SetorNaoEncontradoException terá associação HTTP 404/RECURSO_NAO_ENCONTRADO;
+ConsultaSetorInvalidaException, HTTP 400/VALIDACAO_INVALIDA. As associações HTTP,
+endpoints e controles de acesso do RF-002 ainda não foram implementados.
+
 Utilizar versionamento otimista (`@Version` ou controle equivalente) para cadastros. DTO de detalhe contém `versao` inteira não negativa; GET de detalhe e respostas síncronas de criação/atualização retornam ETag forte opaco representando a versão do DTO (ex.: `"v3"`). `PUT` e `PATCH` cadastrais exigem `If-Match` com o valor retornado pelo GET; ausência 428, desatualização 412. Não aceitar `*` para substituir a versão. Comparar e persistir sob garantia transacional; versão cadastral não se confunde com versão de integração Kafka. DTO com dados de outro agregado não deve ser incluído na representação versionada (usar `setorId`, não nome do setor).
 
 Alterações sensíveis que iniciam saga reservam a transição e impedem alterações conflitantes até reconciliação. Alteração de estado igual ao atual, quando não existe transição pendente, retorna o estado atual sem duplicar eventos ou efeitos, respeitadas as regras de autorização, versão e autoalteração.

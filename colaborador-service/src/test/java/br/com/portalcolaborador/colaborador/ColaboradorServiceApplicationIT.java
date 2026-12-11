@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -23,12 +24,16 @@ import br.com.portalcolaborador.colaborador.pessoa.entity.PapelPessoa;
 import br.com.portalcolaborador.colaborador.pessoa.entity.Pessoa;
 import br.com.portalcolaborador.colaborador.pessoa.entity.SituacaoPessoa;
 import br.com.portalcolaborador.colaborador.setor.dto.SetorCreateRequest;
+import br.com.portalcolaborador.colaborador.setor.dto.SetorFiltro;
 import br.com.portalcolaborador.colaborador.setor.dto.SetorResponse;
 import br.com.portalcolaborador.colaborador.setor.entity.Setor;
 import br.com.portalcolaborador.colaborador.setor.entity.SituacaoSetor;
 import br.com.portalcolaborador.colaborador.setor.exception.SiglaDuplicadaException;
+import br.com.portalcolaborador.colaborador.setor.exception.ConsultaSetorInvalidaException;
+import br.com.portalcolaborador.colaborador.setor.exception.SetorNaoEncontradoException;
 import br.com.portalcolaborador.colaborador.setor.repository.SetorRepository;
 import br.com.portalcolaborador.colaborador.setor.service.SetorService;
+import br.com.portalcolaborador.colaborador.setor.service.SetorPaginacao;
 import com.zaxxer.hikari.HikariDataSource;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
@@ -39,10 +44,12 @@ import org.flywaydb.core.api.Location;
 import org.hibernate.SessionFactory;
 import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -50,6 +57,9 @@ import org.springframework.boot.jpa.autoconfigure.JpaProperties;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.core.env.Environment;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.context.ActiveProfiles;
@@ -1162,6 +1172,175 @@ class ColaboradorServiceApplicationIT {
         private long countSetores() {
             return inTransaction(entityManager -> entityManager.createQuery("select count(s) from Setor s", Long.class)
                     .getSingleResult());
+        }
+    }
+
+    @Nested
+    class SetorQueries {
+
+        @Autowired
+        private SetorService setorService;
+
+        private final List<Setor> setores = new ArrayList<>();
+
+        @BeforeEach
+        void seedQueryData() {
+            inTransaction(entityManager -> {
+                setores.add(new Setor("RF002 Alfa", "RF2-A", "Primeiro", SituacaoSetor.ATIVO));
+                setores.add(new Setor("RF002 Beta", "RF2-B", null, SituacaoSetor.INATIVO));
+                setores.add(new Setor("RF002 Alfa", "RF2-C", null, SituacaoSetor.INATIVO));
+                setores.add(new Setor("RF002 Taxa 10%_!\\literal", "RF2-L", null, SituacaoSetor.ATIVO));
+                setores.add(new Setor("RF002 Taxa 100XXliteral", "RF2-X", null, SituacaoSetor.INATIVO));
+                setores.add(new Setor("RF002 Gama", "RF2-G", null, SituacaoSetor.ATIVO));
+                setores.forEach(entityManager::persist);
+                return null;
+            });
+        }
+
+        @AfterEach
+        void removeTestRecords() {
+            var ids = setores.stream().map(Setor::getId).filter(java.util.Objects::nonNull).toList();
+            if (!ids.isEmpty()) {
+                inTransaction(entityManager -> entityManager.createQuery("delete from Setor s where s.id in :ids")
+                        .setParameter("ids", ids).executeUpdate());
+            }
+        }
+
+        @Test
+        void shouldFindFullDetailByIdIncludingInactiveSetor() {
+            var id = setores.get(1).getId();
+            var stored = inTransaction(entityManager -> entityManager.find(Setor.class, id));
+
+            assertThat(setorService.buscarPorId(id)).isEqualTo(new SetorResponse(id, stored.getNome(),
+                    stored.getSigla(), stored.getDescricao(), stored.getSituacao(), stored.getCriadoEm(), stored.getVersao()));
+            assertThatThrownBy(() -> setorService.buscarPorId(UUID.randomUUID()))
+                    .isInstanceOf(SetorNaoEncontradoException.class);
+        }
+
+        @Test
+        void shouldListBothSituacoesWithDefaultPageAndTreatBlankFiltersAsAbsent() {
+            var result = setorService.listar(new SetorFiltro(" \t ", " \n ", null), SetorPaginacao.padrao());
+
+            assertThat(result.items()).hasSize(6);
+            assertThat(result.items()).extracting(item -> item.situacao())
+                    .contains(SituacaoSetor.ATIVO, SituacaoSetor.INATIVO);
+            assertThat(result.page()).isZero();
+            assertThat(result.size()).isEqualTo(20);
+            assertThat(result.totalElements()).isEqualTo(6);
+            assertThat(result.totalPages()).isEqualTo(1);
+        }
+
+        @Test
+        void shouldApplyEachFilterIncludingPartialCaseInsensitiveNameAndNormalizedSigla() {
+            assertThat(setorService.listar(new SetorFiltro(" bEt ", null, null), SetorPaginacao.padrao()).items())
+                    .extracting(item -> item.id()).containsExactly(setores.get(1).getId());
+            assertThat(setorService.listar(new SetorFiltro(null, " rf2-b ", null), SetorPaginacao.padrao()).items())
+                    .extracting(item -> item.id()).containsExactly(setores.get(1).getId());
+            assertThat(setorService.listar(new SetorFiltro(null, null, SituacaoSetor.INATIVO), SetorPaginacao.padrao()).items())
+                    .extracting(item -> item.id()).containsExactlyInAnyOrder(
+                            setores.get(1).getId(), setores.get(2).getId(), setores.get(4).getId());
+        }
+
+        @Test
+        void shouldCombinePresentFiltersByAnd() {
+            var result = setorService.listar(new SetorFiltro(" aLfA ", " rf2-c ", SituacaoSetor.INATIVO),
+                    SetorPaginacao.padrao());
+            assertThat(result.items()).extracting(item -> item.id()).containsExactly(setores.get(2).getId());
+            assertThat(setorService.listar(new SetorFiltro("Alfa", "RF2-C", SituacaoSetor.ATIVO),
+                    SetorPaginacao.padrao()).items()).isEmpty();
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"%", "_", "!", "\\", "10%_!\\literal"})
+        void shouldTreatLikeCharactersAndEscapeAsLiteralText(String text) {
+            var result = setorService.listar(new SetorFiltro(text, null, null), SetorPaginacao.padrao());
+            assertThat(result.items()).extracting(item -> item.id()).containsExactly(setores.get(3).getId());
+            assertThat(result.totalElements()).isEqualTo(1);
+        }
+
+        @Test
+        void shouldPaginateWithMultipleSortsInRequestedPriority() {
+            var pageable = PageRequest.of(1, 2, Sort.by(Sort.Order.desc("situacao"), Sort.Order.desc("sigla")));
+
+            var result = setorService.listar(new SetorFiltro(null, null, null), pageable);
+
+            assertThat(result.items()).extracting(item -> item.id())
+                    .containsExactly(setores.get(1).getId(), setores.get(3).getId());
+            assertThat(result.page()).isEqualTo(1);
+            assertThat(result.size()).isEqualTo(2);
+            assertThat(result.totalElements()).isEqualTo(6);
+            assertThat(result.totalPages()).isEqualTo(3);
+        }
+
+        @Test
+        void shouldBreakEqualNamesByIdDeterministicallyAcrossPages() {
+            // UUID PostgreSQL usa ordem de bytes sem sinal; texto canônico preserva essa ordem.
+            var expected = List.of(setores.get(0).getId(), setores.get(2).getId()).stream()
+                    .sorted(Comparator.comparing(UUID::toString)).toList();
+            var filtro = new SetorFiltro("RF002 Alfa", null, null);
+
+            var first = setorService.listar(filtro, PageRequest.of(0, 1));
+            var second = setorService.listar(filtro, PageRequest.of(1, 1));
+
+            assertThat(first.items()).extracting(item -> item.id()).containsExactly(expected.get(0));
+            assertThat(second.items()).extracting(item -> item.id()).containsExactly(expected.get(1));
+            assertThat(first.totalElements()).isEqualTo(2);
+            assertThat(second.totalPages()).isEqualTo(2);
+        }
+
+        @Test
+        void shouldOrderByCreationAndExplicitDescendingId() {
+            var ids = setores.stream().map(Setor::getId).toList();
+            // Releitura evita comparar nanos da fixture com os microssegundos persistidos.
+            var expected = inTransaction(entityManager -> entityManager
+                    .createQuery("select s from Setor s where s.id in :ids", Setor.class)
+                    .setParameter("ids", ids).getResultList()).stream()
+                    .sorted(Comparator.comparing(Setor::getCriadoEm).reversed()
+                            .thenComparing(setor -> setor.getId().toString(), Comparator.reverseOrder()))
+                    .map(Setor::getId).toList();
+            var pageable = PageRequest.of(0, 20, Sort.by(Sort.Order.desc("criadoEm"), Sort.Order.desc("id")));
+
+            var result = setorService.listar(new SetorFiltro(null, null, null), pageable);
+
+            assertThat(result.items()).extracting(item -> item.id()).containsExactlyElementsOf(expected);
+        }
+
+        @Test
+        void shouldKeepCorrectMetadataForNoMatchesAndPageBeyondLast() {
+            var noMatches = setorService.listar(new SetorFiltro("RF002 Ausente", null, null), SetorPaginacao.padrao());
+            assertThat(noMatches.items()).isEmpty();
+            assertThat(noMatches.page()).isZero();
+            assertThat(noMatches.size()).isEqualTo(20);
+            assertThat(noMatches.totalElements()).isZero();
+            assertThat(noMatches.totalPages()).isZero();
+
+            var beyond = setorService.listar(new SetorFiltro(null, null, null), PageRequest.of(10, 2));
+            assertThat(beyond.items()).isEmpty();
+            assertThat(beyond.page()).isEqualTo(10);
+            assertThat(beyond.size()).isEqualTo(2);
+            assertThat(beyond.totalElements()).isEqualTo(6);
+            assertThat(beyond.totalPages()).isEqualTo(3);
+        }
+
+        @Test
+        void shouldRejectInvalidPageSortAndParametersThroughSpringProxy() {
+            var filtro = new SetorFiltro(null, null, null);
+            assertThatThrownBy(() -> setorService.listar(filtro, Pageable.unpaged()))
+                    .isInstanceOf(ConsultaSetorInvalidaException.class);
+            assertThatThrownBy(() -> setorService.listar(filtro, PageRequest.of(0, 101)))
+                    .isInstanceOf(ConsultaSetorInvalidaException.class);
+            assertThatThrownBy(() -> setorService.listar(filtro, PageRequest.of(Integer.MAX_VALUE, 20)))
+                    .isInstanceOf(ConsultaSetorInvalidaException.class);
+            assertThatThrownBy(() -> setorService.listar(filtro, PageRequest.of(0, 20, Sort.by("descricao"))))
+                    .isInstanceOf(ConsultaSetorInvalidaException.class);
+            assertThatThrownBy(() -> setorService.buscarPorId(null))
+                    .isInstanceOf(jakarta.validation.ConstraintViolationException.class);
+            assertThatThrownBy(() -> setorService.listar(null, SetorPaginacao.padrao()))
+                    .isInstanceOf(jakarta.validation.ConstraintViolationException.class);
+            assertThatThrownBy(() -> setorService.listar(filtro, null))
+                    .isInstanceOf(jakarta.validation.ConstraintViolationException.class);
+            assertThatThrownBy(() -> setorService.listar(new SetorFiltro("N".repeat(151), "A".repeat(151), null),
+                    SetorPaginacao.padrao())).isInstanceOf(jakarta.validation.ConstraintViolationException.class);
         }
     }
 

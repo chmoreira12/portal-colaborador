@@ -4,7 +4,7 @@
 **Última atualização:** 2026-12-10\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit revisado e aprovado pelo mentor (evidência reportada pelo usuário):** `bb330bd` — DTOs e Mapper MapStruct. Run `48671120949` aprovado na primeira tentativa: 84 testes (44 unitários e 40 de integração), incluindo 19 de DTOs e 7 do Mapper; geração/compilação MapStruct, Trivy, JaCoCo e SonarQube Quality Gate aprovados. **M02.02 EM ANDAMENTO**: cadastro no SetorService, SiglaDuplicadaException e novos testes escritos nesta sessão, sem execução local/commit e com validação pendente no CI.
+**Último commit revisado e aprovado pelo mentor (evidência reportada pelo usuário):** `f7c8859` — cadastro no SetorService. Run `48685606600` aprovado na primeira tentativa: 100 testes (53 unitários e 47 de integração), zero falhas/erros/ignorados; Trivy, JaCoCo e SonarQube Quality Gate aprovados. **M02.02 EM ANDAMENTO**: consultas RF-002, Specifications, filtros/paginação/ordenação e novos testes escritos nesta sessão, sem execução local ou commit; validação pendente no CI.
 
 ## 1. Estado atual e próxima ação
 
@@ -12,10 +12,10 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M02.01 — modelagem cadastral e persistência; evidência final 26740ba/run 48619483091 |
-| Tarefa desta sessão | M02.02 EM ANDAMENTO — cadastro transacional no SetorService, conflito de sigla e testes unitários/integração |
-| Próxima ação | Revisão/versionamento pelo usuário e CI do cadastro no SetorService; aguardar aprovação e autorização antes do próximo incremento |
-| Código e infraestrutura | Novos Service/exceção/testes; fundação, entidades, DTOs/Mapper/Repository, migrations e gates preservados |
-| Última evidência remota aprovada | Run 48671120949 em bb330bd: 84 testes/gates aprovados; não valida o Service ou os novos testes; origem: mentor |
+| Tarefa desta sessão | M02.02 EM ANDAMENTO — consultas internas RF-002, filtros, Specifications, paginação e ordenação |
+| Próxima ação | Revisão/versionamento pelo usuário e CI das consultas; aguardar aprovação e autorização antes de outro incremento |
+| Código e infraestrutura | Service/Repository estendidos somente para leitura, novos DTOs/política/Specification/exceções/testes; cadastro e fundação preservados |
+| Última evidência remota aprovada | Run 48685606600 em f7c8859: 100 testes/gates aprovados; não valida as novas consultas/testes; origem: mentor |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -57,28 +57,26 @@ repositories de negócio, DTOs, endpoints ou aceite funcional dos cadastros.
 Validação semântica de CPF/e-mail, telefone local, setor ativo, Outbox/Saga e
 incremento da versão de integração pertencem aos incrementos previstos.
 
-### Próxima ação — validar cadastro no SetorService, M02.02 EM ANDAMENTO
+### Próxima ação — validar consultas internas RF-002, M02.02 EM ANDAMENTO
 
-DTOs/Mapper aprovados em bb330bd/run 48671120949, incluindo geração MapStruct
-e 84 testes. Este incremento cria SetorService com Service/Validated, construtor
-explícito e campos final; cadastrar recebe @NotNull @Valid SetorCreateRequest,
-consulta existsBySigla, mapeia, salva com flush e retorna o DTO da entidade
-persistida. Transactional delimita somente o método de cadastro.
-SiglaDuplicadaException tem mensagem fixa e segura. A pré-consulta inclui
-inativos; o banco continua garantindo concorrência. Somente metadata Hibernate
-uk_setores_sigla + SQLSTATE 23505 na mesma violação, na cadeia de causas de
-DataIntegrityViolationException, é traduzida; causa original preservada para
-diagnóstico interno, sem incluí-la na mensagem pública. Outros erros propagam
-inalterados. Todas as falhas saem do método, sem novas consultas na transação
-abortada; exceções RuntimeException mantêm o rollback padrão do Spring.
-A associação futura é HTTP 409/codigo SIGLA_DUPLICADA, conforme contrato §2;
-nenhum handler HTTP específico foi implementado e GlobalExceptionHandler está
-inalterado. Não há endpoint de cadastro nesta etapa.
-Aguardar revisão/versionamento e CI para os unitários e integração real do
-Service e regressão dos 84 testes. Sem transação externa nos testes de commit/
-rollback e sem corrida completa pelo Service, reservada ao incremento específico.
-Não iniciar consultas, update, situação, controllers, endpoints, idempotência,
-Kafka ou Outbox por inferência. M02.02 permanece em andamento.
+Cadastro aprovado em f7c8859/run 48685606600, com 100 testes/gates aprovados.
+Este incremento acrescenta buscarPorId e listar, ambos readOnly com parâmetros
+validados via proxy. Repository passa a implementar JpaSpecificationExecutor,
+com métodos existentes preservados. Specifications nativas combinam filtros por
+AND; nenhum predicado de ativo é implícito. LIKE literal usa escape ! e Criteria
+com valores vinculados, sem SQL concatenado. Filtros vazios após trim são ausentes.
+PageResponse expõe só items/page/size/totalElements/totalPages. SetorPaginacao
+valida o Pageable interno sem interpretar HTTP: padrão explícito 0/20, tamanho
+1–100, allowlist, nome ASC quando sem sort e id ASC acrescentado se ausente,
+preservando os critérios pedidos. Offset maior que Integer.MAX_VALUE é rejeitado
+por incompatibilidade com JPA, confirmada na biblioteca já em cache. Não se
+restringem páginas válidas além da última: items vazio e metadados preservados.
+SetorNaoEncontradoException e ConsultaSetorInvalidaException têm mensagens seguras;
+HTTP 404/RECURSO_NAO_ENCONTRADO e 400/VALIDACAO_INVALIDA são associações futuras,
+sem alterar GlobalExceptionHandler ou criar endpoints/controle de acesso RF-002.
+Aguardar revisão/versionamento e CI para os novos testes e regressão dos 100
+anteriores. Cadastro, entidades, V1/V2, configuração, dependências e gates intactos.
+Não iniciar atualização/situação, controllers, segurança, idempotência ou Outbox.
 
 Permanecem as pendências não bloqueantes previamente triadas de JAXB,
 HdrHistogram, Logback e Commons Codec, limites de análise YAML/cache/rede,
@@ -97,12 +95,12 @@ dos gates HIGH/CRITICAL. Detalhes e origem das evidências na seção 7.
 | `02-REQUISITOS.md` | Versionado; RF-001 a RF-021 |
 | `03-ARQUITETURA.md` | Modelo cadastral preservado; padrão MapStruct/Records/normalização registrado antes do código |
 | `04-SEGURANCA.md` | Versionado; mecanismos de segurança e consistência |
-| `05-CONTRATOS.md` | Correlação real opcional e logs seguros documentados nas seções 2.1/2.2 |
+| `05-CONTRATOS.md` | Decisões autorizadas de filtro vazio/LIKE literal, defaults internos, ordenação, limite técnico de offset e HTTP futuro registradas |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | DTOs/MapStruct aprovados em bb330bd; cadastro no Service escrito, CI pendente; M02.02 em andamento |
+| `08-PROGRESSO.md` | Cadastro aprovado em f7c8859; consultas/paginação escritas e aguardando CI, M02.02 em andamento |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
-| `10-ROTEIRO.md` | Item 50 confirmado em bb330bd; item 51 registra SetorService, DI, transações e unicidade |
+| `10-ROTEIRO.md` | Item 51 confirmado em f7c8859; item 52 registra Specifications/Criteria/filtros/paginação/ordenação |
 | `docs/adr/` | ADR-015/índice atualizados com aprovação MapStruct em bb330bd; decisão original preservada |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
@@ -124,7 +122,7 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `.env.example` | Placeholders Redis versionados em `fe36cc9`; inalterado nesta entrega |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
 | `README.md` | Inalterado neste incremento de Service; evidências atuais consolidadas neste progresso e ADR-015 |
-| `docs/08-PROGRESSO.md` | Histórico preservado; aprovação bb330bd e cadastro no SetorService registrados |
+| `docs/08-PROGRESSO.md` | Histórico preservado; aprovação f7c8859 e consultas RF-002 registradas |
 | `.github/workflows/colaborador-ci.yml` | Cache Maven/BuildKit, integridade e Sonar agregado em f92b864 aprovados; inalterado no fechamento |
 | `colaborador-service/Dockerfile` | Glibc nos dois stages e unzip só no build, digests preservados; execução remota aprovada, inalterado no fechamento |
 | `colaborador-service/.dockerignore` | Versionado em e9bf1d1; inalterado nesta entrega |
@@ -132,15 +130,18 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java` | Simplificação em 7216f02; 18 testes preservados integralmente nesta entrega |
 | `colaborador-service/src/main/resources/application*.yml` | Versionados em a7d4414; inalterados nesta entrega |
 | `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/CorrelatedLoggingIT.java` | Versionado em eb98075; três testes preservados integralmente |
-| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java` | 37 casos anteriores preservados; nova suíte SetorRegistration sem transação externa, execução pendente no CI |
-| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/repository/SetorRepository.java` | Queries aprovadas em 499336e, inalterado |
+| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java` | Testes anteriores preservados; nova suíte SetorQueries com filtros reais/PostgreSQL, execução pendente no CI |
+| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/repository/SetorRepository.java` | JpaSpecificationExecutor acrescentado; métodos derivados existentes preservados |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/entity/` | Setor delega as mesmas três normalizações extraídas; mapeamento JPA/invariantes preservados |
-| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/dto/` | Cinco Records aprovados em bb330bd, inalterados |
+| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/dto/` | Records anteriores preservados; novo SetorFiltro normalizado com @Size(150) |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/mapper/SetorMapper.java` | Geração/compilação e testes aprovados em bb330bd, inalterado |
-| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/service/SetorService.java` | Apenas cadastrar, validação por proxy, transação, pré-consulta e saveAndFlush; validação de execução pendente |
+| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/service/SetorService.java` | cadastrar intacto; buscarPorId/listar readOnly acrescentados, aguardando CI |
+| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/common/dto/PageResponse.java` | Record com apenas items/page/size/totalElements/totalPages, lista copiada |
+| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/specification/SetorSpecification.java` | Criteria AND, LIKE literal com escape ! e filtros opcionais |
+| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/service/SetorPaginacao.java` | Política interna 0/20, allowlist, limites e desempate; não interpreta HTTP |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/exception/SiglaDuplicadaException.java` | Mensagem pública fixa e segura; associação HTTP 409/SIGLA_DUPLICADA apenas planejada |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/normalizacao/NormalizacaoSetor.java` | Três funções puras extraídas sem mudança de comportamento |
-| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/setor/` | DTOs/Mapper aprovados em bb330bd, preservados; novo SetorServiceTest sem contexto/banco |
+| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/setor/` | Unitários anteriores intactos; novos SetorFiltroTest e SetorConsultaServiceTest sem contexto/banco |
 | `colaborador-service/src/main/resources/db/migration/V1__criar_setores.sql` | Aplicação aprovada em 0b478b1; conteúdo integralmente preservado |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/entity/` | Pessoa/PapelPessoa/SituacaoPessoa aprovados em 1313dd6; inalterados |
 | `colaborador-service/src/main/resources/db/migration/V2__criar_pessoas.sql` | Aplicação aprovada em 1313dd6; conteúdo integralmente preservado |
@@ -148,11 +149,11 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `docs/09-OPERACAO.md` | Versionado (`7c53158`) |
 
 A M02.01 contém a base de persistência de Setor e Pessoa, sem aceite funcional
-dos RFs: não há endpoints. Repository/DTOs/Mapper foram aprovados, enquanto
-somente o cadastro no SetorService está escrito e aguardando CI. Setor/Pessoa
+dos RFs: não há endpoints. Cadastro, Repository/DTOs/Mapper estão aprovados;
+consultas internas RF-002 foram escritas e aguardam CI. Setor/Pessoa
 e V1/V2, concorrência e evolução V1→V2 têm evidência aprovada em 26740ba.
-M02.01 concluída; M02.02 contém Repository/DTOs/Mapper aprovados e cadastro
-no Service com unitários/integração pendentes no CI.
+M02.01 concluída; M02.02 contém cadastro aprovado e consultas internas/filtros/
+paginação com unitários/integração pendentes no CI.
 Cobertura de 89,8% permanece baseline da M01, sem nova medição nesta sessão.
 Nenhuma credencial real foi incluída e arquivos .env não foram inspecionados.
 Resultados históricos de ambiente e testes permanecem na seção 7.
@@ -202,7 +203,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | Tarefa | Estado | Evidência / próximo resultado |
 |---|---|---|
 | M02.01 | CONCLUÍDO | Técnica aprovada em 26740ba; fechamento 1e1d31c/run 48622914447 aprovado conforme mentor |
-| M02.02 | EM ANDAMENTO | Repository/DTOs/Mapper aprovados; cadastro no Service escrito, aguardando CI; demais operações/HTTP e concorrência do Service pendentes |
+| M02.02 | EM ANDAMENTO | Cadastro aprovado em f7c8859; consultas/filtros/paginação escritos, CI e demais operações ainda pendentes |
 | M02.03 a M02.05 | PENDENTE | Domínio de pessoas, fluxos de integração, Outbox, DTOs/endpoints e demais entregas não antecipados |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
@@ -1194,6 +1195,80 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - **Próxima ação:** revisão/versionamento pelo usuário e CI para os novos testes
   e regressão dos 84/gates; avaliar resultados com o mentor e aguardar autorização
   antes de outro incremento da M02.02. A tarefa permanece em andamento.
+
+### 2026-12-10 — M02.02 — Consultas RF-002, filtros e paginação
+
+- **Estado:** EM ANDAMENTO, aguardando CI. Apenas buscarPorId/listar e suporte
+  de filtros/Specifications/paginação/ordenação; sem endpoint ou aceite de acesso
+  administrativo RF-002. Cadastro e testes aprovados foram preservados.
+- **Evidência anterior reportada pelo mentor:** commit `f7c8859`, run
+  `48685606600` aprovado na primeira tentativa, 100 testes (53 unitários e 47 de
+  integração), zero falhas/erros/ignorados; Trivy, JaCoCo e SonarQube Quality Gate
+  aprovados. Item 51 confirmado; essa evidência não valida as novas consultas.
+- **Inspeção própria:** main acompanhando origin/main, HEAD f7c8859 e árvore
+  inicialmente limpa. Lidos AGENTS, progresso, RF-002, contratos §3/§4/filtros,
+  arquitetura, ADR-002, testes unidade/persistência, roadmap M02.02 e diretrizes
+  de segurança/operação. Inspecionados Service, Repository e estrutura de testes.
+  Sem leitura de .env, execução Maven ou acesso a credenciais.
+- **Produção:** SetorRepository acrescenta JpaSpecificationExecutor<Setor>, com
+  métodos existentes intactos. SetorFiltro Record usa normalização existente,
+  Size(150) para nome/sigla e enum opcional. Após trim, vazio vira ausente/null.
+  Consulta não reutiliza o limite de 20 caracteres da sigla de cadastro.
+  SetorSpecification cria predicados Criteria somente para filtros presentes,
+  combinados por AND, sem restrição implícita de situação. Nome contém sem
+  distinção de caixa (lower na coluna/Locale.ROOT no valor), sigla e situação
+  por igualdade. Escape ! trata !, % e _ literalmente; barra invertida é texto
+  comum. Concatenação somente do valor do pattern, nunca de SQL; Criteria usa
+  valores vinculados pelo Hibernate. Sem QueryDSL ou abstrações genéricas de specs.
+- **Paginação/ordenação:** PageResponse<T> em common.dto contém só os cinco
+  campos contratuais, com lista copiada; PageImpl não é exposto. SetorPaginacao
+  é uma política pequena específica de Setor: padrao() fornece 0/20 e nome ASC,
+  id ASC; validar() exige página não negativa, tamanho 1–100, consulta paginada
+  e propriedades nome/sigla/situacao/criadoEm/id. Preserva ordem/direção, adiciona
+  id ASC apenas se ausente. Offset calculado em long e limitado ao int exigido
+  pelo JPA, rejeitando antes do repository. Comportamento técnico conferido via
+  javap no PageableUtils/JpaSpecificationExecutor do Spring Data JPA 4.1.3 em
+  cache, sem compilar ou executar a aplicação. Não interpreta strings/parâmetros
+  HTTP; nulls são rejeitados pelo proxy, não significam defaults implícitos.
+- **Service:** buscarPorId com NotNull UUID, mapper completo e exceção segura
+  SetorNaoEncontradoException; listar com NotNull/Valid filtro e NotNull Pageable,
+  validação interna, findAll(spec, pageable), mapper resumido por item e metadados
+  da Page nativa. Ambos Transactional(readOnly=true). Página sem resultados ou
+  válida além da última mantém os metadados corretos e items vazio. Método
+  cadastrar, inclusive annotation e tratamento de conflitos, permanece intacto.
+- **HTTP futuro:** SetorNaoEncontradoException → 404/RECURSO_NAO_ENCONTRADO;
+  ConsultaSetorInvalidaException → 400/VALIDACAO_INVALIDA. Nada integrado ao
+  GlobalExceptionHandler, nenhum controller/endpoint/segurança nesta entrega.
+- **Unitários escritos:** SetorConsultaServiceTest com mocks de Repository/Mapper,
+  sem mocks de Criteria: ID presente/ausente, DTO completo, itens/metadados,
+  defaults, tamanho máximo, preservação de sorts múltiplos/id explícito, página
+  além da última, unpaged, página/tamanhos internos inválidos/offset e allowlist.
+  PageImpl é apenas fixture interna para simular retorno do repository.
+  SetorFiltroTest usa Validator real sem contexto/banco: trim/vazio/null,
+  normalização antes do limite de 150 e rejeição acima desse limite.
+- **Integração escrita:** SetorQueries no contexto/PostgreSQL/Testcontainers
+  existentes. Seeds sintéticos confirmados em transação própria e limpos por IDs
+  no AfterEach. Confere detalhe de inativo/ID inexistente, listagem de ambas as
+  situações, cada filtro, AND/mismatch, parcial sem caixa, sigla normalizada,
+  caracteres %, _, !, barra invertida e composição literal. Testa ordens múltiplas,
+  desempate de nomes iguais por UUID através de páginas, totais/vazios e rejeições
+  pelo proxy de nulls, textos longos, size/unpaged/offset/sort inválidos.
+  UUIDs esperados ordenados pelo texto canônico, evitando a comparação assinada
+  de UUID.compareTo distinta da ordem PostgreSQL. Nenhum schema alterado.
+- **Documentação:** contrato atualizado apenas para as decisões autorizadas
+  (vazio ausente, LIKE literal, política interna/defaults/offset e HTTP futuro),
+  progresso e item 52 do roteiro. Histórico anterior preservado, item 51 f7c8859
+  confirmado. Commit deste incremento pendente.
+- **Verificações próprias:** revisão estática de Java, Criteria, parâmetros,
+  transações, escopo e diff; comparação do cadastro, métodos anteriores e demais
+  fontes/configuração contra HEAD; git diff --check aprovado. Os 100 testes
+  anteriores preservados. Nenhum build, teste ou scan local; geração de queries,
+  comportamento PostgreSQL e novos testes ainda aguardam execução no CI.
+- **Preservados/próxima ação:** entidades, V1/V2, DTOs/Mapper existentes,
+  dependências, configurações, workflows, Dockerfile e gates. Sem atualização,
+  alteração de situação, controllers, segurança, idempotência ou Outbox.
+  Revisão/versionamento pelo usuário e CI com regressão dos 100 anteriores;
+  avaliar evidências com o mentor antes de novo incremento da M02.02.
 
 ## 8. Protocolo de retomada e atualização
 
