@@ -705,3 +705,12 @@ constraints de forma, sem impor CPF semântico às fixtures históricas de persi
 A máscara CPF só é removida quando corresponde exatamente ao contrato. Telefone
 na entidade permanece canônico E.164 ou null, sem alterar fixtures existentes.
 DominiosCorporativos usa ConfigurationProperties, lista vazia rejeita cadastros.
+
+### M02.03 — atualização interna não sensível
+
+Conforme ADR-017, lock Pessoa por ID/papel precede a comparação de versão e
+qualquer lock do único Setor de destino. Não bloquear origem, não verificar
+atividade do vínculo inalterado. Nenhuma operação Setor→Pessoa adquire locks
+inversos. No-op continua verificando versão sob lock e não força incremento.
+Requests internos não incluem CPF/matrícula/e-mail; HTTP completo, prova de
+reautenticação, saga/idempotência e autorização continuam pendentes.

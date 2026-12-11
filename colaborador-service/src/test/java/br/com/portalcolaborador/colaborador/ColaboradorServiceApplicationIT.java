@@ -1996,6 +1996,77 @@ class ColaboradorServiceApplicationIT {
             assertThatThrownBy(() -> pessoas.buscarGerentePorId(null)).isInstanceOf(jakarta.validation.ConstraintViolationException.class);
         }
 
+        @Test
+        void shouldUpdateNonSensitiveDataPreservingAllOtherFieldsAndHistoricalInactiveSector() {
+            var origem = novoSetor(SituacaoSetor.ATIVO);
+            var created = gerente("52998224725", "update@empresa.example", "P_UPDATE", origem.id());
+            var before = pessoas.buscarGerentePorId(created.id());
+            setores.alterarSituacao(origem.id(), origem.versao(), new SituacaoRequest(SituacaoSetor.INATIVO));
+            var request = new GerenteDadosNaoSensiveisRequest(" Nome novo ", " Cargo novo ", origem.id(), admissao.plusDays(1), "1132345678");
+            var after = pessoas.atualizarGerente(before.id(), before.versao(), request);
+            assertThat(after.nome()).isEqualTo("Nome novo");
+            assertThat(after.cargo()).isEqualTo("Cargo novo");
+            assertThat(after.telefone()).isEqualTo("+551132345678");
+            assertThat(after.dataAdmissao()).isEqualTo(admissao.plusDays(1));
+            assertThat(after.versao()).isEqualTo(before.versao() + 1);
+            assertThat(after).usingRecursiveComparison().ignoringFields("nome", "cargo", "telefone", "dataAdmissao", "versao").isEqualTo(before);
+            assertThat(pessoas.buscarGerentePorId(before.id())).isEqualTo(after);
+            Long integracao = inTransaction(em -> em.find(Pessoa.class, before.id()).getVersaoIntegracao());
+            assertThat(integracao).isEqualTo(1L);
+            assertThat(pessoas.atualizarGerente(after.id(), after.versao(), request)).isEqualTo(after);
+            assertThatThrownBy(() -> pessoas.atualizarGerente(after.id(), before.versao(), request))
+                    .isInstanceOf(VersaoPessoaDesatualizadaException.class);
+        }
+
+        @Test
+        void shouldTransferEmployeeOnlyToActiveDestinationAndKeepOriginalOnFailure() {
+            var origem = novoSetor(SituacaoSetor.ATIVO);
+            var destino = novoSetor(SituacaoSetor.ATIVO);
+            var inactive = novoSetor(SituacaoSetor.INATIVO);
+            var created = pessoas.cadastrarColaborador(new ColaboradorCreateRequest("Colaborador", "52998224725",
+                    "transfer@empresa.example", "P_TRANSFER", "Cargo", origem.id(), admissao, null, SituacaoPessoa.ATIVO));
+            pessoasCriadas.add(created.id());
+            var before = pessoas.buscarColaboradorPorId(created.id());
+            for (var id : List.of(inactive.id(), UUID.randomUUID())) {
+                assertThatThrownBy(() -> pessoas.atualizarColaborador(before.id(), before.versao(),
+                        new ColaboradorDadosNaoSensiveisRequest("Alterado", "Cargo", id, admissao, null)))
+                        .isInstanceOf(id.equals(inactive.id()) ? SetorInativoException.class : SetorNaoEncontradoException.class);
+                assertThat(pessoas.buscarColaboradorPorId(before.id())).isEqualTo(before);
+            }
+            assertThatThrownBy(() -> pessoas.atualizarColaborador(before.id(), before.versao(),
+                    new ColaboradorDadosNaoSensiveisRequest("Nome", "Cargo", null, admissao, null)))
+                    .isInstanceOf(jakarta.validation.ConstraintViolationException.class);
+            assertThatThrownBy(() -> pessoas.atualizarGerente(before.id(), before.versao(),
+                    new GerenteDadosNaoSensiveisRequest("Nome", "Cargo", null, admissao, null)))
+                    .isInstanceOf(PessoaNaoEncontradaException.class);
+            var after = pessoas.atualizarColaborador(before.id(), before.versao(),
+                    new ColaboradorDadosNaoSensiveisRequest(before.nome(), before.cargo(), destino.id(), admissao, null));
+            assertThat(after.setorId()).isEqualTo(destino.id());
+            assertThat(after.versao()).isEqualTo(before.versao() + 1);
+            assertThat(pessoas.buscarColaboradorPorId(after.id())).isEqualTo(after);
+        }
+
+        @Test
+        void shouldAllowManagerToRemoveAssociationAndRollbackRealFailedUpdate() {
+            var setor = novoSetor(SituacaoSetor.ATIVO);
+            var created = gerente("52998224725", "remove@empresa.example", "P_REMOVE", setor.id());
+            var before = pessoas.buscarGerentePorId(created.id());
+            assertThatThrownBy(() -> pessoas.atualizarGerente(before.id(), before.versao(),
+                    new GerenteDadosNaoSensiveisRequest("Nome" + (char) 0 + "Inválido", "Cargo", null, admissao, null)))
+                    .isInstanceOf(DataIntegrityViolationException.class);
+            assertThat(pessoas.buscarGerentePorId(before.id())).isEqualTo(before);
+            assertThatThrownBy(() -> pessoas.atualizarGerente(before.id(), null,
+                    new GerenteDadosNaoSensiveisRequest("Nome", "Cargo", null, admissao, null)))
+                    .isInstanceOf(jakarta.validation.ConstraintViolationException.class);
+            assertThatThrownBy(() -> pessoas.atualizarGerente(before.id(), -1L,
+                    new GerenteDadosNaoSensiveisRequest("Nome", "Cargo", null, admissao, null)))
+                    .isInstanceOf(jakarta.validation.ConstraintViolationException.class);
+            var after = pessoas.atualizarGerente(before.id(), before.versao(),
+                    new GerenteDadosNaoSensiveisRequest(before.nome(), before.cargo(), null, admissao, null));
+            assertThat(after.setorId()).isNull();
+            assertThat(after.versao()).isEqualTo(before.versao() + 1);
+        }
+
         private SetorResponse novoSetor(SituacaoSetor situacao) {
             var setor = setores.cadastrar(new SetorCreateRequest("Pessoas", "P_SET_" + setoresCriados.size(), null, situacao));
             setoresCriados.add(setor.id());

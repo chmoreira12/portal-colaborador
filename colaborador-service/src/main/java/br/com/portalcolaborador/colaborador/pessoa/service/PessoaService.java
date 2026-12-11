@@ -8,6 +8,10 @@ import br.com.portalcolaborador.colaborador.pessoa.specification.PessoaSpecifica
 import org.springframework.data.domain.Pageable;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.Consumer;
+import java.util.Objects;
+import jakarta.validation.constraints.PositiveOrZero;
+import org.springframework.dao.OptimisticLockingFailureException;
 import java.util.function.Supplier;
 import br.com.portalcolaborador.colaborador.pessoa.config.DominiosCorporativos;
 import br.com.portalcolaborador.colaborador.pessoa.dto.*;
@@ -90,6 +94,30 @@ public class PessoaService {
                 page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages());
     }
 
+    @Transactional
+    public PessoaResponse atualizarColaborador(@NotNull UUID id, @NotNull @PositiveOrZero Long versao,
+            @NotNull @Valid ColaboradorDadosNaoSensiveisRequest request) {
+        return atualizar(id, versao, PapelPessoa.COLABORADOR, request.setorId(), pessoa -> mapper.update(request, pessoa));
+    }
+
+    @Transactional
+    public PessoaResponse atualizarGerente(@NotNull UUID id, @NotNull @PositiveOrZero Long versao,
+            @NotNull @Valid GerenteDadosNaoSensiveisRequest request) {
+        return atualizar(id, versao, PapelPessoa.GERENTE, request.setorId(), pessoa -> mapper.update(request, pessoa));
+    }
+
+    private PessoaResponse atualizar(UUID id, Long versao, PapelPessoa papel, UUID destinoId, Consumer<Pessoa> mapear) {
+        var pessoa = repository.findByIdAndPapelForUpdate(id, papel).orElseThrow(PessoaNaoEncontradaException::new);
+        if (!versao.equals(pessoa.getVersao())) { throw new VersaoPessoaDesatualizadaException(); }
+        var origemId = pessoa.getSetor() == null ? null : pessoa.getSetor().getId();
+        if (!Objects.equals(origemId, destinoId)) {
+            pessoa.setSetor(destinoId == null ? null : setorAtivoBloqueado(destinoId));
+        }
+        mapear.accept(pessoa);
+        persistir(() -> { repository.flush(); return null; });
+        return mapper.toResponse(pessoa);
+    }
+
     private PessoaResponse cadastrar(String cpf, String email, String matricula, UUID setorId,
             Function<Setor, Pessoa> criar) {
         if (!dominios.permite(email)) { throw new DominioCorporativoInvalidoException(); }
@@ -123,6 +151,9 @@ public class PessoaService {
             }
             LOG.error("codigo=ERRO_PERSISTENCIA_PESSOA");
             throw exception;
+        } catch (OptimisticLockingFailureException exception) {
+            LOG.warn("codigo=VERSAO_DESATUALIZADA");
+            throw new VersaoPessoaDesatualizadaException(exception);
         }
     }
 }

@@ -1414,6 +1414,13 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 
 - Revisão estática e git diff --check executados; builds/testes/scans locais não executados. Commit anterior confirmado: `f981d7a`. Commit deste incremento autorizado; hash será confirmado no seguinte. Sem push.
 
+### 2026-12-11 — Bloco 02 — Atualização cadastral, controle de versão e transferência de setor
+
+- Atualização não sensível por papel com versão obrigatória não negativa, @Version e trava de Pessoa inclusive em no-op. Mapper permite nome/cargo/data/telefone; Service resolve mudança de setor. Transferência trava destino e exige ATIVO até commit, vínculo inalterado pode permanecer inativo; gerente pode remover, colaborador não.
+- ADR-017 registra ordem Pessoa antes de um único setor de destino, sem lock da origem nem fluxo inverso. Preservados CPF/matrícula/e-mail, papel/situação, ID/criação e integração. Testes unitários/IT escritos para transferência, histórico, versão/no-op, proxy, rollback e metadados; aguardam CI. Rotas, alterações sensíveis e M02.04 não iniciadas.
+
+- Revisão estática e git diff --check executados; builds/testes/scans locais não executados. Commit anterior confirmado: `29beb4d`. Commit deste incremento autorizado; hash será confirmado no seguinte. Sem push.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:

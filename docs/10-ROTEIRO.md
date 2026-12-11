@@ -379,7 +379,13 @@
 
 - **Revisar:** papel obrigatório em detalhe/listagem, Criteria AND, LIKE literal, PageResponse e paginação comum com allowlists específicas.
 - **Por quê:** Impedir mistura entre papéis e filtros sensíveis, preservar inativos e mapear só ID do proxy LAZY sem N+1.
-- **Onde:** PessoaService.buscarColaboradorPorId/buscarGerentePorId/listarColaboradores/listarGerentes, PessoaSpecification, PessoaFiltro, common/pagination/Paginacao, PessoaConsultaTest e IT.PessoaDomain. Commit pendente.
+- **Onde:** PessoaService.buscarColaboradorPorId/buscarGerentePorId/listarColaboradores/listarGerentes, PessoaSpecification, PessoaFiltro, common/pagination/Paginacao, PessoaConsultaTest e IT.PessoaDomain. Commit `29beb4d`; confirmação do histórico local, sem inferir aprovação individual no CI.
+
+### 63. Atualização cadastral, controle de versão e transferência de setor — 11/12/2026
+
+- **Revisar:** requests internos, lock Pessoa→destino, versão obrigatória, Dirty Checking/MappingTarget, flush e no-op protegido.
+- **Por quê:** Permitir apenas campos não sensíveis, preservar identidade/papel/integração e vínculos históricos sem abrir rotas incompletas.
+- **Onde:** PessoaService.atualizarColaborador/atualizarGerente, PessoaRepository.findByIdAndPapelForUpdate, PessoaAtualizacaoTest, IT.PessoaDomain e ADR-017. Commit pendente.
 
 ---
 
