@@ -29,6 +29,7 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -154,6 +155,9 @@ public class PessoaService {
         } catch (OptimisticLockingFailureException exception) {
             LOG.warn("codigo=VERSAO_DESATUALIZADA");
             throw new VersaoPessoaDesatualizadaException(exception);
+        } catch (DataAccessException exception) {
+            LOG.error("codigo=ERRO_PERSISTENCIA_PESSOA");
+            throw exception;
         }
     }
 }

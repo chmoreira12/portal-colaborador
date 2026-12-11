@@ -428,3 +428,19 @@ Reprocessamento operacional autorizado, auditado, sem regenerar eventId, com val
 | RF-021 | 6: alteração de senha |
 
 Decisões complementares de limites, versionamento, idempotência, HTTP e Kafka são escolhas técnicas dentro do escopo aprovado. Parâmetros iniciais de capacidade, retenção e timeout devem ser validados em `06-TESTES.md` e `09-OPERACAO.md`; custos AWS dependem de autorização de provisionamento. A documentação de segurança prevalece sobre qualquer leitura de contrato que permita acesso indevido ou revogação não confirmada.
+
+### Estado interno M02.03 — não equivale a publicação HTTP
+
+Implementados DTOs ColaboradorCreateRequest/GerenteCreateRequest (papel definido
+no servidor), PessoaResponse/PessoaResumoResponse e requests internos
+ColaboradorDadosNaoSensiveisRequest/GerenteDadosNaoSensiveisRequest. Estes últimos
+permitem somente nome/cargo/setorId/dataAdmissao/telefone e não substituem o futuro
+PessoaUpdateRequest completo. Nenhum endpoint ou fluxo de reautenticação foi criado.
+Domínio corporativo deve ser explicitamente configurado; ausência rejeita cadastro.
+Filtros nome/situação/setorId são AND por papel obrigatório; nome vazio é ausente,
+LIKE literal escapado, ativos/inativos preservados sem filtro de situação.
+Ordenações permitidas: nome, matricula, cargo, dataAdmissao, situacao, criadoEm e id.
+Exceções internas mantêm mensagens fixas; associação HTTP de domínio fica futura:
+unicidade → 409/código específico, setor inativo → 409/SETOR_INATIVO,
+recurso/papel incompatível → 404/RECURSO_NAO_ENCONTRADO, versão → 412/VERSAO_DESATUALIZADA,
+consulta/domínio inválido → 400/VALIDACAO_INVALIDA. GlobalExceptionHandler preservado.

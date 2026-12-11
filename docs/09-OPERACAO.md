@@ -317,3 +317,14 @@ Registrar ambiente, conta/cluster (identificador não sensível), responsável/a
 - AWS Pricing Calculator: https://calculator.aws/
 
 Escolhas operacionais complementares (runner privado, managed node groups, SCRAM/ACL, isolamento de limitadores, locking S3, migração por Job, métricas/retencões iniciais e objetivos de recuperação) foram definidas no escopo delegado, não alteram requisitos funcionais. Ferramentas auxiliares, versões exatas, custos, disponibilidade de serviços e parâmetros definitivos devem ser validados nos marcos correspondentes. Não presumir infraestrutura existente ou suporte sem teste. Se houver incompatibilidade com decisões anteriores, registrar e resolver conforme `AGENTS.md` antes de implementar. Este documento encerra a definição principal de operação em M00.03; ADRs e verificação final de prontidão permanecem em M00.04/M00.05.
+
+## Pendência de operação — logs do banco e dados pessoais
+
+M02.03 restringe categorias JDBC sensíveis na aplicação e mantém códigos seguros
+no PessoaService. Isso não muda o logging do servidor PostgreSQL. Antes da
+publicação, conferir log_error_verbosity, log_min_error_statement, log_statement,
+log_parameter_max_length e log_parameter_max_length_on_error conforme a versão,
+bem como auditoria, acesso, retenção e coleta. Detalhes de violações de UNIQUE/CHECK
+podem conter linhas/valores mesmo sem logs de parâmetros. Não copiar logs brutos
+de produção para artifacts do CI ou dashboards. A configuração desses controles
+não foi realizada neste bloco; não se declara isolamento de logs da infraestrutura.

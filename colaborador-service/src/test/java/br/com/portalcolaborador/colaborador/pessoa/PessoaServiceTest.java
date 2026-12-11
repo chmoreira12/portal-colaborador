@@ -80,6 +80,23 @@ class PessoaServiceTest {
         assertThatThrownBy(() -> service.cadastrarGerente(request)).isSameAs(failure);
     }
     @Test
+    void shouldReturnMappedDetailUsingOnlyTheRequestedRole() {
+        var id = UUID.randomUUID();
+        var person = new br.com.portalcolaborador.colaborador.pessoa.entity.Pessoa(request.nome(), request.cpf(),
+                request.emailCorporativo(), request.matricula(), request.cargo(), null, request.dataAdmissao(), null,
+                request.situacao(), br.com.portalcolaborador.colaborador.pessoa.entity.PapelPessoa.GERENTE);
+        org.springframework.test.util.ReflectionTestUtils.setField(person, "id", id);
+        when(repository.findByIdAndPapel(id, person.getPapel())).thenReturn(Optional.of(person));
+        var response = service.buscarGerentePorId(id);
+        assertThat(response.id()).isEqualTo(id);
+        assertThat(response.cpf()).isEqualTo(request.cpf());
+        assertThat(response.papel()).isEqualTo(person.getPapel());
+        verify(repository).findByIdAndPapel(id, person.getPapel());
+        verifyNoMoreInteractions(repository);
+        verifyNoInteractions(setores);
+    }
+
+    @Test
     void shouldAcquireDestinationWriteLockAndRejectInactiveSector() {
         var id = UUID.randomUUID();
         when(setores.findByIdForUpdate(id)).thenReturn(Optional.of(new Setor("Setor", "TEST", null, SituacaoSetor.INATIVO)));

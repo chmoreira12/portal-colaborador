@@ -212,3 +212,20 @@ Utilizar Spring Security Test, JUnit, Mockito, MockMvc/WebTestClient, Testcontai
 - AWS EKS Security: https://docs.aws.amazon.com/eks/latest/best-practices/security.html
 
 Implementar somente os mecanismos exigidos pelo incremento correspondente. Definir contratos REST/Kafka e testes de aceite antes do código que os utiliza. Registrar ADRs de decisões significativas. Validar versões compatíveis das dependências, parâmetros de desempenho, configurações definitivas de infraestrutura e custos antes de cada entrega aplicável. Este documento não indica que mecanismos já foram implementados ou testados.
+
+## Proteção de dados nos logs JDBC — M02.03
+
+No runtime, as categorias org.hibernate.orm.jdbc.error/warn/batch e as categorias
+de valores bind/extract ficam OFF. As duas primeiras emitem mensagens SQL brutas;
+batch pode incluir exceção/registro e bind/extract expõem parâmetros/valores em
+nível detalhado. Não é desativação global do Hibernate: inicialização, ORM,
+transações e diagnósticos não sensíveis permanecem. PessoaService emite somente
+códigos estáveis de conflito ou ERRO_PERSISTENCIA_PESSOA, sem DTOs, valores ou
+throwables. A correlação trace/span é a nativa já existente quando há contexto real.
+
+Teste de regressão escrito captura eventos Logback, mensagens, throwable e MDC
+durante três violações reais de unicidade concorrente. Execução pendente no CI;
+não representa auditoria integral de todos os logs ou controles do PostgreSQL.
+Antes da publicação, revisar separadamente logs de erro/statement/parâmetros do
+servidor PostgreSQL, retenção, acesso, coletores e infraestrutura. Não transportar
+SQL bruto ao logging da aplicação nem habilitar bind/extract com dados pessoais.

@@ -24,8 +24,8 @@ Não há endpoints de negócio. **M02.02 CONCLUÍDA**: aprovação integrada em
 80 de integração), zero falhas/erros/ignorados e todos os gates aprovados.
 Os oito testes concorrentes de setores passaram. Isso valida o estado integrado,
 sem atribuir execução isolada aos commits intermediários ou aceite de endpoints.
-**M02.03 EM ANDAMENTO**: o Bloco 02 implementará o domínio interno de pessoas,
-aplicando efetivamente o protocolo de bloqueio de setor. Novos incrementos aguardam CI.
+**M02.03 EM ANDAMENTO**: o Bloco 02 implementou o domínio interno de pessoas,
+aplicando efetivamente o protocolo de bloqueio de setor, com validação integrada pendente. Novos incrementos aguardam CI.
 
 ### M02.01 — Entidade Setor e persistência
 
@@ -1678,3 +1678,36 @@ implicitamente. Nenhum domínio real/default é incluído. Testes usam empresa.e
 Fonte: https://github.com/google/libphonenumber/releases/tag/v9.0.45 e POM oficial
 https://github.com/google/libphonenumber/blob/v9.0.45/java/pom.xml (Java 8, compatível
 com Java 21). Resolução/compilação e nova dependência serão verificadas no CI.
+
+### M02.03 — núcleo interno de pessoas implementado, aguardando CI
+
+PessoaService cadastra, consulta por papel e atualiza dados não sensíveis. Papel
+é definido no servidor. Setor obrigatório para colaborador e opcional para gerente;
+quando há novo vínculo, o destino deve estar ativo sob lock até commit. CPF,
+e-mail e matrícula são globalmente únicos, inclusive entre papéis. Apenas as
+constraints conhecidas/23505 são traduzidas; demais erros propagam com rollback.
+
+Consultas administrativas usam Specifications por AND, nome literal com escape,
+situação/setorId, papéis segregados e PageResponse 0/20, máximo 100. Ordenação:
+nome, matricula, cargo, dataAdmissao, situacao, criadoEm, id; desempate ID. Filtro
+textual vazio é ausente. Não há filtros por CPF, e-mail ou matrícula. Mapear o ID
+do proxy Setor evita acessar nomes/atributos da associação; teste monitora loads.
+
+Atualizações internas recebem versão e requests específicos por papel, permitindo
+somente nome, cargo, setorId, dataAdmissao e telefone. CPF/matrícula/e-mail e
+situação não são editáveis. Lock Pessoa→destino, @Version, Dirty Checking e flush;
+no-op não força incremento. Vínculo inalterado com setor inativo é preservado.
+Detalhes em ADR-017. versaoIntegracao permanece 1, sem fluxo de incremento.
+
+Os novos cenários concorrentes usam Services reais, transações/conexões distintas,
+latches, timeouts e pg_blocking_pids, reutilizando a infraestrutura PostgreSQL.
+Cobrem unicidade entre papéis, versão inclusive no-op, cadastro/transferência
+contra inativação nas duas ordens, preservação de vínculo e estado final.
+A regressão de logs usa valores fictícios e eventos Logback de violações reais;
+as categorias JDBC sensíveis estão restritas, com códigos operacionais seguros.
+Logs do servidor PostgreSQL/infraestrutura exigem controles próprios antes do deploy.
+
+Sem endpoints, consulta própria autenticada, alteração sensível/situação de pessoas,
+bootstrap, provisionamento de contas, idempotência, Kafka ou Outbox. Não iniciar
+M02.04. Nenhum build/teste/scan local executado; compilação do MapStruct, testes,
+segurança da dependência e gates dos novos incrementos aguardam GitHub Actions.

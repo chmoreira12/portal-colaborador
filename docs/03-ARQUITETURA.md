@@ -300,13 +300,13 @@ Long é independente, inicia em 1 na aplicação e por default no SQL, sem
 @Version e sem setter/fluxo de incremento nesta etapa. Alterações cadastrais
 não a incrementam automaticamente. Outbox e Saga permanecem pendentes.
 
-As validações atuais garantem forma e persistência, sem antecipar dígitos
-verificadores de CPF, semântica/domínios de e-mail ou consulta de setor ativo.
-Telefone deve chegar canônico: não há conversão de formatos locais ou vazios
-para E.164 nesta camada. A consolidação dessas regras ocorrerá no domínio,
-sem duplicar validadores nem adicionar dependências neste incremento. Testes
-de unicidade atuais são sequenciais entre papéis; corridas específicas de
-unicidade serão cobertas no próximo incremento autorizado da M02.01.
+A entidade mantém invariantes de forma e persistência. Na M02.03 a entrada do
+Service acrescenta dígitos verificadores de CPF, formato/domínio corporativo e
+telefone semântico normalizado E.164; essas validações não são impostas às
+fixtures históricas que exercitam exclusivamente armazenamento. Setor ativo é
+verificado sob lock na criação/transferência, conforme ADR-016/017. A M02.01
+validou unicidade no armazenamento; os testes M02.03 exercitam Services reais,
+com execução integrada ainda pendente no CI.
 
 ### 6.5. Mutações de Setor e concorrência
 

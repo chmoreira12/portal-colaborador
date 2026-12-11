@@ -1540,7 +1540,6 @@ class ColaboradorServiceApplicationIT {
     class SetorServiceConcurrency {
         @Autowired private SetorService service;
         @Autowired private SetorRepository repository;
-        @Autowired private PlatformTransactionManager transactionManager;
         private final ConcurrentLinkedQueue<UUID> setorIds = new ConcurrentLinkedQueue<>();
         private final ConcurrentLinkedQueue<UUID> pessoaIds = new ConcurrentLinkedQueue<>();
 
@@ -1695,96 +1694,7 @@ class ColaboradorServiceApplicationIT {
             return service.buscarPorId(register(sigla).id());
         }
 
-        private record Attempt(UUID id, RuntimeException failure) { }
-
-        private List<Attempt> contend(Function<EntityManager, UUID> firstOperation,
-                Function<EntityManager, UUID> secondOperation) throws Exception {
-            var firstFlushed = new CountDownLatch(1);
-            var allowFirstCommit = new CountDownLatch(1);
-            var secondStarted = new CountDownLatch(1);
-            var firstPid = new AtomicInteger();
-            var secondPid = new AtomicInteger();
-            var executor = Executors.newFixedThreadPool(2);
-            try {
-                var first = executor.submit(() -> attempt(firstOperation, firstPid, null, firstFlushed, allowFirstCommit));
-                await(firstFlushed);
-                var second = executor.submit(() -> attempt(secondOperation, secondPid, secondStarted, null, null));
-                await(secondStarted);
-                assertThat(firstPid.get()).isPositive().isNotEqualTo(secondPid.get());
-                assertThat(secondPid.get()).isPositive();
-                // O primeiro flush mantém a escrita não confirmada. A segunda transação
-                // precisa disputar o índice UNIQUE ou a linha antes da liberação do commit.
-                awaitDatabaseBlocking(firstPid.get(), secondPid.get(), second);
-                allowFirstCommit.countDown();
-                return List.of(first.get(30, TimeUnit.SECONDS), second.get(30, TimeUnit.SECONDS));
-            } finally {
-                allowFirstCommit.countDown();
-                executor.shutdownNow();
-                assertThat(executor.awaitTermination(30, TimeUnit.SECONDS)).isTrue();
-            }
-        }
-
-        private Attempt attempt(Function<EntityManager, UUID> operation, AtomicInteger pid,
-                CountDownLatch started, CountDownLatch flushed, CountDownLatch allowCommit) {
-            var transaction = new TransactionTemplate(transactionManager);
-            transaction.setTimeout(25);
-            try {
-                var id = transaction.execute(status -> {
-                    var em = java.util.Objects.requireNonNull(
-                            EntityManagerFactoryUtils.getTransactionalEntityManager(entityManagerFactory));
-                    em.createNativeQuery("set local lock_timeout = '15s'").executeUpdate();
-                    em.createNativeQuery("set local statement_timeout = '20s'").executeUpdate();
-                    pid.set(((Number) em.createNativeQuery("select pg_backend_pid()").getSingleResult()).intValue());
-                    if (started != null) {
-                        started.countDown();
-                    }
-                    var result = operation.apply(em);
-                    if (flushed != null) {
-                        flushed.countDown();
-                        await(allowCommit);
-                    }
-                    return result;
-                });
-                return new Attempt(id, null);
-            } catch (RuntimeException exception) {
-                return new Attempt(null, exception);
-            }
-        }
-
-        private void awaitDatabaseBlocking(int holderPid, int waiterPid, Future<Attempt> waiter) throws Exception {
-            try (var connection = dataSource.getConnection();
-                    var statement = connection.prepareStatement("select ? = any(pg_blocking_pids(?))")) {
-                statement.setInt(1, holderPid);
-                statement.setInt(2, waiterPid);
-                statement.setQueryTimeout(5);
-                var deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
-                do {
-                    try (var result = statement.executeQuery()) {
-                        result.next();
-                        if (result.getBoolean(1)) {
-                            return;
-                        }
-                    }
-                    if (waiter.isDone()) {
-                        throw new AssertionError("A operação terminou sem disputar o bloqueio PostgreSQL: " + waiter.get());
-                    }
-                } while (System.nanoTime() < deadline);
-                throw new AssertionError("O bloqueio esperado não foi observado dentro do timeout.");
-            }
-        }
-
-        private void await(CountDownLatch latch) {
-            try {
-                if (!latch.await(20, TimeUnit.SECONDS)) {
-                    throw new IllegalStateException("Timeout na coordenação concorrente.");
-                }
-            } catch (InterruptedException exception) {
-                Thread.currentThread().interrupt();
-                throw new IllegalStateException("Coordenação concorrente interrompida.", exception);
-            }
-        }
-
-        private void assertUniqueViolation(Attempt attempt) {
+        private void assertUniqueViolation(ServiceAttempt attempt) {
             assertThat(attempt.failure()).isInstanceOf(SiglaDuplicadaException.class);
             for (Throwable cause = attempt.failure(); cause != null; cause = cause.getCause()) {
                 if (cause instanceof ConstraintViolationException violation) {
@@ -2078,6 +1988,254 @@ class ColaboradorServiceApplicationIT {
                     setorId, admissao, null, SituacaoPessoa.ATIVO));
             pessoasCriadas.add(response.id());
             return response;
+        }
+    }
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
+
+    private record ServiceAttempt(UUID id, RuntimeException failure) { }
+
+    private List<ServiceAttempt> contend(Function<EntityManager, UUID> firstOperation,
+            Function<EntityManager, UUID> secondOperation) throws Exception {
+        var firstFlushed = new CountDownLatch(1);
+        var allowFirstCommit = new CountDownLatch(1);
+        var secondStarted = new CountDownLatch(1);
+        var firstPid = new AtomicInteger();
+        var secondPid = new AtomicInteger();
+        var executor = Executors.newFixedThreadPool(2);
+        try {
+            var first = executor.submit(() -> attempt(firstOperation, firstPid, null, firstFlushed, allowFirstCommit));
+            await(firstFlushed);
+            var second = executor.submit(() -> attempt(secondOperation, secondPid, secondStarted, null, null));
+            await(secondStarted);
+            assertThat(firstPid.get()).isPositive().isNotEqualTo(secondPid.get());
+            assertThat(secondPid.get()).isPositive();
+            // O primeiro flush mantém a escrita não confirmada. A segunda transação
+            // precisa disputar o índice UNIQUE ou a linha antes da liberação do commit.
+            awaitDatabaseBlocking(firstPid.get(), secondPid.get(), second);
+            allowFirstCommit.countDown();
+            return List.of(first.get(30, TimeUnit.SECONDS), second.get(30, TimeUnit.SECONDS));
+        } finally {
+            allowFirstCommit.countDown();
+            executor.shutdownNow();
+            assertThat(executor.awaitTermination(30, TimeUnit.SECONDS)).isTrue();
+        }
+    }
+
+    private ServiceAttempt attempt(Function<EntityManager, UUID> operation, AtomicInteger pid,
+            CountDownLatch started, CountDownLatch flushed, CountDownLatch allowCommit) {
+        var transaction = new TransactionTemplate(transactionManager);
+        transaction.setTimeout(25);
+        try {
+            var id = transaction.execute(status -> {
+                var em = java.util.Objects.requireNonNull(
+                        EntityManagerFactoryUtils.getTransactionalEntityManager(entityManagerFactory));
+                em.createNativeQuery("set local lock_timeout = '15s'").executeUpdate();
+                em.createNativeQuery("set local statement_timeout = '20s'").executeUpdate();
+                pid.set(((Number) em.createNativeQuery("select pg_backend_pid()").getSingleResult()).intValue());
+                if (started != null) {
+                    started.countDown();
+                }
+                var result = operation.apply(em);
+                if (flushed != null) {
+                    flushed.countDown();
+                    await(allowCommit);
+                }
+                return result;
+            });
+            return new ServiceAttempt(id, null);
+        } catch (RuntimeException exception) {
+            return new ServiceAttempt(null, exception);
+        }
+    }
+
+    private void awaitDatabaseBlocking(int holderPid, int waiterPid, Future<ServiceAttempt> waiter) throws Exception {
+        try (var connection = dataSource.getConnection();
+                var statement = connection.prepareStatement("select ? = any(pg_blocking_pids(?))")) {
+            statement.setInt(1, holderPid);
+            statement.setInt(2, waiterPid);
+            statement.setQueryTimeout(5);
+            var deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+            do {
+                try (var result = statement.executeQuery()) {
+                    result.next();
+                    if (result.getBoolean(1)) {
+                        return;
+                    }
+                }
+                if (waiter.isDone()) {
+                    throw new AssertionError("A operação terminou sem disputar o bloqueio PostgreSQL: " + waiter.get());
+                }
+            } while (System.nanoTime() < deadline);
+            throw new AssertionError("O bloqueio esperado não foi observado dentro do timeout.");
+        }
+    }
+
+    private void await(CountDownLatch latch) {
+        try {
+            if (!latch.await(20, TimeUnit.SECONDS)) {
+                throw new IllegalStateException("Timeout na coordenação concorrente.");
+            }
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Coordenação concorrente interrompida.", exception);
+        }
+    }
+
+    @Nested
+    class PessoaServiceConcurrency {
+        @Autowired private PessoaService pessoas;
+        @Autowired private SetorService setores;
+        private final ConcurrentLinkedQueue<UUID> pessoaIds = new ConcurrentLinkedQueue<>();
+        private final ConcurrentLinkedQueue<UUID> setorIds = new ConcurrentLinkedQueue<>();
+        private final LocalDate admissao = LocalDate.of(2027, 1, 15);
+
+        @AfterEach
+        void cleanup() {
+            inTransaction(em -> {
+                pessoaIds.forEach(id -> { var row = em.find(Pessoa.class, id); if (row != null) { em.remove(row); } });
+                em.flush();
+                setorIds.forEach(id -> { var row = em.find(Setor.class, id); if (row != null) { em.remove(row); } });
+                return null;
+            });
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {0, 1, 2})
+        void shouldRejectDuplicateAcrossRolesThroughDatabaseWithoutLeakingPersonalData(int key) throws Exception {
+            var setor = setor();
+            var context = (ch.qos.logback.classic.LoggerContext) org.slf4j.LoggerFactory.getILoggerFactory();
+            var root = context.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
+            var appender = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+            appender.list = new java.util.concurrent.CopyOnWriteArrayList<>();
+            appender.setContext(context);
+            appender.start();
+            root.addAppender(appender);
+            try {
+                var attempts = contend(em -> cadastrarGerente(), em -> {
+                    var response = pessoas.cadastrarColaborador(new ColaboradorCreateRequest("Privado Segundo",
+                            key == 0 ? "52998224725" : "11144477735",
+                            key == 2 ? "privado.primeiro@empresa.example" : "privado.segundo@empresa.example",
+                            key == 1 ? "PRIVADO_PRIMEIRO" : "PRIVADO_SEGUNDO", "Cargo privado", setor.id(), admissao,
+                            "+5511987654321", SituacaoPessoa.ATIVO));
+                    pessoaIds.add(response.id());
+                    return response.id();
+                });
+                assertThat(attempts.getFirst().failure()).isNull();
+                assertThat(attempts.getLast().failure()).isInstanceOf(DadosPessoaDuplicadosException.class);
+                var failure = (DadosPessoaDuplicadosException) attempts.getLast().failure();
+                assertThat(failure.getCodigo()).isEqualTo(List.of("CPF_DUPLICADO", "MATRICULA_DUPLICADA", "EMAIL_DUPLICADO").get(key));
+                assertDatabaseUniqueFailure(failure, List.of("uk_pessoas_cpf", "uk_pessoas_matricula", "uk_pessoas_email_corporativo").get(key));
+                var persisted = pessoas.buscarGerentePorId(attempts.getFirst().id());
+                assertThat(persisted.cpf()).isEqualTo("52998224725");
+                Long total = inTransaction(em -> em.createQuery("select count(p) from Pessoa p where p.matricula in :matriculas", Long.class)
+                        .setParameter("matriculas", List.of("PRIVADO_PRIMEIRO", "PRIVADO_SEGUNDO")).getSingleResult());
+                assertThat(total).isEqualTo(1);
+                var logs = appender.list.stream().map(event -> event.getFormattedMessage()
+                        + (event.getThrowableProxy() == null ? "" : ch.qos.logback.classic.spi.ThrowableProxyUtil.asString(event.getThrowableProxy()))
+                        + event.getMDCPropertyMap()).collect(java.util.stream.Collectors.joining("\n"));
+                assertThat(logs).contains(failure.getCodigo()).doesNotContain("52998224725", "11144477735",
+                        "privado.primeiro@empresa.example", "privado.segundo@empresa.example", "PRIVADO_PRIMEIRO",
+                        "PRIVADO_SEGUNDO", "Privado Primeiro", "Privado Segundo", "Cargo privado", "+5511987654321");
+            } finally {
+                root.detachAppender(appender);
+                appender.stop();
+            }
+        }
+
+        @ParameterizedTest
+        @ValueSource(booleans = {true, false})
+        void shouldRejectStaleUpdateAfterWaitingEvenWhenSecondOperationIsNoop(boolean noop) throws Exception {
+            var id = cadastrarGerente();
+            var before = pessoas.buscarGerentePorId(id);
+            var attempts = contend(em -> pessoas.atualizarGerente(id, before.versao(),
+                            new GerenteDadosNaoSensiveisRequest("Primeiro confirmado", before.cargo(), null, admissao, null)).id(),
+                    em -> pessoas.atualizarGerente(id, before.versao(),
+                            new GerenteDadosNaoSensiveisRequest(noop ? "Primeiro confirmado" : "Segundo rejeitado", before.cargo(), null, admissao, null)).id());
+            assertThat(attempts.getFirst().failure()).isNull();
+            assertThat(attempts.getLast().failure()).isInstanceOf(VersaoPessoaDesatualizadaException.class);
+            var after = pessoas.buscarGerentePorId(id);
+            assertThat(after.nome()).isEqualTo("Primeiro confirmado");
+            assertThat(after.versao()).isEqualTo(before.versao() + 1);
+            assertThat(after.cpf()).isEqualTo(before.cpf());
+            assertThat(after.papel()).isEqualTo(before.papel());
+        }
+
+        @ParameterizedTest
+        @ValueSource(booleans = {true, false})
+        void shouldSerializeRealRegistrationWithInactivationInBothOrders(boolean associationFirst) throws Exception {
+            var setor = setor();
+            Function<EntityManager, UUID> create = em -> {
+                var response = pessoas.cadastrarColaborador(new ColaboradorCreateRequest("Colaborador real", "52998224725",
+                        "real@empresa.example", "REAL_CREATE", "Cargo", setor.id(), admissao, null, SituacaoPessoa.ATIVO));
+                pessoaIds.add(response.id());
+                return response.id();
+            };
+            Function<EntityManager, UUID> inactivate = em -> setores.alterarSituacao(setor.id(), setor.versao(),
+                    new SituacaoRequest(SituacaoSetor.INATIVO)).id();
+            var attempts = contend(associationFirst ? create : inactivate, associationFirst ? inactivate : create);
+            assertThat(attempts.getFirst().failure()).isNull();
+            if (associationFirst) {
+                assertThat(attempts.getLast().failure()).isNull();
+                assertThat(pessoas.buscarColaboradorPorId(attempts.getFirst().id()).setorId()).isEqualTo(setor.id());
+            } else {
+                assertThat(attempts.getLast().failure()).isInstanceOf(SetorInativoException.class);
+                Long count = inTransaction(em -> em.createQuery("select count(p) from Pessoa p where p.matricula = 'REAL_CREATE'", Long.class).getSingleResult());
+                assertThat(count).isZero();
+            }
+            assertThat(setores.buscarPorId(setor.id()).situacao()).isEqualTo(SituacaoSetor.INATIVO);
+        }
+
+        @ParameterizedTest
+        @ValueSource(booleans = {true, false})
+        void shouldSerializeRealTransferWithDestinationInactivationAndPreservePreviousLink(boolean transferFirst) throws Exception {
+            var origem = setor();
+            var destino = setor();
+            var response = pessoas.cadastrarColaborador(new ColaboradorCreateRequest("Transferência real", "52998224725",
+                    "transfer.real@empresa.example", "REAL_TRANSFER", "Cargo", origem.id(), admissao, null, SituacaoPessoa.ATIVO));
+            pessoaIds.add(response.id());
+            var before = pessoas.buscarColaboradorPorId(response.id());
+            Function<EntityManager, UUID> transfer = em -> pessoas.atualizarColaborador(before.id(), before.versao(),
+                    new ColaboradorDadosNaoSensiveisRequest(before.nome(), before.cargo(), destino.id(), admissao, null)).id();
+            Function<EntityManager, UUID> inactivate = em -> setores.alterarSituacao(destino.id(), destino.versao(),
+                    new SituacaoRequest(SituacaoSetor.INATIVO)).id();
+            var attempts = contend(transferFirst ? transfer : inactivate, transferFirst ? inactivate : transfer);
+            assertThat(attempts.getFirst().failure()).isNull();
+            var after = pessoas.buscarColaboradorPorId(before.id());
+            if (transferFirst) {
+                assertThat(attempts.getLast().failure()).isNull();
+                assertThat(after.setorId()).isEqualTo(destino.id());
+                assertThat(after.versao()).isEqualTo(before.versao() + 1);
+            } else {
+                assertThat(attempts.getLast().failure()).isInstanceOf(SetorInativoException.class);
+                assertThat(after).isEqualTo(before);
+            }
+            assertThat(setores.buscarPorId(destino.id()).situacao()).isEqualTo(SituacaoSetor.INATIVO);
+            assertThat(setores.buscarPorId(origem.id()).situacao()).isEqualTo(SituacaoSetor.ATIVO);
+        }
+
+        private UUID cadastrarGerente() {
+            var response = pessoas.cadastrarGerente(new GerenteCreateRequest("Privado Primeiro", "52998224725",
+                    "privado.primeiro@empresa.example", "PRIVADO_PRIMEIRO", "Cargo privado", null, admissao,
+                    "+5511987654321", SituacaoPessoa.ATIVO));
+            pessoaIds.add(response.id());
+            return response.id();
+        }
+        private SetorResponse setor() {
+            var response = setores.cadastrar(new SetorCreateRequest("Concorrência pessoas", "PC_" + setorIds.size(), null, SituacaoSetor.ATIVO));
+            setorIds.add(response.id());
+            return setores.buscarPorId(response.id());
+        }
+        private void assertDatabaseUniqueFailure(Throwable failure, String constraint) {
+            for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+                if (cause instanceof ConstraintViolationException violation) {
+                    assertThat(violation.getConstraintName()).isEqualTo(constraint);
+                    assertThat(violation.getSQLState()).isEqualTo("23505");
+                    return;
+                }
+            }
+            throw new AssertionError("Violação PostgreSQL esperada não encontrada.");
         }
     }
 

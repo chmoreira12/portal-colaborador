@@ -12,9 +12,9 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M02.02 — domínio de setores aprovado integralmente em f26581f |
-| Tarefa desta sessão | Bloco 02: encerramento M02.02 e implementação técnica M02.03 em sete commits autorizados |
-| Próxima ação | Completar Bloco 02 e validar remotamente; M02.04 não autorizada |
-| Código e infraestrutura | Nesta correção, somente dado de teste/progresso/roteiro alterados; produção, normalização, contratos, migrations e gates preservados |
+| Tarefa desta sessão | Bloco 02 implementado: sete atividades/commits locais, M02.03 aguardando CI integrado |
+| Próxima ação | Revisão/push pelo usuário e validação integrada da M02.03; não iniciar M02.04 |
+| Código e infraestrutura | Domínio interno de pessoas, nova libphonenumber, paginação comum, logs restritos, testes e docs; migrations/workflow/Dockerfile/gates preservados |
 | Última evidência remota aprovada | f26581f/run 48847502838: 171 testes e gates aprovados conforme mentor |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
@@ -118,7 +118,7 @@ dos gates HIGH/CRITICAL. Detalhes e origem das evidências na seção 7.
 | `08-PROGRESSO.md` | Aprovação 02dc41f/139 testes, metodologia 9a71de91 e três atividades implementadas/aguardando CI |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
 | `10-ROTEIRO.md` | Item 53 confirmado em 9a71de91; itens 54–56 registram individualmente atualização, situação e concorrência |
-| `docs/adr/` | ADR-015 preservado; ADR-016 e índice registram decisão do mentor sobre versão, bloqueio e protocolo de vínculo |
+| `docs/adr/` | ADR-016 com Setor aprovado; ADR-017/índice registram núcleo interno de pessoas e ordem de locks |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
 A existência dos documentos não comprova a execução das respectivas funcionalidades. Em M00.05, foram verificadas a árvore remota completa, as decisões normativas e os ADRs em `4febb55`, bem como a correspondência com a saída dos comandos Git locais fornecida pelo usuário. A decisão atual de concorrência autorizada pelo mentor consta no ADR-016; não redefine outros contratos ou decisões arquiteturais.
@@ -147,18 +147,18 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java` | Simplificação em 7216f02; 18 testes preservados integralmente nesta entrega |
 | `colaborador-service/src/main/resources/application*.yml` | Versionados em a7d4414; inalterados nesta entrega |
 | `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/CorrelatedLoggingIT.java` | Versionado em eb98075; três testes preservados integralmente |
-| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java` | 139 testes anteriores preservados; nested SetorUpdates, SetorStatusChanges e SetorServiceConcurrency adicionadas, execução pendente |
+| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java` | 171 testes anteriores preservados; suites de PessoaRepository/PessoaDomain/PessoaServiceConcurrency adicionadas, execução pendente |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/repository/SetorRepository.java` | Métodos existentes preservados; findByIdForUpdate com JPQL/lock de escrita somente para mutações |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/entity/` | Setor delega as mesmas três normalizações extraídas; mapeamento JPA/invariantes preservados |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/dto/` | Records anteriores preservados; novo SetorFiltro normalizado com @Size(150) |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/mapper/SetorMapper.java` | Geração/compilação e testes aprovados em bb330bd, inalterado |
-| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/service/SetorService.java` | Cadastro/consultas aprovados; atualizar/alterarSituacao implementados e aguardando CI, com tradução compartilhada de erros conhecidos |
+| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/service/SetorService.java` | Domínio de setores aprovado integrado em f26581f, com bloqueio/versionamento e tradução específica |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/common/dto/PageResponse.java` | Record com apenas items/page/size/totalElements/totalPages, lista copiada |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/specification/SetorSpecification.java` | Criteria AND, LIKE literal com escape ! e filtros opcionais |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/service/SetorPaginacao.java` | Política interna 0/20, allowlist, limites e desempate; não interpreta HTTP |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/exception/SiglaDuplicadaException.java` | Mensagem pública fixa e segura; associação HTTP 409/SIGLA_DUPLICADA apenas planejada |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/normalizacao/NormalizacaoSetor.java` | Três funções puras extraídas sem mudança de comportamento |
-| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/setor/` | Unitários anteriores preservados; SetorAtualizacaoServiceTest e SetorSituacaoServiceTest adicionados sem contexto/banco |
+| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/setor/` | Unitários de setores aprovados; unitários de normalização/DTOs/Mapper/Service de pessoas adicionados, sem contexto/banco |
 | `colaborador-service/src/main/resources/db/migration/V1__criar_setores.sql` | Aplicação aprovada em 0b478b1; conteúdo integralmente preservado |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/entity/` | Pessoa/PapelPessoa/SituacaoPessoa aprovados em 1313dd6; inalterados |
 | `colaborador-service/src/main/resources/db/migration/V2__criar_pessoas.sql` | Aplicação aprovada em 1313dd6; conteúdo integralmente preservado |
@@ -170,7 +170,7 @@ dos RFs: não há endpoints. Cadastro, Repository/DTOs/Mapper estão aprovados;
 consultas internas RF-002 foram aprovadas em 02dc41f. Setor/Pessoa
 e V1/V2, concorrência e evolução V1→V2 têm evidência aprovada em 26740ba.
 M02.01 concluída; M02.02 contém cadastro e consultas/filtros/paginação aprovados,
-com atualização/situação e testes concorrentes implementados neste bloco, aguardando validação remota.
+com atualização/situação e testes concorrentes aprovados em f26581f. M02.03 implementada neste Bloco 02, aguardando CI.
 Cobertura de 89,8% permanece baseline da M01, sem nova medição nesta sessão.
 Nenhuma credencial real foi incluída e arquivos .env não foram inspecionados.
 Resultados históricos de ambiente e testes permanecem na seção 7.
@@ -1420,6 +1420,16 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - ADR-017 registra ordem Pessoa antes de um único setor de destino, sem lock da origem nem fluxo inverso. Preservados CPF/matrícula/e-mail, papel/situação, ID/criação e integração. Testes unitários/IT escritos para transferência, histórico, versão/no-op, proxy, rollback e metadados; aguardam CI. Rotas, alterações sensíveis e M02.04 não iniciadas.
 
 - Revisão estática e git diff --check executados; builds/testes/scans locais não executados. Commit anterior confirmado: `29beb4d`. Commit deste incremento autorizado; hash será confirmado no seguinte. Sem push.
+
+### 2026-12-11 — Bloco 02 — Concorrência no domínio de pessoas, integridade transacional e proteção de dados nos logs
+
+- Testes escritos de concorrência real entre papéis para CPF/matrícula/e-mail exigem um commit e rejeição pela constraint/23505. Versão concorrente inclui tentativa no-op. Cadastro e transferência disputam inativação nas duas ordens com Services reais; validação do estado final/rollback e preservação de vínculos em nova transação.
+- Reaproveitado helper transacional antes local à suite SetorServiceConcurrency no mesmo contexto Testcontainers, preservando os oito cenários anteriores e evitando infraestrutura duplicada. Latches, pg_blocking_pids, timeouts SQL/tarefas e encerramento/limpeza explícitos; sem Thread.sleep.
+- Categorias JDBC específicas error/warn/batch/bind/extract OFF em configuração comum; demais logs Hibernate preservados. PessoaService registra apenas códigos estáveis, sem valores/throwables. Categoria error confirmada pelo mentor e nos fontes Hibernate disponíveis em cache (7.4.13); sem inferir nova resolução Maven. Regressão escrita captura mensagens/throwables/MDC durante violações reais com dados fictícios.
+- Revisão estática adicional: XML do POM válido, delimitadores Java e métodos anteriores conferidos; migrations, Dockerfile e workflows sem deltas. BOM local Boot 4.1.3 conferido: libphonenumber não gerenciada, justificando versão própria. Isso não substitui resolução/compilação no CI.
+- Logs do servidor PostgreSQL/infraestrutura permanecem pendência operacional explícita antes de publicação, sem alteração de infraestrutura neste bloco. README, arquitetura, contratos, segurança, operação, ADRs, progresso e roteiro atualizados. Nenhuma rota, conta, saga, idempotência ou Outbox implementada; M02.04 não iniciada. M02.03 EM ANDAMENTO aguardando compilação/testes/gates integrados no GitHub Actions.
+
+- Revisão estática e git diff --check executados; builds/testes/scans locais não executados. Commit anterior confirmado: `fdb7202`. Commit deste incremento autorizado; hash será confirmado no seguinte. Sem push.
 
 ## 8. Protocolo de retomada e atualização
 

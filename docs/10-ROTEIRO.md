@@ -385,7 +385,13 @@
 
 - **Revisar:** requests internos, lock Pessoa→destino, versão obrigatória, Dirty Checking/MappingTarget, flush e no-op protegido.
 - **Por quê:** Permitir apenas campos não sensíveis, preservar identidade/papel/integração e vínculos históricos sem abrir rotas incompletas.
-- **Onde:** PessoaService.atualizarColaborador/atualizarGerente, PessoaRepository.findByIdAndPapelForUpdate, PessoaAtualizacaoTest, IT.PessoaDomain e ADR-017. Commit pendente.
+- **Onde:** PessoaService.atualizarColaborador/atualizarGerente, PessoaRepository.findByIdAndPapelForUpdate, PessoaAtualizacaoTest, IT.PessoaDomain e ADR-017. Commit `fdb7202`; confirmação do histórico local, sem inferir aprovação individual no CI.
+
+### 64. Concorrência no domínio de pessoas, integridade transacional e proteção de dados nos logs — 11/12/2026
+
+- **Revisar:** Services reais, transações/conexões independentes, latches/timeouts, espera PostgreSQL observada, unicidade/versão e captura de logs de violações reais.
+- **Por quê:** Provar protocolo funcional de associação e preservar dados pessoais nos logs sem suprimir indiscriminadamente o ORM ou reduzir gates.
+- **Onde:** ColaboradorServiceApplicationIT.PessoaServiceConcurrency/contend, PessoaService.persistir, application.yml, docs/04-SEGURANCA.md, docs/09-OPERACAO.md e ADR-017. Commit pendente.
 
 ---
 
