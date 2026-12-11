@@ -20,7 +20,7 @@ ADRs 001–013 consolidados em M00.04; ADR-014 acrescentado na M02.01 antes da i
 | [012](ADR-012-kubernetes-aws-e-terraform.md) | Docker, Kubernetes, Helm e AWS com Terraform | M01, M10–M12 | Aceita |
 | [013](ADR-013-ci-cd-e-promocao.md) | CI/CD e promoção imutável de releases | M01, M09–M12 | Aceita |
 | [014](ADR-014-modelagem-cadastral.md) | Setor e Pessoa, sem herança e com unicidade global entre papéis | M02 | Aceita; implementação incremental |
-| [015](ADR-015-mapstruct-e-dtos.md) | MapStruct e DTOs em Java Records | M02.02 | Aceita; validação no CI pendente |
+| [015](ADR-015-mapstruct-e-dtos.md) | MapStruct e DTOs em Java Records | M02.02 | Aceita; geração, compilação e testes aprovados em bb330bd |
 
 ## Manutenção
 

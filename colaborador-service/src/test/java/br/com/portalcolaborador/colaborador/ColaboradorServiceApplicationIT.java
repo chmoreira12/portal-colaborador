@@ -1,12 +1,14 @@
 package br.com.portalcolaborador.colaborador;
 
 import java.sql.SQLException;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CyclicBarrier;
@@ -20,9 +22,13 @@ import javax.sql.DataSource;
 import br.com.portalcolaborador.colaborador.pessoa.entity.PapelPessoa;
 import br.com.portalcolaborador.colaborador.pessoa.entity.Pessoa;
 import br.com.portalcolaborador.colaborador.pessoa.entity.SituacaoPessoa;
+import br.com.portalcolaborador.colaborador.setor.dto.SetorCreateRequest;
+import br.com.portalcolaborador.colaborador.setor.dto.SetorResponse;
 import br.com.portalcolaborador.colaborador.setor.entity.Setor;
 import br.com.portalcolaborador.colaborador.setor.entity.SituacaoSetor;
+import br.com.portalcolaborador.colaborador.setor.exception.SiglaDuplicadaException;
 import br.com.portalcolaborador.colaborador.setor.repository.SetorRepository;
+import br.com.portalcolaborador.colaborador.setor.service.SetorService;
 import com.zaxxer.hikari.HikariDataSource;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
@@ -35,12 +41,15 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.jpa.autoconfigure.JpaProperties;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.core.env.Environment;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.context.ActiveProfiles;
@@ -1023,6 +1032,136 @@ class ColaboradorServiceApplicationIT {
                     new Setor("Setor existente", "REPO-EXISTENTE", null, SituacaoSetor.ATIVO));
 
             assertThat(setorRepository.existsBySiglaAndIdNot("REPO-AUSENTE", setor.getId())).isFalse();
+        }
+    }
+
+    @Nested
+    class SetorRegistration {
+
+        @Autowired
+        private SetorService setorService;
+
+        private final List<String> siglasUsadas = new ArrayList<>();
+
+        @AfterEach
+        void removeTestRecords() {
+            if (!siglasUsadas.isEmpty()) {
+                inTransaction(entityManager -> entityManager.createQuery("delete from Setor s where s.sigla in :siglas")
+                        .setParameter("siglas", siglasUsadas).executeUpdate());
+            }
+        }
+
+        @ParameterizedTest
+        @EnumSource(SituacaoSetor.class)
+        void shouldCommitRegistrationAndReturnGeneratedMetadata(SituacaoSetor situacao) {
+            var beforeCreation = Instant.now();
+            var response = cadastrar(new SetorCreateRequest(" Setor de serviço ",
+                    " svc-" + situacao.name().toLowerCase(Locale.ROOT) + " ", " Descrição ", situacao));
+            var afterCreation = Instant.now();
+
+            assertThat(response.id()).isNotNull();
+            assertThat(response.id().version()).isEqualTo(4);
+            assertThat(response.versao()).isZero();
+            assertThat(response.criadoEm()).isBetween(beforeCreation, afterCreation);
+            assertThat(response.nome()).isEqualTo("Setor de serviço");
+            assertThat(response.sigla()).isEqualTo("SVC-" + situacao.name());
+            assertThat(response.descricao()).isEqualTo("Descrição");
+            assertThat(response.situacao()).isEqualTo(situacao);
+
+            inTransaction(entityManager -> {
+                var stored = entityManager.find(Setor.class, response.id());
+                assertThat(stored).isNotNull();
+                assertThat(stored.getNome()).isEqualTo(response.nome());
+                assertThat(stored.getSigla()).isEqualTo(response.sigla());
+                assertThat(stored.getDescricao()).isEqualTo(response.descricao());
+                assertThat(stored.getSituacao()).isEqualTo(response.situacao());
+                assertThat(stored.getVersao()).isEqualTo(response.versao());
+                // A precisão PostgreSQL é de microssegundos; o Instant Java pode ter nanos.
+                assertThat(Duration.between(stored.getCriadoEm(), response.criadoEm()).abs())
+                        .isLessThanOrEqualTo(Duration.ofNanos(1000));
+                return null;
+            });
+        }
+
+        @ParameterizedTest
+        @EnumSource(SituacaoSetor.class)
+        void shouldRejectExistingSiglaIncludingInactiveSetorWithoutAnotherInsert(SituacaoSetor situacao) {
+            var sigla = "SVC-DUP-" + situacao.name();
+            var original = cadastrar(new SetorCreateRequest("Original", sigla, null, situacao));
+
+            assertThatThrownBy(() -> cadastrar(new SetorCreateRequest("Duplicado",
+                    " " + sigla.toLowerCase(Locale.ROOT) + " ", null, SituacaoSetor.ATIVO)))
+                    .isInstanceOf(SiglaDuplicadaException.class)
+                    .hasMessage("Já existe um setor com a sigla informada.");
+
+            inTransaction(entityManager -> {
+                var stored = entityManager.createQuery("select s from Setor s where s.sigla = :sigla", Setor.class)
+                        .setParameter("sigla", sigla).getResultList();
+                assertThat(stored).singleElement().satisfies(setor -> {
+                    assertThat(setor.getId()).isEqualTo(original.id());
+                    assertThat(setor.getNome()).isEqualTo("Original");
+                    assertThat(setor.getSituacao()).isEqualTo(situacao);
+                    assertThat(setor.getVersao()).isEqualTo(original.versao());
+                });
+                return null;
+            });
+        }
+
+        @Test
+        void shouldRejectNullRequestThroughSpringProxyWithoutPersisting() {
+            var countBefore = countSetores();
+
+            assertThatThrownBy(() -> setorService.cadastrar(null))
+                    .isInstanceOf(jakarta.validation.ConstraintViolationException.class);
+
+            assertThat(countSetores()).isEqualTo(countBefore);
+        }
+
+        @Test
+        void shouldCascadeRequestValidationThroughSpringProxyWithoutPersisting() {
+            var countBefore = countSetores();
+
+            assertThatThrownBy(() -> cadastrar(new SetorCreateRequest(" ", "SVC-INVALIDO", null, SituacaoSetor.ATIVO)))
+                    .isInstanceOfSatisfying(jakarta.validation.ConstraintViolationException.class, failure ->
+                            assertThat(failure.getConstraintViolations()).anySatisfy(violation ->
+                                    assertThat(violation.getPropertyPath().toString()).endsWith(".nome")));
+
+            assertThat(countSetores()).isEqualTo(countBefore);
+        }
+
+        @Test
+        void shouldRollBackOtherDatabaseFailureAndAllowNewRegistration() {
+            var sigla = "SVC-ROLLBACK";
+            // PostgreSQL não armazena NUL em texto; provoca falha real sem alterar schema ou beans.
+            var invalidName = "Setor" + (char) 0 + "inválido";
+            assertThatThrownBy(() -> cadastrar(new SetorCreateRequest(invalidName, sigla, null, SituacaoSetor.ATIVO)))
+                    .isInstanceOf(DataIntegrityViolationException.class);
+
+            var countAfterFailure = inTransaction(entityManager -> entityManager.createQuery(
+                    "select count(s) from Setor s where s.sigla = :sigla", Long.class)
+                    .setParameter("sigla", sigla).getSingleResult());
+            assertThat(countAfterFailure).isZero();
+
+            var response = cadastrar(new SetorCreateRequest("Cadastro após rollback", sigla, null, SituacaoSetor.ATIVO));
+            inTransaction(entityManager -> {
+                var stored = entityManager.createQuery("select s from Setor s where s.sigla = :sigla", Setor.class)
+                        .setParameter("sigla", sigla).getResultList();
+                assertThat(stored).singleElement().satisfies(setor -> {
+                    assertThat(setor.getId()).isEqualTo(response.id());
+                    assertThat(setor.getNome()).isEqualTo("Cadastro após rollback");
+                });
+                return null;
+            });
+        }
+
+        private SetorResponse cadastrar(SetorCreateRequest request) {
+            siglasUsadas.add(request.sigla());
+            return setorService.cadastrar(request);
+        }
+
+        private long countSetores() {
+            return inTransaction(entityManager -> entityManager.createQuery("select count(s) from Setor s", Long.class)
+                    .getSingleResult());
         }
     }
 

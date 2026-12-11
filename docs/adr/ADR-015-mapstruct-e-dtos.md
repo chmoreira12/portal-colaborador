@@ -1,6 +1,6 @@
 # ADR-015 — MapStruct e DTOs em Java Records
 
-**Status:** Aceita pelo mentor; configuração e implementação com validação no CI pendente.
+**Status:** Aceita; configuração, geração/compilação MapStruct e testes de DTOs/Mapper aprovados pelo mentor em bb330bd.
 **Data:** 2026-12-10
 **Marco:** M02.02
 
@@ -30,7 +30,17 @@ Mapeamento manual repete código; bibliotecas reflexivas deslocam erros para
 runtime. MapStruct gera chamadas Java tipadas e reduz repetição, ao custo de
 annotation processing obrigatório no build. Não adicionar Lombok, ModelMapper,
 BaseMapper ou configurações compartilhadas prematuras. Mappers não contêm
-regras de negócio, consultas ou transações. A geração real aguarda o CI.
+regras de negócio, consultas ou transações. Na implementação inicial, a geração
+real aguardava o CI; a aprovação está registrada abaixo.
+
+## Evidência aprovada
+
+Commit `bb330bd`, run `48671120949` aprovado na primeira tentativa, conforme
+confirmação do mentor: 84 testes (44 unitários e 40 de integração), incluindo
+19 de DTOs e 7 do Mapper. Geração e compilação do MapStruct comprovadas; Trivy,
+JaCoCo e SonarQube Quality Gate aprovados. Não houve repetição local nesta sessão.
+Essa evidência não valida o incremento seguinte de cadastro no SetorService;
+M02.02 permanece em andamento.
 
 ## Referências
 
