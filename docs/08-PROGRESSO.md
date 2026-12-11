@@ -1,10 +1,10 @@
 # Portal do Colaborador — Progresso e continuidade
 
 **Versão-alvo:** 1.0  
-**Última atualização:** 2026-12-10\
+**Última atualização:** 2026-12-11\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit revisado e aprovado pelo mentor (evidência reportada pelo usuário):** `f7c8859` — cadastro no SetorService. Run `48685606600` aprovado na primeira tentativa: 100 testes (53 unitários e 47 de integração), zero falhas/erros/ignorados; Trivy, JaCoCo e SonarQube Quality Gate aprovados. **M02.02 EM ANDAMENTO**: consultas RF-002, Specifications, filtros/paginação/ordenação e novos testes escritos nesta sessão, sem execução local ou commit; validação pendente no CI.
+**Último commit técnico revisado e aprovado pelo mentor (evidência reportada pelo usuário):** `02dc41f` — consultas de setores, Specifications e paginação. Run `48690647707` aprovado na primeira tentativa: 139 testes (78 unitários e 61 de integração), zero falhas/erros/ignorados; Trivy, JaCoCo e SonarQube Quality Gate aprovados. **M02.02 EM ANDAMENTO.** Nova metodologia formalizada nesta sessão exclusivamente documental: atividades relacionadas e marcos podem integrar blocos autorizados, com autonomia interna e commits lógicos. Ainda sem commit deste ajuste; próximo bloco funcional apenas planejado, não iniciado.
 
 ## 1. Estado atual e próxima ação
 
@@ -12,10 +12,10 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M02.01 — modelagem cadastral e persistência; evidência final 26740ba/run 48619483091 |
-| Tarefa desta sessão | M02.02 EM ANDAMENTO — consultas internas RF-002, filtros, Specifications, paginação e ordenação |
-| Próxima ação | Revisão/versionamento pelo usuário e CI das consultas; aguardar aprovação e autorização antes de outro incremento |
-| Código e infraestrutura | Service/Repository estendidos somente para leitura, novos DTOs/política/Specification/exceções/testes; cadastro e fundação preservados |
-| Última evidência remota aprovada | Run 48685606600 em f7c8859: 100 testes/gates aprovados; não valida as novas consultas/testes; origem: mentor |
+| Tarefa desta sessão | Diretrizes de trabalho/autonomia/versionamento atualizadas; entrega exclusivamente documental, aguardando revisão/versionamento |
+| Próxima ação | Próximo bloco planejado: conclusão técnica da M02.02 com atualização, alteração de situação e validação de concorrência; não iniciado neste incremento |
+| Código e infraestrutura | Integralmente preservados; somente AGENTS, progresso e roteiro alterados nesta sessão |
+| Última evidência remota aprovada | Run 48690647707 em 02dc41f: 139 testes/gates aprovados; origem: mentor; nova documentação ainda sem commit/CI próprio |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -57,26 +57,48 @@ repositories de negócio, DTOs, endpoints ou aceite funcional dos cadastros.
 Validação semântica de CPF/e-mail, telefone local, setor ativo, Outbox/Saga e
 incremento da versão de integração pertencem aos incrementos previstos.
 
-### Próxima ação — validar consultas internas RF-002, M02.02 EM ANDAMENTO
+### Metodologia vigente — conclusão e publicação com autonomia dentro do escopo
 
-Cadastro aprovado em f7c8859/run 48685606600, com 100 testes/gates aprovados.
-Este incremento acrescenta buscarPorId e listar, ambos readOnly com parâmetros
-validados via proxy. Repository passa a implementar JpaSpecificationExecutor,
-com métodos existentes preservados. Specifications nativas combinam filtros por
-AND; nenhum predicado de ativo é implícito. LIKE literal usa escape ! e Criteria
-com valores vinculados, sem SQL concatenado. Filtros vazios após trim são ausentes.
-PageResponse expõe só items/page/size/totalElements/totalPages. SetorPaginacao
-valida o Pageable interno sem interpretar HTTP: padrão explícito 0/20, tamanho
-1–100, allowlist, nome ASC quando sem sort e id ASC acrescentado se ausente,
-preservando os critérios pedidos. Offset maior que Integer.MAX_VALUE é rejeitado
-por incompatibilidade com JPA, confirmada na biblioteca já em cache. Não se
-restringem páginas válidas além da última: items vazio e metadados preservados.
-SetorNaoEncontradoException e ConsultaSetorInvalidaException têm mensagens seguras;
-HTTP 404/RECURSO_NAO_ENCONTRADO e 400/VALIDACAO_INVALIDA são associações futuras,
-sem alterar GlobalExceptionHandler ou criar endpoints/controle de acesso RF-002.
-Aguardar revisão/versionamento e CI para os novos testes e regressão dos 100
-anteriores. Cadastro, entidades, V1/V2, configuração, dependências e gates intactos.
-Não iniciar atualização/situação, controllers, segurança, idempotência ou Outbox.
+Diretrizes anteriores que exigiam uma implementação por instrução ou autorização
+entre atividades já incluídas no mesmo escopo foram substituídas em AGENTS nesta
+sessão. Registros históricos permanecem como evidência da metodologia da época.
+O mentor pode autorizar blocos de atividades relacionadas ou marcos completos;
+o Codex planeja execução, dependências, validação e commits lógicos e prossegue
+sem confirmações intermediárias desnecessárias. Resolve decisões ordinárias e
+correções do escopo; diante de impedimentos reais, continua atividades independentes
+seguras e solicita intervenção somente quando indispensável.
+
+Cada implementação recebe item individual no roteiro, em ordem cronológica e no
+formato Revisar/Por quê/Onde, informando o quê, por quê, como, conceitos e arquivos/
+classes/métodos reais e commit quando confirmado. Não transformar o roteiro em
+apostila; o aprofundamento principal ocorre após a publicação com código e Git.
+Planejar commits coerentes com código/testes/docs, preferencialmente compiláveis
+isoladamente. Commits locais somente com autorização expressa; quando concedida,
+executá-los nos limites planejados sem nova confirmação. Sem ela, apresentar
+limites e comandos ao usuário. Não confundir commit feito com commit aprovado
+no CI; push/deploy/operações destrutivas exigem autorização aplicável.
+Builds, testes pesados e scans continuam no GitHub Actions. Não reduzir testes,
+cobertura, segurança ou gates para acelerar; localmente, revisão e verificações
+leves. Esta alteração permite organizar o trabalho, sem autorizar novas funções
+ou commits/push nesta sessão.
+
+### Próximo bloco planejado — conclusão técnica da M02.02
+
+Consultas, Specifications e paginação aprovadas em 02dc41f/run 48690647707,
+com 139 testes/gates aprovados pelo mentor. O próximo bloco contempla atualização
+cadastral de Setor, alteração lógica de situação e validação de concorrência,
+conforme roadmap/contratos. Não foi iniciado nem se considera autorizado pela
+presente solicitação documental. M02.02 só será concluída após as entregas e
+validações aplicáveis; não antecipar endpoints ou escopos de outros marcos.
+
+Antes da execução autorizada, confirmar dependências e planejar commits lógicos,
+por exemplo: atualização com seus testes/docs; alteração de situação com seus
+testes/docs; cenários de concorrência e evidências correspondentes. Ajustar limites
+às dependências para manter coerência e compilabilidade, sem acumular implementações
+independentes. Dentro do bloco efetivamente autorizado, seguir sem pausas de
+aprovação entre essas atividades. Nenhuma autorização de commit local, push ou
+deploy é presumida. O presente ajuste forma um único commit documental coerente:
+AGENTS.md, docs/08-PROGRESSO.md e docs/10-ROTEIRO.md, a ser realizado pelo usuário.
 
 Permanecem as pendências não bloqueantes previamente triadas de JAXB,
 HdrHistogram, Logback e Commons Codec, limites de análise YAML/cache/rede,
@@ -90,7 +112,7 @@ dos gates HIGH/CRITICAL. Detalhes e origem das evidências na seção 7.
 
 | Documento | Estado nesta revisão |
 |---|---|
-| `AGENTS.md` | MapStruct acrescentado às tecnologias aprovadas por decisão do mentor antes da implementação |
+| `AGENTS.md` | Nova metodologia: blocos autorizados, autonomia ordinária, estudo posterior à publicação, commits lógicos, CI e roteiro individual preservados |
 | `01-VISAO-GERAL.md` | Versionado; escopo e finalidade |
 | `02-REQUISITOS.md` | Versionado; RF-001 a RF-021 |
 | `03-ARQUITETURA.md` | Modelo cadastral preservado; padrão MapStruct/Records/normalização registrado antes do código |
@@ -98,9 +120,9 @@ dos gates HIGH/CRITICAL. Detalhes e origem das evidências na seção 7.
 | `05-CONTRATOS.md` | Decisões autorizadas de filtro vazio/LIKE literal, defaults internos, ordenação, limite técnico de offset e HTTP futuro registradas |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | Cadastro aprovado em f7c8859; consultas/paginação escritas e aguardando CI, M02.02 em andamento |
+| `08-PROGRESSO.md` | Aprovação 02dc41f/139 testes, metodologia atual e próximo bloco de conclusão M02.02 registrados |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
-| `10-ROTEIRO.md` | Item 51 confirmado em f7c8859; item 52 registra Specifications/Criteria/filtros/paginação/ordenação |
+| `10-ROTEIRO.md` | Item 52 confirmado em 02dc41f; item 53 registra metodologia, autonomia e versionamento |
 | `docs/adr/` | ADR-015/índice atualizados com aprovação MapStruct em bb330bd; decisão original preservada |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
@@ -122,7 +144,7 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `.env.example` | Placeholders Redis versionados em `fe36cc9`; inalterado nesta entrega |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
 | `README.md` | Inalterado neste incremento de Service; evidências atuais consolidadas neste progresso e ADR-015 |
-| `docs/08-PROGRESSO.md` | Histórico preservado; aprovação f7c8859 e consultas RF-002 registradas |
+| `docs/08-PROGRESSO.md` | Histórico preservado; aprovação 02dc41f e metodologia de trabalho atualizadas |
 | `.github/workflows/colaborador-ci.yml` | Cache Maven/BuildKit, integridade e Sonar agregado em f92b864 aprovados; inalterado no fechamento |
 | `colaborador-service/Dockerfile` | Glibc nos dois stages e unzip só no build, digests preservados; execução remota aprovada, inalterado no fechamento |
 | `colaborador-service/.dockerignore` | Versionado em e9bf1d1; inalterado nesta entrega |
@@ -130,12 +152,12 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java` | Simplificação em 7216f02; 18 testes preservados integralmente nesta entrega |
 | `colaborador-service/src/main/resources/application*.yml` | Versionados em a7d4414; inalterados nesta entrega |
 | `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/CorrelatedLoggingIT.java` | Versionado em eb98075; três testes preservados integralmente |
-| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java` | Testes anteriores preservados; nova suíte SetorQueries com filtros reais/PostgreSQL, execução pendente no CI |
+| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java` | Consultas/filtros/paginação e regressão aprovadas em 02dc41f; testes inalterados nesta sessão |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/repository/SetorRepository.java` | JpaSpecificationExecutor acrescentado; métodos derivados existentes preservados |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/entity/` | Setor delega as mesmas três normalizações extraídas; mapeamento JPA/invariantes preservados |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/dto/` | Records anteriores preservados; novo SetorFiltro normalizado com @Size(150) |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/mapper/SetorMapper.java` | Geração/compilação e testes aprovados em bb330bd, inalterado |
-| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/service/SetorService.java` | cadastrar intacto; buscarPorId/listar readOnly acrescentados, aguardando CI |
+| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/service/SetorService.java` | Cadastro aprovado em f7c8859 e consultas em 02dc41f; atualização/situação ainda não implementadas; inalterado |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/common/dto/PageResponse.java` | Record com apenas items/page/size/totalElements/totalPages, lista copiada |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/specification/SetorSpecification.java` | Criteria AND, LIKE literal com escape ! e filtros opcionais |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/service/SetorPaginacao.java` | Política interna 0/20, allowlist, limites e desempate; não interpreta HTTP |
@@ -150,10 +172,10 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 
 A M02.01 contém a base de persistência de Setor e Pessoa, sem aceite funcional
 dos RFs: não há endpoints. Cadastro, Repository/DTOs/Mapper estão aprovados;
-consultas internas RF-002 foram escritas e aguardam CI. Setor/Pessoa
+consultas internas RF-002 foram aprovadas em 02dc41f. Setor/Pessoa
 e V1/V2, concorrência e evolução V1→V2 têm evidência aprovada em 26740ba.
-M02.01 concluída; M02.02 contém cadastro aprovado e consultas internas/filtros/
-paginação com unitários/integração pendentes no CI.
+M02.01 concluída; M02.02 contém cadastro e consultas/filtros/paginação aprovados,
+com atualização, situação e validação de concorrência previstas para o próximo bloco.
 Cobertura de 89,8% permanece baseline da M01, sem nova medição nesta sessão.
 Nenhuma credencial real foi incluída e arquivos .env não foram inspecionados.
 Resultados históricos de ambiente e testes permanecem na seção 7.
@@ -203,7 +225,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | Tarefa | Estado | Evidência / próximo resultado |
 |---|---|---|
 | M02.01 | CONCLUÍDO | Técnica aprovada em 26740ba; fechamento 1e1d31c/run 48622914447 aprovado conforme mentor |
-| M02.02 | EM ANDAMENTO | Cadastro aprovado em f7c8859; consultas/filtros/paginação escritos, CI e demais operações ainda pendentes |
+| M02.02 | EM ANDAMENTO | Cadastro/consultas aprovados; próximo bloco planejado: atualização, situação e validação de concorrência |
 | M02.03 a M02.05 | PENDENTE | Domínio de pessoas, fluxos de integração, Outbox, DTOs/endpoints e demais entregas não antecipados |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
@@ -1270,16 +1292,70 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
   Revisão/versionamento pelo usuário e CI com regressão dos 100 anteriores;
   avaliar evidências com o mentor antes de novo incremento da M02.02.
 
+### 2026-12-11 — Nova metodologia de desenvolvimento, autonomia e versionamento
+
+- **Estado:** diretrizes formalizadas, aguardando revisão/versionamento pelo
+  usuário. Alteração exclusivamente documental, sem iniciar implementação funcional.
+  M02.02 permanece EM ANDAMENTO.
+- **Evidência técnica aprovada pelo mentor, reportada pelo usuário:** commit
+  `02dc41f`, run `48690647707` aprovado na primeira tentativa; 139 testes (78
+  unitários e 61 de integração), zero falhas, erros ou ignorados. Consultas,
+  Specifications e paginação aprovadas; Trivy, JaCoCo e SonarQube Quality Gate
+  aprovados. Item 52 confirmado. Não houve repetição local ou consulta remota
+  para alegar verificação independente desses resultados.
+- **Revisão própria:** main acompanhando origin/main, HEAD 02dc41f e árvore
+  inicialmente limpa; Git/histórico, AGENTS, progresso, roteiro e próximo escopo
+  do roadmap M02.02 consultados. Instruções antigas de atividades isoladas e
+  autorização entre implementações do mesmo bloco removidas das diretrizes
+  vigentes, mantendo os registros históricos como evidência de sua época.
+- **Metodologia:** prioridade à conclusão/publicação profissional; aprofundamento
+  principalmente após publicação com código-fonte, Git e roteiro. Uma instrução
+  pode incluir atividades relacionadas e marcos completos quando autorizados.
+  Codex resolve decisões ordinárias/correções do escopo sem pedir confirmações
+  intermediárias e continua o que for independente/seguro diante de impedimentos.
+  Intervenção somente indispensável, especialmente por mudança de escopo,
+  conflito arquitetural, custos, credenciais, operações destrutivas ou autorização
+  efetivamente ausente. Não amplia arquitetura funcional, escopo ou poderes externos.
+- **Versionamento/rastreabilidade:** planejar commits antes de cada bloco,
+  com implementações lógicas, código/testes/docs, preferencialmente compiláveis
+  isoladamente; não misturar mudanças independentes. Preservar Conventional
+  Commits em inglês e separar deltas em arquivos compartilhados. Com autorização
+  expressa para commits locais, executá-los nos momentos planejados sem pedir nova
+  confirmação; sem ela, fornecer limites/comandos ao usuário. Não há autorização
+  de commit ou push nesta sessão. Commit realizado não equivale a CI aprovado.
+- **Roteiro/qualidade:** cada implementação mantém item próprio, numeração/data
+  e cronologia no formato Revisar/Por quê/Onde, com o quê/por quê/como, conceitos,
+  tecnologias, arquivos/classes/métodos e commit quando disponível. Nada de apostila
+  ou reescrita histórica. KISS/YAGNI/SOLID/DRY, testes, cobertura, segurança e gates
+  preservados; builds/testes pesados/scans no GitHub Actions, verificações leves
+  locais. Aprovação remota continua necessária onde os critérios a exigem.
+- **Arquivos alterados:** somente AGENTS.md, docs/08-PROGRESSO.md e docs/10-ROTEIRO.md;
+  item 53 acrescentado. Seções 7/10/11/12/13/14 e pontos relacionados de objetivo,
+  procedimento inicial e validação revistos para consistência. Protocolo vigente
+  da seção 8 deste progresso alinhado, sem alterar o histórico da seção 7.
+- **Validação:** revisão documental e git diff --check aprovado; código de
+  produção, testes, migrations, configurações, tecnologias e arquitetura funcional
+  preservados. Nenhum build, teste, scan, commit, push ou deploy realizado.
+  A evidência de 139 testes é anterior e reportada, não execução própria atual.
+- **Limite do commit deste ajuste:** um commit documental com os três arquivos,
+  sugestão `docs: formalize autonomous development methodology`, a ser executado
+  pelo usuário. Hash deste ajuste ainda inexistente; não confundir com 02dc41f.
+- **Próximo bloco planejado:** conclusão técnica da M02.02 — atualização,
+  alteração lógica de situação e validação de concorrência, com limites de commits
+  planejados antes da execução e critérios de validação do roadmap. Não iniciado
+  nem autorizado por esta solicitação documental; nenhuma implementação funcional
+  ou autorização de versionamento local é presumida.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:
 
-1. Ler `AGENTS.md` e este arquivo. Verificar branch, HEAD, estado do Git e histórico recente. Se acesso remoto, pedir ao usuário somente as informações locais necessárias; não presumir árvore de trabalho limpa.
-2. Ler a tarefa atual no roadmap e os requisitos, arquitetura, segurança, contratos, testes, operação e ADRs pertinentes. Verificar o código existente e os resultados reais.
-3. Confirmar divergências e pendências; selecionar uma tarefa, definir escopo e critério de conclusão. O mentor decide arquitetura ordinária dentro do escopo; mudanças relevantes de negócio/custo e execução externa exigem autorização aplicável.
-4. Explicar objetivamente a implementação e preparar uma instrução delimitada para o Codex, ferramenta principal de implementação. O usuário autoriza a etapa; não iniciar a próxima implementação independente por inferência.
-5. Revisar os pontos relevantes do código e priorizar testes unitários/integração e validações manuais essenciais. Aproveitar evidências existentes, identificar confirmações do usuário como reportadas e registrar falhas e limitações, sem repetição desnecessária.
-6. Atualizar este documento no mesmo incremento, junto aos demais documentos afetados, e registrar obrigatoriamente cada implementação concluída em `10-ROTEIRO.md`, em sequência cronológica. Revisar diff, orientar Conventional Commit em inglês e push pelo usuário. Confirmar o commit quando solicitado.
+1. Ler AGENTS e este arquivo; conferir branch, HEAD, alterações locais e histórico. Se houver somente acesso remoto, distinguir o estado consultado do local não verificado.
+2. Consultar roadmap, requisitos, arquitetura, segurança, contratos, testes, operação e ADRs pertinentes; conferir implementações e evidências existentes.
+3. Identificar o bloco efetivamente autorizado, que pode abranger várias atividades relacionadas ou um marco completo. Distinguir o próximo bloco apenas planejado; não inferir autorização funcional de uma tarefa documental.
+4. Apresentar objetivo/impactos e planejar atividades, dependências e limites coerentes de commits antes de executar. Resolver decisões ordinárias e avançar entre atividades já autorizadas sem confirmação intermediária.
+5. Diante de impedimento real, registrar alcance, continuar o trabalho independente seguro e solicitar intervenção somente quando indispensável. Preservar testes, cobertura, segurança e gates; builds/testes pesados/scans no CI, revisão e verificações leves locais.
+6. Atualizar progresso/docs e registrar cada implementação individualmente no roteiro cronológico, sem apostila. Com autorização expressa, realizar commits locais planejados sem nova confirmação; sem ela, fornecer limites/comandos ao usuário. Distinguir commits realizados de CI aprovado. Push/deploy/operações destrutivas dependem de autorização aplicável.
 
 Se o usuário mudar de conversa, retomar pela fonte versionada. O estado local prevalece como evidência de alterações ainda não publicadas; a main é a referência remota, não uma garantia de sincronização local. Não substituir requisitos/arquitetura por este registro operacional.
 

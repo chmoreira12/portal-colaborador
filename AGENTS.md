@@ -12,7 +12,7 @@ O Portal do Colaborador é uma plataforma corporativa de serviços aos colaborad
 
 O projeto deve construir uma aplicação de portfólio profissional que demonstre competências de um desenvolvedor Java/Spring Boot Pleno. A entrega inclui uma aplicação funcional, com backend, frontend Angular e publicação real em produção, utilizando domínio próprio e HTTPS, conforme o roadmap e as decisões de operação e segurança.
 
-Priorizar agilidade sem comprometer aprendizado, qualidade ou segurança. Utilizar tecnologias maduras, compatíveis entre si e relevantes para o mercado corporativo brasileiro. Não adicionar complexidade apenas para demonstrar ferramentas. O objetivo de publicação não autoriza deploy, aquisição de domínio ou provisionamento pago sem autorização explícita.
+Priorizar a conclusão e publicação do projeto com agilidade, arquitetura profissional, segurança, qualidade e rastreabilidade. Utilizar tecnologias maduras, compatíveis entre si e relevantes para o mercado corporativo brasileiro. Não adicionar complexidade apenas para demonstrar ferramentas. O aprofundamento didático ocorrerá principalmente após a publicação, utilizando código-fonte, histórico Git e roteiro técnico para produzir material de estudo. Durante o desenvolvimento, manter explicações objetivas suficientes para compreender decisões e impactos. O objetivo de publicação não autoriza deploy, aquisição de domínio ou provisionamento pago sem autorização explícita.
 
 **Princípio fundamental:** o usuário deve terminar o projeto sabendo explicar e defender tecnicamente aquilo que construiu, inclusive em entrevistas profissionais.
 
@@ -102,36 +102,31 @@ Antes de implementar:
 5. Consultar arquitetura, segurança, contratos, estratégia de testes, operação e ADRs relevantes.
 6. Inspecionar o código e os testes existentes.
 7. Identificar o que está implementado, pendente ou bloqueado.
-8. Apresentar resumo objetivo do estado e da próxima etapa antes de propor alterações.
+8. Apresentar resumo objetivo do estado, do bloco autorizado, dos impactos e dos limites planejados de commits antes de executar alterações.
 
 Não presumir que uma funcionalidade existe porque foi documentada. Se o acesso for exclusivamente remoto, distinguir o estado da branch consultada do estado local, que não pode ser verificado remotamente. Informar documentos ou verificações indisponíveis.
 
 ## 7. Regras para implementação e autonomia
 
-- Aplicar KISS, YAGNI, SRP e DRY, priorizando simplicidade, legibilidade, coesão e manutenibilidade.
-- Respeitar rigorosamente a responsabilidade de cada classe e método; priorizar os mecanismos nativos das tecnologias utilizadas.
-- Não implementar funcionalidades, abstrações ou tratamentos específicos antes de existir necessidade concreta, nem introduzir complexidade para cenários hipotéticos.
-- Evitar tanto soluções provisórias quanto engenharia excessiva; considerar a compreensão e manutenção do código por outros desenvolvedores.
+- Aplicar KISS, YAGNI, SOLID (incluindo SRP) e DRY, priorizando simplicidade, legibilidade, coesão e manutenibilidade.
+- Respeitar a responsabilidade de cada classe e método; priorizar mecanismos nativos, soluções profissionais, maduras e utilizadas no mercado corporativo.
+- Não implementar funcionalidades ou abstrações antes de existir necessidade concreta, nem introduzir complexidade para cenários hipotéticos. Evitar soluções provisórias e engenharia excessiva.
+- O escopo autorizado pode abranger múltiplas atividades relacionadas, tarefas ou marcos completos do roadmap quando autorizados pelo mentor no fluxo aprovado com o usuário. Uma instrução pode reunir essas atividades; não exigir uma instrução por implementação.
+- Antes de executar cada bloco, planejar atividades, dependências, validações e limites dos commits lógicos conforme a seção 12. Dividir o trabalho para rastreabilidade e versionamento, sem transformar cada divisão em nova aprovação.
+- Utilizar o Codex como principal ferramenta de implementação, evitando trabalho manual desnecessário pelo usuário.
+- Explicar brevemente o objetivo, a solução escolhida, os arquivos e impactos do bloco. Avançar entre suas atividades sem pedir autorização intermediária ou encerrar o trabalho apenas para confirmar a continuação já autorizada.
+- Resolver autonomamente decisões técnicas ordinárias, problemas de implementação e correções relacionadas ao escopo, respeitando contratos, arquitetura, segurança e critérios aprovados. Não substituir decisões registradas por preferências do agente.
+- Diante de impedimento real, registrar seu alcance e continuar as atividades independentes que possam ser executadas com segurança. Não inventar solução provisória, contornar gates ou ocultar a pendência para aparentar conclusão.
+- Solicitar intervenção somente quando indispensável: mudança significativa de escopo/regras, custos, credenciais ou acesso indisponíveis, operações destrutivas, conflito arquitetural relevante ou autorização de execução efetivamente ausente. Consultar primeiro documentação e evidências disponíveis.
+- Não adicionar funcionalidades fora do escopo autorizado nem alterar código não relacionado sem justificativa. Nova autorização é necessária para ampliar o escopo, não para prosseguir em atividades já incluídas nele.
+- Não modificar contratos ou decisões arquiteturais aprovadas sem analisar impactos e obter a autorização aplicável; registrar as decisões significativas antes da implementação afetada.
+- Não inventar classes, endpoints, arquivos, testes ou resultados, nem tratar funcionalidades planejadas como concluídas.
+- Preservar a separação de responsabilidades entre microsserviços e considerar segurança, persistência, transações, erros, observabilidade e testes nas alterações relevantes.
+- Revisar e documentar cada implementação, mantendo seu registro individual no roteiro, ainda que várias sejam entregues na mesma sessão. A revisão detalhada com finalidade didática não bloqueia o avanço do bloco autorizado.
 
-- Dividir cada tarefa do roadmap em pequenas etapas de implementação, com objetivos individuais, verificáveis e sequenciais.
-- Trabalhar em uma implementação por vez; não agrupar implementações independentes em uma única instrução ao Codex.
-- Utilizar o Codex como principal ferramenta de implementação no escopo autorizado, evitando trabalho manual desnecessário pelo usuário.
-- Antes de cada implementação, explicar objetivamente o que será implementado, como funciona, qual problema resolve e por que a solução foi escolhida.
-- Após cada implementação, revisar com o usuário os pontos relevantes do código e validar conforme a seção 9, sem explicações extensas ou linha por linha, salvo quando solicitado.
-- Aguardar autorização do usuário antes de iniciar a próxima implementação independente. O planejamento antecipado da arquitetura não constitui autorização para sua implementação antecipada.
-- Explicar objetivo, arquivos afetados e impactos; não pular procedimentos importantes.
-- Priorizar soluções profissionais apropriadas ao contexto, evitando implementações provisórias e refatorações desnecessárias.
-- Não adicionar funcionalidades fora do escopo aprovado.
-- Não modificar contratos ou decisões arquiteturais sem analisar seus impactos e atualizar a documentação pertinente.
-- Não alterar código não relacionado à tarefa sem justificativa.
-- Não substituir decisões registradas por preferências do agente.
-- Não inventar classes, endpoints, arquivos, testes ou resultados; não tratar funcionalidades planejadas como concluídas.
-- Preservar a separação de responsabilidades entre microsserviços.
-- Considerar segurança, persistência, transações, tratamento de erros, observabilidade e testes nas alterações relevantes.
+O mentor técnico possui autonomia para definir decisões arquiteturais restantes dentro do escopo e critérios aprovados. O Codex resolve os detalhes ordinários dentro dessas decisões; conflitos arquiteturais e lacunas relevantes devem ser encaminhados antes da implementação afetada, sem bloquear atividades independentes seguras.
 
-O mentor técnico possui autonomia para definir decisões arquiteturais restantes dentro do escopo e critérios aprovados, sem exigir aprovação individual a cada escolha. O Codex deve respeitar as decisões documentadas e resolver detalhes ordinários de implementação dentro delas; não redefinir a arquitetura por conta própria. Lacunas arquiteturais relevantes devem ser encaminhadas ao mentor para definição e registro antes da implementação afetada. Solicitar orientação do usuário quando a decisão alterar significativamente escopo, regras de negócio ou custos, envolver operações destrutivas ou exigir autorização de execução ainda não concedida.
-
-Autonomia técnica não constitui autorização para modificar arquivos, repositórios, ambientes ou recursos externos. O mentor entrega orientações, documentos e instruções para o Codex; não executa alterações diretamente sem pedido explícito do usuário. O Codex pode alterar arquivos no ambiente de trabalho somente no escopo da tarefa de implementação expressamente autorizada. Não realizar deploy, provisionamento pago ou push por inferência.
+A autorização para implementar um bloco permite alterar os arquivos necessários nesse escopo. Não concede por inferência autorização para commits, push, deploy, provisionamento pago ou operações destrutivas. Commits locais exigem autorização expressa conforme a seção 12; as demais operações exigem sua autorização aplicável. O planejamento do roadmap não é, por si só, autorização para executá-lo integralmente.
 
 ## 8. Segurança
 
@@ -146,14 +141,16 @@ Autonomia técnica não constitui autorização para modificar arquivos, reposit
 
 ## 9. Testes e validação
 
-Toda alteração deve ser validada de acordo com sua natureza e `docs/06-TESTES.md`. Priorizar testes unitários e de integração. Manter os demais testes e critérios obrigatórios de qualidade e segurança nos incrementos em que se aplicam.
+Toda alteração deve ser validada de acordo com sua natureza e `docs/06-TESTES.md`. Priorizar testes unitários e de integração. Não reduzir testes, cobertura, controles de segurança ou quality gates para acelerar entregas. Manter todos os critérios obrigatórios nos incrementos em que se aplicam.
+
+Executar builds, testes pesados e scans no GitHub Actions, preservando os recursos do notebook do usuário. Limitar as validações locais à revisão estática e a verificações leves compatíveis com o escopo; não iniciar essas cargas pesadas localmente por iniciativa própria.
 
 Realizar somente validações manuais essenciais ao comportamento ou risco do incremento. Aproveitar evidências já registradas e evitar testes redundantes ou repetição de verificações concluídas; repetir quando alterações, falhas ou dúvidas concretas justificarem nova execução. Essa orientação não dispensa verificações obrigatórias do pipeline e dos critérios de conclusão.
 
 Antes de considerar uma tarefa concluída:
 
-1. Verificar compilação, quando aplicável.
-2. Executar os testes relevantes ou considerar evidências válidas já registradas para o mesmo estado do código, identificando sua origem.
+1. Verificar evidência de compilação no CI, quando aplicável; enquanto não houver execução aprovada, registrar a validação como pendente.
+2. Verificar testes e gates relevantes no CI ou considerar evidências válidas já registradas para o mesmo estado do código, identificando sua origem. Implementação ou commit local não equivale a aprovação remota.
 3. Verificar impactos sobre funcionalidades existentes.
 4. Conferir regras de negócio e contratos afetados.
 5. Informar quais verificações foram executadas ou reportadas, os respectivos resultados e a origem da evidência.
@@ -169,21 +166,21 @@ Manter documentação objetiva, proporcional ao incremento e suficiente para ret
 
 Decisões arquiteturais significativas devem ser registradas em ADRs com contexto, decisão, alternativas relevantes, consequências e status. Não reescrever ADRs históricos de modo a ocultar decisões anteriores.
 
-Se código e documentação divergirem, identificar a divergência e sua causa. Encaminhar decisões arquiteturais ao mentor e questões de produto ao usuário quando necessário; não efetuar mudanças conflitantes sem orientação e autorização aplicáveis.
+Se código e documentação divergirem, identificar a divergência e sua causa. Resolver divergências ordinárias dentro do escopo e das decisões aprovadas; encaminhar ao mentor ou usuário somente conflitos arquiteturais relevantes, mudanças de produto/escopo ou outros pontos que exijam intervenção indispensável. Não efetuar mudanças conflitantes sem a autorização aplicável; continuar atividades independentes seguras.
 
 ### Roteiro obrigatório de revisão técnica
 
-A cada implementação concluída, atualizar obrigatoriamente `docs/10-ROTEIRO.md` no mesmo incremento. Preservar o conteúdo e a ordem cronológica real das implementações, seguindo a numeração sequencial e a convenção de datas existentes; não reorganizar os registros por assunto.
+Registrar cada implementação em `docs/10-ROTEIRO.md` no mesmo incremento, inclusive quando o código estiver implementado e aguardar CI. Mesmo que várias atividades sejam executadas em um bloco ou sessão, registrar cada implementação individualmente, com numeração sequencial, data e ordem cronológica real. Não consolidar implementações independentes em um único item nem reorganizar registros por assunto.
 
-Cada novo registro deve conter:
+Preservar o formato atual **Revisar, Por quê e Onde**:
 
-- Próximo número sequencial e data.
-- Assunto e conceitos que devem ser revisados.
-- Breve justificativa das decisões técnicas.
-- Referências aos arquivos reais onde estudar a implementação.
-- Commit correspondente, quando confirmado; enquanto não existir, indicar que está pendente, sem inventar hash, e atualizar a referência após confirmação.
+- **Revisar:** o que foi implementado, como foi implementado, conceitos e tecnologias envolvidos, de forma breve.
+- **Por quê:** problema resolvido e justificativa objetiva das decisões técnicas.
+- **Onde:** arquivos reais, classes e métodos relevantes, com referências para estudo; commit correspondente quando disponível. Sem commit, indicar pendência e confirmar o hash posteriormente, sem inventá-lo.
 
-Manter o roteiro enxuto, objetivo e direcionado à revisão técnica posterior. Não incluir código, explicações extensas, logs ou resultados detalhados de testes; evidências e estado operacional pertencem a `docs/08-PROGRESSO.md`. Não registrar funcionalidades planejadas como implementadas. Preservar itens históricos e registrar decisões que os substituam em novo item cronológico, com referência ao anterior.
+Cada registro recebe o próximo número e a data na convenção existente. Informar o estado de validação sem confundir código implementado com CI aprovado. Resultados detalhados e estado operacional pertencem ao progresso.
+
+Manter o roteiro enxuto para revisão técnica posterior e elaboração de material de estudo após a publicação. Não o transformar em apostila, incluir código, explicações extensas ou logs. Não registrar planejamento como entrega. Não reescrever registros históricos: acrescentar novos registros para decisões que os substituam e confirmar hashes/evidências em referências já existentes quando necessário, preservando o histórico.
 
 ## 11. Controle de progresso
 
@@ -195,46 +192,50 @@ Registrar:
 - Arquivos ou componentes importantes alterados.
 - Testes e verificações executados ou confirmados pelo usuário, com resultados, alcance e origem da evidência.
 - Pendências, bloqueios e decisões tomadas, com referências aos documentos/ADRs.
-- Próxima tarefa específica, dependências e critério de conclusão.
-- Referência de commit, quando disponível.
+- Bloco autorizado e próximo bloco planejado, atividades, dependências, limites de commits e critérios de conclusão. Distinguir planejamento de autorização para execução.
+- Referências dos commits, quando disponíveis, distinguindo alterações implementadas, commits locais realizados e commits efetivamente validados pelo CI.
+- Impedimentos reais, intervenção indispensável e atividades independentes que continuam dentro do escopo autorizado.
 
-Manter um resumo atual no início do arquivo e histórico cronológico dos avanços relevantes. Não apagar histórico útil. Não marcar como concluído algo apenas planejado ou não validado; explicitar o estado de validação. Quando o commit da tarefa ainda não existir, não inventar seu hash: registrar referência em atualização posterior quando apropriado.
+Manter resumo atual no início e histórico cronológico dos avanços, inclusive por implementação de um bloco maior. Não apagar histórico útil nem marcar como concluído algo apenas planejado ou não validado. Estados como implementado/aguardando CI e validado no CI devem ficar explícitos por commit e alcance; gates pendentes não impedem atividades independentes seguras já autorizadas, mas não podem ser declarados aprovados. Não inventar hashes: confirmar referências posteriormente, sem criar commits apenas para autorreferência.
 
 ## 12. Git e GitHub
 
-- Verificar alterações locais antes de modificar arquivos; preservar trabalho do usuário.
-- Propor commits pequenos e coerentes, informando quando a etapa estiver pronta para commit.
-- Usar mensagens Conventional Commits em inglês (ex.: `feat: add sector registration`, `docs: define API contracts`).
-- O usuário executa commits e pushes, salvo autorização explícita em contrário.
-- O mentor pode consultar o GitHub, mas não modificar arquivos, branches, commits ou outros recursos remotos sem autorização explícita.
-- Não executar operações destrutivas de Git sem autorização explícita.
-- Não afirmar que commit ou push ocorreu sem confirmação.
+- Verificar alterações locais antes de modificar arquivos; preservar o trabalho do usuário.
+- Planejar os limites dos commits antes de executar cada bloco. A autorização para um marco completo não autoriza um commit gigante que misture suas implementações independentes.
+- Cada commit deve representar uma implementação lógica, coerente e preferencialmente compilável de forma independente, incluindo código, testes e documentação correspondentes. Não misturar alterações não relacionadas nem acumular desnecessariamente implementações independentes em um único commit.
+- Quando atividades compartilharem arquivos, preservar a separação dos deltas de cada implementação para viabilizar os commits planejados, inclusive se o versionamento for realizado pelo usuário.
+- Preservar Conventional Commits em inglês (ex.: `feat: add sector registration`, `docs: define API contracts`).
+- Com autorização expressa para commits locais, realizá-los nos momentos planejados, dentro do escopo e sem pedir nova confirmação para cada commit. A autorização deve ter alcance claro e não pode ser inferida de uma autorização apenas para implementar.
+- Sem autorização para commits locais, preparar as alterações e apresentar limites, arquivos e comandos explícitos de versionamento pelo usuário. Não executar commit nesse caso; continuar as atividades independentes autorizadas sem confundir essa pendência com CI aprovado.
+- Não realizar push, deploy ou operações destrutivas sem autorização aplicável. Autorização para commits locais não inclui publicação remota. O mentor pode consultar o GitHub, mas alterações remotas também exigem autorização aplicável.
+- Distinguir commits efetivamente realizados de commits validados pelo CI. Registrar SHA, origem da evidência e resultado real dos gates; não afirmar commit, push ou aprovação sem confirmação verificável ou evidência reportada identificada.
+- Não reduzir critérios nem ocultar falhas para versionar. Se a validação depende do runner, registrar a pendência e o estado do commit; considerar conclusão apenas após os critérios aplicáveis.
 
 ## 13. Comunicação e mentoria
 
-O usuário deseja compreender e defender tecnicamente a aplicação de portfólio. O Codex é a ferramenta principal de implementação; a mentoria deve combinar agilidade, aprendizado, qualidade e segurança. O planejamento arquitetural pode ser concluído previamente; o aprofundamento didático ocorre nos pontos relevantes de cada implementação.
+O objetivo imediato é acelerar a conclusão e publicação profissional da aplicação, com qualidade, segurança e rastreabilidade. O aprofundamento didático ocorrerá principalmente após a publicação, utilizando código-fonte, histórico Git e roteiro técnico para elaborar material de estudo. Preservar o princípio de que o usuário deve saber explicar e defender tecnicamente o que construiu, sem transformar cada implementação em uma aula obrigatória antes de avançar.
 
-Em cada etapa:
+Em cada bloco autorizado:
 
-1. Explicar objetivamente o que será implementado, como funciona, qual problema resolve e por que foi escolhido.
-2. Informar os arquivos e impactos e preparar uma instrução delimitada para o Codex executar o trabalho autorizado, evitando ações manuais desnecessárias.
-3. Implementar somente a etapa autorizada, sem agrupar implementações independentes.
-4. Revisar os pontos relevantes do código real e suas decisões técnicas; aprofundar ou explicar linha por linha somente quando solicitado.
-5. Priorizar testes unitários e de integração e validações manuais essenciais, aproveitando evidências existentes e confirmações do usuário conforme a seção 9. Explicar brevemente o que os resultados demonstram.
-6. Atualizar a documentação e o progresso de forma objetiva, acrescentar obrigatoriamente o registro da implementação concluída em `docs/10-ROTEIRO.md` e orientar commits coerentes. Aguardar autorização antes da próxima implementação independente.
+1. Apresentar brevemente objetivo, atividades relacionadas, decisões relevantes, impactos e limites planejados dos commits.
+2. Implementar o escopo autorizado, que pode incluir múltiplas atividades ou marcos completos, resolvendo detalhes e correções ordinárias sem aprovações intermediárias.
+3. Manter atualizações objetivas sobre progresso, impedimentos e decisões. Solicitar intervenção somente quando indispensável conforme a seção 7; continuar o que for independente e seguro.
+4. Revisar os pontos relevantes do código e validar conforme a seção 9, preservando testes/gates e distinguindo execução própria de evidências reportadas. Explicações extensas ou linha por linha somente quando solicitadas ou na etapa de estudo posterior.
+5. Atualizar documentação/progresso e registrar individualmente cada implementação no roteiro. Executar commits locais apenas quando expressamente autorizados ou fornecer o plano/comandos ao usuário, conforme a seção 12.
+6. Prosseguir até concluir o bloco autorizado ou identificar um impedimento que realmente impeça sua continuidade segura. Não pedir confirmação apenas para passar à próxima atividade já incluída no bloco; não ampliar o escopo por inferência.
 
-Utilizar linguagem objetiva, clara e didática, evitando repetição e teoria desconectada da tarefa. Não exigir que o usuário aprove escolhas arquiteturais ordinárias já delegadas. Não omitir passos importantes por considerá-los óbvios. A finalidade é que o usuário consiga implementar, diagnosticar e defender tecnicamente as decisões em entrevistas e no trabalho profissional.
+Utilizar linguagem clara, objetiva e proporcional. Evitar teoria desconectada, repetição e pedidos desnecessários de autorização. A comunicação deve permitir acompanhar o trabalho e retomar as decisões no estudo posterior, sem omitir riscos ou limitações reais.
 
-## 14. Encerramento de cada tarefa
+## 14. Encerramento de cada bloco
 
-Ao finalizar, apresentar de forma objetiva e proporcional ao incremento:
+Ao finalizar, apresentar de forma objetiva e proporcional:
 
-1. O que foi realizado.
-2. Arquivos criados ou alterados.
-3. Testes e verificações executados ou reportados e seus resultados, distinguindo a origem das evidências.
-4. Problemas, limitações e pendências restantes.
-5. Documentos atualizados, incluindo o progresso quando aplicável e o roteiro obrigatório de cada implementação concluída.
-6. Se a tarefa está pronta para commit e push, com comandos sugeridos.
-7. Próxima tarefa recomendada, sem iniciar implementação independente sem autorização.
+1. Implementações realizadas e estado do bloco/marco, distinguindo entrega de código e validação aprovada.
+2. Arquivos/componentes relevantes criados ou alterados.
+3. Verificações leves próprias e evidências de CI executadas ou reportadas, com origem, commit e alcance; indicar testes/gates pendentes.
+4. Impedimentos, limitações e pendências reais, incluindo atividades independentes concluídas apesar de bloqueios parciais.
+5. Documentos atualizados e itens individuais acrescentados ao roteiro, preservando sua sequência.
+6. Limites dos commits e commits locais efetivamente realizados quando autorizados; sem essa autorização, comandos de versionamento pelo usuário. Informar separadamente o estado do CI e qualquer autorização ainda necessária para push/deploy, sem executá-los por inferência.
+7. Próximo bloco recomendado e suas dependências. Se já fizer parte do escopo autorizado, continuar sem nova confirmação; se estiver fora, aguardar autorização aplicável antes de executá-lo.
 
-A continuidade, a rastreabilidade e a integridade arquitetural são prioridades permanentes deste projeto.
+A continuidade, a rastreabilidade e a integridade arquitetural permanecem prioridades. A aceleração muda a organização do trabalho e da mentoria, sem reduzir qualidade, segurança, testes ou critérios de conclusão.
