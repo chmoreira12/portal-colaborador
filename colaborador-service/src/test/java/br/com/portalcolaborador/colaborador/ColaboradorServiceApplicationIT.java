@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -68,6 +70,9 @@ import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.orm.jpa.EntityManagerFactoryUtils;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -1389,8 +1394,9 @@ class ColaboradorServiceApplicationIT {
         @Test
         void shouldRejectDuplicateIncludingInactiveAndLeaveBothRowsUnchanged() {
             var before = seed(SituacaoSetor.ATIVO);
-            var other = service.cadastrar(new SetorCreateRequest("Outro", "UPD_OTHER", null, SituacaoSetor.INATIVO));
-            ids.add(other.id());
+            var createdOther = service.cadastrar(new SetorCreateRequest("Outro", "UPD_OTHER", null, SituacaoSetor.INATIVO));
+            ids.add(createdOther.id());
+            var other = service.buscarPorId(createdOther.id());
             assertThatThrownBy(() -> service.atualizar(before.id(), before.versao(),
                     new SetorUpdateRequest("Alterado", other.sigla(), null)))
                     .isInstanceOf(SiglaDuplicadaException.class);
@@ -1523,6 +1529,267 @@ class ColaboradorServiceApplicationIT {
 
         private void assertInvalid(org.assertj.core.api.ThrowableAssert.ThrowingCallable operation) {
             assertThatThrownBy(operation).isInstanceOf(jakarta.validation.ConstraintViolationException.class);
+        }
+    }
+
+    @Nested
+    class SetorServiceConcurrency {
+        @Autowired private SetorService service;
+        @Autowired private SetorRepository repository;
+        @Autowired private PlatformTransactionManager transactionManager;
+        private final ConcurrentLinkedQueue<UUID> setorIds = new ConcurrentLinkedQueue<>();
+        private final ConcurrentLinkedQueue<UUID> pessoaIds = new ConcurrentLinkedQueue<>();
+
+        @AfterEach
+        void cleanup() {
+            inTransaction(em -> {
+                pessoaIds.forEach(id -> {
+                    var pessoa = em.find(Pessoa.class, id);
+                    if (pessoa != null) {
+                        em.remove(pessoa);
+                    }
+                });
+                em.flush();
+                setorIds.forEach(id -> {
+                    var setor = em.find(Setor.class, id);
+                    if (setor != null) {
+                        em.remove(setor);
+                    }
+                });
+                return null;
+            });
+        }
+
+        @Test
+        void shouldArbitrateConcurrentRegistrationsThroughRealUniqueConstraint() throws Exception {
+            var attempts = contend(em -> register(" race_create ").id(), em -> register("RACE_CREATE").id());
+            assertThat(attempts.getFirst().failure()).isNull();
+            assertUniqueViolation(attempts.getLast());
+            Long count = inTransaction(em -> em.createQuery(
+                    "select count(s) from Setor s where s.sigla = :sigla", Long.class)
+                    .setParameter("sigla", "RACE_CREATE").getSingleResult());
+            assertThat(count).isEqualTo(1);
+            assertThat(service.buscarPorId(attempts.getFirst().id()).sigla()).isEqualTo("RACE_CREATE");
+        }
+
+        @Test
+        void shouldRejectConcurrentUpdatesOfDifferentSectorsToSameSiglaAndRollbackLoser() throws Exception {
+            var first = seed("RACE_FIRST");
+            var second = seed("RACE_SECOND");
+            var request = new SetorUpdateRequest("Nome disputado", "RACE_TARGET", null);
+            var attempts = contend(em -> service.atualizar(first.id(), first.versao(), request).id(),
+                    em -> service.atualizar(second.id(), second.versao(), request).id());
+            assertThat(attempts.getFirst().failure()).isNull();
+            assertUniqueViolation(attempts.getLast());
+            var persisted = service.buscarPorId(first.id());
+            assertThat(persisted.sigla()).isEqualTo("RACE_TARGET");
+            assertThat(persisted.versao()).isEqualTo(first.versao() + 1);
+            assertThat(service.buscarPorId(second.id())).isEqualTo(second);
+            Long count = inTransaction(em -> em.createQuery(
+                    "select count(s) from Setor s where s.sigla = :sigla", Long.class)
+                    .setParameter("sigla", "RACE_TARGET").getSingleResult());
+            assertThat(count).isEqualTo(1);
+        }
+
+        @Test
+        void shouldSerializeTwoUpdatesAndRejectSameExpectedVersionAfterWaiting() throws Exception {
+            var before = seed("RACE_VERSION");
+            var attempts = contend(em -> service.atualizar(before.id(), before.versao(),
+                            new SetorUpdateRequest("Primeiro", before.sigla(), null)).id(),
+                    em -> service.atualizar(before.id(), before.versao(),
+                            new SetorUpdateRequest("Segundo", before.sigla(), "Perdedor")).id());
+            assertThat(attempts.getFirst().failure()).isNull();
+            assertThat(attempts.getLast().failure()).isInstanceOf(VersaoDesatualizadaException.class);
+            var persisted = service.buscarPorId(before.id());
+            assertThat(persisted.nome()).isEqualTo("Primeiro");
+            assertThat(persisted.descricao()).isNull();
+            assertThat(persisted.versao()).isEqualTo(before.versao() + 1);
+            assertThat(persisted.situacao()).isEqualTo(SituacaoSetor.ATIVO);
+        }
+
+        @ParameterizedTest
+        @ValueSource(booleans = {true, false})
+        void shouldSerializeUpdateAndStatusChangeUsingSameRowLock(boolean updateFirst) throws Exception {
+            var before = seed("RACE_STATUS");
+            Function<EntityManager, UUID> update = em -> service.atualizar(before.id(), before.versao(),
+                    new SetorUpdateRequest("Atualizado", before.sigla(), null)).id();
+            Function<EntityManager, UUID> inactivate = em -> service.alterarSituacao(before.id(), before.versao(),
+                    new SituacaoRequest(SituacaoSetor.INATIVO)).id();
+            var attempts = contend(updateFirst ? update : inactivate, updateFirst ? inactivate : update);
+            assertThat(attempts.getFirst().failure()).isNull();
+            assertThat(attempts.getLast().failure()).isInstanceOf(VersaoDesatualizadaException.class);
+            var persisted = service.buscarPorId(before.id());
+            assertThat(persisted.versao()).isEqualTo(before.versao() + 1);
+            assertThat(persisted.nome()).isEqualTo(updateFirst ? "Atualizado" : before.nome());
+            assertThat(persisted.situacao()).isEqualTo(updateFirst ? SituacaoSetor.ATIVO : SituacaoSetor.INATIVO);
+            assertThat(persisted.criadoEm()).isEqualTo(before.criadoEm());
+        }
+
+        @Test
+        void shouldPreserveAssociationCommittedBeforeInactivationUnderDestinationLockProtocol() throws Exception {
+            var before = seed("PROTO_BEFORE");
+            var attempts = contend(em -> associateFollowingFutureProtocol(em, before.id()),
+                    em -> service.alterarSituacao(before.id(), before.versao(),
+                            new SituacaoRequest(SituacaoSetor.INATIVO)).id());
+            assertThat(attempts).allSatisfy(attempt -> assertThat(attempt.failure()).isNull());
+            UUID linkedSetor = inTransaction(em -> em.find(Pessoa.class, attempts.getFirst().id()).getSetor().getId());
+            assertThat(linkedSetor).isEqualTo(before.id());
+            var persisted = service.buscarPorId(before.id());
+            assertThat(persisted.situacao()).isEqualTo(SituacaoSetor.INATIVO);
+            assertThat(persisted.versao()).isEqualTo(before.versao() + 1);
+        }
+
+        @Test
+        void shouldRejectAssociationAttemptAfterInactivationUnderDestinationLockProtocol() throws Exception {
+            var before = seed("PROTO_AFTER");
+            var attempts = contend(em -> service.alterarSituacao(before.id(), before.versao(),
+                            new SituacaoRequest(SituacaoSetor.INATIVO)).id(),
+                    em -> associateFollowingFutureProtocol(em, before.id()));
+            assertThat(attempts.getFirst().failure()).isNull();
+            assertThat(attempts.getLast().failure()).isInstanceOf(IllegalStateException.class)
+                    .hasMessage("Setor inativo no protocolo de teste.");
+            Long associations = inTransaction(em -> em.createQuery(
+                    "select count(p) from Pessoa p where p.setor.id = :id", Long.class)
+                    .setParameter("id", before.id()).getSingleResult());
+            assertThat(associations).isZero();
+            assertThat(service.buscarPorId(before.id()).situacao()).isEqualTo(SituacaoSetor.INATIVO);
+        }
+
+        @Test
+        void shouldRollbackFlushedStatusWhenParticipatingTransactionFails() {
+            var before = seed("RACE_ROLLBACK");
+            var transaction = new TransactionTemplate(transactionManager);
+            assertThatThrownBy(() -> transaction.execute(status -> {
+                service.alterarSituacao(before.id(), before.versao(), new SituacaoRequest(SituacaoSetor.INATIVO));
+                throw new IllegalStateException("Falha sintética após flush.");
+            })).isInstanceOf(IllegalStateException.class).hasMessage("Falha sintética após flush.");
+            assertThat(service.buscarPorId(before.id())).isEqualTo(before);
+        }
+
+        // Simulação exclusiva de teste: comprova o protocolo, não implementa PessoaService.
+        private UUID associateFollowingFutureProtocol(EntityManager em, UUID setorId) {
+            var setor = repository.findByIdForUpdate(setorId).orElseThrow();
+            if (setor.getSituacao() != SituacaoSetor.ATIVO) {
+                throw new IllegalStateException("Setor inativo no protocolo de teste.");
+            }
+            var pessoa = new Pessoa("Pessoa protocolo", "55566677788", "protocolo@exemplo.invalid",
+                    "PROTO_LOCK", "Analista", setor, LocalDate.of(2026, 1, 15), null,
+                    SituacaoPessoa.ATIVO, PapelPessoa.COLABORADOR);
+            em.persist(pessoa);
+            pessoaIds.add(pessoa.getId());
+            em.flush();
+            return pessoa.getId();
+        }
+
+        private SetorResponse register(String sigla) {
+            var created = service.cadastrar(new SetorCreateRequest("Concorrência", sigla, "Original", SituacaoSetor.ATIVO));
+            setorIds.add(created.id());
+            return created;
+        }
+
+        private SetorResponse seed(String sigla) {
+            return service.buscarPorId(register(sigla).id());
+        }
+
+        private record Attempt(UUID id, RuntimeException failure) { }
+
+        private List<Attempt> contend(Function<EntityManager, UUID> firstOperation,
+                Function<EntityManager, UUID> secondOperation) throws Exception {
+            var firstFlushed = new CountDownLatch(1);
+            var allowFirstCommit = new CountDownLatch(1);
+            var secondStarted = new CountDownLatch(1);
+            var firstPid = new AtomicInteger();
+            var secondPid = new AtomicInteger();
+            var executor = Executors.newFixedThreadPool(2);
+            try {
+                var first = executor.submit(() -> attempt(firstOperation, firstPid, null, firstFlushed, allowFirstCommit));
+                await(firstFlushed);
+                var second = executor.submit(() -> attempt(secondOperation, secondPid, secondStarted, null, null));
+                await(secondStarted);
+                assertThat(firstPid.get()).isPositive().isNotEqualTo(secondPid.get());
+                assertThat(secondPid.get()).isPositive();
+                // O primeiro flush mantém a escrita não confirmada. A segunda transação
+                // precisa disputar o índice UNIQUE ou a linha antes da liberação do commit.
+                awaitDatabaseBlocking(firstPid.get(), secondPid.get(), second);
+                allowFirstCommit.countDown();
+                return List.of(first.get(30, TimeUnit.SECONDS), second.get(30, TimeUnit.SECONDS));
+            } finally {
+                allowFirstCommit.countDown();
+                executor.shutdownNow();
+                assertThat(executor.awaitTermination(30, TimeUnit.SECONDS)).isTrue();
+            }
+        }
+
+        private Attempt attempt(Function<EntityManager, UUID> operation, AtomicInteger pid,
+                CountDownLatch started, CountDownLatch flushed, CountDownLatch allowCommit) {
+            var transaction = new TransactionTemplate(transactionManager);
+            transaction.setTimeout(25);
+            try {
+                var id = transaction.execute(status -> {
+                    var em = java.util.Objects.requireNonNull(
+                            EntityManagerFactoryUtils.getTransactionalEntityManager(entityManagerFactory));
+                    em.createNativeQuery("set local lock_timeout = '15s'").executeUpdate();
+                    em.createNativeQuery("set local statement_timeout = '20s'").executeUpdate();
+                    pid.set(((Number) em.createNativeQuery("select pg_backend_pid()").getSingleResult()).intValue());
+                    if (started != null) {
+                        started.countDown();
+                    }
+                    var result = operation.apply(em);
+                    if (flushed != null) {
+                        flushed.countDown();
+                        await(allowCommit);
+                    }
+                    return result;
+                });
+                return new Attempt(id, null);
+            } catch (RuntimeException exception) {
+                return new Attempt(null, exception);
+            }
+        }
+
+        private void awaitDatabaseBlocking(int holderPid, int waiterPid, Future<Attempt> waiter) throws Exception {
+            try (var connection = dataSource.getConnection();
+                    var statement = connection.prepareStatement("select ? = any(pg_blocking_pids(?))")) {
+                statement.setInt(1, holderPid);
+                statement.setInt(2, waiterPid);
+                statement.setQueryTimeout(5);
+                var deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+                do {
+                    try (var result = statement.executeQuery()) {
+                        result.next();
+                        if (result.getBoolean(1)) {
+                            return;
+                        }
+                    }
+                    if (waiter.isDone()) {
+                        throw new AssertionError("A operação terminou sem disputar o bloqueio PostgreSQL: " + waiter.get());
+                    }
+                } while (System.nanoTime() < deadline);
+                throw new AssertionError("O bloqueio esperado não foi observado dentro do timeout.");
+            }
+        }
+
+        private void await(CountDownLatch latch) {
+            try {
+                if (!latch.await(20, TimeUnit.SECONDS)) {
+                    throw new IllegalStateException("Timeout na coordenação concorrente.");
+                }
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("Coordenação concorrente interrompida.", exception);
+            }
+        }
+
+        private void assertUniqueViolation(Attempt attempt) {
+            assertThat(attempt.failure()).isInstanceOf(SiglaDuplicadaException.class);
+            for (Throwable cause = attempt.failure(); cause != null; cause = cause.getCause()) {
+                if (cause instanceof ConstraintViolationException violation) {
+                    assertThat(violation.getConstraintName()).isEqualTo("uk_setores_sigla");
+                    assertThat(violation.getSQLState()).isEqualTo("23505");
+                    return;
+                }
+            }
+            throw new AssertionError("A rejeição não contém a constraint PostgreSQL esperada.");
         }
     }
 

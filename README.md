@@ -20,10 +20,13 @@ falhas, erros ou ignorados**, Trivy e SonarQube Quality Gate aprovados.
 O serviço mantém build e parent independentes. O `pom-sonar.xml` na raiz é
 exclusivo para análise Sonar, sem ser parent do serviço.
 Não há endpoints de negócio. **M02.02 — Domínio de setores EM ANDAMENTO**:
-SetorRepository aprovado em `499336e`, run `48662055543` na primeira tentativa,
-com 58 testes (18 unitários e 40 de integração), Trivy, JaCoCo e SonarQube
-Quality Gate aprovados pelo mentor. O CI `48622914447` do fechamento `1e1d31c`
-também teve aprovação confirmada. DTOs/Mapper estão escritos; seu CI é pendente.
+Repository/DTOs/Mapper, cadastro e consultas aprovados até `02dc41f`, run
+`48690647707`, com 139 testes (78 unitários e 61 de integração), Trivy, JaCoCo
+e SonarQube Quality Gate aprovados pelo mentor. Metodologia confirmada em
+`9a71de91`; run documental `48837900422` sem aprovação confirmada. Atualização,
+alteração de situação e novos testes concorrentes estão implementados localmente,
+aguardando CI; isso não constitui aceite funcional de endpoints.
+
 
 ### M02.01 — Entidade Setor e persistência
 
@@ -88,8 +91,8 @@ neste fechamento documental.
 Validação semântica de CPF/e-mail e de setor ativo e normalização completa de
 telefone permanecem para os incrementos de domínio correspondentes. A M02.01
 não criou services, repositories, DTOs ou endpoints; SetorRepository e DTOs/Mapper
-de Setor são incrementos posteriores da M02.02. Sem services, controllers,
-endpoints, Kafka, Outbox ou Saga entregues.
+de Setor são incrementos da M02.02, que já contém SetorService interno.
+Controllers, endpoints, Kafka, Outbox e Saga continuam pendentes.
 
 ### M02.01 — Integridade concorrente e encerramento
 
@@ -139,17 +142,44 @@ público existente e converte para os dois Records de resposta. A atualização
 MappingTarget permite apenas nome/sigla/descricao, com ignoreByDefault e
 SET_TO_NULL explícitos: PUT com descrição null remove o valor anterior. ID,
 versão, situação e criação são preservados. O mapper não valida, consulta ou
-controla transações; a validação dos requests deverá ser acionada na futura
-fronteira de entrada, depois de construídos/normalizados.
+controla transações; a validação dos requests é acionada pelo proxy Spring do
+Service, depois de construídos/normalizados. A fronteira HTTP permanece futura.
 
 SetorRequestTest usa Validator real; SetorMapperTest usa a fábrica oficial
 Mappers.getMapper para carregar a implementação gerada, sem mock, contexto
 Spring ou PostgreSQL. Metadata persistida da entidade é somente fixture de teste.
 Os 58 testes anteriores foram preservados. Nenhum build/teste/scan foi executado
 localmente neste incremento; geração, compilação, testes e análise da nova
-dependência aguardam GitHub Actions. Fontes em `target/generated-sources/annotations`
+dependência foram aprovadas em bb330bd pelo mentor; a validação dos incrementos
+mais recentes do Service permanece pendente no GitHub Actions. Fontes em `target/generated-sources/annotations`
 ficam ignoradas pelo Git; não criar ou versionar SetorMapperImpl.
 Próximo passo é revisão/versionamento e CI, sem antecipar services ou endpoints.
+
+### M02.02 — Atualização, situação e concorrência de Setor
+
+SetorService.atualizar recebe UUID, versão esperada não negativa e request
+normalizado. A consulta específica findByIdForUpdate usa JPQL parametrizado e
+PESSIMISTIC_WRITE; consultas comuns não adquirem esse bloqueio. A versão é
+comparada antes de alterar a entidade gerenciada, preservando @Version. MapStruct
+edita apenas nome/sigla/descrição; null remove a descrição. Dirty Checking e flush
+retornam a versão efetiva, sem save redundante ou incremento forçado em no-op.
+ID, criação e situação são preservados pela atualização cadastral.
+
+alterarSituacao reutiliza o mesmo bloqueio/pré-condição e altera somente situação.
+Inativar não exclui nem remove vínculos; reativação é permitida. No-op também
+valida a versão. SiglaDuplicadaException traduz somente uk_setores_sigla/23505;
+VersaoDesatualizadaException terá HTTP 412/VERSAO_DESATUALIZADA. Endpoints e
+tratamento HTTP de domínio ainda não foram implementados.
+
+Os testes novos reutilizam o contexto PostgreSQL/Testcontainers existente. Nas
+disputas, transações e conexões são independentes, o primeiro flush permanece
+não confirmado e pg_blocking_pids comprova a espera antes de liberar o commit.
+Há timeouts finitos, executores encerrados e limpeza dos dados, sem Thread.sleep.
+Também simulam exclusivamente em teste o protocolo futuro da M02.03: bloquear
+o setor de destino, verificar ATIVO e manter o lock até commit da associação.
+As duas ordens com inativação são cobertas; não há PessoaService implementado.
+Execução desses novos testes e aprovação dos gates permanecem pendentes no CI.
+Detalhes da decisão e contenção: [ADR-016](docs/adr/ADR-016-concorrencia-setores.md).
 
 ## Pré-requisitos e validação
 

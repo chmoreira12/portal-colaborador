@@ -21,6 +21,7 @@ ADRs 001–013 consolidados em M00.04; ADR-014 acrescentado na M02.01 antes da i
 | [013](ADR-013-ci-cd-e-promocao.md) | CI/CD e promoção imutável de releases | M01, M09–M12 | Aceita |
 | [014](ADR-014-modelagem-cadastral.md) | Setor e Pessoa, sem herança e com unicidade global entre papéis | M02 | Aceita; implementação incremental |
 | [015](ADR-015-mapstruct-e-dtos.md) | MapStruct e DTOs em Java Records | M02.02 | Aceita; geração, compilação e testes aprovados em bb330bd |
+| [016](ADR-016-concorrencia-setores.md) | Versão cadastral, bloqueio de escrita e protocolo de associação a setor | M02.02–M02.03 | Aceita; implementação Setor/testes aguardando CI |
 
 ## Manutenção
 

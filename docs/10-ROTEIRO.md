@@ -337,7 +337,13 @@
 
 - **Revisar:** alterarSituacao transacional com validação via proxy, reutilização do bloqueio/versionamento, alteração exclusiva do enum, no-op sem flush e preservação dos vínculos; protocolo de bloqueio do setor de destino previsto para M02.03.
 - **Por quê:** cumprir RF-004 sem exclusão física ou perda de referências e serializar futuras associações com inativação. O protocolo é documentado; PessoaService não foi implementado. Testes escritos, aguardando CI.
-- **Onde:** `SetorService.alterarSituacao`, `SetorSituacaoServiceTest`, `ColaboradorServiceApplicationIT.SetorStatusChanges`; [ADR-016](adr/ADR-016-concorrencia-setores.md) e [arquitetura](03-ARQUITETURA.md). Commit pendente.
+- **Onde:** `SetorService.alterarSituacao`, `SetorSituacaoServiceTest`, `ColaboradorServiceApplicationIT.SetorStatusChanges`; [ADR-016](adr/ADR-016-concorrencia-setores.md) e [arquitetura](03-ARQUITETURA.md). Commit `e9cfa55`; revisão estática concluída, CI pendente.
+
+### 56. Concorrência no Service, integridade transacional e protocolo de bloqueio entre setores e pessoas — 11/12/2026
+
+- **Revisar:** transações/conexões independentes via TransactionTemplate e Service real, latches/timeouts, flush antes do commit, pg_blocking_pids, disputas de UNIQUE/23505 e versão, releitura independente, rollback e limpeza explícita.
+- **Por quê:** exercitar conflitos reais no PostgreSQL e a mesma trava de linha entre cadastro e situação. Simular as duas ordens da associação com inativação prova o protocolo futuro, sem implementar PessoaService. Testes escritos, aguardando CI; não há aprovação local de execução.
+- **Onde:** `ColaboradorServiceApplicationIT.SetorServiceConcurrency` (contend/attempt/awaitDatabaseBlocking/associateFollowingFutureProtocol), no contexto Testcontainers existente; `SetorService` e `SetorRepository.findByIdForUpdate`; [ADR-016](adr/ADR-016-concorrencia-setores.md) e [progresso](08-PROGRESSO.md). Commit pendente.
 
 ---
 

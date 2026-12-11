@@ -4,7 +4,7 @@
 **Última atualização:** 2026-12-11\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit técnico revisado e aprovado pelo mentor (evidência reportada pelo usuário):** `02dc41f` — consultas de setores, Specifications e paginação. Run `48690647707` aprovado na primeira tentativa: 139 testes (78 unitários e 61 de integração), zero falhas/erros/ignorados; Trivy, JaCoCo e SonarQube Quality Gate aprovados. **M02.02 EM ANDAMENTO.** Metodologia versionada em `9a71de91`, confirmada pelo mentor; run documental `48837900422` ainda sem aprovação confirmada. Bloco técnico autorizado em três commits locais, sem push; atualização cadastral no commit local `ab3ff52`; alteração de situação implementada, ambas aguardando CI.
+**Último commit técnico revisado e aprovado pelo mentor (evidência reportada pelo usuário):** `02dc41f` — consultas de setores, Specifications e paginação. Run `48690647707` aprovado na primeira tentativa: 139 testes (78 unitários e 61 de integração), zero falhas/erros/ignorados; Trivy, JaCoCo e SonarQube Quality Gate aprovados. **M02.02 EM ANDAMENTO.** Metodologia versionada em `9a71de91`, confirmada pelo mentor; run documental `48837900422` ainda sem aprovação confirmada. Bloco técnico autorizado em três commits locais, sem push; atualização cadastral no commit local `ab3ff52`, situação em `e9cfa55` e testes concorrentes escritos; todo o bloco aguarda CI.
 
 ## 1. Estado atual e próxima ação
 
@@ -12,9 +12,9 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M02.01 — modelagem cadastral e persistência; evidência final 26740ba/run 48619483091 |
-| Tarefa desta sessão | Bloco autorizado M02.02: atualização em ab3ff52; situação implementada; concorrência segue no mesmo bloco |
-| Próxima ação | Concluir as três atividades autorizadas e aguardar validação remota; não iniciar M02.03 |
-| Código e infraestrutura | Service/Repository, exceção e testes de atualização/situação alterados; migrations, dependências, infraestrutura e gates preservados |
+| Tarefa desta sessão | Bloco autorizado M02.02: Três atividades implementadas: atualização, situação e testes concorrentes; aguardando CI |
+| Próxima ação | Revisão e push pelo usuário, depois validar o bloco no CI; não iniciar M02.03 |
+| Código e infraestrutura | Service/Repository, exceção e testes de atualização/situação/concorrência alterados; migrations, dependências, infraestrutura e gates preservados |
 | Última evidência remota aprovada | Run 48690647707 em 02dc41f: 139 testes/gates aprovados; origem: mentor; novas implementações aguardam CI; nenhuma aprovação inferida do run documental |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
@@ -110,18 +110,18 @@ dos gates HIGH/CRITICAL. Detalhes e origem das evidências na seção 7.
 | `AGENTS.md` | Nova metodologia: blocos autorizados, autonomia ordinária, estudo posterior à publicação, commits lógicos, CI e roteiro individual preservados |
 | `01-VISAO-GERAL.md` | Versionado; escopo e finalidade |
 | `02-REQUISITOS.md` | Versionado; RF-001 a RF-021 |
-| `03-ARQUITETURA.md` | Modelo cadastral preservado; padrão MapStruct/Records/normalização registrado antes do código |
+| `03-ARQUITETURA.md` | Modelo/MapStruct preservados; §6.5 registra decisão autorizada de mutações, versão e protocolo de bloqueio |
 | `04-SEGURANCA.md` | Versionado; mecanismos de segurança e consistência |
-| `05-CONTRATOS.md` | Decisões autorizadas de filtro vazio/LIKE literal, defaults internos, ordenação, limite técnico de offset e HTTP futuro registradas |
+| `05-CONTRATOS.md` | Contratos de consulta preservados; pré-condição interna de versão/PUT e associação HTTP futura documentadas |
 | `06-TESTES.md` | Versionado; estratégia e critérios de qualidade |
 | `07-ROADMAP.md` | Versionado; marcos M00 a M12 |
-| `08-PROGRESSO.md` | Aprovação 02dc41f/139 testes, metodologia atual e próximo bloco de conclusão M02.02 registrados |
+| `08-PROGRESSO.md` | Aprovação 02dc41f/139 testes, metodologia 9a71de91 e três atividades implementadas/aguardando CI |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
-| `10-ROTEIRO.md` | Item 52 confirmado em 02dc41f; item 53 registra metodologia, autonomia e versionamento |
-| `docs/adr/` | ADR-015/índice atualizados com aprovação MapStruct em bb330bd; decisão original preservada |
+| `10-ROTEIRO.md` | Item 53 confirmado em 9a71de91; itens 54–56 registram individualmente atualização, situação e concorrência |
+| `docs/adr/` | ADR-015 preservado; ADR-016 e índice registram decisão do mentor sobre versão, bloqueio e protocolo de vínculo |
 | `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
 
-A existência dos documentos não comprova a execução das respectivas funcionalidades. Em M00.05, foram verificadas a árvore remota completa, as decisões normativas e os ADRs em `4febb55`, bem como a correspondência com a saída dos comandos Git locais fornecida pelo usuário. Os ajustes editoriais desta entrega não alteram decisões arquiteturais.
+A existência dos documentos não comprova a execução das respectivas funcionalidades. Em M00.05, foram verificadas a árvore remota completa, as decisões normativas e os ADRs em `4febb55`, bem como a correspondência com a saída dos comandos Git locais fornecida pelo usuário. A decisão atual de concorrência autorizada pelo mentor consta no ADR-016; não redefine outros contratos ou decisões arquiteturais.
 
 ## 3. Estado verificável de implementação
 
@@ -138,8 +138,8 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `infrastructure/docker/kafka/init/01-create-topics.sh` | Concluído e versionado em `b965388`; criação idempotente validada |
 | `.env.example` | Placeholders Redis versionados em `fe36cc9`; inalterado nesta entrega |
 | `infrastructure/docker/postgres/init/01-create-databases.sh` | Versionado em `956caa6`; validações históricas registradas na seção 7 |
-| `README.md` | Inalterado neste incremento de Service; evidências atuais consolidadas neste progresso e ADR-015 |
-| `docs/08-PROGRESSO.md` | Histórico preservado; aprovação 02dc41f e metodologia de trabalho atualizadas |
+| `README.md` | Atualizado com o bloco de mutações e concorrência; evidências aprovadas distinguidas do CI pendente |
+| `docs/08-PROGRESSO.md` | Histórico preservado; aprovação 02dc41f, metodologia 9a71de91 e três atividades do bloco registradas |
 | `.github/workflows/colaborador-ci.yml` | Cache Maven/BuildKit, integridade e Sonar agregado em f92b864 aprovados; inalterado no fechamento |
 | `colaborador-service/Dockerfile` | Glibc nos dois stages e unzip só no build, digests preservados; execução remota aprovada, inalterado no fechamento |
 | `colaborador-service/.dockerignore` | Versionado em e9bf1d1; inalterado nesta entrega |
@@ -147,18 +147,18 @@ Em M00.02 (2026-11-28), os caminhos esperados de build retornaram HTTP 404. Em M
 | `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java` | Simplificação em 7216f02; 18 testes preservados integralmente nesta entrega |
 | `colaborador-service/src/main/resources/application*.yml` | Versionados em a7d4414; inalterados nesta entrega |
 | `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/CorrelatedLoggingIT.java` | Versionado em eb98075; três testes preservados integralmente |
-| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java` | Consultas/filtros/paginação e regressão aprovadas em 02dc41f; testes inalterados nesta sessão |
-| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/repository/SetorRepository.java` | JpaSpecificationExecutor acrescentado; métodos derivados existentes preservados |
+| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java` | 139 testes anteriores preservados; nested SetorUpdates, SetorStatusChanges e SetorServiceConcurrency adicionadas, execução pendente |
+| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/repository/SetorRepository.java` | Métodos existentes preservados; findByIdForUpdate com JPQL/lock de escrita somente para mutações |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/entity/` | Setor delega as mesmas três normalizações extraídas; mapeamento JPA/invariantes preservados |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/dto/` | Records anteriores preservados; novo SetorFiltro normalizado com @Size(150) |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/mapper/SetorMapper.java` | Geração/compilação e testes aprovados em bb330bd, inalterado |
-| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/service/SetorService.java` | Cadastro aprovado em f7c8859 e consultas em 02dc41f; atualização/situação ainda não implementadas; inalterado |
+| `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/service/SetorService.java` | Cadastro/consultas aprovados; atualizar/alterarSituacao implementados e aguardando CI, com tradução compartilhada de erros conhecidos |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/common/dto/PageResponse.java` | Record com apenas items/page/size/totalElements/totalPages, lista copiada |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/specification/SetorSpecification.java` | Criteria AND, LIKE literal com escape ! e filtros opcionais |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/service/SetorPaginacao.java` | Política interna 0/20, allowlist, limites e desempate; não interpreta HTTP |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/exception/SiglaDuplicadaException.java` | Mensagem pública fixa e segura; associação HTTP 409/SIGLA_DUPLICADA apenas planejada |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/normalizacao/NormalizacaoSetor.java` | Três funções puras extraídas sem mudança de comportamento |
-| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/setor/` | Unitários anteriores intactos; novos SetorFiltroTest e SetorConsultaServiceTest sem contexto/banco |
+| `colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/setor/` | Unitários anteriores preservados; SetorAtualizacaoServiceTest e SetorSituacaoServiceTest adicionados sem contexto/banco |
 | `colaborador-service/src/main/resources/db/migration/V1__criar_setores.sql` | Aplicação aprovada em 0b478b1; conteúdo integralmente preservado |
 | `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/entity/` | Pessoa/PapelPessoa/SituacaoPessoa aprovados em 1313dd6; inalterados |
 | `colaborador-service/src/main/resources/db/migration/V2__criar_pessoas.sql` | Aplicação aprovada em 1313dd6; conteúdo integralmente preservado |
@@ -170,7 +170,7 @@ dos RFs: não há endpoints. Cadastro, Repository/DTOs/Mapper estão aprovados;
 consultas internas RF-002 foram aprovadas em 02dc41f. Setor/Pessoa
 e V1/V2, concorrência e evolução V1→V2 têm evidência aprovada em 26740ba.
 M02.01 concluída; M02.02 contém cadastro e consultas/filtros/paginação aprovados,
-com atualização, situação e validação de concorrência previstas para o próximo bloco.
+com atualização/situação e testes concorrentes implementados neste bloco, aguardando validação remota.
 Cobertura de 89,8% permanece baseline da M01, sem nova medição nesta sessão.
 Nenhuma credencial real foi incluída e arquivos .env não foram inspecionados.
 Resultados históricos de ambiente e testes permanecem na seção 7.
@@ -220,7 +220,7 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | Tarefa | Estado | Evidência / próximo resultado |
 |---|---|---|
 | M02.01 | CONCLUÍDO | Técnica aprovada em 26740ba; fechamento 1e1d31c/run 48622914447 aprovado conforme mentor |
-| M02.02 | EM ANDAMENTO | Cadastro/consultas aprovados; próximo bloco planejado: atualização, situação e validação de concorrência |
+| M02.02 | EM ANDAMENTO | Cadastro/consultas aprovados; atualização/situação e testes concorrentes implementados; CI do bloco pendente |
 | M02.03 a M02.05 | PENDENTE | Domínio de pessoas, fluxos de integração, Outbox, DTOs/endpoints e demais entregas não antecipados |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
@@ -1354,7 +1354,18 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - SetorService.alterarSituacao reutiliza bloqueio/versão, altera apenas situação e retorna a versão após flush quando há mudança. Mesmo em no-op exige versão atual; não exclui setor nem altera vínculos.
 - Testes escritos: SetorSituacaoServiceTest e nested SetorStatusChanges no contexto existente: ativação/inativação/reativação, vínculos reais, preservação de campos, versão/no-op, inexistência, validação e ausência de efeitos nas rejeições. Execução exclusivamente no CI, pendente.
 - ADR-016/arquitetura formalizam o protocolo obrigatório da M02.03: mesma trava no setor de destino, verificação ATIVO sob lock até commit da associação. PessoaService não implementado. Roteiro item 55; item 54 confirma ab3ff52.
-- Revisão estática e git diff --check concluídos; commit desta atividade pendente. Próxima atividade já autorizada: disputas reais pelo Service e teste do protocolo, sem iniciar M02.03. M02.02 EM ANDAMENTO.
+- Revisão estática e git diff --check concluídos; commit local `e9cfa55`, sem aprovação remota. Próxima atividade já autorizada: disputas reais pelo Service e teste do protocolo, sem iniciar M02.03. M02.02 EM ANDAMENTO.
+
+
+### 2026-12-11 — M02.02 — Concorrência no Service e protocolo transacional
+
+- Adicionada nested SetorServiceConcurrency, reutilizando PostgreSQL/Testcontainers e contexto existentes. Operações reais do Service executam em transações/conexões independentes via TransactionTemplate; o primeiro flush fica retido por latch até comprovação da espera do concorrente via pg_blocking_pids. Sem mocks de persistência ou Thread.sleep.
+- Testes escritos cobrem cadastro com siglas normalizadas iguais, atualização de setores distintos para mesma sigla, duas atualizações com mesma versão, atualização versus situação nas duas ordens, rollback de situação já enviada ao banco e estado final lido em nova transação. Disputas UNIQUE exigem exatamente um commit e uma SiglaDuplicadaException com metadata uk_setores_sigla/23505; disputas de versão exigem rejeição da versão obsoleta após espera real.
+- Protocolo futuro de pessoa simulado apenas no teste: mesma trava de destino, ATIVO verificado sob lock até commit. Vínculo confirmado antes da inativação permanece; tentativa posterior é rejeitada sem persistir Pessoa. Isso não implementa cadastro/transferência funcional de pessoas ou PessoaService.
+- Timeouts finitos nas tarefas, coordenação e SQL; encerramento do executor e remoção explícita dos registros sintéticos, pessoas antes de setores. Revisão ajustou uma fixture nova de duplicidade para comparar instantes após releitura PostgreSQL, respeitando precisão persistida; não altera testes anteriores ao bloco.
+- README, índice de ADRs, inventário atual e roteiro item 56 atualizados; item 55 confirma e9cfa55. Arquivos produtivos, migrations, dependências, workflows e gates não foram alterados nesta terceira atividade.
+- Validação própria exclusivamente estática e git diff --check, sem erros. Nenhum build, teste ou scan executado; compilação, totais finais, comportamento concorrente e gates aguardam GitHub Actions. Os 139 testes aprovados anteriormente continuam preservados; não se declara aprovação dos novos casos. M02.02 EM ANDAMENTO; M02.03 não iniciada.
+- Três commits locais autorizados: atualização ab3ff52 e situação e9cfa55 realizados; concorrência compõe o terceiro commit autorizado, cujo hash será confirmado no próximo incremento, sem autorreferência artificial. Sem push. Próxima ação: revisão do bloco pelo usuário/mentor, publicação autorizada e validação remota antes de encerrar M02.02.
 
 
 ## 8. Protocolo de retomada e atualização
