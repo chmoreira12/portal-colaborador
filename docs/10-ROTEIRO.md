@@ -349,7 +349,13 @@
 
 - **Revisar:** dado sintético com nulo interno, normalização antes da persistência, rejeição real pelo PostgreSQL, rollback e releitura independente; preservação das verificações de exceção, estado persistido e atualização posterior.
 - **Por quê:** String.trim() removia o nulo final, tornando válido o dado que deveria provocar a falha. Movê-lo para o interior corrige o cenário sem alterar produção ou relaxar asserções. Nova execução no CI pendente.
-- **Onde:** [ColaboradorServiceApplicationIT — SetorUpdates.shouldRollbackDirtyChangesAfterRealDatabaseFailure](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [NormalizacaoSetor.nome — comportamento preservado](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/normalizacao/NormalizacaoSetor.java), [progresso](08-PROGRESSO.md). Commit pendente.
+- **Onde:** [ColaboradorServiceApplicationIT — SetorUpdates.shouldRollbackDirtyChangesAfterRealDatabaseFailure](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [NormalizacaoSetor.nome — comportamento preservado](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/normalizacao/NormalizacaoSetor.java), [progresso](08-PROGRESSO.md). Commit `f26581f`; confirmação do histórico local, sem inferir aprovação individual no CI.
+
+### 58. Encerramento do domínio de setores — 11/12/2026
+
+- **Revisar:** aprovação integrada, rastreabilidade de commits e limites do aceite de domínio.
+- **Por quê:** Encerrar M02.02 com 171 testes/gates aprovados, mantendo endpoints e autorização pendentes.
+- **Onde:** README.md, docs/07-ROADMAP.md, docs/08-PROGRESSO.md e ADR-016. Commit pendente.
 
 ---
 

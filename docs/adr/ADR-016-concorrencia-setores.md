@@ -1,6 +1,6 @@
 # ADR-016 — Versão cadastral e bloqueio de escrita de setores
 
-**Status:** Aceita por decisão do mentor; implementação aguardando CI.
+**Status:** Aceita; domínio de setores aprovado de forma integrada em f26581f/run 48847502838 conforme mentor. Aplicação funcional do protocolo a pessoas pertence à M02.03.
 **Data:** 2026-12-11
 **Marco:** M02.02
 

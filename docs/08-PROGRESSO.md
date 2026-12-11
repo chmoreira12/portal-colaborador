@@ -4,18 +4,18 @@
 **Última atualização:** 2026-12-11\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit técnico revisado e aprovado pelo mentor (evidência reportada pelo usuário):** `02dc41f` — consultas de setores, Specifications e paginação. Run `48690647707` aprovado na primeira tentativa: 139 testes (78 unitários e 61 de integração), zero falhas/erros/ignorados; Trivy, JaCoCo e SonarQube Quality Gate aprovados. **M02.02 EM ANDAMENTO.** Metodologia versionada em `9a71de91`; run documental `48837900422` aprovado conforme mentor. Bloco técnico em `ab3ff52` (atualização), `e9cfa55` (situação) e `4e59765` (concorrência). Run `48844161182` em `4e59765`: compilação e 91 unitários aprovados; 80 testes de integração executados, uma falha no dado sintético de rollback; oito novos testes concorrentes aprovados. Demais gates não executados após falha no Failsafe. Correção restrita ao dado do teste implementada, aguardando novo CI; evidências remotas reportadas pelo mentor.
+**Último commit técnico revisado e aprovado pelo mentor (evidência reportada):** `f26581f`, run `48847502838`, aprovado na primeira tentativa: 171 testes (91 unitários e 80 de integração), zero falhas/erros/ignorados; Maven, Docker, Trivy, JaCoCo e SonarQube Quality Gate aprovados, inclusive oito testes concorrentes do SetorService. Aprovação integrada do estado final; não implica execução individual dos commits ab3ff52/e9cfa55/4e59765. **M02.02 CONCLUÍDA. M02.03 EM ANDAMENTO**, Bloco 02 autorizado em sete commits locais, sem push; novas implementações de pessoas aguardam CI.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
-| Última tarefa concluída | M02.01 — modelagem cadastral e persistência; evidência final 26740ba/run 48619483091 |
-| Tarefa desta sessão | Corrigir exclusivamente o dado do teste de rollback que falhou no run 48844161182; correção aguardando CI |
-| Próxima ação | Push pelo usuário e nova execução do CI para validar a correção e os gates restantes; não iniciar M02.03 |
+| Última tarefa concluída | M02.02 — domínio de setores aprovado integralmente em f26581f |
+| Tarefa desta sessão | Bloco 02: encerramento M02.02 e implementação técnica M02.03 em sete commits autorizados |
+| Próxima ação | Completar Bloco 02 e validar remotamente; M02.04 não autorizada |
 | Código e infraestrutura | Nesta correção, somente dado de teste/progresso/roteiro alterados; produção, normalização, contratos, migrations e gates preservados |
-| Última evidência remota aprovada | Run 48690647707 em 02dc41f: 139 testes/gates aprovados; origem: mentor; run documental 48837900422 aprovado pelo mentor; run técnico 48844161182 com uma falha, sem aprovação integral |
+| Última evidência remota aprovada | f26581f/run 48847502838: 171 testes e gates aprovados conforme mentor |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -220,8 +220,9 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | Tarefa | Estado | Evidência / próximo resultado |
 |---|---|---|
 | M02.01 | CONCLUÍDO | Técnica aprovada em 26740ba; fechamento 1e1d31c/run 48622914447 aprovado conforme mentor |
-| M02.02 | EM ANDAMENTO | Cadastro/consultas aprovados; atualização/situação e testes concorrentes implementados; CI do bloco pendente |
-| M02.03 a M02.05 | PENDENTE | Domínio de pessoas, fluxos de integração, Outbox, DTOs/endpoints e demais entregas não antecipados |
+| M02.02 | CONCLUÍDO | Aprovação integrada f26581f/run 48847502838: 171 testes e todos os gates; sem aceite de endpoints/autorização |
+| M02.03 | EM ANDAMENTO | Bloco 02 autorizado: normalização, DTOs, Service, consultas, atualização não sensível e concorrência; aguarda CI |
+| M02.04 a M02.05 | PENDENTE | Idempotência, Outbox e endpoints não antecipados |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
 
@@ -1377,6 +1378,13 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Roteiro item 57 registra interação entre normalização, String.trim() e teste de rollback. Revisão estática e git diff --check sem erros; nenhum build, teste ou scan local executado. A correção depende de nova execução remota; M02.02 EM ANDAMENTO e M02.03 não iniciada.
 - Um commit local autorizado: `test: fix setor update rollback scenario`, reunindo somente teste, progresso e roteiro; hash a confirmar no próximo incremento. Sem push.
 
+
+### 2026-12-11 — Bloco 02 — Encerramento do domínio de setores
+
+- M02.02 concluída conforme evidência do mentor: f26581f/run 48847502838, primeira tentativa, 91 unitários e 80 integração aprovados; oito concorrentes aprovados; todos os gates aprovados. Item 57 confirma f26581f. Aprovação do estado integrado, não de execuções isoladas anteriores.
+- Protocolo de vínculo será efetivamente aplicado em M02.03; nenhum aceite público/autorização. Bloco 02: sete commits planejados, encerramento, normalização, DTOs/mapper/repository, cadastro, consultas, atualização não sensível e concorrência/proteção de dados. M02.03 EM ANDAMENTO, novas entregas dependem de CI.
+
+- Revisão estática e git diff --check executados; builds/testes/scans locais não executados. Commit anterior confirmado: `f26581f`. Commit deste incremento autorizado; hash será confirmado no seguinte. Sem push.
 
 ## 8. Protocolo de retomada e atualização
 

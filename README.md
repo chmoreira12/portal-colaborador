@@ -19,14 +19,13 @@ na primeira tentativa: **55 testes (18 unitários e 37 de integração), zero
 falhas, erros ou ignorados**, Trivy e SonarQube Quality Gate aprovados.
 O serviço mantém build e parent independentes. O `pom-sonar.xml` na raiz é
 exclusivo para análise Sonar, sem ser parent do serviço.
-Não há endpoints de negócio. **M02.02 — Domínio de setores EM ANDAMENTO**:
-Repository/DTOs/Mapper, cadastro e consultas aprovados até `02dc41f`, run
-`48690647707`, com 139 testes (78 unitários e 61 de integração), Trivy, JaCoCo
-e SonarQube Quality Gate aprovados pelo mentor. Metodologia confirmada em
-`9a71de91`; run documental `48837900422` sem aprovação confirmada. Atualização,
-alteração de situação e novos testes concorrentes estão implementados localmente,
-aguardando CI; isso não constitui aceite funcional de endpoints.
-
+Não há endpoints de negócio. **M02.02 CONCLUÍDA**: aprovação integrada em
+`f26581f`, run `48847502838`, conforme mentor, com 171 testes (91 unitários,
+80 de integração), zero falhas/erros/ignorados e todos os gates aprovados.
+Os oito testes concorrentes de setores passaram. Isso valida o estado integrado,
+sem atribuir execução isolada aos commits intermediários ou aceite de endpoints.
+**M02.03 EM ANDAMENTO**: o Bloco 02 implementará o domínio interno de pessoas,
+aplicando efetivamente o protocolo de bloqueio de setor. Novos incrementos aguardam CI.
 
 ### M02.01 — Entidade Setor e persistência
 
