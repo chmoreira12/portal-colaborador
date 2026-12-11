@@ -2,3 +2,8 @@
 spring:
   flyway:
     enabled: true
+
+portal:
+  pessoas:
+    dominios-permitidos:
+      - empresa.example

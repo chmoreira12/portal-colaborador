@@ -1,6 +1,10 @@
 package br.com.portalcolaborador.colaborador;
 
 import java.sql.SQLException;
+import br.com.portalcolaborador.colaborador.pessoa.dto.*;
+import br.com.portalcolaborador.colaborador.pessoa.exception.*;
+import br.com.portalcolaborador.colaborador.pessoa.service.PessoaService;
+import br.com.portalcolaborador.colaborador.pessoa.repository.PessoaRepository;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -1818,6 +1822,112 @@ class ColaboradorServiceApplicationIT {
             assertThat(repository.findByIdAndPapel(id, PapelPessoa.GERENTE)).isPresent();
             assertThat(repository.findByIdAndPapel(id, PapelPessoa.COLABORADOR)).isEmpty();
             assertThat(repository.findByIdAndPapel(UUID.randomUUID(), PapelPessoa.GERENTE)).isEmpty();
+        }
+    }
+
+    @Nested
+    class PessoaDomain {
+        @Autowired private PessoaService pessoas;
+        @Autowired private PessoaRepository pessoaRepository;
+        @Autowired private SetorService setores;
+        private final List<UUID> pessoasCriadas = new ArrayList<>();
+        private final List<UUID> setoresCriados = new ArrayList<>();
+        private final LocalDate admissao = LocalDate.of(2027, 1, 15);
+
+        @AfterEach
+        void cleanup() {
+            inTransaction(em -> {
+                pessoasCriadas.forEach(id -> em.remove(em.find(Pessoa.class, id)));
+                em.flush();
+                setoresCriados.forEach(id -> em.remove(em.find(Setor.class, id)));
+                return null;
+            });
+        }
+
+        @ParameterizedTest
+        @EnumSource(SituacaoPessoa.class)
+        void shouldRegisterBothRolesAndReturnAssignedMetadata(SituacaoPessoa situacao) {
+            var setor = novoSetor(SituacaoSetor.ATIVO);
+            var gerente = pessoas.cadastrarGerente(new GerenteCreateRequest(" Gerente ", "529.982.247-25",
+                    " G@EMPRESA.EXAMPLE ", " 0001-g ", " Cargo ", null, admissao, "11987654321", situacao));
+            pessoasCriadas.add(gerente.id());
+            var colaborador = pessoas.cadastrarColaborador(new ColaboradorCreateRequest("Colaborador", "11144477735",
+                    "c@empresa.example", "0002-C", "Cargo", setor.id(), admissao, null, situacao));
+            pessoasCriadas.add(colaborador.id());
+            assertThat(gerente.papel()).isEqualTo(PapelPessoa.GERENTE);
+            assertThat(gerente.setorId()).isNull();
+            assertThat(gerente.cpf()).isEqualTo("52998224725");
+            assertThat(gerente.telefone()).isEqualTo("+5511987654321");
+            assertThat(colaborador.papel()).isEqualTo(PapelPessoa.COLABORADOR);
+            assertThat(colaborador.setorId()).isEqualTo(setor.id());
+            for (var response : List.of(gerente, colaborador)) {
+                assertThat(response.id()).isNotNull();
+                assertThat(response.criadoEm()).isNotNull();
+                assertThat(response.versao()).isZero();
+                assertThat(response.situacao()).isEqualTo(situacao);
+                Long integracao = inTransaction(em -> em.find(Pessoa.class, response.id()).getVersaoIntegracao());
+                assertThat(integracao).isEqualTo(1L);
+            }
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {0, 1, 2})
+        void shouldRejectGlobalDuplicateAcrossRolesWithoutPersistingLoser(int key) {
+            var setor = novoSetor(SituacaoSetor.ATIVO);
+            gerente("52998224725", "original@empresa.example", "ORIGINAL", null);
+            var request = new ColaboradorCreateRequest("Duplicado", key == 0 ? "52998224725" : "11144477735",
+                    key == 2 ? "original@empresa.example" : "outro@empresa.example",
+                    key == 1 ? "ORIGINAL" : "OUTRO", "Cargo", setor.id(), admissao, null, SituacaoPessoa.ATIVO);
+            assertThatThrownBy(() -> pessoas.cadastrarColaborador(request))
+                    .isInstanceOf(DadosPessoaDuplicadosException.class)
+                    .satisfies(error -> assertThat(((DadosPessoaDuplicadosException) error).getCodigo())
+                            .isEqualTo(List.of("CPF_DUPLICADO", "MATRICULA_DUPLICADA", "EMAIL_DUPLICADO").get(key)));
+            assertThat(pessoaRepository.existsByMatricula("OUTRO")).isFalse();
+            assertThat(pessoasCriadas).hasSize(1);
+        }
+
+        @Test
+        void shouldValidateDomainAssociationAndProxyParameters() {
+            var inactive = novoSetor(SituacaoSetor.INATIVO);
+            var valid = new GerenteCreateRequest("Pessoa", "52998224725", "a@empresa.example", "P_BAD", "Cargo",
+                    null, admissao, null, SituacaoPessoa.ATIVO);
+            assertThatThrownBy(() -> pessoas.cadastrarGerente(new GerenteCreateRequest(valid.nome(), valid.cpf(),
+                    "a@outra.example", valid.matricula(), valid.cargo(), null, admissao, null, valid.situacao())))
+                    .isInstanceOf(DominioCorporativoInvalidoException.class);
+            for (var id : List.of(inactive.id(), UUID.randomUUID())) {
+                assertThatThrownBy(() -> pessoas.cadastrarGerente(new GerenteCreateRequest(valid.nome(), valid.cpf(),
+                        valid.emailCorporativo(), valid.matricula(), valid.cargo(), id, admissao, null, valid.situacao())))
+                        .isInstanceOf(id.equals(inactive.id()) ? SetorInativoException.class : SetorNaoEncontradoException.class);
+            }
+            assertThatThrownBy(() -> pessoas.cadastrarColaborador(new ColaboradorCreateRequest(valid.nome(), valid.cpf(),
+                    valid.emailCorporativo(), valid.matricula(), valid.cargo(), null, admissao, null, valid.situacao())))
+                    .isInstanceOf(jakarta.validation.ConstraintViolationException.class);
+            assertThatThrownBy(() -> pessoas.cadastrarGerente(null)).isInstanceOf(jakarta.validation.ConstraintViolationException.class);
+            assertThat(pessoaRepository.existsByMatricula("P_BAD")).isFalse();
+            var linked = gerente(valid.cpf(), valid.emailCorporativo(), valid.matricula(), novoSetor(SituacaoSetor.ATIVO).id());
+            assertThat(linked.setorId()).isNotNull();
+        }
+
+        @Test
+        void shouldRollbackRegistrationAfterRealDatabaseRejectionAndAllowNextTransaction() {
+            assertThatThrownBy(() -> pessoas.cadastrarGerente(new GerenteCreateRequest("Nome" + (char) 0 + "Inválido",
+                    "52998224725", "fail@empresa.example", "P_FAIL", "Cargo", null, admissao, null, SituacaoPessoa.ATIVO)))
+                    .isInstanceOf(DataIntegrityViolationException.class);
+            assertThat(pessoaRepository.existsByMatricula("P_FAIL")).isFalse();
+            assertThat(gerente("52998224725", "fail@empresa.example", "P_FAIL", null).id()).isNotNull();
+        }
+
+        private SetorResponse novoSetor(SituacaoSetor situacao) {
+            var setor = setores.cadastrar(new SetorCreateRequest("Pessoas", "P_SET_" + setoresCriados.size(), null, situacao));
+            setoresCriados.add(setor.id());
+            return setores.buscarPorId(setor.id());
+        }
+
+        private PessoaResponse gerente(String cpf, String email, String matricula, UUID setorId) {
+            var response = pessoas.cadastrarGerente(new GerenteCreateRequest("Gerente", cpf, email, matricula, "Cargo",
+                    setorId, admissao, null, SituacaoPessoa.ATIVO));
+            pessoasCriadas.add(response.id());
+            return response;
         }
     }
 

@@ -367,7 +367,13 @@
 
 - **Revisar:** records de criação por papel, atualização interna não sensível, constraints após normalização, mapper gerado e consultas derivadas globais/por papel.
 - **Por quê:** Não aceitar papel na entrada, não expor dados indevidos no resumo e resolver associação explicitamente no Service.
-- **Onde:** pessoa/dto/, pessoa/repository/PessoaRepository.java, pessoa/mapper/PessoaMapper.java, PessoaDtoMapperTest e ColaboradorServiceApplicationIT.PessoaRepositoryQueries. Commit pendente.
+- **Onde:** pessoa/dto/, pessoa/repository/PessoaRepository.java, pessoa/mapper/PessoaMapper.java, PessoaDtoMapperTest e ColaboradorServiceApplicationIT.PessoaRepositoryQueries. Commit `89ddedd`; confirmação do histórico local, sem inferir aprovação individual no CI.
+
+### 61. Cadastro transacional, unicidade global e regras de associação por papel — 11/12/2026
+
+- **Revisar:** Service Validated/transacional, papéis definidos no servidor, domínio explícito, consultas de unicidade e tradução por metadata/23505, lock do destino até commit.
+- **Por quê:** Aplicar o protocolo ADR-016 efetivamente no núcleo interno, sem provisionamento de conta ou publicação de endpoints.
+- **Onde:** pessoa/service/PessoaService.java, pessoa/exception/, PessoaServiceTest, ColaboradorServiceApplicationIT.PessoaDomain e application-test.yml. Commit pendente.
 
 ---
 

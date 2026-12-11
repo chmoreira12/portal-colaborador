@@ -1400,6 +1400,13 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 
 - Revisão estática e git diff --check executados; builds/testes/scans locais não executados. Commit anterior confirmado: `a8ef0d5`. Commit deste incremento autorizado; hash será confirmado no seguinte. Sem push.
 
+### 2026-12-11 — Bloco 02 — Cadastro transacional, unicidade global e regras de associação por papel
+
+- Cadastro de gerente/colaborador com lógica compartilhada, domínio fail-closed, unicidade global e tradução somente das três constraints conhecidas/23505. Setor opcional para gerente, obrigatório para colaborador; existência/ATIVO conferidos sob findByIdForUpdate até commit. Flush precede a resposta, integração inicia em 1.
+- Testes unitários e integração escritos para papéis/situações, metadados, unicidade, domínio, vínculos, validação por proxy e rollback real. Testes usam domínio fictício explicitamente configurado. Não representa conta provisionada ou API pública. Execução pendente no CI.
+
+- Revisão estática e git diff --check executados; builds/testes/scans locais não executados. Commit anterior confirmado: `89ddedd`. Commit deste incremento autorizado; hash será confirmado no seguinte. Sem push.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:
