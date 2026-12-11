@@ -308,6 +308,17 @@ sem duplicar validadores nem adicionar dependências neste incremento. Testes
 de unicidade atuais são sequenciais entre papéis; corridas específicas de
 unicidade serão cobertas no próximo incremento autorizado da M02.01.
 
+### 6.5. Mutações de Setor e concorrência
+
+Conforme [ADR-016](adr/ADR-016-concorrencia-setores.md), atualizar cadastro
+adquire bloqueio de linha PESSIMISTIC_WRITE somente por findByIdForUpdate,
+compara a versão esperada e mantém @Version. A entidade gerenciada usa
+MapStruct.update e Dirty Checking; flush precede a resposta, sem save redundante.
+Operações sem mudança validam a versão e não forçam incremento. Sigla UNIQUE
+continua arbitrando disputas entre setores; erros desconhecidos não são traduzidos.
+Consultas comuns permanecem sem bloqueio. Endpoints e associação HTTP 412 ainda
+não estão implementados; a execução dos novos testes depende do CI.
+
 ## 7. Comunicação síncrona
 
 A comunicação síncrona entre microsserviços utilizará HTTP REST.

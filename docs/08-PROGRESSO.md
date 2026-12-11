@@ -4,7 +4,7 @@
 **Última atualização:** 2026-12-11\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit técnico revisado e aprovado pelo mentor (evidência reportada pelo usuário):** `02dc41f` — consultas de setores, Specifications e paginação. Run `48690647707` aprovado na primeira tentativa: 139 testes (78 unitários e 61 de integração), zero falhas/erros/ignorados; Trivy, JaCoCo e SonarQube Quality Gate aprovados. **M02.02 EM ANDAMENTO.** Nova metodologia formalizada nesta sessão exclusivamente documental: atividades relacionadas e marcos podem integrar blocos autorizados, com autonomia interna e commits lógicos. Ainda sem commit deste ajuste; próximo bloco funcional apenas planejado, não iniciado.
+**Último commit técnico revisado e aprovado pelo mentor (evidência reportada pelo usuário):** `02dc41f` — consultas de setores, Specifications e paginação. Run `48690647707` aprovado na primeira tentativa: 139 testes (78 unitários e 61 de integração), zero falhas/erros/ignorados; Trivy, JaCoCo e SonarQube Quality Gate aprovados. **M02.02 EM ANDAMENTO.** Metodologia versionada em `9a71de91`, confirmada pelo mentor; run documental `48837900422` ainda sem aprovação confirmada. Bloco técnico autorizado em três commits locais, sem push; atualização cadastral implementada e aguardando CI.
 
 ## 1. Estado atual e próxima ação
 
@@ -12,10 +12,10 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M02.01 — modelagem cadastral e persistência; evidência final 26740ba/run 48619483091 |
-| Tarefa desta sessão | Diretrizes de trabalho/autonomia/versionamento atualizadas; entrega exclusivamente documental, aguardando revisão/versionamento |
-| Próxima ação | Próximo bloco planejado: conclusão técnica da M02.02 com atualização, alteração de situação e validação de concorrência; não iniciado neste incremento |
-| Código e infraestrutura | Integralmente preservados; somente AGENTS, progresso e roteiro alterados nesta sessão |
-| Última evidência remota aprovada | Run 48690647707 em 02dc41f: 139 testes/gates aprovados; origem: mentor; nova documentação ainda sem commit/CI próprio |
+| Tarefa desta sessão | Bloco autorizado M02.02: atualização implementada; situação e concorrência seguem no mesmo bloco |
+| Próxima ação | Concluir as três atividades autorizadas e aguardar validação remota; não iniciar M02.03 |
+| Código e infraestrutura | Service/Repository, exceção e testes de atualização alterados; migrations, dependências, infraestrutura e gates preservados |
+| Última evidência remota aprovada | Run 48690647707 em 02dc41f: 139 testes/gates aprovados; origem: mentor; novas implementações aguardam CI; nenhuma aprovação inferida do run documental |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -82,23 +82,18 @@ cobertura, segurança ou gates para acelerar; localmente, revisão e verificaç�
 leves. Esta alteração permite organizar o trabalho, sem autorizar novas funções
 ou commits/push nesta sessão.
 
-### Próximo bloco planejado — conclusão técnica da M02.02
+### Bloco autorizado — conclusão técnica da M02.02
 
-Consultas, Specifications e paginação aprovadas em 02dc41f/run 48690647707,
-com 139 testes/gates aprovados pelo mentor. O próximo bloco contempla atualização
-cadastral de Setor, alteração lógica de situação e validação de concorrência,
-conforme roadmap/contratos. Não foi iniciado nem se considera autorizado pela
-presente solicitação documental. M02.02 só será concluída após as entregas e
-validações aplicáveis; não antecipar endpoints ou escopos de outros marcos.
+Usuário autorizou implementação contínua e três commits locais, sem push:
+1. RF-003: atualização, testes e documentação (`feat: implement setor update service`).
+2. RF-004: situação, vínculos/protocolo futuro, testes e documentação (`feat: implement setor status management`).
+3. Concorrência real no Service e protocolo transacional em testes (`test: validate setor service concurrency`).
 
-Antes da execução autorizada, confirmar dependências e planejar commits lógicos,
-por exemplo: atualização com seus testes/docs; alteração de situação com seus
-testes/docs; cenários de concorrência e evidências correspondentes. Ajustar limites
-às dependências para manter coerência e compilabilidade, sem acumular implementações
-independentes. Dentro do bloco efetivamente autorizado, seguir sem pausas de
-aprovação entre essas atividades. Nenhuma autorização de commit local, push ou
-deploy é presumida. O presente ajuste forma um único commit documental coerente:
-AGENTS.md, docs/08-PROGRESSO.md e docs/10-ROTEIRO.md, a ser realizado pelo usuário.
+Base técnica aprovada: 02dc41f/run 48690647707, 139 testes. Não executar builds,
+testes ou scans locais; revisão estática e git diff --check por atividade.
+A aprovação das novas implementações depende do GitHub Actions. M02.02 permanece
+EM ANDAMENTO; nenhuma autorização para M02.03 ou push. Confirmar hashes anteriores
+nos incrementos seguintes, sem commits de autorreferência.
 
 Permanecem as pendências não bloqueantes previamente triadas de JAXB,
 HdrHistogram, Logback e Commons Codec, limites de análise YAML/cache/rede,
@@ -1345,6 +1340,14 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
   planejados antes da execução e critérios de validação do roadmap. Não iniciado
   nem autorizado por esta solicitação documental; nenhuma implementação funcional
   ou autorização de versionamento local é presumida.
+
+### 2026-12-11 — M02.02 — RF-003: atualização cadastral de setores
+
+- Implementado SetorService.atualizar com versão obrigatória não negativa, proxy de validação, consulta JPQL bloqueante específica e comparação anterior à mutação. Mapper atualiza somente campos cadastrais; Dirty Checking/flush retornam a versão efetiva, preservando ID, situação e criação. No-op não força incremento.
+- Tratamento de uk_setores_sigla/23505 compartilhado com cadastro; conflitos otimistas reconhecidos traduzidos sem classificar outras falhas. Exceção de versão terá HTTP 412 futuramente; GlobalExceptionHandler preservado.
+- Testes escritos: SetorAtualizacaoServiceTest e nested SetorUpdates no contexto PostgreSQL existente, incluindo ativos/inativos, duplicidade, no-op, validação, metadados e rollback real por texto inválido no PostgreSQL. Não executados localmente.
+- ADR-016, arquitetura §6.5, contratos e roteiro item 54 atualizados. Metodologia 9a71de91 confirmada; run 48837900422 sem resultado confirmado. Revisão estática e git diff --check; CI novo pendente. Commit desta implementação pendente; próximo passo já autorizado: situação.
+
 
 ## 8. Protocolo de retomada e atualização
 

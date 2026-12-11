@@ -1,6 +1,7 @@
 package br.com.portalcolaborador.colaborador.setor.service;
 
 import java.util.UUID;
+import java.util.function.Supplier;
 
 import br.com.portalcolaborador.colaborador.common.dto.PageResponse;
 import br.com.portalcolaborador.colaborador.setor.dto.SetorCreateRequest;
@@ -13,7 +14,11 @@ import br.com.portalcolaborador.colaborador.setor.exception.SetorNaoEncontradoEx
 import br.com.portalcolaborador.colaborador.setor.mapper.SetorMapper;
 import br.com.portalcolaborador.colaborador.setor.repository.SetorRepository;
 import br.com.portalcolaborador.colaborador.setor.specification.SetorSpecification;
+import br.com.portalcolaborador.colaborador.setor.dto.SetorUpdateRequest;
+import br.com.portalcolaborador.colaborador.setor.exception.VersaoDesatualizadaException;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.PositiveOrZero;
+import org.springframework.dao.OptimisticLockingFailureException;
 import jakarta.validation.constraints.NotNull;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -41,9 +46,40 @@ public class SetorService {
         }
 
         var setor = setorMapper.toEntity(request);
-        Setor persistido;
+        var persistido = persistir(() -> setorRepository.saveAndFlush(setor));
+        return setorMapper.toResponse(persistido);
+    }
+
+    @Transactional
+    public SetorResponse atualizar(@NotNull UUID id, @NotNull @PositiveOrZero Long versaoEsperada,
+            @NotNull @Valid SetorUpdateRequest request) {
+        var setor = buscarParaAlteracao(id, versaoEsperada);
+        if (setorRepository.existsBySiglaAndIdNot(request.sigla(), id)) {
+            throw new SiglaDuplicadaException();
+        }
+        setorMapper.update(request, setor);
+        flush();
+        return setorMapper.toResponse(setor);
+    }
+
+    private Setor buscarParaAlteracao(UUID id, Long versaoEsperada) {
+        var setor = setorRepository.findByIdForUpdate(id).orElseThrow(SetorNaoEncontradoException::new);
+        if (!versaoEsperada.equals(setor.getVersao())) {
+            throw new VersaoDesatualizadaException();
+        }
+        return setor;
+    }
+
+    private void flush() {
+        persistir(() -> {
+            setorRepository.flush();
+            return null;
+        });
+    }
+
+    private <T> T persistir(Supplier<T> operacao) {
         try {
-            persistido = setorRepository.saveAndFlush(setor);
+            return operacao.get();
         } catch (DataIntegrityViolationException exception) {
             for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
                 if (cause instanceof ConstraintViolationException violation
@@ -53,8 +89,9 @@ public class SetorService {
                 }
             }
             throw exception;
+        } catch (OptimisticLockingFailureException exception) {
+            throw new VersaoDesatualizadaException(exception);
         }
-        return setorMapper.toResponse(persistido);
     }
 
     @Transactional(readOnly = true)

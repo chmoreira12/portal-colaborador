@@ -24,6 +24,8 @@ import br.com.portalcolaborador.colaborador.pessoa.entity.PapelPessoa;
 import br.com.portalcolaborador.colaborador.pessoa.entity.Pessoa;
 import br.com.portalcolaborador.colaborador.pessoa.entity.SituacaoPessoa;
 import br.com.portalcolaborador.colaborador.setor.dto.SetorCreateRequest;
+import br.com.portalcolaborador.colaborador.setor.dto.SetorUpdateRequest;
+import br.com.portalcolaborador.colaborador.setor.exception.VersaoDesatualizadaException;
 import br.com.portalcolaborador.colaborador.setor.dto.SetorFiltro;
 import br.com.portalcolaborador.colaborador.setor.dto.SetorResponse;
 import br.com.portalcolaborador.colaborador.setor.entity.Setor;
@@ -1341,6 +1343,93 @@ class ColaboradorServiceApplicationIT {
                     .isInstanceOf(jakarta.validation.ConstraintViolationException.class);
             assertThatThrownBy(() -> setorService.listar(new SetorFiltro("N".repeat(151), "A".repeat(151), null),
                     SetorPaginacao.padrao())).isInstanceOf(jakarta.validation.ConstraintViolationException.class);
+        }
+    }
+
+    @Nested
+    class SetorUpdates {
+        @Autowired private SetorService service;
+        private final List<UUID> ids = new ArrayList<>();
+
+        @AfterEach
+        void cleanup() {
+            inTransaction(em -> {
+                ids.forEach(id -> em.remove(em.find(Setor.class, id)));
+                return null;
+            });
+        }
+
+        @ParameterizedTest
+        @EnumSource(SituacaoSetor.class)
+        void shouldUpdateManagedSectorAndReturnCommittedVersion(SituacaoSetor situacao) {
+            var before = seed(situacao);
+            var response = service.atualizar(before.id(), before.versao(),
+                    new SetorUpdateRequest(" Novo nome ", " upd_novo ", null));
+            assertThat(response.id()).isEqualTo(before.id());
+            assertThat(response.criadoEm()).isEqualTo(before.criadoEm());
+            assertThat(response.situacao()).isEqualTo(situacao);
+            assertThat(response.versao()).isEqualTo(before.versao() + 1);
+            assertThat(response.nome()).isEqualTo("Novo nome");
+            assertThat(response.sigla()).isEqualTo("UPD_NOVO");
+            assertThat(response.descricao()).isNull();
+            assertThat(service.buscarPorId(before.id())).isEqualTo(response);
+        }
+
+        @Test
+        void shouldKeepVersionWhenNormalizedValuesHaveNotChangedButStillRejectStaleVersion() {
+            var before = seed(SituacaoSetor.ATIVO);
+            var request = new SetorUpdateRequest(" Original ", " upd_base ", " Descrição ");
+            assertThat(service.atualizar(before.id(), before.versao(), request)).isEqualTo(before);
+            assertThatThrownBy(() -> service.atualizar(before.id(), before.versao() + 1, request))
+                    .isInstanceOf(VersaoDesatualizadaException.class);
+            assertThat(service.buscarPorId(before.id())).isEqualTo(before);
+        }
+
+        @Test
+        void shouldRejectDuplicateIncludingInactiveAndLeaveBothRowsUnchanged() {
+            var before = seed(SituacaoSetor.ATIVO);
+            var other = service.cadastrar(new SetorCreateRequest("Outro", "UPD_OTHER", null, SituacaoSetor.INATIVO));
+            ids.add(other.id());
+            assertThatThrownBy(() -> service.atualizar(before.id(), before.versao(),
+                    new SetorUpdateRequest("Alterado", other.sigla(), null)))
+                    .isInstanceOf(SiglaDuplicadaException.class);
+            assertThat(service.buscarPorId(before.id())).isEqualTo(before);
+            assertThat(service.buscarPorId(other.id())).isEqualTo(other);
+        }
+
+        @Test
+        void shouldRejectMissingAndInvalidParametersThroughSpringProxy() {
+            var request = new SetorUpdateRequest("Nome", "UPD_VALID", null);
+            assertThatThrownBy(() -> service.atualizar(UUID.randomUUID(), 0L, request))
+                    .isInstanceOf(SetorNaoEncontradoException.class);
+            assertInvalid(() -> service.atualizar(null, 0L, request));
+            assertInvalid(() -> service.atualizar(UUID.randomUUID(), null, request));
+            assertInvalid(() -> service.atualizar(UUID.randomUUID(), -1L, request));
+            assertInvalid(() -> service.atualizar(UUID.randomUUID(), 0L, null));
+            assertInvalid(() -> service.atualizar(UUID.randomUUID(), 0L, new SetorUpdateRequest(" ", "?", null)));
+        }
+
+        @Test
+        void shouldRollbackDirtyChangesAfterRealDatabaseFailure() {
+            var before = seed(SituacaoSetor.ATIVO);
+            assertThatThrownBy(() -> service.atualizar(before.id(), before.versao(),
+                    new SetorUpdateRequest("Nome" + (char) 0, "UPD_FAILED", null)))
+                    .isInstanceOf(DataIntegrityViolationException.class);
+            assertThat(service.buscarPorId(before.id())).isEqualTo(before);
+            var after = service.atualizar(before.id(), before.versao(),
+                    new SetorUpdateRequest("Recuperado", before.sigla(), null));
+            assertThat(after.versao()).isEqualTo(before.versao() + 1);
+        }
+
+        private SetorResponse seed(SituacaoSetor situacao) {
+            var created = service.cadastrar(new SetorCreateRequest("Original", "UPD_BASE", "Descrição", situacao));
+            ids.add(created.id());
+            // Releitura independente considera a precisão temporal persistida pelo PostgreSQL.
+            return service.buscarPorId(created.id());
+        }
+
+        private void assertInvalid(org.assertj.core.api.ThrowableAssert.ThrowingCallable operation) {
+            assertThatThrownBy(operation).isInstanceOf(jakarta.validation.ConstraintViolationException.class);
         }
     }
 

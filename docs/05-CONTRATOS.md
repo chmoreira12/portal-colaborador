@@ -120,6 +120,13 @@ endpoints e controles de acesso do RF-002 ainda não foram implementados.
 
 Utilizar versionamento otimista (`@Version` ou controle equivalente) para cadastros. DTO de detalhe contém `versao` inteira não negativa; GET de detalhe e respostas síncronas de criação/atualização retornam ETag forte opaco representando a versão do DTO (ex.: `"v3"`). `PUT` e `PATCH` cadastrais exigem `If-Match` com o valor retornado pelo GET; ausência 428, desatualização 412. Não aceitar `*` para substituir a versão. Comparar e persistir sob garantia transacional; versão cadastral não se confunde com versão de integração Kafka. DTO com dados de outro agregado não deve ser incluído na representação versionada (usar `setorId`, não nome do setor).
 
+Na camada interna de Setor, atualizar recebe UUID, versão esperada Long não
+negativa e SetorUpdateRequest. A comparação ocorre sob bloqueio de escrita da
+linha, preservando @Version. VersaoDesatualizadaException corresponde futuramente
+a 412/VERSAO_DESATUALIZADA; parsing de If-Match e tratamento HTTP permanecem
+pendentes. PUT permite descrição null e não altera situação, ID ou criação.
+Valores iguais não forçam incremento; a versão continua sendo validada.
+
 Alterações sensíveis que iniciam saga reservam a transição e impedem alterações conflitantes até reconciliação. Alteração de estado igual ao atual, quando não existe transição pendente, retorna o estado atual sem duplicar eventos ou efeitos, respeitadas as regras de autorização, versão e autoalteração.
 
 ## 4. Normalização e DTOs cadastrais

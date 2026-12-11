@@ -325,7 +325,13 @@
 
 - **Revisar:** diretrizes de blocos com atividades relacionadas ou marcos autorizados; autonomia em decisões ordinárias e continuidade segura diante de impedimentos; planejamento de commits lógicos e distinção entre implementação, commit local e CI aprovado. Revisão das seções do AGENTS e do protocolo de retomada, com roteiro individual por implementação.
 - **Por quê:** acelerar conclusão e publicação mantendo arquitetura, testes, segurança e rastreabilidade, sem aprovações intermediárias dentro do escopo. Aprofundamento didático principalmente após a publicação, com código, Git e roteiro, sem transformar os registros atuais em apostila.
-- **Onde:** [AGENTS — autonomia](../AGENTS.md#7-regras-para-implementação-e-autonomia), [AGENTS — versionamento](../AGENTS.md#12-git-e-github), [08-PROGRESSO.md](08-PROGRESSO.md), [roteiro técnico](10-ROTEIRO.md). Somente diretrizes/documentação alteradas; commit pendente.
+- **Onde:** [AGENTS — autonomia](../AGENTS.md#7-regras-para-implementação-e-autonomia), [AGENTS — versionamento](../AGENTS.md#12-git-e-github), [08-PROGRESSO.md](08-PROGRESSO.md), [roteiro técnico](10-ROTEIRO.md). Somente diretrizes/documentação alteradas; commit `9a71de91`, confirmado pelo mentor. Run documental `48837900422` sem aprovação confirmada.
+
+### 54. Atualização cadastral, Dirty Checking, Persistence Context, MapStruct e controle de versão — 11/12/2026
+
+- **Revisar:** atualizar com versão esperada, Bean Validation via proxy, JPQL parametrizado/PESSIMISTIC_WRITE, entidade gerenciada, MappingTarget, flush, @Version e ausência de incremento em no-op.
+- **Por quê:** cumprir RF-003 preservando identidade/situação/criação e unicidade; compartilhar tradução restrita da constraint, sem save redundante ou mascarar erros. Testes escritos; execução no CI pendente.
+- **Onde:** SetorService.atualizar/buscarParaAlteracao/persistir, SetorRepository.findByIdForUpdate, VersaoDesatualizadaException em `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/`; `SetorAtualizacaoServiceTest` e `ColaboradorServiceApplicationIT.SetorUpdates`; [ADR-016](adr/ADR-016-concorrencia-setores.md), [arquitetura §6.5](03-ARQUITETURA.md#65-mutações-de-setor-e-concorrência). Commit pendente.
 
 ---
 
