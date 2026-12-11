@@ -19,8 +19,14 @@
         <postgresql.version>42.7.15</postgresql.version>
         <opentelemetry.version>1.67.0</opentelemetry.version>
         <mapstruct.version>1.6.3</mapstruct.version>
+        <libphonenumber.version>9.0.45</libphonenumber.version>
     </properties>
     <dependencies>
+        <dependency>
+            <groupId>com.googlecode.libphonenumber</groupId>
+            <artifactId>libphonenumber</artifactId>
+            <version>${libphonenumber.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.mapstruct</groupId>
             <artifactId>mapstruct</artifactId>

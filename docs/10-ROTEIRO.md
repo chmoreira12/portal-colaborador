@@ -355,7 +355,13 @@
 
 - **Revisar:** aprovação integrada, rastreabilidade de commits e limites do aceite de domínio.
 - **Por quê:** Encerrar M02.02 com 171 testes/gates aprovados, mantendo endpoints e autorização pendentes.
-- **Onde:** README.md, docs/07-ROADMAP.md, docs/08-PROGRESSO.md e ADR-016. Commit pendente.
+- **Onde:** README.md, docs/07-ROADMAP.md, docs/08-PROGRESSO.md e ADR-016. Commit `977bf20`; confirmação do histórico local, sem inferir aprovação individual no CI.
+
+### 59. Normalização, validação de CPF, telefone E.164 e Configuration Properties — 11/12/2026
+
+- **Revisar:** normalizações compartilhadas, máscara estrita, @CPF nativo, libphonenumber 9.0.45 e lista corporativa externa fail-closed.
+- **Por quê:** Validar entrada sem mudar invariantes semânticas das fixtures de armazenamento ou inferir domínios.
+- **Onde:** pessoa/normalizacao/NormalizacaoPessoa.java, pessoa/validation/, pessoa/config/DominiosCorporativos.java, Pessoa.java, pom.xml e NormalizacaoPessoaTest. Commit pendente.
 
 ---
 

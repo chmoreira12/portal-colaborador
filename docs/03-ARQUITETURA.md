@@ -695,3 +695,13 @@ Adotar Saga Orquestrada persistente para alterações cadastrais críticas, coma
 | `09-OPERACAO.md` | Infraestrutura, implantação e procedimentos operacionais. |
 
 As decisões específicas desses documentos deverão respeitar as diretrizes arquiteturais estabelecidas neste documento.
+
+### M02.03 — validações de entrada e armazenamento
+
+NormalizacaoPessoa compartilha regras puras entre DTOs e entidade; validações
+semânticas de CPF (@CPF), e-mail (@Email/domínio explícito) e telefone
+(libphonenumber 9.0.45) pertencem à entrada do Service. A entidade conserva as
+constraints de forma, sem impor CPF semântico às fixtures históricas de persistência.
+A máscara CPF só é removida quando corresponde exatamente ao contrato. Telefone
+na entidade permanece canônico E.164 ou null, sem alterar fixtures existentes.
+DominiosCorporativos usa ConfigurationProperties, lista vazia rejeita cadastros.

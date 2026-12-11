@@ -1660,3 +1660,21 @@ UUID/versões cadastral e de integração, constraints/índices e migrations rea
 com decisão de mapeamento documentada antes do código e testes PostgreSQL.
 Naquele fechamento a M02 ainda não havia sido iniciada. O incremento atual
 de Setor e seu estado de validação estão descritos no início deste README.
+
+### Pessoas — normalização e configuração de entrada
+
+M02.03 usa NormalizacaoPessoa para trim, CPF em máscara estrita, lowercase de
+e-mail/uppercase de matrícula (Locale.ROOT, zeros preservados). @CPF do Hibernate
+Validator atua na entrada, não nas fixtures/invariantes de armazenamento.
+Telefone opcional é validado/convertido a E.164 pela libphonenumber 9.0.45,
+fixada no POM, sem versão gerenciada pelo BOM do Boot. Formatos aceitos: 10/11
+dígitos brasileiros com DDD ou internacional iniciado em +, sem extensões.
+Entrada inválida é preservada para rejeição pela Bean Validation, sem reparo silencioso.
+
+Configurar `portal.pessoas.dominios-permitidos` por ambiente (variável externa
+`PORTAL_PESSOAS_DOMINIOSPERMITIDOS`, lista separada por vírgulas). Sem lista,
+cadastros são rejeitados; comparação é de domínio completo, sem aceitar subdomínios
+implicitamente. Nenhum domínio real/default é incluído. Testes usam empresa.example.
+Fonte: https://github.com/google/libphonenumber/releases/tag/v9.0.45 e POM oficial
+https://github.com/google/libphonenumber/blob/v9.0.45/java/pom.xml (Java 8, compatível
+com Java 21). Resolução/compilação e nova dependência serão verificadas no CI.

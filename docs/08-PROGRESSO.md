@@ -1386,6 +1386,13 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 
 - Revisão estática e git diff --check executados; builds/testes/scans locais não executados. Commit anterior confirmado: `f26581f`. Commit deste incremento autorizado; hash será confirmado no seguinte. Sem push.
 
+### 2026-12-11 — Bloco 02 — Normalização, validação de CPF, telefone E.164 e Configuration Properties
+
+- Implementadas normalizações reutilizáveis e validação de telefone por libphonenumber 9.0.45 (release/POM oficiais conferidos, Java 8 compatível com 21, versão explicitamente fixada). CPF usa validador já disponível; DTOs do próximo incremento aplicarão as constraints semânticas.
+- Lista corporativa por ConfigurationProperties, vazia por padrão com rejeição segura; comparação de domínio completo. Testes unitários escritos para normalização, CPF, telefone e domínios. Migrações e testes anteriores preservados; nova dependência e execução pendentes no CI.
+
+- Revisão estática e git diff --check executados; builds/testes/scans locais não executados. Commit anterior confirmado: `977bf20`. Commit deste incremento autorizado; hash será confirmado no seguinte. Sem push.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:

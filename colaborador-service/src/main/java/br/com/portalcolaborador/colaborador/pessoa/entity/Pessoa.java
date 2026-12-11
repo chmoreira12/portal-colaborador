@@ -2,7 +2,7 @@ package br.com.portalcolaborador.colaborador.pessoa.entity;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.Locale;
+import br.com.portalcolaborador.colaborador.pessoa.normalizacao.NormalizacaoPessoa;
 import java.util.UUID;
 
 import br.com.portalcolaborador.colaborador.setor.entity.Setor;
@@ -121,7 +121,7 @@ public class Pessoa {
     }
 
     public void setNome(String nome) {
-        this.nome = nome == null ? null : nome.trim();
+        this.nome = NormalizacaoPessoa.texto(nome);
     }
 
     public String getCpf() {
@@ -129,7 +129,7 @@ public class Pessoa {
     }
 
     public void setCpf(String cpf) {
-        this.cpf = cpf == null ? null : cpf.trim().replace(".", "").replace("-", "");
+        this.cpf = NormalizacaoPessoa.cpf(cpf);
     }
 
     public String getEmailCorporativo() {
@@ -137,7 +137,7 @@ public class Pessoa {
     }
 
     public void setEmailCorporativo(String emailCorporativo) {
-        this.emailCorporativo = emailCorporativo == null ? null : emailCorporativo.trim().toLowerCase(Locale.ROOT);
+        this.emailCorporativo = NormalizacaoPessoa.email(emailCorporativo);
     }
 
     public String getMatricula() {
@@ -145,7 +145,7 @@ public class Pessoa {
     }
 
     public void setMatricula(String matricula) {
-        this.matricula = matricula == null ? null : matricula.trim().toUpperCase(Locale.ROOT);
+        this.matricula = NormalizacaoPessoa.matricula(matricula);
     }
 
     public String getCargo() {
@@ -153,7 +153,7 @@ public class Pessoa {
     }
 
     public void setCargo(String cargo) {
-        this.cargo = cargo == null ? null : cargo.trim();
+        this.cargo = NormalizacaoPessoa.texto(cargo);
     }
 
     public Setor getSetor() {
