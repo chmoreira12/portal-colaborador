@@ -25,6 +25,7 @@ import br.com.portalcolaborador.colaborador.pessoa.entity.Pessoa;
 import br.com.portalcolaborador.colaborador.pessoa.entity.SituacaoPessoa;
 import br.com.portalcolaborador.colaborador.setor.dto.SetorCreateRequest;
 import br.com.portalcolaborador.colaborador.setor.dto.SetorUpdateRequest;
+import br.com.portalcolaborador.colaborador.setor.dto.SituacaoRequest;
 import br.com.portalcolaborador.colaborador.setor.exception.VersaoDesatualizadaException;
 import br.com.portalcolaborador.colaborador.setor.dto.SetorFiltro;
 import br.com.portalcolaborador.colaborador.setor.dto.SetorResponse;
@@ -1425,6 +1426,98 @@ class ColaboradorServiceApplicationIT {
             var created = service.cadastrar(new SetorCreateRequest("Original", "UPD_BASE", "Descrição", situacao));
             ids.add(created.id());
             // Releitura independente considera a precisão temporal persistida pelo PostgreSQL.
+            return service.buscarPorId(created.id());
+        }
+
+        private void assertInvalid(org.assertj.core.api.ThrowableAssert.ThrowingCallable operation) {
+            assertThatThrownBy(operation).isInstanceOf(jakarta.validation.ConstraintViolationException.class);
+        }
+    }
+
+    @Nested
+    class SetorStatusChanges {
+        @Autowired private SetorService service;
+        private final List<UUID> setorIds = new ArrayList<>();
+        private final List<UUID> pessoaIds = new ArrayList<>();
+
+        @AfterEach
+        void cleanup() {
+            inTransaction(em -> {
+                pessoaIds.forEach(id -> em.remove(em.find(Pessoa.class, id)));
+                em.flush();
+                setorIds.forEach(id -> em.remove(em.find(Setor.class, id)));
+                return null;
+            });
+        }
+
+        @Test
+        void shouldInactivateAndReactivatePreservingExistingAssociationAndOtherAttributes() {
+            var before = seed();
+            var pessoaId = inTransaction(em -> {
+                var pessoa = new Pessoa("Pessoa situação", "12345678909", "status@exemplo.invalid",
+                        "STATUS_001", "Analista", em.getReference(Setor.class, before.id()),
+                        LocalDate.of(2026, 1, 15), null, SituacaoPessoa.ATIVO, PapelPessoa.COLABORADOR);
+                em.persist(pessoa);
+                return pessoa.getId();
+            });
+            pessoaIds.add(pessoaId);
+            var inactive = service.alterarSituacao(before.id(), before.versao(), new SituacaoRequest(SituacaoSetor.INATIVO));
+            assertThat(inactive.situacao()).isEqualTo(SituacaoSetor.INATIVO);
+            assertThat(inactive.versao()).isEqualTo(before.versao() + 1);
+            assertThat(inactive).usingRecursiveComparison().ignoringFields("situacao", "versao").isEqualTo(before);
+            assertThat(service.buscarPorId(before.id())).isEqualTo(inactive);
+            UUID linkedSetor = inTransaction(em -> em.find(Pessoa.class, pessoaId).getSetor().getId());
+            assertThat(linkedSetor).isEqualTo(before.id());
+            var active = service.alterarSituacao(before.id(), inactive.versao(), new SituacaoRequest(SituacaoSetor.ATIVO));
+            assertThat(active.situacao()).isEqualTo(SituacaoSetor.ATIVO);
+            assertThat(active.versao()).isEqualTo(before.versao() + 2);
+            assertThat(active).usingRecursiveComparison().ignoringFields("versao").isEqualTo(before);
+            assertThat(service.buscarPorId(before.id())).isEqualTo(active);
+            UUID linkedAfterReactivation = inTransaction(em -> em.find(Pessoa.class, pessoaId).getSetor().getId());
+            assertThat(linkedAfterReactivation).isEqualTo(before.id());
+        }
+
+        @ParameterizedTest
+        @EnumSource(SituacaoSetor.class)
+        void shouldReturnUnchangedStateWithoutIncrementAndRejectStaleVersion(SituacaoSetor status) {
+            var before = seed();
+            if (status != before.situacao()) {
+                before = service.alterarSituacao(before.id(), before.versao(), new SituacaoRequest(status));
+            }
+            var current = before;
+            var request = new SituacaoRequest(status);
+            assertThat(service.alterarSituacao(current.id(), current.versao(), request)).isEqualTo(current);
+            assertThatThrownBy(() -> service.alterarSituacao(current.id(), current.versao() + 1, request))
+                    .isInstanceOf(VersaoDesatualizadaException.class);
+            assertThat(service.buscarPorId(current.id())).isEqualTo(current);
+        }
+
+        @Test
+        void shouldRejectInvalidParametersAndLeavePersistedStatusUnchanged() {
+            var before = seed();
+            var request = new SituacaoRequest(SituacaoSetor.INATIVO);
+            assertInvalid(() -> service.alterarSituacao(null, 0L, request));
+            assertInvalid(() -> service.alterarSituacao(before.id(), null, request));
+            assertInvalid(() -> service.alterarSituacao(before.id(), -1L, request));
+            assertInvalid(() -> service.alterarSituacao(before.id(), before.versao(), null));
+            assertInvalid(() -> service.alterarSituacao(before.id(), before.versao(), new SituacaoRequest(null)));
+            assertThatThrownBy(() -> service.alterarSituacao(UUID.randomUUID(), 0L, request))
+                    .isInstanceOf(SetorNaoEncontradoException.class);
+            assertThat(service.buscarPorId(before.id())).isEqualTo(before);
+        }
+
+        @Test
+        void shouldRejectStaleMutationWithoutChangingStatusOrVersion() {
+            var before = seed();
+            assertThatThrownBy(() -> service.alterarSituacao(before.id(), before.versao() + 1,
+                    new SituacaoRequest(SituacaoSetor.INATIVO)))
+                    .isInstanceOf(VersaoDesatualizadaException.class);
+            assertThat(service.buscarPorId(before.id())).isEqualTo(before);
+        }
+
+        private SetorResponse seed() {
+            var created = service.cadastrar(new SetorCreateRequest("Situação", "ST_INTEGRATION", "Preservar", SituacaoSetor.ATIVO));
+            setorIds.add(created.id());
             return service.buscarPorId(created.id());
         }
 

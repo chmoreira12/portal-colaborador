@@ -319,6 +319,20 @@ continua arbitrando disputas entre setores; erros desconhecidos não são traduz
 Consultas comuns permanecem sem bloqueio. Endpoints e associação HTTP 412 ainda
 não estão implementados; a execução dos novos testes depende do CI.
 
+### Protocolo de situação e futura associação de pessoas
+
+SetorService.alterarSituacao usa a mesma consulta bloqueante e pré-condição de
+versão da atualização, alterando somente situação. Inativação é permitida com
+pessoas vinculadas e não remove vínculos. Reativação é permitida. Estado igual
+retorna sem flush explícito ou incremento forçado, mas exige versão válida.
+
+Na M02.03, criação ou transferência de pessoa deverá adquirir o mesmo bloqueio
+de escrita da linha do **setor de destino**, verificar ATIVO sob o bloqueio e
+mantê-lo até o commit da associação. Vínculo confirmado antes da inativação é
+preservado; tentativa posterior encontra INATIVO e deve ser rejeitada. Uma leitura
+sem bloqueio seguida de insert não cumpre o protocolo. PessoaService e seu fluxo
+funcional ainda não existem; este registro é uma obrigação da etapa futura.
+
 ## 7. Comunicação síncrona
 
 A comunicação síncrona entre microsserviços utilizará HTTP REST.

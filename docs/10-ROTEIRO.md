@@ -331,7 +331,13 @@
 
 - **Revisar:** atualizar com versão esperada, Bean Validation via proxy, JPQL parametrizado/PESSIMISTIC_WRITE, entidade gerenciada, MappingTarget, flush, @Version e ausência de incremento em no-op.
 - **Por quê:** cumprir RF-003 preservando identidade/situação/criação e unicidade; compartilhar tradução restrita da constraint, sem save redundante ou mascarar erros. Testes escritos; execução no CI pendente.
-- **Onde:** SetorService.atualizar/buscarParaAlteracao/persistir, SetorRepository.findByIdForUpdate, VersaoDesatualizadaException em `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/`; `SetorAtualizacaoServiceTest` e `ColaboradorServiceApplicationIT.SetorUpdates`; [ADR-016](adr/ADR-016-concorrencia-setores.md), [arquitetura §6.5](03-ARQUITETURA.md#65-mutações-de-setor-e-concorrência). Commit pendente.
+- **Onde:** SetorService.atualizar/buscarParaAlteracao/persistir, SetorRepository.findByIdForUpdate, VersaoDesatualizadaException em `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/`; `SetorAtualizacaoServiceTest` e `ColaboradorServiceApplicationIT.SetorUpdates`; [ADR-016](adr/ADR-016-concorrencia-setores.md), [arquitetura §6.5](03-ARQUITETURA.md#65-mutações-de-setor-e-concorrência). Commit `ab3ff52`; revisão estática concluída, CI pendente.
+
+### 55. Alteração lógica de situação, preservação de vínculos e Pessimistic Locking — 11/12/2026
+
+- **Revisar:** alterarSituacao transacional com validação via proxy, reutilização do bloqueio/versionamento, alteração exclusiva do enum, no-op sem flush e preservação dos vínculos; protocolo de bloqueio do setor de destino previsto para M02.03.
+- **Por quê:** cumprir RF-004 sem exclusão física ou perda de referências e serializar futuras associações com inativação. O protocolo é documentado; PessoaService não foi implementado. Testes escritos, aguardando CI.
+- **Onde:** `SetorService.alterarSituacao`, `SetorSituacaoServiceTest`, `ColaboradorServiceApplicationIT.SetorStatusChanges`; [ADR-016](adr/ADR-016-concorrencia-setores.md) e [arquitetura](03-ARQUITETURA.md). Commit pendente.
 
 ---
 

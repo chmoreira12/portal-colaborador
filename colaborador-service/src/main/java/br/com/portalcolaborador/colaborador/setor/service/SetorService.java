@@ -15,6 +15,7 @@ import br.com.portalcolaborador.colaborador.setor.mapper.SetorMapper;
 import br.com.portalcolaborador.colaborador.setor.repository.SetorRepository;
 import br.com.portalcolaborador.colaborador.setor.specification.SetorSpecification;
 import br.com.portalcolaborador.colaborador.setor.dto.SetorUpdateRequest;
+import br.com.portalcolaborador.colaborador.setor.dto.SituacaoRequest;
 import br.com.portalcolaborador.colaborador.setor.exception.VersaoDesatualizadaException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -59,6 +60,17 @@ public class SetorService {
         }
         setorMapper.update(request, setor);
         flush();
+        return setorMapper.toResponse(setor);
+    }
+
+    @Transactional
+    public SetorResponse alterarSituacao(@NotNull UUID id, @NotNull @PositiveOrZero Long versaoEsperada,
+            @NotNull @Valid SituacaoRequest request) {
+        var setor = buscarParaAlteracao(id, versaoEsperada);
+        if (setor.getSituacao() != request.situacao()) {
+            setor.setSituacao(request.situacao());
+            flush();
+        }
         return setorMapper.toResponse(setor);
     }
 
