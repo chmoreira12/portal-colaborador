@@ -600,7 +600,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** Conta UUID/@Version, snapshot/ativação/restrições separados, unicidade e âncora bloqueável anterior à conta.
 - **Por quê:** Provisionamento não pode remover bloqueio prévio ou conceder acesso pelo ATIVO cadastral.
-- **Onde:** [Conta](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/conta/Conta.java), [ProtecaoPessoa](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/conta/ProtecaoPessoa.java), [V1](../identidade-service/src/main/resources/db/migration/V1__criar_contas_e_protecoes.sql), [ADR-021](adr/ADR-021-identidade-inbox-e-provisionamento.md). Commit pendente; validação nova aguardando CI.
+- **Onde:** [Conta](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/conta/Conta.java), [ProtecaoPessoa](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/conta/ProtecaoPessoa.java), [V1](../identidade-service/src/main/resources/db/migration/V1__criar_contas_e_protecoes.sql), [ADR-021](adr/ADR-021-identidade-inbox-e-provisionamento.md). Commit `934e21a` confirmado; validação nova aguardando CI.
+
+### 93. Inbox Pattern, deduplicação, hashing, constraints e idempotência do consumidor — 12/12/2026
+
+- **Revisar:** PK eventId/UNIQUE pessoa-versão, reserva atômica, SHA-256 determinístico dos campos conhecidos e MANDATORY.
+- **Por quê:** Distinguir repetição equivalente de identidade divergente sem continuar transação abortada ou persistir payload pessoal extra.
+- **Onde:** [Inbox](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/inbox/Inbox.java), [ConteudoCanonico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/inbox/ConteudoCanonico.java), [V2](../identidade-service/src/main/resources/db/migration/V2__criar_inbox.sql), [ADR-021](adr/ADR-021-identidade-inbox-e-provisionamento.md). Commit pendente; validação nova aguardando CI.
 
 ---
 

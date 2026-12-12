@@ -27,3 +27,15 @@ Bloquear só conta inexistente não serializa; enum único de acesso perderia
 independência de ativação e bloqueios. Âncora custa uma linha persistente por pessoa,
 que não deve ser apagada removendo fences. Sem acesso a banco cadastral nem classes
 Java compartilhadas. Regras de elegibilidade não substituem autorização futura.
+
+## Inbox e equivalência
+
+PK eventId e UNIQUE pessoa/versão; ON CONFLICT DO NOTHING seguido de leitura bloqueada
+em READ_COMMITTED. Comparar eventId, pessoa, versão, tipo e SHA-256 dos campos conhecidos
+normalizados por tipos (UUID/Instant/enums), ordem fixa e null explícito; versão de
+canonicalização1. Campos adicionais compatíveis ignorados inclusive no hash; mudança
+em campo conhecido diverge. EventId diferente para mesma pessoa/versão também diverge,
+mesmo com snapshot igual. Hash inclui envelope e snapshot, sem armazenar payload pessoal.
+Reserva e efeito de conta são a mesma transação; a linha só se torna visível ao commit.
+Nenhuma limpeza agora; horizonte mínimo90dias e futuras limpezas preservam versões/fences.
+Mudança de canonicalização exige estratégia compatível antes de migrar registros.

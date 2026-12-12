@@ -1637,6 +1637,12 @@ Modelados conta local, pessoaId/e-mail únicos, papel imutável, snapshot cadast
 
 Revisão estática e git diff --check; sem builds/testes/scans locais. Commit anterior `da363b7` confirmado; hash desta entrega confirmado no incremento seguinte. Sem push.
 
+### 2026-12-12 — Bloco 06 — Inbox Pattern, deduplicação, hashing, constraints e idempotência do consumidor
+
+Inbox persiste somente identificadores, versão/tipo/hash/data; campos opcionais futuros são tolerados e excluídos do hash, campos conhecidos e eventId permanecem vinculados. ON CONFLICT DO NOTHING e leitura consistente sob âncora, sem captura de UNIQUE. Nenhuma limpeza automática; mínimo90dias e preservação de fences após futura limpeza. Teste unitário de ordem/campos opcionais/divergência escrito; PostgreSQL real no incremento94/96, sem execução local.
+
+Revisão estática e git diff --check; sem builds/testes/scans locais. Commit anterior `934e21a` confirmado; hash desta entrega confirmado no incremento seguinte. Sem push.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:
