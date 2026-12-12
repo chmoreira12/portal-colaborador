@@ -612,7 +612,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** validação local assertiva, âncora, reserva Inbox e conta PENDENTE na mesma transação; restrições consultadas/preservadas.
 - **Por quê:** Criar conta única sem conceder acesso, sobrescrever estado ou iniciar convite antes dos mecanismos previstos.
-- **Onde:** [ProvisionamentoContas](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/provisionamento/ProvisionamentoContas.java), [ContratoCadastro](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/provisionamento/ContratoCadastro.java), [testes PostgreSQL](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/IdentidadeServiceApplicationIT.java), [contrato](contracts/README.md). Commit pendente; validação nova aguardando CI.
+- **Onde:** [ProvisionamentoContas](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/provisionamento/ProvisionamentoContas.java), [ContratoCadastro](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/provisionamento/ContratoCadastro.java), [testes PostgreSQL](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/IdentidadeServiceApplicationIT.java), [contrato](contracts/README.md). Commit `4e35154` confirmado; validação nova aguardando CI.
+
+### 95. KafkaListener, consumer groups, offsets, acknowledgments e processamento at-least-once — 12/12/2026
+
+- **Revisar:** consumo textual individual, chave UUID/pessoaId, commit local antes de retorno, AckMode.RECORD e parada nativa fail-closed.
+- **Por quê:** Não perder registros ao esgotar retry padrão nem confirmar offset antes da atomicidade PostgreSQL.
+- **Onde:** [CadastroListener](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/kafka/CadastroListener.java), [ConsumerConfiguration](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/kafka/ConsumerConfiguration.java), [configuração](../identidade-service/src/main/resources/application.yml), [operação](09-OPERACAO.md). Commit pendente; validação nova aguardando CI.
 
 ---
 

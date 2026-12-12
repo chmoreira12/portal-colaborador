@@ -7,8 +7,27 @@ spring:
       properties:
         request.timeout.ms: 3000
         default.api.timeout.ms: 3000
+    consumer:
+      group-id: identidade-service-pessoas-v1
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+      max-poll-records: 1
+      properties:
+        allow.auto.create.topics: false
+        max.poll.interval.ms: 60000
+        request.timeout.ms: 15000
+        default.api.timeout.ms: 15000
+        session.timeout.ms: 10000
+        heartbeat.interval.ms: 3000
     listener:
-      auto-startup: false
+      auto-startup: true
+      type: single
+      ack-mode: record
+      observation-enabled: true
+      poll-timeout: 1s
+      missing-topics-fatal: false
   jackson:
     deserialization:
       fail-on-unknown-properties: true
@@ -43,6 +62,8 @@ server:
 
 logging:
   level:
+    # DEBUG/TRACE do container pode incluir registros; diagnóstico seguro no listener.
+    org.springframework.kafka.listener.KafkaMessageListenerContainer: INFO
     # Template DEBUG/TRACE inclui payload em falhas; manter diagnóstico seguro do listener.
     org.springframework.kafka.core.KafkaTemplate: INFO
     org.apache.kafka.clients.producer.KafkaProducer: INFO

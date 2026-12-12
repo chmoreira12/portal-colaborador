@@ -11,7 +11,19 @@ public class ProvisionamentoContas {
     }
     @Transactional(isolation=Isolation.READ_COMMITTED,timeout=10)
     public ResultadoProvisionamento processar(String payload) {
-        var event=contrato.validar(payload);protecao.bloquear(event.pessoaId());
+        return aplicar(contrato.validar(payload));
+    }
+    @Transactional(isolation=Isolation.READ_COMMITTED,timeout=10)
+    public ResultadoProvisionamento processarKafka(String key,String payload) {
+        var event=contrato.validar(payload);
+        if(key==null || !key.matches("(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+                || !java.util.UUID.fromString(key).equals(event.pessoaId())) {
+            throw new IntegridadeEventoException(IntegridadeEventoException.Motivo.CHAVE_INVALIDA);
+        }
+        return aplicar(event);
+    }
+    private ResultadoProvisionamento aplicar(EventoCadastro event) {
+        protecao.bloquear(event.pessoaId());
         boolean nova=inbox.reservar(event);
         var existing=contas.findByPessoaId(event.pessoaId());
         boolean possuiRestricoes=protecao.possuiRestricoes(event.pessoaId());

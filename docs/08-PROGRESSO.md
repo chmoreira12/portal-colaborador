@@ -1649,6 +1649,12 @@ Implementado núcleo transacional READ_COMMITTED com schema de leitura tolerante
 
 Revisão estática e git diff --check; sem builds/testes/scans locais. Commit anterior `f12ea1d` confirmado; hash desta entrega confirmado no incremento seguinte. Sem push.
 
+### 2026-12-12 — Bloco 06 — KafkaListener, consumer groups, offsets, acknowledgments e processamento at-least-once
+
+Listener chama processarKafka transacional sem transação própria; chave textual estrita validada antes de locks. AckMode.RECORD/autoCommitfalse; erro sanitizado sem causa bruta e CommonContainerStoppingErrorHandler param consumo, sem descarte/commit por esgotamento. Limitação: poison pill pode parar todas partições até intervenção/restart autorizado; retry/DLT/quarentena completos continuam M03.03. Timeouts finitos, observação nativaW3C e contadores de baixa cardinalidade. Testprofile não auto-inicia listener; testes reais o iniciarão explicitamente. Unitário escrito, CI pendente.
+
+Revisão estática e git diff --check; sem builds/testes/scans locais. Commit anterior `4e35154` confirmado; hash desta entrega confirmado no incremento seguinte. Sem push.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:

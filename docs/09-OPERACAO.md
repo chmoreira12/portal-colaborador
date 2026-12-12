@@ -367,3 +367,25 @@ métricas aguardam execução dos testes reais no CI.
 ### CI dos dois microsserviços — Bloco06
 
 Um job Build and Test executa os dois clean verify independentes, builds Docker com tags/scopes de cache distintos e gates Trivy completos para source e ambas imagens. Análise única Sonar pelo agregador após ambos relatórios; cada POM informa caminho absoluto próprio de JaCoCo via project.basedir, sem associação cruzada. Timeout60min cobre downloads frios/duas imagens; não significa tempo observado. Cache Maven compartilhado de artefatos imutáveis com chave portal-backend/hash dos dois wrappers/POMs, prefixo restrito ao mesmo OS/arquitetura/JDK; migração de chave pode gerar cache frio. PR restaura, main bem-sucedida grava; Docker exporta somente main. Artifacts de14dias incluem ambos relatórios, mesmo com falha, sem credenciais/settings/caches. OIDC/Sonar somente main ou PR do próprio repositório; PR de fork mantém demais gates sem autenticação Sonar. Actions/SHAs e scanners/gates preservados; sem análise concorrente ou novo projeto pago.
+
+### Consumo identidade-service — limitação intermediária M03.02
+
+KAFKA_BOOTSTRAP_SERVERS externo (dev127.0.0.1:9092), group identidade-service-pessoas-v1,
+StringDeserializer/UTF-8, enable.auto.commit=false e AckMode.RECORD. Serviço transacional
+retorna após commit de conta+Inbox, só então listener retorna e container confirma offset
+sincronamente pelo padrão nativo. max.poll.records1, max.poll.interval60s, poll1s,
+request/defaultAPI15s e transaçãoDB10s. Sem criação automática de tópicos.
+
+CommonContainerStoppingErrorHandler interrompe o container em falha; não há recoverer
+que descarte, commit após esgotamento ou DLT improvisada. Pendência preservada no broker.
+Até M03.03, um poison pill pode interromper todo o container (incluindo outras partições);
+a limitação é deliberada fail-closed, não retry/quarentena completos. Operador deve investigar
+com acesso restrito, corrigir causa autorizada e reiniciar serviço/container consumidor;
+registro pendente será reentregue. Não avançar offsets manualmente, apagar Inbox ou fabricar
+recuperação. Não há endpoint operacional novo ou mecanismo automático provisório.
+
+Listener emite somente código estável e sem causa bruta; SQL/param/payload não são logados.
+Observação Micrometer/W3C nativa; métricas processados/duplicados/falhas sem labels pessoais.
+Nenhuma autenticação Kafka fictícia: TLS/SASL/ACL externos antes de publicação produtiva.
+Referências: https://docs.spring.io/spring-kafka/reference/4.1/kafka/annotation-error-handling.html
+ e https://docs.spring.io/spring-kafka/reference/4.1/kafka/receiving-messages/message-listener-container.html .
