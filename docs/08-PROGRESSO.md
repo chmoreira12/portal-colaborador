@@ -1431,6 +1431,12 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 
 - Revisão estática e git diff --check executados; builds/testes/scans locais não executados. Commit anterior confirmado: `fdb7202`. Commit deste incremento autorizado; hash será confirmado no seguinte. Sem push.
 
+### 2026-12-11 — Bloco 03 — Autonomia permanente e versionamento por implementação
+
+- Autorização permanente expressa do usuário para commits locais no escopo autorizado, válida nos próximos blocos. Conventional Commits em inglês, sem alterações alheias ou acúmulo independente. Permissões da ferramenta continuam obrigatórias. Sem autorização para push/deploy/destruição ou ampliação de escopo. Bloco 03 planejado em sete commits, sem execução pesada local.
+
+- Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `30685ef`. Hash deste incremento será confirmado no seguinte; sem push. Novas implementações aguardam CI.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:

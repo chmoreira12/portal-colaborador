@@ -391,7 +391,13 @@
 
 - **Revisar:** Services reais, transações/conexões independentes, latches/timeouts, espera PostgreSQL observada, unicidade/versão e captura de logs de violações reais.
 - **Por quê:** Provar protocolo funcional de associação e preservar dados pessoais nos logs sem suprimir indiscriminadamente o ORM ou reduzir gates.
-- **Onde:** ColaboradorServiceApplicationIT.PessoaServiceConcurrency/contend, PessoaService.persistir, application.yml, docs/04-SEGURANCA.md, docs/09-OPERACAO.md e ADR-017. Commit pendente.
+- **Onde:** ColaboradorServiceApplicationIT.PessoaServiceConcurrency/contend, PessoaService.persistir, application.yml, docs/04-SEGURANCA.md, docs/09-OPERACAO.md e ADR-017. Commit `30685ef`; referência confirmada no Git, sem inferir aprovação individual de CI.
+
+### 65. Autonomia permanente e versionamento por implementação — 11/12/2026
+
+- **Revisar:** git add/commit autorizados permanentemente por implementação, limites coerentes, continuidade e permissões efetivas.
+- **Por quê:** Eliminar aprovações individuais sem ampliar escopo, permitir push ou contornar sandbox.
+- **Onde:** AGENTS.md §§7/12/13/14 e docs/08-PROGRESSO.md. Commit pendente.
 
 ---
 

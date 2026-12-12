@@ -126,7 +126,7 @@ Não presumir que uma funcionalidade existe porque foi documentada. Se o acesso 
 
 O mentor técnico possui autonomia para definir decisões arquiteturais restantes dentro do escopo e critérios aprovados. O Codex resolve os detalhes ordinários dentro dessas decisões; conflitos arquiteturais e lacunas relevantes devem ser encaminhados antes da implementação afetada, sem bloquear atividades independentes seguras.
 
-A autorização para implementar um bloco permite alterar os arquivos necessários nesse escopo. Não concede por inferência autorização para commits, push, deploy, provisionamento pago ou operações destrutivas. Commits locais exigem autorização expressa conforme a seção 12; as demais operações exigem sua autorização aplicável. O planejamento do roadmap não é, por si só, autorização para executá-lo integralmente.
+A autorização para implementar um bloco permite alterar os arquivos necessários nesse escopo. O usuário concedeu autorização expressa permanente para git add e git commit das implementações autorizadas, conforme a seção 12, válida também para os próximos blocos. Isso não inclui push, deploy, provisionamento, operações destrutivas ou ampliação de escopo. Respeitar as permissões efetivas e mecanismos de aprovação das ferramentas, sem contornar o sandbox. O planejamento do roadmap não é, por si só, autorização para executá-lo integralmente.
 
 ## 8. Segurança
 
@@ -205,8 +205,8 @@ Manter resumo atual no início e histórico cronológico dos avanços, inclusive
 - Cada commit deve representar uma implementação lógica, coerente e preferencialmente compilável de forma independente, incluindo código, testes e documentação correspondentes. Não misturar alterações não relacionadas nem acumular desnecessariamente implementações independentes em um único commit.
 - Quando atividades compartilharem arquivos, preservar a separação dos deltas de cada implementação para viabilizar os commits planejados, inclusive se o versionamento for realizado pelo usuário.
 - Preservar Conventional Commits em inglês (ex.: `feat: add sector registration`, `docs: define API contracts`).
-- Com autorização expressa para commits locais, realizá-los nos momentos planejados, dentro do escopo e sem pedir nova confirmação para cada commit. A autorização deve ter alcance claro e não pode ser inferida de uma autorização apenas para implementar.
-- Sem autorização para commits locais, preparar as alterações e apresentar limites, arquivos e comandos explícitos de versionamento pelo usuário. Não executar commit nesse caso; continuar as atividades independentes autorizadas sem confundir essa pendência com CI aprovado.
+- Por autorização expressa permanente do usuário, executar git add e git commit nos momentos planejados para cada implementação autorizada, inclusive nos próximos blocos, sem solicitar autorização individual. Prosseguir imediatamente após cada commit. Preservar commits pequenos e coerentes, Conventional Commits em inglês e não acumular implementações independentes. Nunca incluir alterações do usuário alheias ao escopo. Respeitar permissões efetivas e aprovações da ferramenta; essa autonomia não autoriza contornar o sandbox.
+- Se a autorização permanente for revogada ou a ferramenta impedir o commit, registrar o impedimento e fornecer comandos ao usuário; continuar atividades independentes seguras. Não confundir implementação ou commit local com CI aprovado.
 - Não realizar push, deploy ou operações destrutivas sem autorização aplicável. Autorização para commits locais não inclui publicação remota. O mentor pode consultar o GitHub, mas alterações remotas também exigem autorização aplicável.
 - Distinguir commits efetivamente realizados de commits validados pelo CI. Registrar SHA, origem da evidência e resultado real dos gates; não afirmar commit, push ou aprovação sem confirmação verificável ou evidência reportada identificada.
 - Não reduzir critérios nem ocultar falhas para versionar. Se a validação depende do runner, registrar a pendência e o estado do commit; considerar conclusão apenas após os critérios aplicáveis.
@@ -221,7 +221,7 @@ Em cada bloco autorizado:
 2. Implementar o escopo autorizado, que pode incluir múltiplas atividades ou marcos completos, resolvendo detalhes e correções ordinárias sem aprovações intermediárias.
 3. Manter atualizações objetivas sobre progresso, impedimentos e decisões. Solicitar intervenção somente quando indispensável conforme a seção 7; continuar o que for independente e seguro.
 4. Revisar os pontos relevantes do código e validar conforme a seção 9, preservando testes/gates e distinguindo execução própria de evidências reportadas. Explicações extensas ou linha por linha somente quando solicitadas ou na etapa de estudo posterior.
-5. Atualizar documentação/progresso e registrar individualmente cada implementação no roteiro. Executar commits locais apenas quando expressamente autorizados ou fornecer o plano/comandos ao usuário, conforme a seção 12.
+5. Atualizar documentação/progresso e registrar individualmente cada implementação no roteiro. Executar os commits locais planejados conforme a autorização permanente da seção 12, respeitando aprovações efetivas da ferramenta.
 6. Prosseguir até concluir o bloco autorizado ou identificar um impedimento que realmente impeça sua continuidade segura. Não pedir confirmação apenas para passar à próxima atividade já incluída no bloco; não ampliar o escopo por inferência.
 
 Utilizar linguagem clara, objetiva e proporcional. Evitar teoria desconectada, repetição e pedidos desnecessários de autorização. A comunicação deve permitir acompanhar o trabalho e retomar as decisões no estudo posterior, sem omitir riscos ou limitações reais.
@@ -235,7 +235,7 @@ Ao finalizar, apresentar de forma objetiva e proporcional:
 3. Verificações leves próprias e evidências de CI executadas ou reportadas, com origem, commit e alcance; indicar testes/gates pendentes.
 4. Impedimentos, limitações e pendências reais, incluindo atividades independentes concluídas apesar de bloqueios parciais.
 5. Documentos atualizados e itens individuais acrescentados ao roteiro, preservando sua sequência.
-6. Limites dos commits e commits locais efetivamente realizados quando autorizados; sem essa autorização, comandos de versionamento pelo usuário. Informar separadamente o estado do CI e qualquer autorização ainda necessária para push/deploy, sem executá-los por inferência.
+6. Limites dos commits e commits locais realizados sob a autorização permanente; se impedidos pela ferramenta ou autorização revogada, comandos de versionamento pelo usuário. Informar separadamente o estado do CI e qualquer autorização ainda necessária para push/deploy, sem executá-los por inferência.
 7. Próximo bloco recomendado e suas dependências. Se já fizer parte do escopo autorizado, continuar sem nova confirmação; se estiver fora, aguardar autorização aplicável antes de executá-lo.
 
 A continuidade, a rastreabilidade e a integridade arquitetural permanecem prioridades. A aceleração muda a organização do trabalho e da mentoria, sem reduzir qualidade, segurança, testes ou critérios de conclusão.
