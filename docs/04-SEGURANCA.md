@@ -244,3 +244,16 @@ StatementCreatorUtils; não reduzir o controle a apenas logs Hibernate. Payload,
 hash, resultado e SQL bruto não devem entrar em logs. Snapshot Kafka expõe apenas
 e-mail/papel/situação, sem demais dados pessoais. Testes de regressão escritos;
 execução integrada e controles do servidor PostgreSQL continuam pendentes.
+
+## Preparação HTTP isolada — M02.05
+
+Controllers administrativos fora do scan e sem feature flag/profile de bypass.
+Testes importam os tipos e política de papel exclusivamente no classpath de teste,
+usando Spring Security Test e CSRF padrão; não é autenticação JWT/sessão real.
+Ator UUID vem apenas do Principal; body/header não pode substituí-lo. Cadastros
+passam pela orquestração idempotente/Outbox. Pessoas usam no-store e não expõem
+CPF/telefone em resumo; erros seguem mensagens fixas sem dados pessoais/SQL.
+M04 deverá implementar controles reais antes de qualquer importação produtiva.
+A ausência de endpoints é testada no contexto normal; não declara isolamento de
+rede ou autorização implantada. Logs PostgreSQL e divergência de formatos de
+e-mail antes do produtor Kafka permanecem pendências explícitas.

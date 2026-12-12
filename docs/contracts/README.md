@@ -29,3 +29,31 @@ além dessas regras fazem o teste falhar; comportamento definitivo depende do CI
 O runtime não contém Springdoc. A configuração de teste normal desativa api-docs
 para reproduzir sua ausência; apenas o contexto isolado da conferência o registra.
 Nenhum profile/propriedade habilita controllers administrativos em produção.
+
+## Conferência implementada na M02.05
+
+CadastralControllersTest gera /v3/api-docs apenas no seu contexto e grava
+`target/contracts/colaborador-v1.generated.json`. A geração não carrega o JSON
+normativo: deriva mapeamentos/tipos dos controllers, com metadados declarados de
+headers, segurança, erros, nulabilidade e formas de transporte após normalização.
+A comparação verifica onze operações exatas, tipos de corpo, propriedades,
+obrigatoriedade, limites de nome, parâmetros, headers e segurança. Corpos reais
+HTTP também são validados pelo schema normativo via NetworkNT com formatos ativos.
+Nomes genéricos de páginas/operationId/títulos não são critério de igualdade.
+Patterns de sigla/matrícula gerados refletem forma normalizada; descrição do
+normativo registra a normalização do transporte, sem fingir que JSON Schema
+executa trim, conversão de telefone ou dígitos verificadores de CPF.
+
+Dependências adicionais Spring Security config/web/test são somente de teste,
+versões gerenciadas pelo Boot; sem starter de segurança produtivo, login fixo,
+Decoder JWT ou autoconfiguração de usuário. Política isolada mantém CSRF nativo e
+exige GERENTE; identidades são SecurityMockMvcRequestPostProcessors.user, sem
+Principal manual ou validação fictícia de token. Isso testa acesso por papel no
+slice e não JWT, sessões, identidade-service ou autorização produtiva.
+
+**Pendência antes da M03.01:** @Email + allowlist corporativa podem aceitar um
+endereço com TLD reservado que o format: email do NetworkNT rejeita. O teste
+diagnóstico de CadastroEventContractTest mantém esse caso explícito. Resolver a
+política comum de formatos/domínios antes de publicar eventos; a troca anterior
+de fixtures não é correção universal dessa divergência. Nenhuma flexibilização
+do schema ou validação produtiva foi introduzida neste bloco. Execução nova no CI.

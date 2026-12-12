@@ -723,3 +723,11 @@ na idempotência; JPA/JdbcTemplate usam o mesmo DataSource. Lock da chave preced
 Pessoa/Setor (ADRs 016/017), sem ordem inversa. Payload original é JSONB imutável;
 estados e campos de publisher serão introduzidos aditivamente na M03.01.
 Não compartilhar entidades/classes Java com a identidade; schema JSON é o contrato.
+
+### M02.05 — camada HTTP preparada
+
+ADR-019: controllers em br.com.portalcolaborador.http fora do scan principal,
+sem importação produtiva. Cadastros usam ComandosCadastrais e UUID do Principal;
+M04 deverá autorizar e validar JWT/sessão antes da ativação. Contratos OpenAPI
+3.1 e geração Springdoc só nos testes, sem UI ou api-docs em runtime. DTOs, versão,
+locks e atomicidade permanecem no núcleo/orquestração, não no transporte.

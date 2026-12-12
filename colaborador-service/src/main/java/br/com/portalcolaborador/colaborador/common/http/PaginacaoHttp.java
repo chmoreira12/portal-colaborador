@@ -26,11 +26,6 @@ public final class PaginacaoHttp {
         if (values.size() != 1 || values.getFirst() == null) { throw new EntradaHttpInvalidaException(); }
         return values.getFirst();
     }
-    public static <E extends Enum<E>> E enumValue(String value, Class<E> tipo) {
-        if (value == null) { return null; }
-        try { return Enum.valueOf(tipo, value); }
-        catch (IllegalArgumentException exception) { throw new EntradaHttpInvalidaException(); }
-    }
     public static UUID setorId(MultiValueMap<String, String> query) {
         var value = unico(query, "setorId"); return value == null ? null : HeadersHttp.uuid(value);
     }

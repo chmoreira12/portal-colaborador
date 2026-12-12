@@ -13,8 +13,8 @@
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M02.04 — idempotência e Outbox aprovadas integradamente em 9bfcab5 |
 | Tarefa desta sessão | Bloco 04 autorizado: encerramento, roteiro, OpenAPI, infraestrutura HTTP, controllers isolados e testes |
-| Próxima ação | Completar bloco e aguardar CI; não iniciar M03 |
-| Código e infraestrutura | Nesta correção: fixtures, configuração corporativa exclusivamente de teste, testes de contrato e documentação; runtime, schemas, dependências, migrations e gates preservados |
+| Próxima ação | Bloco 04 implementado em sete incrementos; revisão/execução integrada no GitHub Actions pendente. Não iniciar M03 |
+| Código e infraestrutura | Contratos OpenAPI, interpretação HTTP, advice e controllers fora do scan; testes isolados e desserialização estrita. Migrations, Dockerfile, workflows e gates preservados |
 | Última evidência remota aprovada | 9bfcab5/run 48920754891 tentativa 2: 254 testes e gates, origem mentor |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
@@ -29,7 +29,7 @@
 | Configuração técnica do serviço | M01.04 concluída em a7d4414: profiles, DataSource/Hikari, Flyway/Hibernate, UTC/UUID documental, erros/logs e Actuator restrito |
 | Dockerfile e smoke | Histórico de e9bf1d1: build, startup PostgreSQL/health, loopback, UID/GID 10001, encerramento gracioso, runtime sem ferramentas de compilação; AMD64 efetivamente testado |
 | CI real, cobertura e segurança avaliadas | Run final f92b864 aprovado, JaCoCo, Trivy, OIDC, Quality Gate e escopo Sonar confirmados; quatro riscos triados explicitamente |
-| Nenhum endpoint de negócio desprotegido | Nenhum controller/endpoint de negócio; a entidade Setor inicia a M02, sem aceite funcional dos cadastros |
+| Nenhum endpoint de negócio desprotegido | Fundação M01 sem endpoints de negócio; na M02.05 controllers preparados fora do component scan e importados somente em testes. Regressão de não exposição escrita, aguardando CI |
 
 Migrações reais de domínio, mapeamento/persistência UUID e testes concorrentes
 não foram executados na M01: pertencem à M02 por decisão já registrada. Na M01
@@ -1531,6 +1531,18 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Binding de filtros usa @Valid ModelAttribute nativo e verificação de parâmetros repetidos/desconhecidos, incluindo setores; evita depender da validação do mock do Service ou duplicar constraints em Controller. Identidades/métodos/segurança serão testados via Spring Security Test no contexto isolado do último incremento; CI pendente.
 
 - Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `1070a88`. Hash desta entrega confirmado no próximo incremento; sem push. Novos testes/compilação/gates aguardam CI.
+
+### 2026-12-12 — Bloco 04 — MockMvc, testes de contrato, Spring Security Test e preparação segura de APIs
+
+Implementados testes MVC com controllers reais e serviços/orquestrador substituídos por Mockito: cadastro, consultas, mutações de setor, headers, validação, paginação, erros sanitizados, identidade e segregação. Spring Security Test fornece os principals; CSRF permanece habilitado no contexto isolado. A política de GERENTE desse contexto não comprova autenticação JWT, sessão ou autorização produtivas.
+
+Springdoc 3.2.1 gera a especificação em target/contracts/colaborador-v1.generated.json durante o teste; comparação independente cobre operações, schemas, parâmetros, respostas e headers relevantes. Corpos HTTP são validados contra o contrato normativo. Diferenças de normalização e metadados estão em docs/contracts/README.md. Anotações nativas explicitam 201; Principal UUID é exigido também nas consultas. Classes HTTP continuam fora do scan, sem propriedade de bypass.
+
+Dependências adicionais exclusivamente de teste: spring-security-config, spring-security-web e spring-security-test, versões gerenciadas pelo BOM (7.1.3 na leitura estática do BOM local; resolução efetiva e compatibilidade aguardam CI). Sem starter produtivo, autenticação padrão ou mudança de gates. Spring Framework 7.0.11 identificado no BOM local. Springdoc permanece test-scope, Apache 2.0, sem UI.
+
+Diagnóstico automatizado documenta que @Email aceita endereço com TLD .example rejeitado pelo format: email do schema Kafka. Nenhuma validação foi relaxada; solução semântica permanece obrigatória antes da publicação do produtor na M03.01. A baseline aprovada continua sendo 254 testes em 9bfcab5, run 48920754891 tentativa 2, reportada pelo mentor. Nenhum novo teste ou gate foi executado localmente; M02.05 e M02 permanecem EM ANDAMENTO até aprovação integrada.
+
+- Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `25d163d`. Hash desta entrega confirmado no próximo incremento; sem push. Novos testes/compilação/gates aguardam CI.
 
 ## 8. Protocolo de retomada e atualização
 

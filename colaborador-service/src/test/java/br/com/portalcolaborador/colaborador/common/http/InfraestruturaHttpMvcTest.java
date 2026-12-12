@@ -21,7 +21,7 @@ class InfraestruturaHttpMvcTest {
     @RestController
     static class Fixture {
         @GetMapping("/test/http/version") long version(HttpServletRequest request) { return HeadersHttp.versaoEsperada(request); }
-        @GetMapping("/test/http/failure") void failure(@RequestParam String code) {
+        @GetMapping("/test/http/failure") void failure(@RequestParam("code") String code) {
             if (code.equals("missing")) { throw new SetorNaoEncontradoException(); }
             if (code.equals("stale")) { throw new VersaoDesatualizadaException(); }
             throw new DadosPessoaDuplicadosException("CPF_DUPLICADO", new IllegalStateException("SQL cpf=52998224725 email=ficticio@empresa.example.com"));

@@ -20,6 +20,7 @@ public class ColaboradorController {
     private final PessoaService pessoas;
     private final ComandosCadastrais comandos;
     public ColaboradorController(PessoaService pessoas, ComandosCadastrais comandos) { this.pessoas = pessoas; this.comandos = comandos; }
+    @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<PessoaResponse> cadastrarColaborador(@Valid @RequestBody ColaboradorCreateRequest body,
             Principal principal, HttpServletRequest request) {
@@ -28,13 +29,15 @@ public class ColaboradorController {
                 .eTag(HeadersHttp.etag(result.versao())).body(result);
     }
     @GetMapping("/{id}")
-    public ResponseEntity<PessoaResponse> buscarColaborador(@PathVariable String id) {
+    public ResponseEntity<PessoaResponse> buscarColaborador(@PathVariable("id") String id, Principal principal) {
+        AtorHttp.ator(principal);
         var result = pessoas.buscarColaboradorPorId(HeadersHttp.uuid(id));
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).eTag(HeadersHttp.etag(result.versao())).body(result);
     }
     @GetMapping
     public ResponseEntity<PageResponse<PessoaResumoResponse>> listarColaboradores(@Valid @ModelAttribute PessoaFiltro filtro,
-            @RequestParam MultiValueMap<String, String> query) {
+            @RequestParam MultiValueMap<String, String> query, Principal principal) {
+        AtorHttp.ator(principal);
         var page = PaginacaoHttp.pessoas(query);
         PaginacaoHttp.unico(query, "nome");
         PaginacaoHttp.unico(query, "situacao");

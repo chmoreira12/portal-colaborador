@@ -269,3 +269,9 @@ Testes ainda não aplicáveis ao incremento permanecem planejados, não aprovado
 - Grafana k6 — Thresholds: https://grafana.com/docs/k6/latest/using-k6/thresholds/
 
 A estratégia acrescenta AssertJ, Surefire/Failsafe, Awaitility, Vitest, Playwright e k6 às ferramentas complementares de teste/qualidade; alinhar os documentos de arquitetura e AGENTS na revisão documental subsequente. Parâmetros de cobertura/carga/retentativas de teste são escolhas técnicas do projeto, não exigências universais de mercado. Versões exatas e scripts serão definidos antes da implementação correspondente. Nenhum teste, pipeline, infraestrutura ou resultado de desempenho é considerado existente apenas por este documento.
+
+### Preparação HTTP isolada — M02.05
+
+CadastralControllersTest importa explicitamente os três controllers fora do scan produtivo. MockMvc exercita controllers reais, serviços substituídos por Mockito e principals fornecidos pelo Spring Security Test. A política administrativa e CSRF pertencem somente ao contexto de teste; não comprovam JWT, sessões ou autorização produtiva. O contexto normal possui regressão de ausência das rotas e de Swagger/OpenAPI.
+
+Springdoc gera OpenAPI 3.1 dos controllers e Records sem carregar a especificação normativa como fonte de geração. A comparação detecta divergências relevantes de operações, campos, parâmetros e headers; NetworkNT verifica corpos com formatos assertivos. A divergência conhecida entre @Email e format: email Kafka possui teste diagnóstico e deve ser resolvida antes do produtor M03.01. Baseline de 254 testes preservada; execução dos novos testes apenas no CI.

@@ -516,7 +516,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** DTOs por papel, Principal UUID, cadastros orquestrados, ETag/Location e no-store, sem rotas de atualização.
 - **Por quê:** Preparar transporte com atomicidade preservada e sem ator arbitrário ou exposição antes da segurança real.
-- **Onde:** [ColaboradorController](../colaborador-service/src/main/java/br/com/portalcolaborador/http/ColaboradorController.java), [GerenteController](../colaborador-service/src/main/java/br/com/portalcolaborador/http/GerenteController.java), [AtorHttp](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/common/http/AtorHttp.java). Commit pendente.
+- **Onde:** [ColaboradorController](../colaborador-service/src/main/java/br/com/portalcolaborador/http/ColaboradorController.java), [GerenteController](../colaborador-service/src/main/java/br/com/portalcolaborador/http/GerenteController.java), [AtorHttp](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/common/http/AtorHttp.java). Commit `25d163d`; referência Git confirmada, sem atribuir aprovação individual de CI.
+
+### 79. MockMvc, testes de contrato, Spring Security Test e preparação segura de APIs — 12/12/2026
+
+- **Revisar:** controllers reais em slice MVC, política administrativa exclusivamente de teste, Principal oficial, contratos de corpo e geração OpenAPI independente do JSON normativo; erros, headers, serialização e privacidade.
+- **Por quê:** Conferir transporte e contrato sem expor APIs desprotegidas, simular JWT produtivo ou repetir testes pesados locais.
+- **Onde:** [CadastralControllersTest](../colaborador-service/src/test/java/br/com/portalcolaborador/http/CadastralControllersTest.java), [HttpMvcTestConfiguration](../colaborador-service/src/test/java/br/com/portalcolaborador/http/HttpMvcTestConfiguration.java), [ContratoRest.validarCorpo](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/contracts/ContratoRest.java), [diagnóstico de e-mail](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/contracts/CadastroEventContractTest.java). Commit pendente.
 
 ---
 

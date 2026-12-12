@@ -30,3 +30,9 @@ Publicar controller e prometer proteção futura também foi rejeitado. Separaç
 explícita exige importação deliberada posterior e teste que impeça registro acidental.
 A especificação normativa e a gerada têm conferência executável, com diferenças
 de normalização/nomenclatura declaradas, sem carregar o normativo como geração.
+
+As bibliotecas spring-security-config/web/test são dependências apenas de teste,
+sem starter de segurança ou auto-configuração produtiva. CSRF permanece nativo no
+contexto isolado. A geração Springdoc parte dos tipos reais e recebe somente
+metadados HTTP de teste; a especificação normativa é lida apenas na comparação.
+Divergências intencionais e limites estão em docs/contracts/README.md.

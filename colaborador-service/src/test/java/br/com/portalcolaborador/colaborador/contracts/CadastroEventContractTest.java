@@ -50,6 +50,24 @@ class CadastroEventContractTest {
         assertThat(CadastroEventContract.validate(event.toString(), false)).isEmpty();
     }
 
+    @Test
+    void shouldExposeCurrentEmailCompatibilityGapBeforeKafkaPublisherIsIntroduced() throws Exception {
+        // Diagnóstico da divergência atual, não regra de negócio para rejeitar TLD reservado.
+        var email = "colaborador@empresa.example";
+        var request = new br.com.portalcolaborador.colaborador.pessoa.dto.GerenteCreateRequest("Pessoa", "52998224725", email,
+                "GAP_001", "Cargo", null, java.time.LocalDate.of(2026,1,15), null,
+                br.com.portalcolaborador.colaborador.pessoa.entity.SituacaoPessoa.ATIVO);
+        try (var factory = Validation.buildDefaultValidatorFactory()) {
+            assertThat(factory.getValidator().validate(request)).isEmpty();
+        }
+        var domains = new br.com.portalcolaborador.colaborador.pessoa.config.DominiosCorporativos();
+        domains.setDominiosPermitidos(java.util.List.of("empresa.example"));
+        assertThat(domains.permite(email)).isTrue();
+        var event = example();
+        ((ObjectNode) event.get("data")).put("emailCorporativo",email);
+        assertExpectedFailure(event,"format",email);
+    }
+
     @ParameterizedTest
     @CsvSource({"eventId,invalid,format", "pessoaId,not-a-uuid,format", "occurredAt,2026-02-30T12:00:00Z,format",
             "occurredAt,2026-12-11T12:00:00+01:00,pattern", "eventType,PESSOA_EMAIL_ALTERADO,const", "producer,other,const"})

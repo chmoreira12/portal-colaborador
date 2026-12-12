@@ -20,6 +20,7 @@ public class GerenteController {
     private final PessoaService pessoas;
     private final ComandosCadastrais comandos;
     public GerenteController(PessoaService pessoas, ComandosCadastrais comandos) { this.pessoas = pessoas; this.comandos = comandos; }
+    @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<PessoaResponse> cadastrarGerente(@Valid @RequestBody GerenteCreateRequest body,
             Principal principal, HttpServletRequest request) {
@@ -28,13 +29,15 @@ public class GerenteController {
                 .eTag(HeadersHttp.etag(result.versao())).body(result);
     }
     @GetMapping("/{id}")
-    public ResponseEntity<PessoaResponse> buscarGerente(@PathVariable String id) {
+    public ResponseEntity<PessoaResponse> buscarGerente(@PathVariable("id") String id, Principal principal) {
+        AtorHttp.ator(principal);
         var result = pessoas.buscarGerentePorId(HeadersHttp.uuid(id));
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).eTag(HeadersHttp.etag(result.versao())).body(result);
     }
     @GetMapping
     public ResponseEntity<PageResponse<PessoaResumoResponse>> listarGerentes(@Valid @ModelAttribute PessoaFiltro filtro,
-            @RequestParam MultiValueMap<String, String> query) {
+            @RequestParam MultiValueMap<String, String> query, Principal principal) {
+        AtorHttp.ator(principal);
         var page = PaginacaoHttp.pessoas(query);
         PaginacaoHttp.unico(query, "nome");
         PaginacaoHttp.unico(query, "situacao");

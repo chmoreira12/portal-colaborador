@@ -1766,3 +1766,22 @@ HTTP 429 e fixture de e-mail incompatível, corrigida sem relaxar contratos.
 M02.04 CONCLUÍDA; isso não declara validação isolada de cada commit nem entrega
 de Kafka, autorização, limpeza agendada ou proteção de logs PostgreSQL.
 M02.05 EM ANDAMENTO com preparação HTTP isolada, sem ativar APIs produtivas.
+
+### M02.05 — contratos e controllers preparados, aguardando CI
+
+Onze operações estão descritas em docs/contracts/colaborador-v1.openapi.json.
+SetorController, ColaboradorController e GerenteController ficam fora do scan
+principal, importados somente nos testes. A aplicação normal continua sem APIs
+administrativas/Swagger. Ativação futura exige segurança real da M04, sem bypass.
+Cadastros usam ComandosCadastrais e ator UUID do Principal; não há PUT/PATCH de
+pessoas, consulta própria ou saga. ETag/If-Match, chave UUID e paginação têm
+parsing estrito; alterações desconhecidas no JSON são rejeitadas. Pessoas usam
+Cache-Control no-store, resumos sem CPF/telefone e erros sanitizados.
+
+Springdoc 3.2.1 e Spring Security config/web/test são test-scope. A geração isolada
+produz target/contracts/colaborador-v1.generated.json e compara estrutura/semântica
+relevante com o normativo; corpos HTTP também passam por validação de schema.
+A política isolada testa papel e identidade via Spring Security Test, não JWT,
+sessões ou proteção produtiva. Nenhum build/teste/scan foi executado localmente.
+M02.05 e M02 EM ANDAMENTO até aprovação integrada. Persistem logs PostgreSQL,
+publicação Kafka e alinhamento de @Email/format:email antes da M03.01.
