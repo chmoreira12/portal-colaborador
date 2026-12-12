@@ -1,21 +1,21 @@
 # Portal do Colaborador — Progresso e continuidade
 
 **Versão-alvo:** 1.0  
-**Última atualização:** 2026-12-11\
+**Última atualização:** 2026-12-12\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit técnico revisado e aprovado pelo mentor (evidência reportada):** `30685ef`, run `48912978570`, aprovado na primeira tentativa: 226 testes (123 unitários e 103 de integração), zero falhas/erros/ignorados; Maven, Docker, Trivy, JaCoCo e SonarQube Quality Gate aprovados. Sete commits do Bloco 02 conferidos pelo mentor no GitHub; libphonenumber 9.0.45 integrada. Aprovação do estado integrado, sem atribuir execução individual aos commits intermediários. **M02.03 CONCLUÍDA. M02.04 EM ANDAMENTO** no Bloco 03 autorizado em sete commits locais. Novas implementações aguardam CI; sem push/deploy. **CI mais recente reportado:** `4612037`, run `48918955911`: tentativa 1 interrompida por HTTP 429 do Maven Central; tentativa 2 resolveu a dependência e compilou, mas teve 135/136 testes unitários aprovados e uma falha no exemplo de e-mail do contrato. Correção de fixtures implementada, aguardando novo CI; sem aprovação integrada da M02.04.
+**Último commit técnico revisado e aprovado pelo mentor (evidência reportada):** `9bfcab5`, run `48920754891`, tentativa 2 aprovada: 254 testes (137 unitários e 117 de integração), zero falhas/erros/ignorados; Maven, Docker, Trivy, JaCoCo e SonarQube Quality Gate aprovados, cache Maven atualizado. Oito commits do Bloco 03, V3/V4, ADR-018 e componentes centrais revisados pelo mentor. Aprovação integrada, não execução individual dos commits. **M02.04 CONCLUÍDA; M02.05 e M02 EM ANDAMENTO**, Bloco 04 autorizado em sete commits, sem push. Novas garantias HTTP e testes aguardam CI.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
-| Última tarefa concluída | M02.03 — domínio interno de pessoas aprovado em 30685ef |
-| Tarefa desta sessão | Correção de fixtures de e-mail e diagnóstico dos testes de contrato; novas validações aguardam CI |
-| Próxima ação | Revisão/push pelo usuário e CI integrado da M02.04; M02.05 não iniciada |
+| Última tarefa concluída | M02.04 — idempotência e Outbox aprovadas integradamente em 9bfcab5 |
+| Tarefa desta sessão | Bloco 04 autorizado: encerramento, roteiro, OpenAPI, infraestrutura HTTP, controllers isolados e testes |
+| Próxima ação | Completar bloco e aguardar CI; não iniciar M03 |
 | Código e infraestrutura | Nesta correção: fixtures, configuração corporativa exclusivamente de teste, testes de contrato e documentação; runtime, schemas, dependências, migrations e gates preservados |
-| Última evidência remota aprovada | 30685ef/run 48912978570: 226 testes e gates aprovados conforme mentor |
+| Última evidência remota aprovada | 9bfcab5/run 48920754891 tentativa 2: 254 testes e gates, origem mentor |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -220,8 +220,8 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 | M02.01 | CONCLUÍDO | Técnica aprovada em 26740ba; fechamento 1e1d31c/run 48622914447 aprovado conforme mentor |
 | M02.02 | CONCLUÍDO | Aprovação integrada f26581f/run 48847502838: 171 testes e todos os gates; sem aceite de endpoints/autorização |
 | M02.03 | CONCLUÍDO | 30685ef/run 48912978570: 226 testes/gates aprovados, protocolo de vínculo real validado |
-| M02.04 | EM ANDAMENTO | Bloco 03 autorizado: schema, Outbox, idempotência/orquestração e testes; novas entregas aguardam CI |
-| M02.05 | PENDENTE | Controllers/endpoints não autorizados neste bloco |
+| M02.04 | CONCLUÍDO | 9bfcab5/run 48920754891 tentativa 2: 254 testes/gates aprovados conforme mentor |
+| M02.05 | EM ANDAMENTO | Bloco 04: contratos e controllers isolados, sem exposição produtiva; CI pendente |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
 
@@ -1489,6 +1489,13 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Testes negativos agora validam a fixture base no produtor antes da mutação, verificam a keyword e o valor inválido no contrato base e preservam a rejeição do produtor. Propriedades extras verificam exclusivamente unevaluatedProperties; e-mail de sintaxe inválida isola format sem depender do pattern. Novo teste compara a aceitação do endereço documental pelas duas camadas.
 - Item 71 confirma `4612037`; item 72 registra dados sintéticos/contratos. Revisão estática e git diff --check sem erros. Nenhum build/teste/scan local executado; correção e eventual desaparecimento de erros derivados serão confirmados pelo CI. M02.04 EM ANDAMENTO; M02.05 não iniciada. Commit local: fix: align event contract test fixtures with email validation, hash a confirmar no próximo incremento; sem push.
 
+
+### 2026-12-12 — Bloco 04 — Encerramento da infraestrutura de idempotência e Outbox
+
+- Mentor confirmou 9bfcab5/run 48920754891 tentativa 2: 254 testes (137/117), sem falhas/erros/ignorados, todos os gates/cache aprovados, oito commits e V3/V4/ADR-018 revisados. Item 72 confirma 9bfcab5. Histórico de HTTP 429 e falha de e-mail sintético preservado, sem inferir execução individual por commit.
+- M02.04 concluída; M02.05/M02 em andamento. Bloco 04 em sete commits, sem exposição HTTP produtiva. Kafka, autorização, automatização de limpeza e logs PostgreSQL permanecem pendentes.
+
+- Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `9bfcab5`. Hash desta entrega confirmado no próximo incremento; sem push. Novos testes/compilação/gates aguardam CI.
 
 ## 8. Protocolo de retomada e atualização
 

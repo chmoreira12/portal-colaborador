@@ -1,6 +1,6 @@
 # ADR-004 — Kafka, Transactional Outbox e consumo idempotente
 
-**Status:** Aceita; persistência Outbox/composição implementadas na M02.04 aguardando CI. Publicação/consumo e demais mecanismos permanecem planejados.
+**Status:** Aceita; persistência Outbox/composição aprovadas na M02.04 em 9bfcab5. Publicação/consumo e demais mecanismos permanecem planejados.
 **Data do registro:** 2026-11-28  
 **Marco(s):** M02–M03, M07
 
@@ -38,3 +38,5 @@ Este ADR consolida decisões vigentes. Alternativas são registradas retrospecti
 **Avanço M02.04:** persistência Outbox e composição idempotente implementadas no
 Bloco 03, aguardando CI (ADR-018). Publicação, ACK/lease, Inbox, Kafka, DLT e
 provisionamento continuam planejados; esta entrega não valida publicação/consumo.
+
+**Aprovação integrada M02.04:** 9bfcab5/run 48920754891 tentativa 2, 254 testes/gates conforme mentor. Publicação Kafka, autorização, agendamento de limpeza e logs PostgreSQL permanecem pendentes.

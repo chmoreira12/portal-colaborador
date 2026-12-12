@@ -1,6 +1,6 @@
 # ADR-018 — Outbox e idempotência de comandos locais
 
-**Status:** Aceita no Bloco 03 autorizado, implementação incremental aguardando CI.
+**Status:** Aceita no Bloco 03 autorizado, implementação integrada aprovada em 9bfcab5.
 **Data:** 2026-12-11
 **Marco:** M02.04
 
@@ -76,3 +76,5 @@ Serviços de domínio continuam internos para composição/testes. A futura API 
 usar exclusivamente ComandosCadastrais para estes comandos e autorizar antes de
 qualquer reprodução; não expor caminhos alternativos ao núcleo ou aceitar ator
 arbitrário do corpo. Consulta de identidade, autenticação e conta seguem pendentes.
+
+**Aprovação integrada M02.04:** 9bfcab5/run 48920754891 tentativa 2, 254 testes/gates conforme mentor. Publicação Kafka, autorização, agendamento de limpeza e logs PostgreSQL permanecem pendentes.

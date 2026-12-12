@@ -439,7 +439,13 @@
 
 - **Revisar:** domínios reservados sob example.com, fixtures/allowlist consistentes, divergência @Email versus format: email, baseline válida e asserções da keyword responsável pela rejeição.
 - **Por quê:** corrigir o dado sintético rejeitado pelo NetworkNT sem relaxar formatos ou fechamento do produtor; distinguir falha de formato de erros derivados de unevaluatedProperties e preservar evolução do consumidor. Correção aguardando CI.
-- **Onde:** CadastroEventContractTest, fixtures de Pessoa/Outbox/atomicidade em ColaboradorServiceApplicationIT, application-test.yml, exemplo JSON e nota em [contracts/kafka](contracts/kafka/README.md). Commit pendente.
+- **Onde:** CadastroEventContractTest, fixtures de Pessoa/Outbox/atomicidade em ColaboradorServiceApplicationIT, application-test.yml, exemplo JSON e nota em [contracts/kafka](contracts/kafka/README.md). Commit `9bfcab5`; referência Git confirmada, sem atribuir aprovação individual de CI.
+
+### 73. Encerramento da infraestrutura de idempotência e Outbox — 12/12/2026
+
+- **Revisar:** aprovação integrada, atomicidade, snapshot idempotente e limites da entrega.
+- **Por quê:** Encerrar M02.04 sem declarar Kafka, autorização, limpeza agendada ou logs de banco resolvidos.
+- **Onde:** [README](../README.md), [roadmap](07-ROADMAP.md), [ADR-018](adr/ADR-018-outbox-e-idempotencia.md). Commit pendente.
 
 ---
 

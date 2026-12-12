@@ -1756,3 +1756,13 @@ Logs da aplicação não registram payload, hash ou resposta; logs PostgreSQL se
 pendência operacional. Novos testes de atomicidade, concorrência, retenção e
 migração foram escritos, mas não executados localmente. M02.04 EM ANDAMENTO,
 aguardando CI; autenticação, autorização, produtor/consumidor e conta permanecem pendentes.
+
+### Encerramento integrado M02.04
+
+9bfcab5/run 48920754891 tentativa 2 aprovado conforme mentor: 254 testes
+(137 unitários/117 integração), todos os gates, cache Maven atualizado e oito
+commits conferidos. V3/V4 e ADR-018 revisados. Tentativas anteriores tiveram
+HTTP 429 e fixture de e-mail incompatível, corrigida sem relaxar contratos.
+M02.04 CONCLUÍDA; isso não declara validação isolada de cada commit nem entrega
+de Kafka, autorização, limpeza agendada ou proteção de logs PostgreSQL.
+M02.05 EM ANDAMENTO com preparação HTTP isolada, sem ativar APIs produtivas.
