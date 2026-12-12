@@ -1889,3 +1889,7 @@ Boot/BOM ou a dependência Kafka adotada fornecer a versão corrigida ou superio
 compatível, confirmada na resolução efetiva. A remoção requer CI/testes e gates
 aprovados e ausência das versões antigas no JAR/imagem; não remover apenas pelo
 lançamento de uma nova versão upstream. M03.01 permanece EM ANDAMENTO.
+
+### Aprovação integrada M03.01
+
+16ea815/run49007205144, primeira tentativa, aprovados pelo mentor: 349 testes (215 unitários/MVC e134 integração, 15KafkaOutboxIT), sem falhas/erros/ignorados; Maven/Docker/Trivy/JaCoCo/Quality Gate aprovados. M03.01 CONCLUÍDA; M03.02 é a próxima implementação. Falhas anteriores preservadas: af8c32b falhou em tipo do teste (corrigido em74edecd); 74edecd passou testes/Docker e falhou no Trivy (corrigido em16ea815). Overrides LZ4/Snappy são temporários até gerenciamento upstream corrigido efetivamente adotado e validado. ACK incerto continua permitindo duplicatas; sem exactly-once. Segurança produtiva e logs PostgreSQL pendentes.

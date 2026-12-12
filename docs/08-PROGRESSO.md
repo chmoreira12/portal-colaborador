@@ -4,18 +4,16 @@
 **Última atualização:** 2026-12-12\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit técnico aprovado pelo mentor (evidência reportada):** `057733d`, run `48928116944`, primeira tentativa: 319 testes (201 unitários/slices MVC e 118 de integração), zero falhas/erros/ignorados. Maven, Docker, Trivy, JaCoCo e SonarQube Quality Gate aprovados. Sete commits do Bloco 04 e 79 itens do roteiro conferidos. Aprovação integrada, não execução individual dos commits. **M02.05 e M02 CONCLUÍDAS; M03.01 EM ANDAMENTO**, Bloco 05 implementado em sete incrementos locais, aguardando validação integrada no CI. Controllers permanecem fora do scan; publicação produtiva de APIs não entregue.
-
-**Última evidência parcial reportada pelo mentor:** `74edecd`, run `49004504344`, tentativa 1: 349 testes aprovados (215 unitários/slices MVC e 134 integração; 15 KafkaOutboxIT), zero falhas/erros/ignorados, Docker Build aprovado. Trivy reprovou dependências Java (LZ4/Snappy); SonarQube não executou. Não é aprovação integral da M03.01.
+**Última aprovação integrada reportada pelo mentor:** `16ea815`, run `49007205144`, primeira tentativa: 349 testes (215 unitários/slices MVC e 134 integração, incluindo 15 KafkaOutboxIT), zero falhas/erros/ignorados; Maven, Docker, Trivy, JaCoCo e SonarQube Quality Gate aprovados. LZ4 1.11.4/Snappy1.1.10.9 resolvidos; nove commits do Bloco05 e componentes/roteiro revisados. **M03.01 CONCLUÍDA; M03.02 EM ANDAMENTO**, Bloco06 autorizado em oito commits locais. Aprovação integrada, sem atribuir execução individual aos commits. Segurança produtiva, logs PostgreSQL e consumo completo com DLT/quarentena permanecem pendentes.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
-| Última tarefa concluída | M02.05 e marco M02, estado integrado 057733d aprovado |
-| Tarefa desta sessão | Remediação pontual de LZ4/Snappy transitivos do Kafka, após Trivy reprovar 74edecd/run49004504344 |
-| Próxima ação | Validar resolução dos overrides, regressão e gates no CI; M03.01 EM ANDAMENTO, sem iniciar M03.02 |
+| Última tarefa concluída | M03.01, estado integrado 16ea815 aprovado |
+| Tarefa desta sessão | Bloco06: fechamento M03.01, identidade independente, pipeline, contas, Inbox, provisionamento, listener e testes entre serviços |
+| Próxima ação | Implementar M03.02 e aguardar CI integrado; não iniciar M03.03 |
 | Código e infraestrutura | Kafka Producer, Outbox V5/claim/lease/ACK, polling/retry/retenção/métricas e testes reais escritos; V1–V4, Compose, Dockerfile, workflows, gates e isolamento HTTP preservados |
 | Última evidência remota aprovada | 057733d/run 48928116944 primeira tentativa: 319 testes e gates, origem mentor |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
@@ -1612,6 +1610,12 @@ Conferências leves efetivamente executadas: parse XML do POM e JSON dos contrat
 - Overrides temporários: remover individualmente quando gestão oficial Boot/BOM ou Kafka adotado fornecer versões corrigidas compatíveis, após conferir a resolução efetiva, ausência das antigas no JAR/imagem e aprovação de testes/Trivy/demais gates. Não são soluções permanentes nem substituição geral do BOM.
 - Revisão estática do POM/documentação e git diff --check; roteiro 87 confirma 74edecd e item88 registra esta implementação. Código Java, testes, migrations, Dockerfile, Compose, workflow e política de segurança inalterados. Commit local autorizado: fix: remediate Kafka compression dependency vulnerabilities; hash confirmado em incremento posterior, sem commit de autorreferência.
 - M03.01 EM ANDAMENTO até aprovação integral do CI. Sem push, sem M03.02.
+
+### 2026-12-12 — Bloco 06 — Encerramento da publicação confiável de eventos Kafka
+
+Mentor confirmou16ea815/run49007205144 na primeira tentativa, 349 testes/gates, versões LZ4/Snappy e nove commits. M03.01 concluída. Histórico af8c32b/74edecd e correções preservado. M03.02 iniciada, sem M03.03.
+
+Revisão estática e git diff --check; sem builds/testes/scans locais. Commit anterior `16ea815` confirmado; hash desta entrega confirmado no incremento seguinte. Sem push.
 
 ## 8. Protocolo de retomada e atualização
 

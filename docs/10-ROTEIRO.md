@@ -576,7 +576,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** cadeia Kafka Clients → LZ4/Snappy runtime, advisories oficiais e overrides pontuais via dependencyManagement com propriedades locais explícitas; distinguir resolução declarada de validação no CI.
 - **Por quê:** corrigir três CVEs HIGH reportados pelo Trivy sem atualizar a stack Kafka inteira, excluir bibliotecas ou reduzir gates; retirar overrides quando o gerenciamento oficial corrigido for efetivamente adotado e validado.
-- **Onde:** [POM — dependencyManagement](../colaborador-service/pom.xml), [README — versões, fontes e remoção](../README.md#correção-das-bibliotecas-de-compressão-transitivas-do-kafka), [progresso](08-PROGRESSO.md). Commit pendente; remediação e compatibilidade efetiva aguardam CI.
+- **Onde:** [POM — dependencyManagement](../colaborador-service/pom.xml), [README — versões, fontes e remoção](../README.md#correção-das-bibliotecas-de-compressão-transitivas-do-kafka), [progresso](08-PROGRESSO.md). Commit `16ea815` confirmado; remediação e compatibilidade efetiva aguardam CI.
+
+### 89. Encerramento da publicação confiável de eventos Kafka — 12/12/2026
+
+- **Revisar:** 349 testes/gates integrados, recuperação e limites at-least-once; histórico de correções e overrides temporários.
+- **Por quê:** Encerrar publicação sem confundir produtor aprovado com consumo/segurança produtiva.
+- **Onde:** [roadmap](07-ROADMAP.md), [ADR-020](adr/ADR-020-outbox-publicacao-recuperavel.md), [progresso](08-PROGRESSO.md). Commit pendente; validação nova aguardando CI.
 
 ---
 

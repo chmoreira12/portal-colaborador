@@ -46,3 +46,7 @@ polling/retenção e testes reais implementados, aguardando CI; protocolo no
 [ADR-020](ADR-020-outbox-publicacao-recuperavel.md). Inbox, consumo produtivo,
 DLT/quarentena e provisionamento continuam pendentes. Esta atualização não
 atribui aprovação remota ao código novo.
+
+### Aprovação integrada M03.01
+
+16ea815/run49007205144, primeira tentativa, aprovados pelo mentor: 349 testes (215 unitários/MVC e134 integração, 15KafkaOutboxIT), sem falhas/erros/ignorados; Maven/Docker/Trivy/JaCoCo/Quality Gate aprovados. M03.01 CONCLUÍDA; M03.02 é a próxima implementação. Falhas anteriores preservadas: af8c32b falhou em tipo do teste (corrigido em74edecd); 74edecd passou testes/Docker e falhou no Trivy (corrigido em16ea815). Overrides LZ4/Snappy são temporários até gerenciamento upstream corrigido efetivamente adotado e validado. ACK incerto continua permitindo duplicatas; sem exactly-once. Segurança produtiva e logs PostgreSQL pendentes.

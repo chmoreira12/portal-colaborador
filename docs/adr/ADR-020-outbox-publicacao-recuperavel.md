@@ -1,6 +1,6 @@
 # ADR-020 — Claim, lease e publicação recuperável do Outbox
 
-**Status:** Aceita no Bloco 05; implementação aguardando CI.
+**Status:** Aceita; implementação integrada aprovada em16ea815/run49007205144 conforme mentor.
 **Data:** 2026-12-12
 **Marco:** M03.01
 
@@ -34,3 +34,7 @@ não são corrigidos ou apagados automaticamente. Recuperação exige autorizaç
 procedimento auditado. Retenção remove apenas PUBLICADO confirmado fora da janela.
 Contexto histórico não é fabricado: observação nativa gera contexto real no envio;
 nenhum Bearer, cookie ou baggage arbitrário é persistido pelo Outbox.
+
+### Aprovação integrada M03.01
+
+16ea815/run49007205144, primeira tentativa, aprovados pelo mentor: 349 testes (215 unitários/MVC e134 integração, 15KafkaOutboxIT), sem falhas/erros/ignorados; Maven/Docker/Trivy/JaCoCo/Quality Gate aprovados. M03.01 CONCLUÍDA; M03.02 é a próxima implementação. Falhas anteriores preservadas: af8c32b falhou em tipo do teste (corrigido em74edecd); 74edecd passou testes/Docker e falhou no Trivy (corrigido em16ea815). Overrides LZ4/Snappy são temporários até gerenciamento upstream corrigido efetivamente adotado e validado. ACK incerto continua permitindo duplicatas; sem exactly-once. Segurança produtiva e logs PostgreSQL pendentes.
