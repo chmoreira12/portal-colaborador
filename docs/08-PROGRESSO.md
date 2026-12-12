@@ -1465,6 +1465,13 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 
 - Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `d9e5b0b`. Hash deste incremento será confirmado no seguinte; sem push. Novas implementações aguardam CI.
 
+### 2026-12-11 — Bloco 03 — Orquestração de serviços, atomicidade e integração entre domínio, idempotência e Outbox
+
+- Cinco operações orquestradas: cadastro de setor/colaborador/gerente e atualizações internas não sensíveis por papel. Pessoa/evento/resultado na mesma transação; evento da entidade persistida, integração 1. Setor/atualizações sem eventos.
+- Ordem de locks documentada: chave idempotente, Pessoa ao atualizar e único Setor de destino. API futura deve usar exclusivamente estes fluxos após autorização atual; núcleos não viram endpoints. Testes escritos de sucesso/replay/conflito e snapshot preservado após alterações posteriores; CI pendente.
+
+- Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `70e5ec9`. Hash deste incremento será confirmado no seguinte; sem push. Novas implementações aguardam CI.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:

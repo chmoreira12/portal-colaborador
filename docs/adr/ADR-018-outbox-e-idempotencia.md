@@ -59,3 +59,20 @@ por insert com captura de UNIQUE abortaria a transação PostgreSQL. Custo escol
 armazenamento JSONB de resposta com dados pessoais, sujeito a acesso/retenção de
 cadastros. Não guardar entrada, credenciais ou provas; hash e resposta não vão
 para logs. Fora da retenção não há promessa de deduplicação. Testes reais no CI.
+
+## Composição de aplicação
+
+ComandosCadastrais delimita transação READ_COMMITTED: reserva idempotente primeiro,
+núcleo de domínio existente depois, Outbox no cadastro de pessoa e conclusão do
+resultado por último. Não duplica validações de negócio. A entidade persistida é
+reconsultada no mesmo persistence context para gerar snapshot/evento versão 1.
+Cadastro de setor e atualização não sensível não geram eventos; integração não
+incrementa. Ordem de locks: chave idempotente → Pessoa quando atualizar → Setor
+de destino quando necessário. Núcleos não adquirem chave idempotente depois de
+locks de domínio; não chamar orquestração de dentro de uma mutação já bloqueada.
+Qualquer exceção faz rollback integral, sem continuar transação falha.
+
+Serviços de domínio continuam internos para composição/testes. A futura API deve
+usar exclusivamente ComandosCadastrais para estes comandos e autorizar antes de
+qualquer reprodução; não expor caminhos alternativos ao núcleo ou aceitar ator
+arbitrário do corpo. Consulta de identidade, autenticação e conta seguem pendentes.

@@ -421,7 +421,13 @@
 
 - **Revisar:** reserva atômica PostgreSQL, READ_COMMITTED, hash determinístico de Records normalizados, replay original e retenção segura.
 - **Por quê:** Evitar mutação duplicada sem transação abortada e isolar ator/método/recurso/chave preservando privacidade.
-- **Onde:** idempotencia/, V4__criar_idempotencia.sql, EntradaCanonicaTest, IT.IdempotenciaPersistence e ADR-018. Commit pendente.
+- **Onde:** idempotencia/, V4__criar_idempotencia.sql, EntradaCanonicaTest, IT.IdempotenciaPersistence e ADR-018. Commit `70e5ec9`; referência confirmada no Git, sem inferir aprovação individual de CI.
+
+### 70. Orquestração de serviços, atomicidade e integração entre domínio, idempotência e Outbox — 11/12/2026
+
+- **Revisar:** composição transacional READ_COMMITTED, reserva→domínio→evento→resultado e snapshot original.
+- **Por quê:** Reutilizar regras de domínio garantindo atomicidade e replay antes de reavaliar versão.
+- **Onde:** application/ComandosCadastrais.java, IT.ComandosApplication e ADR-018. Commit pendente.
 
 ---
 

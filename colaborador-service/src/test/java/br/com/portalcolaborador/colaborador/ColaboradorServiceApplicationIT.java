@@ -1,6 +1,8 @@
 package br.com.portalcolaborador.colaborador;
 
 import java.sql.SQLException;
+import br.com.portalcolaborador.colaborador.application.ComandosCadastrais;
+import br.com.portalcolaborador.colaborador.idempotencia.ContextoComando;
 import br.com.portalcolaborador.colaborador.pessoa.dto.*;
 import br.com.portalcolaborador.colaborador.pessoa.exception.*;
 import br.com.portalcolaborador.colaborador.pessoa.service.PessoaService;
@@ -2349,6 +2351,86 @@ class ColaboradorServiceApplicationIT {
             jdbc.update("update comandos_idempotentes set concluido_em = CURRENT_TIMESTAMP - INTERVAL '9 days', expira_em = CURRENT_TIMESTAMP - INTERVAL '1 day' where ator_id = ? and estado = 'CONCLUIDA'", ator);
             assertThat(limpeza.limparLote(100)).isEqualTo(1);
             assertThat(jdbc.queryForObject("select count(*) from comandos_idempotentes where ator_id = ? and estado = 'PENDENTE'", Integer.class, ator)).isEqualTo(1);
+        }
+    }
+
+    @Nested
+    class ComandosApplication {
+        @Autowired private ComandosCadastrais comandos;
+        @Autowired private PessoaService pessoas;
+        @Autowired private SetorService setores;
+        @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
+        private final UUID ator = UUID.randomUUID();
+        private final List<UUID> pessoaIds = new ArrayList<>();
+        private final List<UUID> setorIds = new ArrayList<>();
+        private final LocalDate admissao = LocalDate.of(2026, 1, 15);
+        @AfterEach
+        void cleanup() {
+            jdbc.update("delete from comandos_idempotentes where ator_id = ?", ator);
+            inTransaction(em -> {
+                pessoaIds.forEach(id -> {
+                    em.createNativeQuery("delete from eventos_outbox where pessoa_id = :id").setParameter("id", id).executeUpdate();
+                    em.remove(em.find(Pessoa.class, id));
+                });
+                em.flush();
+                setorIds.forEach(id -> em.remove(em.find(Setor.class, id)));
+                return null;
+            });
+        }
+        private ContextoComando contexto() { return new ContextoComando(ator, UUID.randomUUID()); }
+        private GerenteCreateRequest request(String matricula) {
+            return new GerenteCreateRequest("Pessoa orquestrada", "52998224725", "app@empresa.example", matricula,
+                    "Cargo", null, admissao, null, SituacaoPessoa.ATIVO);
+        }
+        @Test
+        void shouldCommitPersonOutboxAndOriginalResultThenReplayWithoutRepeatingMutation() {
+            var context = contexto();
+            var input = request("APP_CREATE");
+            var created = comandos.cadastrarGerente(context, input);
+            pessoaIds.add(created.id());
+            assertThat(comandos.cadastrarGerente(context, input)).isEqualTo(created);
+            assertThat(jdbc.queryForObject("select count(*) from eventos_outbox where pessoa_id = ?", Integer.class, created.id())).isEqualTo(1);
+            assertThat(jdbc.queryForObject("select count(*) from comandos_idempotentes where ator_id = ?", Integer.class, ator)).isEqualTo(1);
+            var detail = pessoas.buscarGerentePorId(created.id());
+            pessoas.atualizarGerente(created.id(), detail.versao(), new GerenteDadosNaoSensiveisRequest("Nome posterior", "Cargo", null, admissao, null));
+            assertThat(comandos.cadastrarGerente(context, input)).isEqualTo(created);
+            assertThatThrownBy(() -> comandos.cadastrarGerente(context, request("APP_DIVERGE")))
+                    .isInstanceOf(br.com.portalcolaborador.colaborador.idempotencia.ChaveIdempotenciaConflitanteException.class);
+        }
+        @Test
+        void shouldReplayUpdateBeforeStaleVersionCheckAndKeepItsSnapshotAfterLaterMutation() {
+            var created = comandos.cadastrarGerente(contexto(), request("APP_UPDATE"));
+            pessoaIds.add(created.id());
+            var context = contexto();
+            var input = new GerenteDadosNaoSensiveisRequest("Nome atualizado", "Cargo", null, admissao, null);
+            var updated = comandos.atualizarGerente(context, created.id(), created.versao(), input);
+            assertThat(comandos.atualizarGerente(context, created.id(), created.versao(), input)).isEqualTo(updated);
+            assertThat(pessoas.buscarGerentePorId(created.id()).versao()).isEqualTo(updated.versao());
+            pessoas.atualizarGerente(created.id(), updated.versao(), new GerenteDadosNaoSensiveisRequest("Outro nome posterior", "Cargo", null, admissao, null));
+            assertThat(comandos.atualizarGerente(context, created.id(), created.versao(), input)).isEqualTo(updated);
+            assertThat(jdbc.queryForObject("select count(*) from eventos_outbox where pessoa_id = ?", Integer.class, created.id())).isEqualTo(1);
+            Long integration = inTransaction(em -> em.find(Pessoa.class, created.id()).getVersaoIntegracao());
+            assertThat(integration).isEqualTo(1L);
+        }
+        @Test
+        void shouldOrchestrateEmployeeAndSectorWithoutGeneratingSectorOrUpdateEvents() {
+            var sectorContext = contexto();
+            var sectorInput = new SetorCreateRequest("Setor APP", "APP_SETOR", null, SituacaoSetor.ATIVO);
+            var sector = comandos.cadastrarSetor(sectorContext, sectorInput);
+            setorIds.add(sector.id());
+            assertThat(comandos.cadastrarSetor(sectorContext, sectorInput)).isEqualTo(sector);
+            assertThat(jdbc.queryForObject("select count(*) from eventos_outbox where pessoa_id = ?", Integer.class, sector.id())).isZero();
+            var context = contexto();
+            var input = new ColaboradorCreateRequest("Colaborador", "52998224725", "col@empresa.example", "APP_COL",
+                    "Cargo", sector.id(), admissao, null, SituacaoPessoa.ATIVO);
+            var employee = comandos.cadastrarColaborador(context, input);
+            pessoaIds.add(employee.id());
+            assertThat(comandos.cadastrarColaborador(context, input)).isEqualTo(employee);
+            var updateContext = contexto();
+            var update = new ColaboradorDadosNaoSensiveisRequest("Novo", "Cargo", sector.id(), admissao, null);
+            var result = comandos.atualizarColaborador(updateContext, employee.id(), employee.versao(), update);
+            assertThat(comandos.atualizarColaborador(updateContext, employee.id(), employee.versao(), update)).isEqualTo(result);
+            assertThat(jdbc.queryForObject("select count(*) from eventos_outbox where pessoa_id = ?", Integer.class, employee.id())).isEqualTo(1);
         }
     }
 
