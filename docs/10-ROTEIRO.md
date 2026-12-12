@@ -594,7 +594,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** dois builds/relatórios/imagens, cache Maven conjunto e scopes Docker distintos; uma análise Sonar após gates.
 - **Por quê:** Validar o monorepo inteiro sem colisão de artefatos/caches ou sobrescrita concorrente do projeto Sonar.
-- **Onde:** [workflow](../.github/workflows/colaborador-ci.yml), [agregador](../pom-sonar.xml), [POM identidade](../identidade-service/pom.xml), [operação](09-OPERACAO.md). Commit pendente; validação nova aguardando CI.
+- **Onde:** [workflow](../.github/workflows/colaborador-ci.yml), [agregador](../pom-sonar.xml), [POM identidade](../identidade-service/pom.xml), [operação](09-OPERACAO.md). Commit `da363b7` confirmado; validação nova aguardando CI.
+
+### 92. Modelagem de identidade, estados de conta, invariantes e fences de segurança — 12/12/2026
+
+- **Revisar:** Conta UUID/@Version, snapshot/ativação/restrições separados, unicidade e âncora bloqueável anterior à conta.
+- **Por quê:** Provisionamento não pode remover bloqueio prévio ou conceder acesso pelo ATIVO cadastral.
+- **Onde:** [Conta](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/conta/Conta.java), [ProtecaoPessoa](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/conta/ProtecaoPessoa.java), [V1](../identidade-service/src/main/resources/db/migration/V1__criar_contas_e_protecoes.sql), [ADR-021](adr/ADR-021-identidade-inbox-e-provisionamento.md). Commit pendente; validação nova aguardando CI.
 
 ---
 

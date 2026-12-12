@@ -739,3 +739,7 @@ M02.05 e M02 CONCLUÍDAS no estado 057733d, run 48928116944 aprovado na primeira
 ### M03.01 — Publicação do snapshot Outbox
 
 PublicadorOutbox usa KafkaTemplate, chave pessoaId UUID e JSON original persistido, validado antes do envio. Propagation.NEVER impede envio com transação PostgreSQL aberta. Claim, envio e confirmação são separados; ACK real precede update condicionado ao token/lease. Falha depois do ACK admite repetição com o mesmo eventId, sem reconstruir dados atuais. Sem XA/exactly-once. Observação nativa propaga W3C do contexto real da publicação; não inventa contexto histórico, nem persiste/encaminha Bearer, cookies ou baggage arbitrário. Ver ADR-020 para ordenação e fencing.
+
+### Identidade M03.02
+
+Conta, ativação, snapshot e restrições são independentes; âncora por pessoa serializa também pré-provisionamento em READ_COMMITTED. Sem FK para cadastro, sem credenciais/sessões/saga. Ver [ADR-021](adr/ADR-021-identidade-inbox-e-provisionamento.md).

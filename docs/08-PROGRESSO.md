@@ -1631,6 +1631,12 @@ Revisão estática e git diff --check; sem builds/testes/scans locais. Commit an
 
 Validação desta etapa: parse YAML/XML e bash -n dos comandos aprovados. actionlint não estava instalado; tentativa de obtenção oficial/checksum bloqueada por HTTP403/rate limit da API GitHub, sem repetição. Revisão semântica manual realizada; execução remota pendente.
 
+### 2026-12-12 — Bloco 06 — Modelagem de identidade, estados de conta, invariantes e fences de segurança
+
+Modelados conta local, pessoaId/e-mail únicos, papel imutável, snapshot cadastral, PENDENTE_ATIVACAO, versões observada/segurança/@Version e timestampsUTC. Restrições independentes pré-conta preservadas em tabela local; âncora via INSERT ON CONFLICT+FOR UPDATE antes de demais locks. V1 real do identidade-service, sem modificar migrations do colaborador. Unitários escritos; integração PostgreSQL seguirá no incremento94/96, CI pendente.
+
+Revisão estática e git diff --check; sem builds/testes/scans locais. Commit anterior `da363b7` confirmado; hash desta entrega confirmado no incremento seguinte. Sem push.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:
