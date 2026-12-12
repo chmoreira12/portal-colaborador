@@ -735,3 +735,7 @@ locks e atomicidade permanecem no núcleo/orquestração, não no transporte.
 ### Encerramento M02 — evidência integrada
 
 M02.05 e M02 CONCLUÍDAS no estado 057733d, run 48928116944 aprovado na primeira tentativa conforme mentor: 319 testes (201 unitários/MVC e 118 integração), sem falhas/erros/ignorados, Maven/Docker/Trivy/JaCoCo/Quality Gate aprovados. A aprovação integrada supera a pendência de CI do Bloco 04; não comprova execução separada de cada commit. Controllers continuam fora do component scan. Autenticação, autorização, alterações sensíveis e proteção dos logs PostgreSQL seguem pendentes. Próxima implementação: M03.01 Kafka Producer e Polling Publisher, ainda em andamento.
+
+### M03.01 — Publicação do snapshot Outbox
+
+PublicadorOutbox usa KafkaTemplate, chave pessoaId UUID e JSON original persistido, validado antes do envio. Propagation.NEVER impede envio com transação PostgreSQL aberta. Claim, envio e confirmação são separados; ACK real precede update condicionado ao token/lease. Falha depois do ACK admite repetição com o mesmo eventId, sem reconstruir dados atuais. Sem XA/exactly-once. Observação nativa propaga W3C do contexto real da publicação; não inventa contexto histórico, nem persiste/encaminha Bearer, cookies ou baggage arbitrário. Ver ADR-020 para ordenação e fencing.

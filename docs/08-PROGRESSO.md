@@ -1568,6 +1568,12 @@ V1–V4 preservadas; V5 substitui constraint de estado PENDENTE por estados recu
 
 Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior `0f9ef1e` confirmado. Implementação nova aguarda CI; sem push.
 
+### 2026-12-12 — Bloco 05 — KafkaTemplate, ACK, chave de particionamento, entrega at-least-once e idempotência do produtor
+
+Publicador com Propagation.NEVER valida eventos legados e aguarda ACK finito. Só então confirma token vigente em nova transação curta. Timeout não confirma nem garante ausência de emissão; falha PostgreSQL após ACK preserva republicação. Resultado categorizado sem mensagem bruta/PII. Testes unitários escritos para payload/chave, ACK, falhas, fencing e contrato inválido; execução pendente no CI. W3C é responsabilidade da observação oficial do template com contexto real, sem contexto histórico artificial.
+
+Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior `c887ad7` confirmado. Implementação nova aguarda CI; sem push.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:

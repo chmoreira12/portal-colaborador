@@ -546,7 +546,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** claim individual em transação curta, relógio PostgreSQL, token UUID e updates condicionais; V5 aditiva.
 - **Por quê:** Recuperar workers sem perda de eventos ou locks durante Kafka; proteger retenção em todos estados incertos.
-- **Onde:** [V5](../colaborador-service/src/main/resources/db/migration/V5__publicacao_outbox.sql), [AquisicoesOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/AquisicoesOutbox.java), [ADR-020](adr/ADR-020-outbox-publicacao-recuperavel.md). Commit pendente.
+- **Onde:** [V5](../colaborador-service/src/main/resources/db/migration/V5__publicacao_outbox.sql), [AquisicoesOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/AquisicoesOutbox.java), [ADR-020](adr/ADR-020-outbox-publicacao-recuperavel.md). Commit `c887ad7`; referência Git confirmada, validação conforme progresso.
+
+### 84. KafkaTemplate, ACK, chave de particionamento, entrega at-least-once e idempotência do produtor — 12/12/2026
+
+- **Revisar:** snapshot original, future do KafkaTemplate, ACK real, timeout incerto e confirmação condicional; transações separadas.
+- **Por quê:** Evitar perda entre PostgreSQL e Kafka sem prometer exactly-once; manter identidade nas repetições.
+- **Onde:** [PublicadorOutbox.publicar](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/PublicadorOutbox.java), [testes unitários](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/PublicadorOutboxTest.java), [ADR-020](adr/ADR-020-outbox-publicacao-recuperavel.md). Commit pendente.
 
 ---
 
