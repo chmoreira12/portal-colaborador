@@ -42,3 +42,5 @@ ADRs 001–013 consolidados em M00.04; ADR-014 acrescentado na M02.01 antes da i
 - OWASP — Password Storage: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
 - AWS EKS — boas práticas: https://docs.aws.amazon.com/eks/latest/best-practices/
 - Terraform — backend S3: https://developer.hashicorp.com/terraform/language/backend/s3
+
+- [ADR-020 — Publicação recuperável do Outbox](ADR-020-outbox-publicacao-recuperavel.md): lease, SKIP LOCKED, fencing e limites de entrega; aguardando CI.

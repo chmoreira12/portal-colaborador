@@ -540,7 +540,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** BOM Boot, StringSerializer, idempotência do produtor, ACK all, timeouts finitos e observação nativa.
 - **Por quê:** Preparar envio desacoplado sem provisionar tópicos duplicados nem vincular disponibilidade cadastral ao broker.
-- **Onde:** [POM](../colaborador-service/pom.xml), [application.yml](../colaborador-service/src/main/resources/application.yml), [KafkaProducerConfiguration](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/KafkaProducerConfiguration.java), [operação](09-OPERACAO.md). Commit pendente.
+- **Onde:** [POM](../colaborador-service/pom.xml), [application.yml](../colaborador-service/src/main/resources/application.yml), [KafkaProducerConfiguration](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/KafkaProducerConfiguration.java), [operação](09-OPERACAO.md). Commit `0f9ef1e`; referência Git confirmada, validação conforme progresso.
+
+### 83. Concorrência entre réplicas, SKIP LOCKED, leases, fencing e recuperação — 12/12/2026
+
+- **Revisar:** claim individual em transação curta, relógio PostgreSQL, token UUID e updates condicionais; V5 aditiva.
+- **Por quê:** Recuperar workers sem perda de eventos ou locks durante Kafka; proteger retenção em todos estados incertos.
+- **Onde:** [V5](../colaborador-service/src/main/resources/db/migration/V5__publicacao_outbox.sql), [AquisicoesOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/AquisicoesOutbox.java), [ADR-020](adr/ADR-020-outbox-publicacao-recuperavel.md). Commit pendente.
 
 ---
 

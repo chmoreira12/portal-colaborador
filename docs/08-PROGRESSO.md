@@ -1562,6 +1562,12 @@ Adicionados starter Kafka e Testcontainers Kafka, gerenciados pelo Boot 4.1.3. B
 
 Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior `f155c04` confirmado. Implementação nova aguarda CI; sem push.
 
+### 2026-12-12 — Bloco 05 — Concorrência entre réplicas, SKIP LOCKED, leases, fencing e recuperação
+
+V1–V4 preservadas; V5 substitui constraint de estado PENDENTE por estados recuperáveis e preserva imutabilidade/versão inicial. Claim SKIP LOCKED retorna um único evento, sem expirar fila de lote; updates exigem token atual e lease vigente. Backoff respeitado pelo banco; versões anteriores não publicadas impedem avanço. Retenção idempotente protege PENDENTE e EM_ENVIO. Não há garantia de ordenação física após timeout/ACK incerto, nem exactly-once. Testes reais serão adicionados no incremento 86 e executados no CI.
+
+Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior `0f9ef1e` confirmado. Implementação nova aguarda CI; sem push.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:

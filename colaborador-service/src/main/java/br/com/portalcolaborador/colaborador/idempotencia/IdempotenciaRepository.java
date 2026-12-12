@@ -43,7 +43,7 @@ public class IdempotenciaRepository {
                 DELETE FROM comandos_idempotentes WHERE id IN (
                     SELECT c.id FROM comandos_idempotentes c
                     WHERE c.estado = 'CONCLUIDA' AND c.expira_em <= ?
-                    AND NOT EXISTS (SELECT 1 FROM eventos_outbox o WHERE o.pessoa_id = c.pessoa_id AND o.estado = 'PENDENTE')
+                    AND NOT EXISTS (SELECT 1 FROM eventos_outbox o WHERE o.pessoa_id = c.pessoa_id AND o.estado <> 'PUBLICADO')
                     ORDER BY c.expira_em, c.id LIMIT ? FOR UPDATE OF c SKIP LOCKED)
                 """, Timestamp.from(agora), limite);
     }
