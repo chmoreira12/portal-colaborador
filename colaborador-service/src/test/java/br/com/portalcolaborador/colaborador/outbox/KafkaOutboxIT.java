@@ -64,6 +64,7 @@ class KafkaOutboxIT {
     @Autowired KafkaTemplate<String,String> template;
     @Autowired JdbcTemplate jdbc;
     @Autowired MeterRegistry metrics;
+    @Autowired MetricasOutbox metricasOutbox;
     @Autowired Tracer tracer;
     @Autowired org.springframework.boot.availability.ApplicationAvailability availability;
     @Autowired DataSource dataSource;
@@ -175,7 +176,8 @@ class KafkaOutboxIT {
         ((tools.jackson.databind.node.ObjectNode)payload.get("data")).put("emailCorporativo","privado@empresa.example");
         jdbc.update("INSERT INTO eventos_outbox(event_id,pessoa_id,versao_integracao,ocorrido_em,registrado_em,payload) "
                 + "SELECT ?,id,1,criado_em,statement_timestamp(),?::jsonb FROM pessoas WHERE id=?",claim.eventId(),payload.toString(),claim.pessoaId());
-        var legacyPolling=new PollingOutbox(claims,publisher,properties,backoff,metrics,limpeza);
+        // Isolar somente o limitador de alertas; reutilizar as dependências reais do Spring.
+        var legacyPolling=new PollingOutbox(claims,publisher,properties,backoff,metricasOutbox,limpeza);
         assertThat(legacyPolling.processar()).isEqualTo(1);assertThat(state(claim.eventId())).isEqualTo("PENDENTE");
         assertThat(jdbc.queryForObject("SELECT ultima_falha FROM eventos_outbox WHERE event_id=?",String.class,claim.eventId())).isEqualTo("CONTRATO_INVALIDO");
         assertThat(output.getAll()).contains("OUTBOX_CONTRATO_INVALIDO").doesNotContain("privado@empresa.example","52998224725","PRIVADO_001","5511987654321");

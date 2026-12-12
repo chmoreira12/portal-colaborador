@@ -564,7 +564,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** PostgreSQL/broker reais, pausa do broker, SKIP LOCKED, fencing, ACK incerto, falha pós-ACK e migração V4→V5; schema e W3C reais.
 - **Por quê:** Comprovar durabilidade/recuperação e proteção de dados sem confundir idempotência Kafka com exactly-once distribuído.
-- **Onde:** [KafkaOutboxIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/KafkaOutboxIT.java), [PublicadorOutboxTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/PublicadorOutboxTest.java), [PollingOutboxTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/PollingOutboxTest.java), [V5](../colaborador-service/src/main/resources/db/migration/V5__publicacao_outbox.sql), [ADR-020](adr/ADR-020-outbox-publicacao-recuperavel.md). Commit pendente.
+- **Onde:** [KafkaOutboxIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/KafkaOutboxIT.java), [PublicadorOutboxTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/PublicadorOutboxTest.java), [PollingOutboxTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/PollingOutboxTest.java), [V5](../colaborador-service/src/main/resources/db/migration/V5__publicacao_outbox.sql), [ADR-020](adr/ADR-020-outbox-publicacao-recuperavel.md). Commit `af8c32b`; run `49002419813`, tentativa 1, falhou na compilação dos testes; correção no item 87.
+
+### 87. Compatibilidade de tipos, injeção de dependências e composição de testes de integração — 12/12/2026
+
+- **Revisar:** distinção entre MeterRegistry e MetricasOutbox; bean real injetado no construtor do polling de teste; revisão estática das demais instanciações.
+- **Por quê:** corrigir compilação preservando asserções de privacidade e integridade do legado. A instância independente isola o limitador de alertas do estado compartilhado entre testes, sem substituir dependências reais ou alterar produção.
+- **Onde:** [KafkaOutboxIT.shouldRetainAndAlertInvalidLegacyEventWithoutPublishingOrLeakingPersonalData](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/KafkaOutboxIT.java), [PollingOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/PollingOutbox.java), [PollingOutboxTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/PollingOutboxTest.java). Commit pendente; compilação/testes/gates aguardam CI.
 
 ---
 

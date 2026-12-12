@@ -12,8 +12,8 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M02.05 e marco M02, estado integrado 057733d aprovado |
-| Tarefa desta sessão | Bloco 05: encerramento M02, compatibilidade de eventos, Kafka, claim/lease, ACK, polling e testes |
-| Próxima ação | Implementar M03.01; aguardar aprovação integrada, sem iniciar M03.02 |
+| Tarefa desta sessão | Correção da incompatibilidade de tipos em KafkaOutboxIT, reportada no run 49002419813 tentativa 1/af8c32b |
+| Próxima ação | Validar a correção e o Bloco 05 no CI; M03.01 EM ANDAMENTO, sem iniciar M03.02 |
 | Código e infraestrutura | Kafka Producer, Outbox V5/claim/lease/ACK, polling/retry/retenção/métricas e testes reais escritos; V1–V4, Compose, Dockerfile, workflows, gates e isolamento HTTP preservados |
 | Última evidência remota aprovada | 057733d/run 48928116944 primeira tentativa: 319 testes e gates, origem mentor |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
@@ -1591,6 +1591,15 @@ Dependências: starter Kafka e Testcontainers Kafka pelo BOM Boot 4.1.3 (versõe
 Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior `882cd9a` confirmado. Implementação nova aguarda CI; sem push.
 
 Conferências leves efetivamente executadas: parse XML do POM e JSON dos contratos; sequência 1–86 e existência dos links do roteiro; delimitadores Java (conferência léxica, não compilação); comparação byte a byte de V1–V4, conteúdo dos schemas oficiais e Compose/Dockerfile/workflow contra 057733d; preservação dos métodos anteriores, exceto substituição autorizada do diagnóstico de e-mail. git diff --check sem erros. Nenhum processo Docker/Maven/scan foi iniciado.
+
+### 2026-12-12 — Correção da composição do teste de legado Outbox
+
+- Evidência reportada pelo mentor: run `49002419813`, tentativa 1, commit `af8c32b`, falhou na compilação de KafkaOutboxIT.java (linha 178 naquele commit). O construtor de PollingOutbox requer MetricasOutbox, mas recebeu MeterRegistry. Não há evidência de aprovação dos testes/gates para esse estado; a última aprovação integrada continua 057733d/run48928116944.
+- Correção restrita ao teste: injetar o bean real MetricasOutbox e fornecê-lo à instância local. MeterRegistry continua sendo utilizado nas asserções das métricas. Manter polling independente é necessário para isolar proximoAlerta, estado do limitador compartilhado pelo singleton Spring; reutilizar esse singleton poderia suprimir o alerta exigido pelo teste conforme a ordem dos cenários.
+- Preservadas todas as asserções de processamento, estado PENDENTE, código CONTRATO_INVALIDO, alerta sanitizado, ausência de dados pessoais nos logs, backoff e integridade do evento. Nenhum código produtivo, dependência, migration ou gate alterado.
+- Revisadas estaticamente as duas instanciações de PollingOutbox nos testes, as assinaturas e dependências de PublicadorOutbox e MetricasOutbox; nenhuma outra incompatibilidade semelhante identificada nessa revisão. Isso não equivale a compilação aprovada.
+- Revisão estática e git diff --check executados; sem builds, testes ou scans locais. Roteiro: af8c32b confirmado no item 86, item 87 acrescentado. Commit local autorizado: fix: correct outbox polling dependency in integration test. Hash confirmado posteriormente, sem commit de autorreferência.
+- M03.01 permanece EM ANDAMENTO, aguardando CI; M03.02 não iniciada. Sem push.
 
 ## 8. Protocolo de retomada e atualização
 
