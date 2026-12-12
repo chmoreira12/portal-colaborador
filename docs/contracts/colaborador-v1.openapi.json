@@ -1,0 +1,2150 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Portal do Colaborador — contratos preparados",
+    "version": "1.0.0",
+    "description": "Onze operações, desativadas por ausência de registro dos controllers no runtime. Geração Springdoc em contexto isolado de teste; segurança produtiva depende de M04."
+  },
+  "paths": {
+    "/api/v1/setores": {
+      "post": {
+        "summary": "POST /api/v1/setores",
+        "description": "Preparado para testes isolados; não registrado no runtime. Exige GERENTE autenticado e apto na futura API.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID canônico único; ausência, múltiplos ou formato inválido: 400."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Sucesso do contrato preparado, não exposição produtiva.",
+            "headers": {
+              "ETag": {
+                "description": "Versão cadastral forte, exemplo \"v0\".",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"v(?:0|[1-9][0-9]*)\"$"
+                }
+              },
+              "Location": {
+                "description": "Caminho relativo à origem pública; sem confiar em Host/forwarded do cliente.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTENTICACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACESSO_NEGADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "RECURSO_NAO_ENCONTRADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "ERRO_INTERNO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "SIGLA_DUPLICADA, CPF_DUPLICADO, MATRICULA_DUPLICADA, EMAIL_DUPLICADO, SETOR_INATIVO, CHAVE_IDEMPOTENCIA_CONFLITANTE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "MIDIA_NAO_SUPORTADA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetorCreateRequest"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "GET /api/v1/setores",
+        "description": "Preparado para testes isolados; não registrado no runtime. Exige GERENTE autenticado e apto na futura API.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "style": "form",
+            "explode": true,
+            "description": "Estrito, sem clamping; offset máximo Integer.MAX_VALUE."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "style": "form",
+            "explode": true,
+            "description": "Estrito, sem clamping; offset máximo Integer.MAX_VALUE."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [
+                "nome,asc"
+              ]
+            },
+            "style": "form",
+            "explode": true,
+            "description": "Repetível, propriedade,direção; asc/desc; allowlist nome, sigla, situacao, criadoEm, id; desempate id."
+          },
+          {
+            "name": "nome",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 150
+            }
+          },
+          {
+            "name": "situacao",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ATIVO",
+                "INATIVO"
+              ]
+            }
+          },
+          {
+            "name": "sigla",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 150
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso do contrato preparado, não exposição produtiva.",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaSetores"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTENTICACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACESSO_NEGADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "RECURSO_NAO_ENCONTRADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "ERRO_INTERNO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/setores/{id}": {
+      "get": {
+        "summary": "GET /api/v1/setores/{id}",
+        "description": "Preparado para testes isolados; não registrado no runtime. Exige GERENTE autenticado e apto na futura API.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso do contrato preparado, não exposição produtiva.",
+            "headers": {
+              "ETag": {
+                "description": "Versão cadastral forte, exemplo \"v0\".",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"v(?:0|[1-9][0-9]*)\"$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTENTICACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACESSO_NEGADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "RECURSO_NAO_ENCONTRADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "ERRO_INTERNO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "PUT /api/v1/setores/{id}",
+        "description": "Preparado para testes isolados; não registrado no runtime. Exige GERENTE autenticado e apto na futura API.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"v(?:0|[1-9][0-9]*)\"$"
+            },
+            "description": "Exclusivamente uma ETag forte canônica. Ausência 428; formato/múltiplos/overflow 400; divergência 412."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso do contrato preparado, não exposição produtiva.",
+            "headers": {
+              "ETag": {
+                "description": "Versão cadastral forte, exemplo \"v0\".",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"v(?:0|[1-9][0-9]*)\"$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTENTICACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACESSO_NEGADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "RECURSO_NAO_ENCONTRADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "ERRO_INTERNO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "SIGLA_DUPLICADA, CPF_DUPLICADO, MATRICULA_DUPLICADA, EMAIL_DUPLICADO, SETOR_INATIVO, CHAVE_IDEMPOTENCIA_CONFLITANTE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "MIDIA_NAO_SUPORTADA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "VERSAO_DESATUALIZADA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "PRECONDICAO_OBRIGATORIA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetorUpdateRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/setores/{id}/situacao": {
+      "patch": {
+        "summary": "PATCH /api/v1/setores/{id}/situacao",
+        "description": "Preparado para testes isolados; não registrado no runtime. Exige GERENTE autenticado e apto na futura API.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"v(?:0|[1-9][0-9]*)\"$"
+            },
+            "description": "Exclusivamente uma ETag forte canônica. Ausência 428; formato/múltiplos/overflow 400; divergência 412."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso do contrato preparado, não exposição produtiva.",
+            "headers": {
+              "ETag": {
+                "description": "Versão cadastral forte, exemplo \"v0\".",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"v(?:0|[1-9][0-9]*)\"$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTENTICACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACESSO_NEGADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "RECURSO_NAO_ENCONTRADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "ERRO_INTERNO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "SIGLA_DUPLICADA, CPF_DUPLICADO, MATRICULA_DUPLICADA, EMAIL_DUPLICADO, SETOR_INATIVO, CHAVE_IDEMPOTENCIA_CONFLITANTE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "MIDIA_NAO_SUPORTADA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "VERSAO_DESATUALIZADA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "PRECONDICAO_OBRIGATORIA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SituacaoRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/colaboradores": {
+      "post": {
+        "summary": "POST /api/v1/colaboradores",
+        "description": "Preparado para testes isolados; não registrado no runtime. Exige GERENTE autenticado e apto na futura API.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID canônico único; ausência, múltiplos ou formato inválido: 400."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Sucesso do contrato preparado, não exposição produtiva.",
+            "headers": {
+              "ETag": {
+                "description": "Versão cadastral forte, exemplo \"v0\".",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"v(?:0|[1-9][0-9]*)\"$"
+                }
+              },
+              "Location": {
+                "description": "Caminho relativo à origem pública; sem confiar em Host/forwarded do cliente.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PessoaResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTENTICACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACESSO_NEGADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "RECURSO_NAO_ENCONTRADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "ERRO_INTERNO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "SIGLA_DUPLICADA, CPF_DUPLICADO, MATRICULA_DUPLICADA, EMAIL_DUPLICADO, SETOR_INATIVO, CHAVE_IDEMPOTENCIA_CONFLITANTE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "MIDIA_NAO_SUPORTADA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ColaboradorCreateRequest"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "GET /api/v1/colaboradores",
+        "description": "Preparado para testes isolados; não registrado no runtime. Exige GERENTE autenticado e apto na futura API.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "style": "form",
+            "explode": true,
+            "description": "Estrito, sem clamping; offset máximo Integer.MAX_VALUE."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "style": "form",
+            "explode": true,
+            "description": "Estrito, sem clamping; offset máximo Integer.MAX_VALUE."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [
+                "nome,asc"
+              ]
+            },
+            "style": "form",
+            "explode": true,
+            "description": "Repetível, propriedade,direção; asc/desc; allowlist nome, matricula, cargo, dataAdmissao, situacao, criadoEm, id; desempate id."
+          },
+          {
+            "name": "nome",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 150
+            }
+          },
+          {
+            "name": "situacao",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ATIVO",
+                "INATIVO"
+              ]
+            }
+          },
+          {
+            "name": "setorId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso do contrato preparado, não exposição produtiva.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaPessoas"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTENTICACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACESSO_NEGADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "RECURSO_NAO_ENCONTRADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "ERRO_INTERNO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/colaboradores/{id}": {
+      "get": {
+        "summary": "GET /api/v1/colaboradores/{id}",
+        "description": "Preparado para testes isolados; não registrado no runtime. Exige GERENTE autenticado e apto na futura API.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso do contrato preparado, não exposição produtiva.",
+            "headers": {
+              "ETag": {
+                "description": "Versão cadastral forte, exemplo \"v0\".",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"v(?:0|[1-9][0-9]*)\"$"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PessoaResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTENTICACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACESSO_NEGADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "RECURSO_NAO_ENCONTRADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "ERRO_INTERNO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gerentes": {
+      "post": {
+        "summary": "POST /api/v1/gerentes",
+        "description": "Preparado para testes isolados; não registrado no runtime. Exige GERENTE autenticado e apto na futura API.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID canônico único; ausência, múltiplos ou formato inválido: 400."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Sucesso do contrato preparado, não exposição produtiva.",
+            "headers": {
+              "ETag": {
+                "description": "Versão cadastral forte, exemplo \"v0\".",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"v(?:0|[1-9][0-9]*)\"$"
+                }
+              },
+              "Location": {
+                "description": "Caminho relativo à origem pública; sem confiar em Host/forwarded do cliente.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PessoaResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTENTICACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACESSO_NEGADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "RECURSO_NAO_ENCONTRADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "ERRO_INTERNO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "SIGLA_DUPLICADA, CPF_DUPLICADO, MATRICULA_DUPLICADA, EMAIL_DUPLICADO, SETOR_INATIVO, CHAVE_IDEMPOTENCIA_CONFLITANTE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "MIDIA_NAO_SUPORTADA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GerenteCreateRequest"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "GET /api/v1/gerentes",
+        "description": "Preparado para testes isolados; não registrado no runtime. Exige GERENTE autenticado e apto na futura API.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "style": "form",
+            "explode": true,
+            "description": "Estrito, sem clamping; offset máximo Integer.MAX_VALUE."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "style": "form",
+            "explode": true,
+            "description": "Estrito, sem clamping; offset máximo Integer.MAX_VALUE."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [
+                "nome,asc"
+              ]
+            },
+            "style": "form",
+            "explode": true,
+            "description": "Repetível, propriedade,direção; asc/desc; allowlist nome, matricula, cargo, dataAdmissao, situacao, criadoEm, id; desempate id."
+          },
+          {
+            "name": "nome",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 150
+            }
+          },
+          {
+            "name": "situacao",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ATIVO",
+                "INATIVO"
+              ]
+            }
+          },
+          {
+            "name": "setorId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso do contrato preparado, não exposição produtiva.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaPessoas"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTENTICACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACESSO_NEGADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "RECURSO_NAO_ENCONTRADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "ERRO_INTERNO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gerentes/{id}": {
+      "get": {
+        "summary": "GET /api/v1/gerentes/{id}",
+        "description": "Preparado para testes isolados; não registrado no runtime. Exige GERENTE autenticado e apto na futura API.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso do contrato preparado, não exposição produtiva.",
+            "headers": {
+              "ETag": {
+                "description": "Versão cadastral forte, exemplo \"v0\".",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"v(?:0|[1-9][0-9]*)\"$"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PessoaResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTENTICACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACESSO_NEGADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "RECURSO_NAO_ENCONTRADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "ERRO_INTERNO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "SetorCreateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nome",
+          "sigla",
+          "situacao"
+        ],
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "sigla": {
+            "type": "string",
+            "pattern": "^[\\u0000-\\u0020]*[A-Za-z0-9_-]{1,20}[\\u0000-\\u0020]*$",
+            "description": "Trim e uppercase antes de validar [A-Z0-9_-]{1,20}; limite 20 após normalização."
+          },
+          "descricao": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "situacao": {
+            "type": "string",
+            "enum": [
+              "ATIVO",
+              "INATIVO"
+            ]
+          }
+        },
+        "examples": [
+          {
+            "nome": "Tecnologia",
+            "sigla": "TI",
+            "descricao": null,
+            "situacao": "ATIVO"
+          }
+        ]
+      },
+      "SetorUpdateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nome",
+          "sigla"
+        ],
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "sigla": {
+            "type": "string",
+            "pattern": "^[\\u0000-\\u0020]*[A-Za-z0-9_-]{1,20}[\\u0000-\\u0020]*$",
+            "description": "Trim e uppercase antes de validar [A-Z0-9_-]{1,20}; limite 20 após normalização."
+          },
+          "descricao": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          }
+        },
+        "examples": [
+          {
+            "nome": "Tecnologia",
+            "sigla": "TI",
+            "descricao": null
+          }
+        ]
+      },
+      "SituacaoRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "situacao"
+        ],
+        "properties": {
+          "situacao": {
+            "type": "string",
+            "enum": [
+              "ATIVO",
+              "INATIVO"
+            ]
+          }
+        },
+        "examples": [
+          {
+            "situacao": "ATIVO"
+          }
+        ]
+      },
+      "SetorResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "nome",
+          "sigla",
+          "descricao",
+          "situacao",
+          "criadoEm",
+          "versao"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "sigla": {
+            "type": "string",
+            "pattern": "^[A-Z0-9_-]{1,20}$",
+            "maxLength": 20
+          },
+          "descricao": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "situacao": {
+            "type": "string",
+            "enum": [
+              "ATIVO",
+              "INATIVO"
+            ]
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "versao": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        },
+        "examples": [
+          {
+            "id": "76b986de-826f-4290-a7f2-4b9d6718e530",
+            "nome": "Tecnologia",
+            "sigla": "TI",
+            "descricao": null,
+            "situacao": "ATIVO",
+            "criadoEm": "2026-12-12T15:00:00Z",
+            "versao": 0
+          }
+        ]
+      },
+      "SetorResumoResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "nome",
+          "sigla",
+          "situacao"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "sigla": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "situacao": {
+            "type": "string",
+            "enum": [
+              "ATIVO",
+              "INATIVO"
+            ]
+          }
+        },
+        "examples": [
+          {
+            "id": "76b986de-826f-4290-a7f2-4b9d6718e530",
+            "nome": "Tecnologia",
+            "sigla": "TI",
+            "situacao": "ATIVO"
+          }
+        ]
+      },
+      "ColaboradorCreateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nome",
+          "cpf",
+          "emailCorporativo",
+          "matricula",
+          "cargo",
+          "dataAdmissao",
+          "situacao",
+          "setorId"
+        ],
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "cpf": {
+            "type": "string",
+            "pattern": "^(?:[0-9]{11}|[0-9]{3}\\.[0-9]{3}\\.[0-9]{3}-[0-9]{2})$"
+          },
+          "emailCorporativo": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "matricula": {
+            "type": "string",
+            "description": "Trim e uppercase Locale.ROOT; ASCII alfanumérico, hífen/underscore; zeros preservados.",
+            "maxLength": 40
+          },
+          "cargo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "setorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dataAdmissao": {
+            "type": "string",
+            "format": "date"
+          },
+          "telefone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "BR com DDD 10/11 dígitos ou internacional +; normalizado E.164; vazio vira null."
+          },
+          "situacao": {
+            "type": "string",
+            "enum": [
+              "ATIVO",
+              "INATIVO"
+            ]
+          }
+        },
+        "examples": [
+          {
+            "nome": "Pessoa fictícia",
+            "cpf": "529.982.247-25",
+            "emailCorporativo": "pessoa@empresa.example.com",
+            "matricula": "0001-A",
+            "cargo": "Analista",
+            "setorId": "76b986de-826f-4290-a7f2-4b9d6718e530",
+            "dataAdmissao": "2026-01-15",
+            "telefone": null,
+            "situacao": "ATIVO"
+          }
+        ]
+      },
+      "GerenteCreateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nome",
+          "cpf",
+          "emailCorporativo",
+          "matricula",
+          "cargo",
+          "dataAdmissao",
+          "situacao"
+        ],
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "cpf": {
+            "type": "string",
+            "pattern": "^(?:[0-9]{11}|[0-9]{3}\\.[0-9]{3}\\.[0-9]{3}-[0-9]{2})$"
+          },
+          "emailCorporativo": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "matricula": {
+            "type": "string",
+            "description": "Trim e uppercase Locale.ROOT; ASCII alfanumérico, hífen/underscore; zeros preservados.",
+            "maxLength": 40
+          },
+          "cargo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "setorId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "dataAdmissao": {
+            "type": "string",
+            "format": "date"
+          },
+          "telefone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "BR com DDD 10/11 dígitos ou internacional +; normalizado E.164; vazio vira null."
+          },
+          "situacao": {
+            "type": "string",
+            "enum": [
+              "ATIVO",
+              "INATIVO"
+            ]
+          }
+        },
+        "examples": [
+          {
+            "nome": "Pessoa fictícia",
+            "cpf": "529.982.247-25",
+            "emailCorporativo": "pessoa@empresa.example.com",
+            "matricula": "0001-A",
+            "cargo": "Analista",
+            "setorId": null,
+            "dataAdmissao": "2026-01-15",
+            "telefone": null,
+            "situacao": "ATIVO"
+          }
+        ]
+      },
+      "PessoaResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "nome",
+          "cpf",
+          "emailCorporativo",
+          "matricula",
+          "cargo",
+          "setorId",
+          "dataAdmissao",
+          "telefone",
+          "situacao",
+          "papel",
+          "criadoEm",
+          "versao"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "cpf": {
+            "type": "string",
+            "pattern": "^[0-9]{11}$"
+          },
+          "emailCorporativo": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "matricula": {
+            "type": "string",
+            "description": "Trim e uppercase Locale.ROOT; ASCII alfanumérico, hífen/underscore; zeros preservados.",
+            "maxLength": 40
+          },
+          "cargo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "setorId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "dataAdmissao": {
+            "type": "string",
+            "format": "date"
+          },
+          "telefone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "BR com DDD 10/11 dígitos ou internacional +; normalizado E.164; vazio vira null."
+          },
+          "situacao": {
+            "type": "string",
+            "enum": [
+              "ATIVO",
+              "INATIVO"
+            ]
+          },
+          "papel": {
+            "type": "string",
+            "enum": [
+              "GERENTE",
+              "COLABORADOR"
+            ]
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "versao": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        },
+        "examples": [
+          {
+            "id": "76b986de-826f-4290-a7f2-4b9d6718e530",
+            "nome": "Pessoa fictícia",
+            "cpf": "52998224725",
+            "emailCorporativo": "pessoa@empresa.example.com",
+            "matricula": "0001-A",
+            "cargo": "Analista",
+            "setorId": "76b986de-826f-4290-a7f2-4b9d6718e530",
+            "dataAdmissao": "2026-01-15",
+            "telefone": null,
+            "situacao": "ATIVO",
+            "papel": "COLABORADOR",
+            "criadoEm": "2026-12-12T15:00:00Z",
+            "versao": 0
+          }
+        ]
+      },
+      "PessoaResumoResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "nome",
+          "emailCorporativo",
+          "matricula",
+          "cargo",
+          "setorId",
+          "situacao",
+          "papel"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "emailCorporativo": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "matricula": {
+            "type": "string",
+            "description": "Trim e uppercase Locale.ROOT; ASCII alfanumérico, hífen/underscore; zeros preservados.",
+            "maxLength": 40
+          },
+          "cargo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "setorId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "situacao": {
+            "type": "string",
+            "enum": [
+              "ATIVO",
+              "INATIVO"
+            ]
+          },
+          "papel": {
+            "type": "string",
+            "enum": [
+              "GERENTE",
+              "COLABORADOR"
+            ]
+          }
+        },
+        "examples": [
+          {
+            "id": "76b986de-826f-4290-a7f2-4b9d6718e530",
+            "nome": "Pessoa fictícia",
+            "emailCorporativo": "pessoa@empresa.example.com",
+            "matricula": "0001-A",
+            "cargo": "Analista",
+            "setorId": "76b986de-826f-4290-a7f2-4b9d6718e530",
+            "situacao": "ATIVO",
+            "papel": "COLABORADOR"
+          }
+        ]
+      },
+      "PaginaSetores": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "page",
+          "size",
+          "totalElements",
+          "totalPages"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SetorResumoResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "totalElements": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "examples": [
+          {
+            "items": [],
+            "page": 0,
+            "size": 20,
+            "totalElements": 0,
+            "totalPages": 0
+          }
+        ]
+      },
+      "PaginaPessoas": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "page",
+          "size",
+          "totalElements",
+          "totalPages"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PessoaResumoResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "totalElements": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "examples": [
+          {
+            "items": [],
+            "page": 0,
+            "size": 20,
+            "totalElements": 0,
+            "totalPages": 0
+          }
+        ]
+      },
+      "ProblemDetail": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance",
+          "codigo"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "codigo": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Somente com contexto de rastreamento real."
+          }
+        },
+        "examples": [
+          {
+            "type": "about:blank",
+            "title": "Bad Request",
+            "status": 400,
+            "detail": "Revise os campos informados.",
+            "instance": "/api/v1/setores",
+            "codigo": "VALIDACAO_INVALIDA"
+          }
+        ]
+      }
+    }
+  }
+}

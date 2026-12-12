@@ -1504,6 +1504,13 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 
 - Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `114e0ea`. Hash desta entrega confirmado no próximo incremento; sem push. Novos testes/compilação/gates aguardam CI.
 
+### 2026-12-12 — Bloco 04 — OpenAPI, Swagger e contratos REST executáveis
+
+- Versionadas onze operações com schemas, exemplos, filtros/ordenações, headers, Bearer, Problem Details e códigos. Springdoc 3.2.1 test-scope, Apache 2.0, compatibilidade Boot 4.1 declarada na matriz oficial; Swagger-core 3/Jackson 3, gerenciamento Boot preservado.
+- Recursos para geração/conferência em teste preparados; controllers reais e comparação executável serão compostos no último incremento. Sem UI/runtime Springdoc; api-docs desativado no perfil de teste normal. Diferenças de nomes genéricos, nulabilidade e normalização documentadas; integração efetiva no CI pendente.
+
+- Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `38448ac`. Hash desta entrega confirmado no próximo incremento; sem push. Novos testes/compilação/gates aguardam CI.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:

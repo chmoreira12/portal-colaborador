@@ -492,7 +492,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** links navegáveis, base original versus revisão atual, conceitos explícitos e referências aos encerramentos posteriores.
 - **Por quê:** Preparar revisão e futura apostila sem apagar problemas, pendências históricas ou ordem das implementações.
-- **Onde:** [roteiro técnico](10-ROTEIRO.md) e [progresso](08-PROGRESSO.md). Commit pendente.
+- **Onde:** [roteiro técnico](10-ROTEIRO.md) e [progresso](08-PROGRESSO.md). Commit `38448ac`; referência Git confirmada, sem atribuir aprovação individual de CI.
+
+### 75. OpenAPI, Swagger e contratos REST executáveis — 12/12/2026
+
+- **Revisar:** OpenAPI 3.1, onze operações, DTOs/validação, JWT, headers, erros e Springdoc isolado.
+- **Por quê:** Preparar contrato verificável sem publicar Swagger/API ou simular segurança produtiva.
+- **Onde:** [OpenAPI](contracts/colaborador-v1.openapi.json), [notas](contracts/README.md), [POM](../colaborador-service/pom.xml), ContratoRestTest. Commit pendente.
 
 ---
 

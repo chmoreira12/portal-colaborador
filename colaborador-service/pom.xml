@@ -21,8 +21,15 @@
         <mapstruct.version>1.6.3</mapstruct.version>
         <libphonenumber.version>9.0.45</libphonenumber.version>
         <json-schema-validator.version>3.0.9</json-schema-validator.version>
+        <springdoc.version>3.2.1</springdoc.version>
     </properties>
     <dependencies>
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
+            <version>${springdoc.version}</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>com.networknt</groupId>
             <artifactId>json-schema-validator</artifactId>
@@ -126,6 +133,11 @@
             <testResource>
                 <directory>${project.basedir}/../docs/contracts/kafka</directory>
                 <targetPath>contracts/kafka</targetPath>
+                <includes><include>*.json</include></includes>
+            </testResource>
+            <testResource>
+                <directory>${project.basedir}/../docs/contracts</directory>
+                <targetPath>contracts</targetPath>
                 <includes><include>*.json</include></includes>
             </testResource>
         </testResources>

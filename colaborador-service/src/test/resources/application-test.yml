@@ -7,3 +7,8 @@ portal:
   pessoas:
     dominios-permitidos:
       - empresa.example.com
+
+# Springdoc existe apenas no classpath de testes; desativado no contexto normal.
+springdoc:
+  api-docs:
+    enabled: false
