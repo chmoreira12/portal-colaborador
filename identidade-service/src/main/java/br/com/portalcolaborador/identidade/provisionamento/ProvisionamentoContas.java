@@ -1,0 +1,31 @@
+package br.com.portalcolaborador.identidade.provisionamento;
+import br.com.portalcolaborador.identidade.conta.*;
+import br.com.portalcolaborador.identidade.inbox.*;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.*;
+@Service
+public class ProvisionamentoContas {
+    private final ContratoCadastro contrato;private final ProtecaoPessoa protecao;private final Inbox inbox;private final ContaRepository contas;
+    public ProvisionamentoContas(ContratoCadastro contrato,ProtecaoPessoa protecao,Inbox inbox,ContaRepository contas) {
+        this.contrato=contrato;this.protecao=protecao;this.inbox=inbox;this.contas=contas;
+    }
+    @Transactional(isolation=Isolation.READ_COMMITTED,timeout=10)
+    public ResultadoProvisionamento processar(String payload) {
+        var event=contrato.validar(payload);protecao.bloquear(event.pessoaId());
+        boolean nova=inbox.reservar(event);
+        var existing=contas.findByPessoaId(event.pessoaId());
+        boolean possuiRestricoes=protecao.possuiRestricoes(event.pessoaId());
+        if(!nova) {
+            var account=existing.orElseThrow(()->new IntegridadeEventoException(IntegridadeEventoException.Motivo.CONTA_DIVERGENTE));
+            if(account.getPapel()!=event.data().papel() || account.getVersaoObservada()<event.aggregateVersion()
+                    || (account.getVersaoObservada()==event.aggregateVersion()
+                        && (!account.getEmailCorporativo().equals(event.data().emailCorporativo()) || account.getSituacaoCadastral()!=event.data().situacao()))) {
+                throw new IntegridadeEventoException(IntegridadeEventoException.Motivo.CONTA_DIVERGENTE);
+            }
+            return new ResultadoProvisionamento(true,account.elegivelParaIniciarAtivacao(possuiRestricoes));
+        }
+        if(existing.isPresent()) { throw new IntegridadeEventoException(IntegridadeEventoException.Motivo.VERSAO_NAO_APLICAVEL); }
+        var account=contas.saveAndFlush(new Conta(event.pessoaId(),event.data().emailCorporativo(),event.data().papel(),event.data().situacao(),event.aggregateVersion()));
+        return new ResultadoProvisionamento(false,account.elegivelParaIniciarAtivacao(possuiRestricoes));
+    }
+}

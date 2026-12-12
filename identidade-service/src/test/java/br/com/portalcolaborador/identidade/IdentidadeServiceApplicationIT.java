@@ -42,4 +42,67 @@ class IdentidadeServiceApplicationIT {
         }
         assertThat(env.getProperty("management.endpoints.jmx.exposure.exclude")).isEqualTo("*");
     }
+
+    @org.junit.jupiter.api.Nested
+    class Provisionamento {
+        @Autowired br.com.portalcolaborador.identidade.provisionamento.ProvisionamentoContas service;
+        @Autowired br.com.portalcolaborador.identidade.conta.ContaRepository contas;
+        @Autowired br.com.portalcolaborador.identidade.conta.ProtecaoPessoa protecao;
+        @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
+        @org.junit.jupiter.api.BeforeEach @org.junit.jupiter.api.AfterEach void limpar() {
+            jdbc.update("DELETE FROM eventos_inbox");jdbc.update("DELETE FROM restricoes_pessoa");
+            jdbc.update("DELETE FROM contas");jdbc.update("DELETE FROM protecoes_pessoa");
+        }
+        @Test void shouldProvisionBothRolesWithPendingActivationAndSeparateVersions() {
+            for(var role:br.com.portalcolaborador.identidade.conta.Papel.values()) {
+                var pessoa=java.util.UUID.randomUUID();var payload=EventosTeste.evento(java.util.UUID.randomUUID(),pessoa,role.name(),role.name().toLowerCase()+"@empresa.example.com","ATIVO");
+                var result=service.processar(payload);assertThat(result.duplicado()).isFalse();
+                var account=contas.findByPessoaId(pessoa).orElseThrow();assertThat(account.getId().version()).isEqualTo(4);
+                assertThat(account.getEstadoAtivacao()).isEqualTo(br.com.portalcolaborador.identidade.conta.EstadoAtivacao.PENDENTE_ATIVACAO);
+                assertThat(account.getPapel()).isEqualTo(role);assertThat(account.getVersaoObservada()).isEqualTo(1);
+                assertThat(account.getVersaoSegurancaEfetivada()).isZero();assertThat(account.getVersao()).isZero();
+            }
+        }
+        @Test void shouldPreserveRestrictionBeforeAccountAndInactiveSnapshot() {
+            var pessoa=java.util.UUID.randomUUID();var restriction=java.util.UUID.randomUUID();
+            protecao.restringir(pessoa,restriction,br.com.portalcolaborador.identidade.conta.TipoRestricao.SEGURANCA,7);
+            var payload=EventosTeste.evento(java.util.UUID.randomUUID(),pessoa,"GERENTE","blocked@empresa.example.com","ATIVO");
+            assertThat(service.processar(payload).elegivelParaIniciarAtivacao()).isFalse();
+            assertThat(protecao.possuiRestricoes(pessoa)).isTrue();
+            assertThat(jdbc.queryForObject("SELECT versao_fence FROM restricoes_pessoa WHERE id=?",Long.class,restriction)).isEqualTo(7);
+            var inactive=EventosTeste.evento(java.util.UUID.randomUUID(),java.util.UUID.randomUUID(),"COLABORADOR","inactive@empresa.example.com","INATIVO");
+            assertThat(service.processar(inactive).elegivelParaIniciarAtivacao()).isFalse();
+        }
+        @Test void shouldDeduplicateCompatibleExtrasAndRejectDivergentEventOrLogicalIdentity() {
+            var id=java.util.UUID.randomUUID();var pessoa=java.util.UUID.randomUUID();
+            var payload=EventosTeste.evento(id,pessoa,"GERENTE","first@empresa.example.com","ATIVO");service.processar(payload);
+            var json=tools.jackson.databind.json.JsonMapper.builder().build();var extra=(tools.jackson.databind.node.ObjectNode)json.readTree(payload);
+            extra.put("futureOptional",true);((tools.jackson.databind.node.ObjectNode)extra.get("data")).put("futureOptional",true);
+            assertThat(service.processar(extra.toString()).duplicado()).isTrue();
+            assertThatThrownBy(()->service.processar(payload.replace("first@","second@"))).isInstanceOf(br.com.portalcolaborador.identidade.inbox.IntegridadeEventoException.class);
+            assertThatThrownBy(()->service.processar(payload.replace(id.toString(),java.util.UUID.randomUUID().toString()))).isInstanceOf(br.com.portalcolaborador.identidade.inbox.IntegridadeEventoException.class);
+            assertThatThrownBy(()->service.processar(payload.replace("GERENTE","COLABORADOR"))).isInstanceOf(br.com.portalcolaborador.identidade.inbox.IntegridadeEventoException.class);
+            assertThat(contas.findByPessoaId(pessoa).orElseThrow().getEmailCorporativo()).isEqualTo("first@empresa.example.com");
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM contas",Long.class)).isEqualTo(1);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM eventos_inbox",Long.class)).isEqualTo(1);
+        }
+        @Test void shouldRollbackInboxAndAccountOnRealConstraintFailureThenAllowRetry() {
+            var id=java.util.UUID.randomUUID();var pessoa=java.util.UUID.randomUUID();var payload=EventosTeste.evento(id,pessoa,"GERENTE","fault@empresa.example.com","ATIVO");
+            jdbc.execute("ALTER TABLE contas ADD CONSTRAINT ck_it_fault CHECK(email_corporativo <> 'fault@empresa.example.com')");
+            try { assertThatThrownBy(()->service.processar(payload)).isInstanceOf(RuntimeException.class); }
+            finally { jdbc.execute("ALTER TABLE contas DROP CONSTRAINT ck_it_fault"); }
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM eventos_inbox",Long.class)).isZero();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM contas",Long.class)).isZero();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM protecoes_pessoa",Long.class)).isZero();
+            assertThat(service.processar(payload).duplicado()).isFalse();
+        }
+        @Test void shouldRejectDuplicateEmailAcrossPeopleAndNeverOverwriteNewerSnapshot() {
+            var pessoa=java.util.UUID.randomUUID();var payload=EventosTeste.evento(java.util.UUID.randomUUID(),pessoa,"GERENTE","same@empresa.example.com","ATIVO");service.processar(payload);
+            assertThatThrownBy(()->service.processar(EventosTeste.evento(java.util.UUID.randomUUID(),java.util.UUID.randomUUID(),"COLABORADOR","same@empresa.example.com","ATIVO"))).isInstanceOf(RuntimeException.class);
+            jdbc.update("UPDATE contas SET versao_observada=2,email_corporativo='new@empresa.example.com',situacao_cadastral='INATIVO' WHERE pessoa_id=?",pessoa);
+            assertThat(service.processar(payload).duplicado()).isTrue();
+            assertThat(contas.findByPessoaId(pessoa).orElseThrow().getEmailCorporativo()).isEqualTo("new@empresa.example.com");
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM eventos_inbox",Long.class)).isEqualTo(1);
+        }
+    }
 }

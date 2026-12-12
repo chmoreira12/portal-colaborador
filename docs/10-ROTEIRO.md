@@ -606,7 +606,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** PK eventId/UNIQUE pessoa-versão, reserva atômica, SHA-256 determinístico dos campos conhecidos e MANDATORY.
 - **Por quê:** Distinguir repetição equivalente de identidade divergente sem continuar transação abortada ou persistir payload pessoal extra.
-- **Onde:** [Inbox](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/inbox/Inbox.java), [ConteudoCanonico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/inbox/ConteudoCanonico.java), [V2](../identidade-service/src/main/resources/db/migration/V2__criar_inbox.sql), [ADR-021](adr/ADR-021-identidade-inbox-e-provisionamento.md). Commit pendente; validação nova aguardando CI.
+- **Onde:** [Inbox](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/inbox/Inbox.java), [ConteudoCanonico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/inbox/ConteudoCanonico.java), [V2](../identidade-service/src/main/resources/db/migration/V2__criar_inbox.sql), [ADR-021](adr/ADR-021-identidade-inbox-e-provisionamento.md). Commit `f12ea1d` confirmado; validação nova aguardando CI.
+
+### 94. Provisionamento de contas, consistência eventual, atomicidade Inbox e regras de segurança — 12/12/2026
+
+- **Revisar:** validação local assertiva, âncora, reserva Inbox e conta PENDENTE na mesma transação; restrições consultadas/preservadas.
+- **Por quê:** Criar conta única sem conceder acesso, sobrescrever estado ou iniciar convite antes dos mecanismos previstos.
+- **Onde:** [ProvisionamentoContas](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/provisionamento/ProvisionamentoContas.java), [ContratoCadastro](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/provisionamento/ContratoCadastro.java), [testes PostgreSQL](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/IdentidadeServiceApplicationIT.java), [contrato](contracts/README.md). Commit pendente; validação nova aguardando CI.
 
 ---
 

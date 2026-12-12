@@ -1643,6 +1643,12 @@ Inbox persiste somente identificadores, versão/tipo/hash/data; campos opcionais
 
 Revisão estática e git diff --check; sem builds/testes/scans locais. Commit anterior `934e21a` confirmado; hash desta entrega confirmado no incremento seguinte. Sem push.
 
+### 2026-12-12 — Bloco 06 — Provisionamento de contas, consistência eventual, atomicidade Inbox e regras de segurança
+
+Implementado núcleo transacional READ_COMMITTED com schema de leitura tolerante, validação de formatos e somente classpath; cópia física do schema tem cmp obrigatório no CI contra fonte normativa. Inbox e conta rollback juntas; reentrega equivalente não muta conta, divergência rejeita; snapshot novo/antigo não sobrescreve conta existente. Restrição pré-conta preservada e INATIVO inelegível; nenhuma ativação/convite/sessão/credencial. Testes reais escritos de papéis, UUID/versões, deduplicação, unicidade, restrições e rollback por constraint PostgreSQL, não executados localmente.
+
+Revisão estática e git diff --check; sem builds/testes/scans locais. Commit anterior `f12ea1d` confirmado; hash desta entrega confirmado no incremento seguinte. Sem push.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:

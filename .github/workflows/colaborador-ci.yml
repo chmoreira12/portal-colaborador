@@ -47,6 +47,10 @@ jobs:
           restore-keys: |
             maven-v2-portal-backend-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-temurin-21-
 
+      - name: Check canonical Kafka schema copies
+        working-directory: ${{ github.workspace }}
+        run: cmp colaborador-service/src/main/resources/contracts/kafka/pessoa-cadastrada-v1.schema.json identidade-service/src/main/resources/contracts/kafka/pessoa-cadastrada-v1.schema.json
+
       - name: Build and test colaborador-service
         run: ./mvnw -B clean verify
 
