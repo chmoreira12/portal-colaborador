@@ -1,6 +1,12 @@
 package br.com.portalcolaborador.colaborador.exception;
 
 import java.net.URI;
+import br.com.portalcolaborador.colaborador.common.http.*;
+import br.com.portalcolaborador.colaborador.idempotencia.ChaveIdempotenciaConflitanteException;
+import br.com.portalcolaborador.colaborador.pessoa.exception.*;
+import br.com.portalcolaborador.colaborador.setor.exception.*;
+import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.ElementKind;
 
 import io.micrometer.tracing.Tracer;
 import org.slf4j.Logger;
@@ -34,7 +40,24 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         if (ex instanceof ErrorResponse error) {
             return handleExceptionInternal(ex, null, error.getHeaders(), error.getStatusCode(), request);
         }
-        return handleExceptionInternal(ex, null, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR, request);
+        var status = switch (ex) {
+            case SetorNaoEncontradoException ignored -> HttpStatus.NOT_FOUND;
+            case PessoaNaoEncontradaException ignored -> HttpStatus.NOT_FOUND;
+            case SiglaDuplicadaException ignored -> HttpStatus.CONFLICT;
+            case DadosPessoaDuplicadosException duplicated -> codigoDuplicidade(duplicated).equals("ERRO_INTERNO") ? HttpStatus.INTERNAL_SERVER_ERROR : HttpStatus.CONFLICT;
+            case SetorInativoException ignored -> HttpStatus.CONFLICT;
+            case ChaveIdempotenciaConflitanteException ignored -> HttpStatus.CONFLICT;
+            case VersaoDesatualizadaException ignored -> HttpStatus.PRECONDITION_FAILED;
+            case VersaoPessoaDesatualizadaException ignored -> HttpStatus.PRECONDITION_FAILED;
+            case PrecondicaoObrigatoriaException ignored -> HttpStatus.PRECONDITION_REQUIRED;
+            case EntradaHttpInvalidaException ignored -> HttpStatus.BAD_REQUEST;
+            case ConsultaSetorInvalidaException ignored -> HttpStatus.BAD_REQUEST;
+            case ConsultaPessoaInvalidaException ignored -> HttpStatus.BAD_REQUEST;
+            case DominioCorporativoInvalidoException ignored -> HttpStatus.BAD_REQUEST;
+            case ConstraintViolationException validation -> falhaDeRetorno(validation) ? HttpStatus.INTERNAL_SERVER_ERROR : HttpStatus.BAD_REQUEST;
+            default -> HttpStatus.INTERNAL_SERVER_ERROR;
+        };
+        return handleExceptionInternal(ex, null, new HttpHeaders(), status, request);
     }
 
     @Override
@@ -51,8 +74,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 ? "Revise os campos informados." : "Não foi possível processar a requisição.";
         var problem = ProblemDetail.forStatusAndDetail(status, detail);
         problem.setType(URI.create("about:blank"));
-        problem.setProperty("codigo", switch (status.value()) {
+        var codigo = switch (ex) {
+            case SiglaDuplicadaException ignored -> "SIGLA_DUPLICADA";
+            case DadosPessoaDuplicadosException duplicated -> codigoDuplicidade(duplicated);
+            case SetorInativoException ignored -> "SETOR_INATIVO";
+            case ChaveIdempotenciaConflitanteException ignored -> "CHAVE_IDEMPOTENCIA_CONFLITANTE";
+            case VersaoDesatualizadaException ignored -> "VERSAO_DESATUALIZADA";
+            case VersaoPessoaDesatualizadaException ignored -> "VERSAO_DESATUALIZADA";
+            case PrecondicaoObrigatoriaException ignored -> "PRECONDICAO_OBRIGATORIA";
+            default -> switch (status.value()) {
             case 400 -> "VALIDACAO_INVALIDA";
+            case 401 -> "AUTENTICACAO_INVALIDA";
+            case 403 -> "ACESSO_NEGADO";
             case 404 -> "RECURSO_NAO_ENCONTRADO";
             case 405 -> "METODO_NAO_PERMITIDO";
             case 406 -> "MIDIA_NAO_ACEITAVEL";
@@ -60,7 +93,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             case 500 -> "ERRO_INTERNO";
             case 503 -> "SERVICO_INDISPONIVEL";
             default -> "ERRO_HTTP";
-        });
+            };
+        };
+        problem.setProperty("codigo", codigo);
         var span = this.tracer != null ? this.tracer.currentSpan() : null;
         if (span != null) {
             problem.setProperty("traceId", span.context().traceId());
@@ -69,6 +104,21 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             log.atError().addKeyValue("codigo", problem.getProperties().get("codigo"))
                     .log("Falha interna no processamento da requisição.");
         }
-        return super.handleExceptionInternal(ex, problem, headers, status, request);
+        var safeHeaders = new HttpHeaders();
+        safeHeaders.putAll(headers);
+        safeHeaders.setCacheControl("no-store");
+        return super.handleExceptionInternal(ex, problem, safeHeaders, status, request);
+    }
+    private static String codigoDuplicidade(DadosPessoaDuplicadosException ex) {
+        if (ex.getCodigo() == null) { return "ERRO_INTERNO"; }
+        return switch (ex.getCodigo()) {
+            case "CPF_DUPLICADO", "MATRICULA_DUPLICADA", "EMAIL_DUPLICADO" -> ex.getCodigo();
+            default -> "ERRO_INTERNO";
+        };
+    }
+    private static boolean falhaDeRetorno(ConstraintViolationException ex) {
+        return ex.getConstraintViolations().stream().anyMatch(violation ->
+                java.util.stream.StreamSupport.stream(violation.getPropertyPath().spliterator(), false)
+                        .anyMatch(node -> node.getKind() == ElementKind.RETURN_VALUE));
     }
 }

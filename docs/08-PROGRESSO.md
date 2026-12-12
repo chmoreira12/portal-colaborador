@@ -1511,6 +1511,13 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 
 - Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `38448ac`. Hash desta entrega confirmado no próximo incremento; sem push. Novos testes/compilação/gates aguardam CI.
 
+### 2026-12-12 — Bloco 04 — Semântica HTTP, versionamento por ETag, validação de headers e ProblemDetail
+
+- Headers canônicos com rejeição de múltiplos/listas/wildcard/fraco/overflow e ausência 428/400. Paginação HTTP estrita reutiliza allowlists via SetorPaginacao/PessoaPaginacao; mantém transações/concorrência no núcleo.
+- Advice mapeia domínio a 400/404/409/412/428, preserva nativos/Allow, RFC9457/trace real, sanitização e falhas de retorno 500. JSON desconhecido rejeitado por configuração Jackson nativa. Unitários e slice MVC escritos, CI pendente.
+
+- Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `a5d21a4`. Hash desta entrega confirmado no próximo incremento; sem push. Novos testes/compilação/gates aguardam CI.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:

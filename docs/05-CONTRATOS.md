@@ -454,3 +454,19 @@ incluída e SHA-256 UTF-8 (canonicalização v1). Não há autenticação/endpoi
 Retenção configurável portal.idempotencia.retencao (7d inicial), limpeza manual
 por lotes protegendo pendentes e respostas de pessoa com Outbox ainda pendente.
 A API futura precisa autorizar antes de reproduzir e nunca aceitar ator do corpo.
+
+### Interpretação HTTP preparada — M02.05
+
+If-Match aceita exatamente uma ETag forte canônica "vN", N decimal sem sinal,
+sem zeros iniciais exceto 0 e até Long.MAX_VALUE. Ausência: 428; vazio,
+fraco/wildcard, listas, múltiplas linhas e overflow: 400. Divergência é decidida
+na transação do Service e retorna 412. Idempotency-Key aceita um UUID canônico
+com hífens (letras em qualquer caixa); ausência/listas/duplicados/encurtados: 400.
+Nunca gerar chave ausente. Ator é UUID do Principal autenticado, não header/corpo.
+
+page/size únicos, inteiros decimais sem sinal/espaços/zeros iniciais, defaults
+0/20, máximo 100; rejeitar overflow/offset JPA. sort repetível, cada valor
+propriedade,asc|desc; preservar ordem e aplicar allowlist/desempate do domínio.
+Parâmetros desconhecidos e filtros repetidos são rejeitados, sem clamping ou
+fallback silencioso. JSON desconhecido/não editável é rejeitado nativamente.
+Esses componentes não ativam controllers nem implementam autenticação produtiva.

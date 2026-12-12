@@ -498,7 +498,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** OpenAPI 3.1, onze operações, DTOs/validação, JWT, headers, erros e Springdoc isolado.
 - **Por quê:** Preparar contrato verificável sem publicar Swagger/API ou simular segurança produtiva.
-- **Onde:** [OpenAPI](contracts/colaborador-v1.openapi.json), [notas](contracts/README.md), [POM](../colaborador-service/pom.xml), ContratoRestTest. Commit pendente.
+- **Onde:** [OpenAPI](contracts/colaborador-v1.openapi.json), [notas](contracts/README.md), [POM](../colaborador-service/pom.xml), ContratoRestTest. Commit `a5d21a4`; referência Git confirmada, sem atribuir aprovação individual de CI.
+
+### 76. Semântica HTTP, versionamento por ETag, validação de headers e ProblemDetail — 12/12/2026
+
+- **Revisar:** ETag/If-Match estritos, chave UUID única, paginação sem fallback, erro sanitizado e JSON estrito.
+- **Por quê:** Interpretar transporte sem mover concorrência para Controller ou enfraquecer as garantias do Service.
+- **Onde:** [HeadersHttp](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/common/http/HeadersHttp.java), [PaginacaoHttp](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/common/http/PaginacaoHttp.java), [advice](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java), ContratosHttpTest/InfraestruturaHttpMvcTest. Commit pendente.
 
 ---
 

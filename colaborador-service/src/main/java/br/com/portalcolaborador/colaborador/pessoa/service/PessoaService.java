@@ -1,9 +1,7 @@
 package br.com.portalcolaborador.colaborador.pessoa.service;
 
 import java.util.Map;
-import java.util.Set;
 import br.com.portalcolaborador.colaborador.common.dto.PageResponse;
-import br.com.portalcolaborador.colaborador.common.pagination.Paginacao;
 import br.com.portalcolaborador.colaborador.pessoa.specification.PessoaSpecification;
 import org.springframework.data.domain.Pageable;
 import java.util.UUID;
@@ -87,9 +85,7 @@ public class PessoaService {
     }
 
     private PageResponse<PessoaResumoResponse> listar(PapelPessoa papel, PessoaFiltro filtro, Pageable pageable) {
-        var paginacao = Paginacao.validar(pageable,
-                Set.of("nome", "matricula", "cargo", "dataAdmissao", "situacao", "criadoEm", "id"),
-                ConsultaPessoaInvalidaException::new);
+        var paginacao = PessoaPaginacao.validar(pageable);
         var page = repository.findAll(PessoaSpecification.comFiltro(papel, filtro), paginacao);
         return new PageResponse<>(page.getContent().stream().map(mapper::toResumoResponse).toList(),
                 page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages());
