@@ -1721,7 +1721,7 @@ class ColaboradorServiceApplicationIT {
         @Test
         void shouldFindGlobalUniqueKeysAndSegregateRoleInDerivedQuery() {
             id = inTransaction(em -> {
-                var pessoa = new Pessoa("Repository", "52998224725", "repo@empresa.example", "PR_001", "Cargo", null,
+                var pessoa = new Pessoa("Repository", "52998224725", "repo@empresa.example.com", "PR_001", "Cargo", null,
                         LocalDate.of(2026, 1, 15), null, SituacaoPessoa.INATIVO, PapelPessoa.GERENTE);
                 em.persist(pessoa);
                 return pessoa.getId();
@@ -1730,8 +1730,8 @@ class ColaboradorServiceApplicationIT {
             assertThat(repository.existsByCpf("11122233344")).isFalse();
             assertThat(repository.existsByMatricula("PR_001")).isTrue();
             assertThat(repository.existsByMatricula("PR_MISSING")).isFalse();
-            assertThat(repository.existsByEmailCorporativo("repo@empresa.example")).isTrue();
-            assertThat(repository.existsByEmailCorporativo("missing@empresa.example")).isFalse();
+            assertThat(repository.existsByEmailCorporativo("repo@empresa.example.com")).isTrue();
+            assertThat(repository.existsByEmailCorporativo("missing@empresa.example.com")).isFalse();
             assertThat(repository.findByIdAndPapel(id, PapelPessoa.GERENTE)).isPresent();
             assertThat(repository.findByIdAndPapel(id, PapelPessoa.COLABORADOR)).isEmpty();
             assertThat(repository.findByIdAndPapel(UUID.randomUUID(), PapelPessoa.GERENTE)).isEmpty();
@@ -1762,10 +1762,10 @@ class ColaboradorServiceApplicationIT {
         void shouldRegisterBothRolesAndReturnAssignedMetadata(SituacaoPessoa situacao) {
             var setor = novoSetor(SituacaoSetor.ATIVO);
             var gerente = pessoas.cadastrarGerente(new GerenteCreateRequest(" Gerente ", "529.982.247-25",
-                    " G@EMPRESA.EXAMPLE ", " 0001-g ", " Cargo ", null, admissao, "11987654321", situacao));
+                    " G@EMPRESA.EXAMPLE.COM ", " 0001-g ", " Cargo ", null, admissao, "11987654321", situacao));
             pessoasCriadas.add(gerente.id());
             var colaborador = pessoas.cadastrarColaborador(new ColaboradorCreateRequest("Colaborador", "11144477735",
-                    "c@empresa.example", "0002-C", "Cargo", setor.id(), admissao, null, situacao));
+                    "c@empresa.example.com", "0002-C", "Cargo", setor.id(), admissao, null, situacao));
             pessoasCriadas.add(colaborador.id());
             assertThat(gerente.papel()).isEqualTo(PapelPessoa.GERENTE);
             assertThat(gerente.setorId()).isNull();
@@ -1787,9 +1787,9 @@ class ColaboradorServiceApplicationIT {
         @ValueSource(ints = {0, 1, 2})
         void shouldRejectGlobalDuplicateAcrossRolesWithoutPersistingLoser(int key) {
             var setor = novoSetor(SituacaoSetor.ATIVO);
-            gerente("52998224725", "original@empresa.example", "ORIGINAL", null);
+            gerente("52998224725", "original@empresa.example.com", "ORIGINAL", null);
             var request = new ColaboradorCreateRequest("Duplicado", key == 0 ? "52998224725" : "11144477735",
-                    key == 2 ? "original@empresa.example" : "outro@empresa.example",
+                    key == 2 ? "original@empresa.example.com" : "outro@empresa.example.com",
                     key == 1 ? "ORIGINAL" : "OUTRO", "Cargo", setor.id(), admissao, null, SituacaoPessoa.ATIVO);
             assertThatThrownBy(() -> pessoas.cadastrarColaborador(request))
                     .isInstanceOf(DadosPessoaDuplicadosException.class)
@@ -1802,10 +1802,10 @@ class ColaboradorServiceApplicationIT {
         @Test
         void shouldValidateDomainAssociationAndProxyParameters() {
             var inactive = novoSetor(SituacaoSetor.INATIVO);
-            var valid = new GerenteCreateRequest("Pessoa", "52998224725", "a@empresa.example", "P_BAD", "Cargo",
+            var valid = new GerenteCreateRequest("Pessoa", "52998224725", "a@empresa.example.com", "P_BAD", "Cargo",
                     null, admissao, null, SituacaoPessoa.ATIVO);
             assertThatThrownBy(() -> pessoas.cadastrarGerente(new GerenteCreateRequest(valid.nome(), valid.cpf(),
-                    "a@outra.example", valid.matricula(), valid.cargo(), null, admissao, null, valid.situacao())))
+                    "a@outra.example.com", valid.matricula(), valid.cargo(), null, admissao, null, valid.situacao())))
                     .isInstanceOf(DominioCorporativoInvalidoException.class);
             for (var id : List.of(inactive.id(), UUID.randomUUID())) {
                 assertThatThrownBy(() -> pessoas.cadastrarGerente(new GerenteCreateRequest(valid.nome(), valid.cpf(),
@@ -1824,18 +1824,18 @@ class ColaboradorServiceApplicationIT {
         @Test
         void shouldRollbackRegistrationAfterRealDatabaseRejectionAndAllowNextTransaction() {
             assertThatThrownBy(() -> pessoas.cadastrarGerente(new GerenteCreateRequest("Nome" + (char) 0 + "Inválido",
-                    "52998224725", "fail@empresa.example", "P_FAIL", "Cargo", null, admissao, null, SituacaoPessoa.ATIVO)))
+                    "52998224725", "fail@empresa.example.com", "P_FAIL", "Cargo", null, admissao, null, SituacaoPessoa.ATIVO)))
                     .isInstanceOf(DataIntegrityViolationException.class);
             assertThat(pessoaRepository.existsByMatricula("P_FAIL")).isFalse();
-            assertThat(gerente("52998224725", "fail@empresa.example", "P_FAIL", null).id()).isNotNull();
+            assertThat(gerente("52998224725", "fail@empresa.example.com", "P_FAIL", null).id()).isNotNull();
         }
 
         @Test
         void shouldSegregateDetailsAndPaginatedQueriesByRoleIncludingInactivePeople() {
             var setor = novoSetor(SituacaoSetor.ATIVO);
-            var gerente = gerente("52998224725", "g@empresa.example", "QUERY_G", setor.id());
+            var gerente = gerente("52998224725", "g@empresa.example.com", "QUERY_G", setor.id());
             var colaborador = pessoas.cadastrarColaborador(new ColaboradorCreateRequest("Nome literal %_!", "11144477735",
-                    "c@empresa.example", "QUERY_C", "Cargo", setor.id(), admissao, null, SituacaoPessoa.INATIVO));
+                    "c@empresa.example.com", "QUERY_C", "Cargo", setor.id(), admissao, null, SituacaoPessoa.INATIVO));
             pessoasCriadas.add(colaborador.id());
             assertThat(pessoas.buscarGerentePorId(gerente.id()).id()).isEqualTo(gerente.id());
             assertThat(pessoas.buscarColaboradorPorId(colaborador.id()).id()).isEqualTo(colaborador.id());
@@ -1860,8 +1860,8 @@ class ColaboradorServiceApplicationIT {
         @Test
         void shouldReturnDeterministicPagesMetadataAndAvoidLoadingSectorEntities() {
             var setor = novoSetor(SituacaoSetor.ATIVO);
-            var first = gerente("52998224725", "p1@empresa.example", "QUERY_A", setor.id());
-            var second = gerente("11144477735", "p2@empresa.example", "QUERY_B", setor.id());
+            var first = gerente("52998224725", "p1@empresa.example.com", "QUERY_A", setor.id());
+            var second = gerente("11144477735", "p2@empresa.example.com", "QUERY_B", setor.id());
             var filter = new PessoaFiltro("Gerente", null, null);
             var orderedIds = java.util.stream.Stream.of(first.id(), second.id()).sorted(Comparator.comparing(UUID::toString)).toList();
             var page0 = pessoas.listarGerentes(filter, PageRequest.of(0, 1));
@@ -1912,7 +1912,7 @@ class ColaboradorServiceApplicationIT {
         @Test
         void shouldUpdateNonSensitiveDataPreservingAllOtherFieldsAndHistoricalInactiveSector() {
             var origem = novoSetor(SituacaoSetor.ATIVO);
-            var created = gerente("52998224725", "update@empresa.example", "P_UPDATE", origem.id());
+            var created = gerente("52998224725", "update@empresa.example.com", "P_UPDATE", origem.id());
             var before = pessoas.buscarGerentePorId(created.id());
             setores.alterarSituacao(origem.id(), origem.versao(), new SituacaoRequest(SituacaoSetor.INATIVO));
             var request = new GerenteDadosNaoSensiveisRequest(" Nome novo ", " Cargo novo ", origem.id(), admissao.plusDays(1), "1132345678");
@@ -1937,7 +1937,7 @@ class ColaboradorServiceApplicationIT {
             var destino = novoSetor(SituacaoSetor.ATIVO);
             var inactive = novoSetor(SituacaoSetor.INATIVO);
             var created = pessoas.cadastrarColaborador(new ColaboradorCreateRequest("Colaborador", "52998224725",
-                    "transfer@empresa.example", "P_TRANSFER", "Cargo", origem.id(), admissao, null, SituacaoPessoa.ATIVO));
+                    "transfer@empresa.example.com", "P_TRANSFER", "Cargo", origem.id(), admissao, null, SituacaoPessoa.ATIVO));
             pessoasCriadas.add(created.id());
             var before = pessoas.buscarColaboradorPorId(created.id());
             for (var id : List.of(inactive.id(), UUID.randomUUID())) {
@@ -1962,7 +1962,7 @@ class ColaboradorServiceApplicationIT {
         @Test
         void shouldAllowManagerToRemoveAssociationAndRollbackRealFailedUpdate() {
             var setor = novoSetor(SituacaoSetor.ATIVO);
-            var created = gerente("52998224725", "remove@empresa.example", "P_REMOVE", setor.id());
+            var created = gerente("52998224725", "remove@empresa.example.com", "P_REMOVE", setor.id());
             var before = pessoas.buscarGerentePorId(created.id());
             assertThatThrownBy(() -> pessoas.atualizarGerente(before.id(), before.versao(),
                     new GerenteDadosNaoSensiveisRequest("Nome" + (char) 0 + "Inválido", "Cargo", null, admissao, null)))
@@ -2119,7 +2119,7 @@ class ColaboradorServiceApplicationIT {
                 var attempts = contend(em -> cadastrarGerente(), em -> {
                     var response = pessoas.cadastrarColaborador(new ColaboradorCreateRequest("Privado Segundo",
                             key == 0 ? "52998224725" : "11144477735",
-                            key == 2 ? "privado.primeiro@empresa.example" : "privado.segundo@empresa.example",
+                            key == 2 ? "privado.primeiro@empresa.example.com" : "privado.segundo@empresa.example.com",
                             key == 1 ? "PRIVADO_PRIMEIRO" : "PRIVADO_SEGUNDO", "Cargo privado", setor.id(), admissao,
                             "+5511987654321", SituacaoPessoa.ATIVO));
                     pessoaIds.add(response.id());
@@ -2139,7 +2139,7 @@ class ColaboradorServiceApplicationIT {
                         + (event.getThrowableProxy() == null ? "" : ch.qos.logback.classic.spi.ThrowableProxyUtil.asString(event.getThrowableProxy()))
                         + event.getMDCPropertyMap()).collect(java.util.stream.Collectors.joining("\n"));
                 assertThat(logs).contains(failure.getCodigo()).doesNotContain("52998224725", "11144477735",
-                        "privado.primeiro@empresa.example", "privado.segundo@empresa.example", "PRIVADO_PRIMEIRO",
+                        "privado.primeiro@empresa.example.com", "privado.segundo@empresa.example.com", "PRIVADO_PRIMEIRO",
                         "PRIVADO_SEGUNDO", "Privado Primeiro", "Privado Segundo", "Cargo privado", "+5511987654321");
             } finally {
                 root.detachAppender(appender);
@@ -2171,7 +2171,7 @@ class ColaboradorServiceApplicationIT {
             var setor = setor();
             Function<EntityManager, UUID> create = em -> {
                 var response = pessoas.cadastrarColaborador(new ColaboradorCreateRequest("Colaborador real", "52998224725",
-                        "real@empresa.example", "REAL_CREATE", "Cargo", setor.id(), admissao, null, SituacaoPessoa.ATIVO));
+                        "real@empresa.example.com", "REAL_CREATE", "Cargo", setor.id(), admissao, null, SituacaoPessoa.ATIVO));
                 pessoaIds.add(response.id());
                 return response.id();
             };
@@ -2196,7 +2196,7 @@ class ColaboradorServiceApplicationIT {
             var origem = setor();
             var destino = setor();
             var response = pessoas.cadastrarColaborador(new ColaboradorCreateRequest("Transferência real", "52998224725",
-                    "transfer.real@empresa.example", "REAL_TRANSFER", "Cargo", origem.id(), admissao, null, SituacaoPessoa.ATIVO));
+                    "transfer.real@empresa.example.com", "REAL_TRANSFER", "Cargo", origem.id(), admissao, null, SituacaoPessoa.ATIVO));
             pessoaIds.add(response.id());
             var before = pessoas.buscarColaboradorPorId(response.id());
             Function<EntityManager, UUID> transfer = em -> pessoas.atualizarColaborador(before.id(), before.versao(),
@@ -2220,7 +2220,7 @@ class ColaboradorServiceApplicationIT {
 
         private UUID cadastrarGerente() {
             var response = pessoas.cadastrarGerente(new GerenteCreateRequest("Privado Primeiro", "52998224725",
-                    "privado.primeiro@empresa.example", "PRIVADO_PRIMEIRO", "Cargo privado", null, admissao,
+                    "privado.primeiro@empresa.example.com", "PRIVADO_PRIMEIRO", "Cargo privado", null, admissao,
                     "+5511987654321", SituacaoPessoa.ATIVO));
             pessoaIds.add(response.id());
             return response.id();
@@ -2259,7 +2259,7 @@ class ColaboradorServiceApplicationIT {
         }
         private void seed() {
             pessoaId = inTransaction(em -> {
-                var p = new Pessoa("Outbox", "52998224725", "outbox@empresa.example", "OUTBOX_TEST", "Cargo", null,
+                var p = new Pessoa("Outbox", "52998224725", "outbox@empresa.example.com", "OUTBOX_TEST", "Cargo", null,
                         LocalDate.of(2026, 1, 15), null, SituacaoPessoa.ATIVO, PapelPessoa.GERENTE);
                 em.persist(p); return p.getId();
             });
@@ -2281,7 +2281,7 @@ class ColaboradorServiceApplicationIT {
             assertThatThrownBy(this::register).isInstanceOf(DataIntegrityViolationException.class);
             assertThat(outbox.findById(created.getEventId())).isPresent();
             assertThatThrownBy(() -> inTransaction(em -> em.createNativeQuery(
-                    "update eventos_outbox set payload = jsonb_set(payload, '{data,emailCorporativo}', '\"outro@empresa.example\"') where event_id = :id")
+                    "update eventos_outbox set payload = jsonb_set(payload, '{data,emailCorporativo}', '\"outro@empresa.example.com\"') where event_id = :id")
                     .setParameter("id", created.getEventId()).executeUpdate())).isInstanceOf(PersistenceException.class);
             assertThat(outbox.findById(created.getEventId()).orElseThrow().getPayload()).isEqualTo(persisted.getPayload());
         }
@@ -2379,7 +2379,7 @@ class ColaboradorServiceApplicationIT {
         }
         private ContextoComando contexto() { return new ContextoComando(ator, UUID.randomUUID()); }
         private GerenteCreateRequest request(String matricula) {
-            return new GerenteCreateRequest("Pessoa orquestrada", "52998224725", "app@empresa.example", matricula,
+            return new GerenteCreateRequest("Pessoa orquestrada", "52998224725", "app@empresa.example.com", matricula,
                     "Cargo", null, admissao, null, SituacaoPessoa.ATIVO);
         }
         @Test
@@ -2421,7 +2421,7 @@ class ColaboradorServiceApplicationIT {
             assertThat(comandos.cadastrarSetor(sectorContext, sectorInput)).isEqualTo(sector);
             assertThat(jdbc.queryForObject("select count(*) from eventos_outbox where pessoa_id = ?", Integer.class, sector.id())).isZero();
             var context = contexto();
-            var input = new ColaboradorCreateRequest("Colaborador", "52998224725", "col@empresa.example", "APP_COL",
+            var input = new ColaboradorCreateRequest("Colaborador", "52998224725", "col@empresa.example.com", "APP_COL",
                     "Cargo", sector.id(), admissao, null, SituacaoPessoa.ATIVO);
             var employee = comandos.cadastrarColaborador(context, input);
             pessoaIds.add(employee.id());
@@ -2475,9 +2475,9 @@ class ColaboradorServiceApplicationIT {
         @ValueSource(booleans = {true, false})
         void shouldCommitOnePersonAndEventUnderSameKeyAndRejectDivergentConcurrentPayload(boolean sameInput) throws Exception {
             var context = new ContextoComando(ator, UUID.randomUUID());
-            var firstInput = input("52998224725", "atomic@empresa.example", "ATOMIC_CREATE", "Nome privado original");
+            var firstInput = input("52998224725", "atomic@empresa.example.com", "ATOMIC_CREATE", "Nome privado original");
             var secondInput = sameInput ? new GerenteCreateRequest(" " + firstInput.nome() + " ", "529.982.247-25",
-                    " ATOMIC@EMPRESA.EXAMPLE ", " atomic_create ", firstInput.cargo(), null, admissao, "11987654321", firstInput.situacao())
+                    " ATOMIC@EMPRESA.EXAMPLE.COM ", " atomic_create ", firstInput.cargo(), null, admissao, "11987654321", firstInput.situacao())
                     : input(firstInput.cpf(), firstInput.emailCorporativo(), firstInput.matricula(), "Outro nome privado");
             var firstResponse = new java.util.concurrent.atomic.AtomicReference<PessoaResponse>();
             var secondResponse = new java.util.concurrent.atomic.AtomicReference<PessoaResponse>();
@@ -2514,11 +2514,11 @@ class ColaboradorServiceApplicationIT {
         @ValueSource(booleans = {true, false})
         void shouldRollbackAllThreeRecordsOnRealOutboxOrResultConstraintFailureAndAllowRetry(boolean failOutbox) {
             var context = new ContextoComando(ator, UUID.randomUUID());
-            var request = input("52998224725", "atomic.fail@empresa.example", "ATOMIC_FAIL", "Falha real");
+            var request = input("52998224725", "atomic.fail@empresa.example.com", "ATOMIC_FAIL", "Falha real");
             // Fault injection real e restrita à fixture: CHECK temporária, removida mesmo em falha.
             var table = failOutbox ? "eventos_outbox" : "comandos_idempotentes";
             var name = failOutbox ? "ck_it_outbox_fault" : "ck_it_result_fault";
-            var predicate = failOutbox ? "payload->'data'->>'emailCorporativo' <> 'atomic.fail@empresa.example'"
+            var predicate = failOutbox ? "payload->'data'->>'emailCorporativo' <> 'atomic.fail@empresa.example.com'"
                     : "resposta IS NULL OR resposta->>'matricula' <> 'ATOMIC_FAIL'";
             jdbc.execute("ALTER TABLE " + table + " ADD CONSTRAINT " + name + " CHECK (" + predicate + ") NOT VALID");
             var root = ((ch.qos.logback.classic.LoggerContext) org.slf4j.LoggerFactory.getILoggerFactory()).getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
@@ -2545,15 +2545,15 @@ class ColaboradorServiceApplicationIT {
         void shouldRollbackBusinessFailureAndKeepActorAndResourceScopesIndependent() {
             var key = UUID.randomUUID();
             var context = new ContextoComando(ator, key);
-            var bad = input("52998224725", "bad@outside.example", "ATOMIC_SCOPE", "Nome privado");
+            var bad = input("52998224725", "bad@outside.example.com", "ATOMIC_SCOPE", "Nome privado");
             assertThatThrownBy(() -> cadastrar(context, bad)).isInstanceOf(DominioCorporativoInvalidoException.class);
             assertThat(jdbc.queryForObject("select count(*) from comandos_idempotentes where ator_id = ?", Integer.class, ator)).isZero();
-            var valid = input(bad.cpf(), "scope@empresa.example", bad.matricula(), bad.nome());
+            var valid = input(bad.cpf(), "scope@empresa.example.com", bad.matricula(), bad.nome());
             var first = cadastrar(context, valid);
             var otherActor = UUID.randomUUID(); atores.add(otherActor);
             var otherContext = new ContextoComando(otherActor, key);
             assertThatThrownBy(() -> cadastrar(otherContext, valid)).isInstanceOf(DadosPessoaDuplicadosException.class);
-            var second = cadastrar(otherContext, input("11144477735", "other@empresa.example", "ATOMIC_OTHER", "Outro privado"));
+            var second = cadastrar(otherContext, input("11144477735", "other@empresa.example.com", "ATOMIC_OTHER", "Outro privado"));
             assertThat(second.id()).isNotEqualTo(first.id());
             assertThat(comandos.cadastrarGerente(context, valid)).isEqualTo(first);
             var setor = comandos.cadastrarSetor(context, new SetorCreateRequest("Escopo independente", "ATOMIC_SCOPE", null, SituacaoSetor.ATIVO));
@@ -2564,7 +2564,7 @@ class ColaboradorServiceApplicationIT {
         @Test
         void shouldRetainExpiredPersonResultWhileOutboxPendingAndNeverRemovePendingOrProtectedResults() {
             var person = cadastrar(new ContextoComando(ator, UUID.randomUUID()),
-                    input("52998224725", "retention@empresa.example", "ATOMIC_KEEP", "Retenção"));
+                    input("52998224725", "retention@empresa.example.com", "ATOMIC_KEEP", "Retenção"));
             jdbc.update("update comandos_idempotentes set concluido_em = CURRENT_TIMESTAMP - INTERVAL '9 days', expira_em = CURRENT_TIMESTAMP - INTERVAL '1 day' where pessoa_id = ?", person.id());
             var setor = comandos.cadastrarSetor(new ContextoComando(ator, UUID.randomUUID()),
                     new SetorCreateRequest("Retenção", "ATOMIC_KEEP", null, SituacaoSetor.ATIVO));
@@ -2586,7 +2586,7 @@ class ColaboradorServiceApplicationIT {
                 Flyway.configure().dataSource(dataSource).schemas(schema).defaultSchema(schema)
                         .locations("classpath:db/migration").target("2").load().migrate();
                 jdbc.update("insert into " + schema + ".setores(id,nome,sigla,situacao,criado_em,versao) values (?,'Anterior','BEFORE','ATIVO',?,3)", setorId, created);
-                jdbc.update("insert into " + schema + ".pessoas(id,nome,cpf,email_corporativo,matricula,cargo,setor_id,data_admissao,situacao,papel,criado_em,versao,versao_integracao) values (?,'Anterior','52998224725','schema@empresa.example','BEFORE','Cargo',?,?,'ATIVO','GERENTE',?,4,1)", pessoaId, setorId, admissao, created);
+                jdbc.update("insert into " + schema + ".pessoas(id,nome,cpf,email_corporativo,matricula,cargo,setor_id,data_admissao,situacao,papel,criado_em,versao,versao_integracao) values (?,'Anterior','52998224725','schema@empresa.example.com','BEFORE','Cargo',?,?,'ATIVO','GERENTE',?,4,1)", pessoaId, setorId, admissao, created);
                 var migration = Flyway.configure().dataSource(dataSource).schemas(schema).defaultSchema(schema)
                         .locations("classpath:db/migration").load();
                 migration.migrate();

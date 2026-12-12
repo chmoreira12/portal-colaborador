@@ -18,9 +18,9 @@ class EntradaCanonicaTest {
         assertThat(canonical.hash(first, 0L)).isNotEqualTo(canonical.hash(first, 1L)).isNotEqualTo(canonical.hash(first, null));
         assertThat(canonical.hash(new SetorCreateRequest("AB", "C", null, SituacaoSetor.ATIVO), null))
                 .isNotEqualTo(canonical.hash(new SetorCreateRequest("A", "BC", null, SituacaoSetor.ATIVO), null));
-        var p = new GerenteCreateRequest(" Nome ", "529.982.247-25", " A@EMPRESA.EXAMPLE ", " 001 ",
+        var p = new GerenteCreateRequest(" Nome ", "529.982.247-25", " A@EMPRESA.EXAMPLE.COM ", " 001 ",
                 " Cargo ", null, LocalDate.of(2026,1,15), "11987654321", SituacaoPessoa.ATIVO);
-        var same = new GerenteCreateRequest("Nome", "52998224725", "a@empresa.example", "001", "Cargo",
+        var same = new GerenteCreateRequest("Nome", "52998224725", "a@empresa.example.com", "001", "Cargo",
                 null, p.dataAdmissao(), "+5511987654321", p.situacao());
         assertThat(canonical.hash(p, null)).isEqualTo(canonical.hash(same, null));
         assertThatThrownBy(() -> canonical.hash(java.util.Map.of("token", "ficticio"), null)).isInstanceOf(IllegalArgumentException.class);

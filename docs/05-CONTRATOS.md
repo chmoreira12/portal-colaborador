@@ -372,7 +372,7 @@ Isolar ambientes por clusters ou namespaces de tópicos e ACLs. Não enviar clas
   "operationId": null,
   "data": {
     "papel": "COLABORADOR",
-    "emailCorporativo": "colaborador@example.invalid",
+    "emailCorporativo": "colaborador@empresa.example.com",
     "situacao": "ATIVO"
   }
 }

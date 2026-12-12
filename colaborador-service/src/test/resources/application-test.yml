@@ -6,4 +6,4 @@ spring:
 portal:
   pessoas:
     dominios-permitidos:
-      - empresa.example
+      - empresa.example.com

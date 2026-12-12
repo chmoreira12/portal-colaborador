@@ -15,7 +15,7 @@ class NormalizacaoPessoaTest {
     @Test
     void shouldNormalizeWithoutLosingZerosAccentsOrCaseOfNames() {
         assertThat(NormalizacaoPessoa.texto("  João Ávila  ")).isEqualTo("João Ávila");
-        assertThat(NormalizacaoPessoa.email(" A@EMPRESA.EXAMPLE ")).isEqualTo("a@empresa.example");
+        assertThat(NormalizacaoPessoa.email(" A@EMPRESA.EXAMPLE.COM ")).isEqualTo("a@empresa.example.com");
         assertThat(NormalizacaoPessoa.matricula(" 0001-a_ ")).isEqualTo("0001-A_");
         assertThat(NormalizacaoPessoa.cpf("529.982.247-25")).isEqualTo("52998224725");
         assertThat(NormalizacaoPessoa.cpf("52998224725")).isEqualTo("52998224725");
@@ -56,11 +56,11 @@ class NormalizacaoPessoaTest {
         assertThat(NormalizacaoPessoa.telefone("  ")).isNull();
         assertThat(NormalizacaoPessoa.telefone(null)).isNull();
         var domains = new DominiosCorporativos();
-        assertThat(domains.permite("a@empresa.example")).isFalse();
-        domains.setDominiosPermitidos(List.of(" EMPRESA.EXAMPLE "));
-        assertThat(domains.permite("a@empresa.example")).isTrue();
-        assertThat(domains.permite("a@sub.empresa.example")).isFalse();
-        assertThat(domains.permite("a@outraempresa.example")).isFalse();
-        assertThat(domains.permite("a@empresa.example.attacker.invalid")).isFalse();
+        assertThat(domains.permite("a@empresa.example.com")).isFalse();
+        domains.setDominiosPermitidos(List.of(" EMPRESA.EXAMPLE.COM "));
+        assertThat(domains.permite("a@empresa.example.com")).isTrue();
+        assertThat(domains.permite("a@sub.empresa.example.com")).isFalse();
+        assertThat(domains.permite("a@outraempresa.example.com")).isFalse();
+        assertThat(domains.permite("a@empresa.example.com.attacker.invalid")).isFalse();
     }
 }

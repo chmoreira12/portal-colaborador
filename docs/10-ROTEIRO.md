@@ -433,7 +433,13 @@
 
 - **Revisar:** PostgreSQL real, transações/conexões independentes, latches/timeouts, falhas de constraints, replay durável, retenção e evolução V2→V4.
 - **Por quê:** Comprovar pessoa/evento/resultado juntos e impedir duplicação ou exposição de dados, mantendo pendências de autenticação e publicação explícitas.
-- **Onde:** IT.AtomicidadeComandos/ComandosApplication/IdempotenciaPersistence/OutboxPersistence, IdempotenciaComandosTest, EntradaCanonicaTest, schemas e ADR-018. Commit pendente.
+- **Onde:** IT.AtomicidadeComandos/ComandosApplication/IdempotenciaPersistence/OutboxPersistence, IdempotenciaComandosTest, EntradaCanonicaTest, schemas e ADR-018. Commit `4612037`; execução posterior com falha no exemplo de e-mail, conforme mentor; aprovação integrada pendente.
+
+### 72. Validação de contratos e dados sintéticos de e-mail — 11/12/2026
+
+- **Revisar:** domínios reservados sob example.com, fixtures/allowlist consistentes, divergência @Email versus format: email, baseline válida e asserções da keyword responsável pela rejeição.
+- **Por quê:** corrigir o dado sintético rejeitado pelo NetworkNT sem relaxar formatos ou fechamento do produtor; distinguir falha de formato de erros derivados de unevaluatedProperties e preservar evolução do consumidor. Correção aguardando CI.
+- **Onde:** CadastroEventContractTest, fixtures de Pessoa/Outbox/atomicidade em ColaboradorServiceApplicationIT, application-test.yml, exemplo JSON e nota em [contracts/kafka](contracts/kafka/README.md). Commit pendente.
 
 ---
 

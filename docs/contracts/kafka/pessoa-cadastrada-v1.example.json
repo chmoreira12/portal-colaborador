@@ -9,7 +9,7 @@
   "operationId": null,
   "data": {
     "papel": "COLABORADOR",
-    "emailCorporativo": "colaborador@empresa.example",
+    "emailCorporativo": "colaborador@empresa.example.com",
     "situacao": "ATIVO"
   }
 }

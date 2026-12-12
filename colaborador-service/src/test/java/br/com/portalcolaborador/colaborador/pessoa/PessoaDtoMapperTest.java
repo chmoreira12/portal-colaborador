@@ -18,7 +18,7 @@ class PessoaDtoMapperTest {
     void shouldValidateNormalizedInputAndDifferentSectorRequirementsWithoutInventingDateLimit() {
         try (var factory = Validation.buildDefaultValidatorFactory()) {
             var validator = factory.getValidator();
-            var manager = new GerenteCreateRequest(" João ", "529.982.247-25", " A@EMPRESA.EXAMPLE ",
+            var manager = new GerenteCreateRequest(" João ", "529.982.247-25", " A@EMPRESA.EXAMPLE.COM ",
                     " 001-a ", " Cargo ", null, date, "11987654321", SituacaoPessoa.ATIVO);
             assertThat(validator.validate(manager)).isEmpty();
             assertThat(manager.cpf()).isEqualTo("52998224725");
@@ -32,7 +32,7 @@ class PessoaDtoMapperTest {
             assertThat(validator.validate(invalid)).extracting(v -> v.getPropertyPath().toString())
                     .contains("nome", "cpf", "emailCorporativo", "matricula", "cargo", "dataAdmissao", "telefone", "situacao");
             var limits = new GerenteCreateRequest("N".repeat(150), "52998224725",
-                    "a@empresa.example", "0".repeat(40), "C".repeat(100), null, date, " ", SituacaoPessoa.INATIVO);
+                    "a@empresa.example.com", "0".repeat(40), "C".repeat(100), null, date, " ", SituacaoPessoa.INATIVO);
             assertThat(validator.validate(limits)).isEmpty();
             assertThat(limits.telefone()).isNull();
         }
@@ -43,7 +43,7 @@ class PessoaDtoMapperTest {
         var setor = new Setor("Setor", "DTO", null, SituacaoSetor.ATIVO);
         var setorId = UUID.randomUUID();
         org.springframework.test.util.ReflectionTestUtils.setField(setor, "id", setorId);
-        var request = new ColaboradorCreateRequest("Nome", "52998224725", "a@empresa.example",
+        var request = new ColaboradorCreateRequest("Nome", "52998224725", "a@empresa.example.com",
                 "001", "Cargo", setorId, date, null, SituacaoPessoa.ATIVO);
         var employee = mapper.toEntity(request, setor);
         assertThat(employee.getPapel()).isEqualTo(PapelPessoa.COLABORADOR);
@@ -66,7 +66,7 @@ class PessoaDtoMapperTest {
 
     @Test
     void shouldUpdateOnlyAllowedFieldsAndRemoveOptionalPhoneWithoutResolvingSector() {
-        var person = new Pessoa("Antes", "52998224725", "a@empresa.example", "001", "Cargo", null,
+        var person = new Pessoa("Antes", "52998224725", "a@empresa.example.com", "001", "Cargo", null,
                 date, "+5511987654321", SituacaoPessoa.INATIVO, PapelPessoa.GERENTE);
         var id = UUID.randomUUID();
         var created = java.time.Instant.parse("2026-01-01T00:00:00Z");
@@ -84,7 +84,7 @@ class PessoaDtoMapperTest {
         assertThat(person.getVersaoIntegracao()).isEqualTo(1L);
         assertThat(person.getCpf()).isEqualTo("52998224725");
         assertThat(person.getMatricula()).isEqualTo("001");
-        assertThat(person.getEmailCorporativo()).isEqualTo("a@empresa.example");
+        assertThat(person.getEmailCorporativo()).isEqualTo("a@empresa.example.com");
         assertThat(person.getPapel()).isEqualTo(PapelPessoa.GERENTE);
         assertThat(person.getSituacao()).isEqualTo(SituacaoPessoa.INATIVO);
         mapper.update(new ColaboradorDadosNaoSensiveisRequest("Três", "Cargo", UUID.randomUUID(), date, null), person);

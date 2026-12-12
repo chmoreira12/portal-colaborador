@@ -4,7 +4,7 @@
 **Última atualização:** 2026-12-11\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit técnico revisado e aprovado pelo mentor (evidência reportada):** `30685ef`, run `48912978570`, aprovado na primeira tentativa: 226 testes (123 unitários e 103 de integração), zero falhas/erros/ignorados; Maven, Docker, Trivy, JaCoCo e SonarQube Quality Gate aprovados. Sete commits do Bloco 02 conferidos pelo mentor no GitHub; libphonenumber 9.0.45 integrada. Aprovação do estado integrado, sem atribuir execução individual aos commits intermediários. **M02.03 CONCLUÍDA. M02.04 EM ANDAMENTO** no Bloco 03 autorizado em sete commits locais. Novas implementações aguardam CI; sem push/deploy.
+**Último commit técnico revisado e aprovado pelo mentor (evidência reportada):** `30685ef`, run `48912978570`, aprovado na primeira tentativa: 226 testes (123 unitários e 103 de integração), zero falhas/erros/ignorados; Maven, Docker, Trivy, JaCoCo e SonarQube Quality Gate aprovados. Sete commits do Bloco 02 conferidos pelo mentor no GitHub; libphonenumber 9.0.45 integrada. Aprovação do estado integrado, sem atribuir execução individual aos commits intermediários. **M02.03 CONCLUÍDA. M02.04 EM ANDAMENTO** no Bloco 03 autorizado em sete commits locais. Novas implementações aguardam CI; sem push/deploy. **CI mais recente reportado:** `4612037`, run `48918955911`: tentativa 1 interrompida por HTTP 429 do Maven Central; tentativa 2 resolveu a dependência e compilou, mas teve 135/136 testes unitários aprovados e uma falha no exemplo de e-mail do contrato. Correção de fixtures implementada, aguardando novo CI; sem aprovação integrada da M02.04.
 
 ## 1. Estado atual e próxima ação
 
@@ -12,9 +12,9 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M02.03 — domínio interno de pessoas aprovado em 30685ef |
-| Tarefa desta sessão | Bloco 03 implementado em sete incrementos, novas garantias M02.04 aguardando CI integrado |
+| Tarefa desta sessão | Correção de fixtures de e-mail e diagnóstico dos testes de contrato; novas validações aguardam CI |
 | Próxima ação | Revisão/push pelo usuário e CI integrado da M02.04; M02.05 não iniciada |
-| Código e infraestrutura | Contratos, Outbox V3, idempotência V4, composição de comandos e testes; V1/V2, Dockerfile, workflow e gates preservados |
+| Código e infraestrutura | Nesta correção: fixtures, configuração corporativa exclusivamente de teste, testes de contrato e documentação; runtime, schemas, dependências, migrations e gates preservados |
 | Última evidência remota aprovada | 30685ef/run 48912978570: 226 testes e gates aprovados conforme mentor |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
@@ -1479,6 +1479,16 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Validações próprias: XML do POM, sintaxe JSON, delimitadores Java, preservação de métodos dos testes anteriores e git diff --check. V1/V2, workflow, Dockerfile e gates preservados. Nenhum build/teste/scan local. Compilação, 226 testes anteriores e novos testes/gates aguardam CI; não declarados aprovados. M02.04 EM ANDAMENTO; sem M02.05, endpoints, autenticação/autorização, Kafka produtor/consumidor, publisher, saga ou provisionamento.
 
 - Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `591e48f`. Hash deste incremento será confirmado no seguinte; sem push. Novas implementações aguardam CI.
+
+### 2026-12-11 — M02.04 — Compatibilidade das fixtures de e-mail com o contrato
+
+- Evidências reportadas pelo mentor para `4612037`, run `48918955911`: tentativa 1 falhou por HTTP 429 do Maven Central. Tentativa 2 resolveu a dependência e compilou; 136 testes unitários executados, 135 aprovados e uma falha em CadastroEventContractTest.shouldAcceptExampleAndOptionalConsumerFieldsButRejectExtraProducerData, linha 20 original. Não foi reportada aprovação de integração/gates posteriores.
+- NetworkNT rejeitou colaborador@empresa.example em format: email (RFC 5321); erros de unevaluatedProperties também reportados podem ser derivados da falha base, sem evidência suficiente de defeito no fechamento do schema. Não foi desabilitada nenhuma asserção nem relaxado schema.
+- Alterados exemplo JSON e exemplo Kafka documental, todas as fixtures @empresa.example/maiúsculas correspondentes, allowlist em application-test.yml e asserções associadas para empresa.example.com, sob domínio reservado IANA. Inclui payloads reais de Outbox/atomicidade e predicados de fault injection, além de fixtures equivalentes do hash. Casos de domínio corporativo proibido mantêm domínio distinto, também documental quando aplicável.
+- Compatibilidade: @Email cadastral/allowlist e format: email não são equivalentes automaticamente, conforme aceitação cadastral anterior versus rejeição reportada pelo schema. Nota em docs/contracts/kafka/README.md; não há mudança no validador de produção nem garantia universal para domínios reais. Uso de .example.com evita depender da aceitação de TLD reservado por cada implementação.
+- Testes negativos agora validam a fixture base no produtor antes da mutação, verificam a keyword e o valor inválido no contrato base e preservam a rejeição do produtor. Propriedades extras verificam exclusivamente unevaluatedProperties; e-mail de sintaxe inválida isola format sem depender do pattern. Novo teste compara a aceitação do endereço documental pelas duas camadas.
+- Item 71 confirma `4612037`; item 72 registra dados sintéticos/contratos. Revisão estática e git diff --check sem erros. Nenhum build/teste/scan local executado; correção e eventual desaparecimento de erros derivados serão confirmados pelo CI. M02.04 EM ANDAMENTO; M02.05 não iniciada. Commit local: fix: align event contract test fixtures with email validation, hash a confirmar no próximo incremento; sem push.
+
 
 ## 8. Protocolo de retomada e atualização
 

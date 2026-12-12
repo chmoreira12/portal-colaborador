@@ -1,45 +1,87 @@
 package br.com.portalcolaborador.colaborador.contracts;
+
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import com.networknt.schema.Error;
+import jakarta.validation.Validation;
+import jakarta.validation.constraints.Email;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 class CadastroEventContractTest {
     private final JsonMapper json = JsonMapper.builder().build();
+    private record Endereco(@Email String email) { }
+
     private ObjectNode example() throws Exception {
         try (var stream = getClass().getResourceAsStream("/contracts/kafka/pessoa-cadastrada-v1.example.json")) {
-            return (ObjectNode) json.readTree(new String(java.util.Objects.requireNonNull(stream).readAllBytes(), StandardCharsets.UTF_8));
+            var event = (ObjectNode) json.readTree(new String(java.util.Objects.requireNonNull(stream).readAllBytes(), StandardCharsets.UTF_8));
+            // Todo caso negativo deve alterar uma fixture inicialmente válida, inclusive no perfil estrito.
+            assertThat(CadastroEventContract.validate(event.toString(), true)).as("fixture base do contrato").isEmpty();
+            return event;
         }
     }
+
     @Test
     void shouldAcceptExampleAndOptionalConsumerFieldsButRejectExtraProducerData() throws Exception {
         var event = example();
-        assertThat(CadastroEventContract.validate(event.toString(), true)).isEmpty();
         event.put("optionalFuture", true);
         ((ObjectNode) event.get("data")).put("optionalFuture", true);
         assertThat(CadastroEventContract.validate(event.toString(), false)).isEmpty();
-        assertThat(CadastroEventContract.validate(event.toString(), true)).isNotEmpty();
+        assertThat(CadastroEventContract.validate(event.toString(), true)).extracting(Error::getKeyword)
+                .containsOnly("unevaluatedProperties");
         var personal = example();
         ((ObjectNode) personal.get("data")).put("cpf", "52998224725");
-        assertThat(CadastroEventContract.validate(personal.toString(), true)).isNotEmpty();
+        assertThat(CadastroEventContract.validate(personal.toString(), true)).extracting(Error::getKeyword)
+                .containsOnly("unevaluatedProperties");
     }
+
+    @Test
+    void shouldAcceptDocumentationEmailInBothValidationLayers() throws Exception {
+        var event = example();
+        var email = event.path("data").path("emailCorporativo").asText();
+        assertThat(email).isEqualTo("colaborador@empresa.example.com");
+        try (var factory = Validation.buildDefaultValidatorFactory()) {
+            assertThat(factory.getValidator().validate(new Endereco(email))).isEmpty();
+        }
+        assertThat(CadastroEventContract.validate(event.toString(), false)).isEmpty();
+    }
+
     @ParameterizedTest
-    @CsvSource({"eventId,invalid", "pessoaId,not-a-uuid", "occurredAt,2026-02-30T12:00:00Z",
-            "occurredAt,2026-12-11T12:00:00+01:00", "eventType,PESSOA_EMAIL_ALTERADO", "producer,other"})
-    void shouldAssertFormatsAndConstants(String field, String invalid) throws Exception {
-        var event = example();event.put(field, invalid);
-        assertThat(CadastroEventContract.validate(event.toString(), true)).isNotEmpty();
+    @CsvSource({"eventId,invalid,format", "pessoaId,not-a-uuid,format", "occurredAt,2026-02-30T12:00:00Z,format",
+            "occurredAt,2026-12-11T12:00:00+01:00,pattern", "eventType,PESSOA_EMAIL_ALTERADO,const", "producer,other,const"})
+    void shouldAssertFormatsAndConstants(String field, String invalid, String keyword) throws Exception {
+        var event = example();
+        event.put(field, invalid);
+        assertExpectedFailure(event, keyword, invalid);
     }
+
     @Test
     void shouldRejectMissingFieldsWrongVersionsAndInvalidSnapshot() throws Exception {
-        var missing = example();missing.remove("operationId");
-        assertThat(CadastroEventContract.validate(missing.toString(), true)).isNotEmpty();
-        var version = example();version.put("aggregateVersion", 2);
-        assertThat(CadastroEventContract.validate(version.toString(), true)).isNotEmpty();
-        var invalid = example();((ObjectNode) invalid.get("data")).put("emailCorporativo", "invalid");
-        assertThat(CadastroEventContract.validate(invalid.toString(), true)).isNotEmpty();
+        var missing = example();
+        missing.remove("operationId");
+        assertThat(CadastroEventContract.validate(missing.toString(), false)).extracting(Error::getKeyword).contains("required");
+        assertThat(CadastroEventContract.validate(missing.toString(), true)).extracting(Error::getKeyword).contains("required");
+        var version = example();
+        version.put("aggregateVersion", 2);
+        assertExpectedFailure(version, "const", "2");
+        var invalid = example();
+        // Passa pelo pattern simples do schema, mas deve falhar especificamente em format: email.
+        var email = "colaborador@empresa..example.com";
+        ((ObjectNode) invalid.get("data")).put("emailCorporativo", email);
+        assertExpectedFailure(invalid, "format", email);
+    }
+
+    private void assertExpectedFailure(ObjectNode event, String keyword, String value) {
+        // Verifica primeiro a regra no contrato base, sem confundir falha de formato com erros derivados do fechamento.
+        List<Error> errors = CadastroEventContract.validate(event.toString(), false);
+        assertThat(errors).anySatisfy(error -> {
+            assertThat(error.getKeyword()).isEqualTo(keyword);
+            assertThat(error.getInstanceNode().asText()).isEqualTo(value);
+        });
+        assertThat(CadastroEventContract.validate(event.toString(), true)).extracting(Error::getKeyword).contains(keyword);
     }
 }

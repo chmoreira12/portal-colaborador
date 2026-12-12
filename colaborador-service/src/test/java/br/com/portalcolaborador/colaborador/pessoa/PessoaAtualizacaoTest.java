@@ -28,7 +28,7 @@ class PessoaAtualizacaoTest {
         var setorId = UUID.randomUUID();
         var setor = new Setor("Histórico", "HIST", null, SituacaoSetor.INATIVO);
         ReflectionTestUtils.setField(setor, "id", setorId);
-        var person = new Pessoa("Nome", "52998224725", "a@empresa.example", "001", "Cargo", setor,
+        var person = new Pessoa("Nome", "52998224725", "a@empresa.example.com", "001", "Cargo", setor,
                 LocalDate.of(2026, 1, 1), null, SituacaoPessoa.ATIVO, PapelPessoa.GERENTE);
         ReflectionTestUtils.setField(person, "versao", 4L);
         when(repo.findByIdAndPapelForUpdate(id, PapelPessoa.GERENTE)).thenReturn(Optional.of(person));
@@ -49,7 +49,7 @@ class PessoaAtualizacaoTest {
         var id = UUID.randomUUID();
         var destinoId = UUID.randomUUID();
         var destino = new Setor("Destino", "DST", null, SituacaoSetor.ATIVO);
-        var person = new Pessoa("Nome", "52998224725", "a@empresa.example", "001", "Cargo", null,
+        var person = new Pessoa("Nome", "52998224725", "a@empresa.example.com", "001", "Cargo", null,
                 LocalDate.of(2026, 1, 1), null, SituacaoPessoa.ATIVO, PapelPessoa.GERENTE);
         ReflectionTestUtils.setField(person, "versao", 0L);
         when(repo.findByIdAndPapelForUpdate(id, PapelPessoa.GERENTE)).thenReturn(Optional.of(person));

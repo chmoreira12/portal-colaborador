@@ -34,11 +34,11 @@ class PessoaServiceTest {
     private PessoaService service;
     private final DominiosCorporativos domains = new DominiosCorporativos();
     private final GerenteCreateRequest request = new GerenteCreateRequest(" Nome ", "529.982.247-25",
-            " A@EMPRESA.EXAMPLE ", " 001-g ", "Cargo", null, LocalDate.of(2027, 1, 15), null,
+            " A@EMPRESA.EXAMPLE.COM ", " 001-g ", "Cargo", null, LocalDate.of(2027, 1, 15), null,
             br.com.portalcolaborador.colaborador.pessoa.entity.SituacaoPessoa.ATIVO);
     @BeforeEach
     void setup() {
-        domains.setDominiosPermitidos(List.of("empresa.example"));
+        domains.setDominiosPermitidos(List.of("empresa.example.com"));
         service = new PessoaService(repository, setores, Mappers.getMapper(PessoaMapper.class), domains);
     }
     @Test
@@ -48,7 +48,7 @@ class PessoaServiceTest {
         assertThat(response.papel()).isEqualTo(br.com.portalcolaborador.colaborador.pessoa.entity.PapelPessoa.GERENTE);
         verify(repository).existsByCpf("52998224725");
         verify(repository).existsByMatricula("001-G");
-        verify(repository).existsByEmailCorporativo("a@empresa.example");
+        verify(repository).existsByEmailCorporativo("a@empresa.example.com");
         verifyNoInteractions(setores);
     }
     @Test

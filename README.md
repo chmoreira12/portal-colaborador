@@ -1674,7 +1674,7 @@ Entrada inválida é preservada para rejeição pela Bean Validation, sem reparo
 Configurar `portal.pessoas.dominios-permitidos` por ambiente (variável externa
 `PORTAL_PESSOAS_DOMINIOSPERMITIDOS`, lista separada por vírgulas). Sem lista,
 cadastros são rejeitados; comparação é de domínio completo, sem aceitar subdomínios
-implicitamente. Nenhum domínio real/default é incluído. Testes usam empresa.example.
+implicitamente. Nenhum domínio real/default é incluído. Testes usam empresa.example.com, sob domínio reservado para documentação; veja a nota de compatibilidade em docs/contracts/kafka/README.md.
 Fonte: https://github.com/google/libphonenumber/releases/tag/v9.0.45 e POM oficial
 https://github.com/google/libphonenumber/blob/v9.0.45/java/pom.xml (Java 8, compatível
 com Java 21). Resolução/compilação e nova dependência serão verificadas no CI.
