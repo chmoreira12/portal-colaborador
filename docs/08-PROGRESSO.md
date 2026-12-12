@@ -1458,6 +1458,13 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 
 - Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `3762da6`. Hash deste incremento será confirmado no seguinte; sem push. Novas implementações aguardam CI.
 
+### 2026-12-11 — Bloco 03 — Idempotência, hashing, constraints e controle de concorrência
+
+- Infraestrutura MANDATORY com JdbcTemplate/JPA no mesmo DataSource; INSERT ON CONFLICT e bloqueio consistente. SHA-256 de JSON recursivamente ordenado, versão esperada e formato de canonicalização incluídos; somente DTOs permitidos, sem entrada bruta/segredos persistidos.
+- Resultado original durável, conflitos por entrada divergente, replay anterior à mutação/versão, retenção inicial 7 dias configurável e limpeza em lotes SKIP LOCKED. Protege pendências e pessoa com Outbox pendente. Testes unitários/IT escritos para hash, replay, conflito, rollback, conexão compartilhada e retenção; execução CI pendente.
+
+- Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `d9e5b0b`. Hash deste incremento será confirmado no seguinte; sem push. Novas implementações aguardam CI.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:

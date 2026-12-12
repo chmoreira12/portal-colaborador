@@ -444,3 +444,13 @@ Exceções internas mantêm mensagens fixas; associação HTTP de domínio fica 
 unicidade → 409/código específico, setor inativo → 409/SETOR_INATIVO,
 recurso/papel incompatível → 404/RECURSO_NAO_ENCONTRADO, versão → 412/VERSAO_DESATUALIZADA,
 consulta/domínio inválido → 400/VALIDACAO_INVALIDA. GlobalExceptionHandler preservado.
+
+### Implementação interna de idempotência — M02.04
+
+IdentidadeComando usa ator interno, método, recurso lógico e UUID da chave;
+edição própria/por ID resolve pessoas/<UUID> antes da aquisição. Entradas são
+Records normalizados allowlisted, JSON ordenado recursivamente, versão esperada
+incluída e SHA-256 UTF-8 (canonicalização v1). Não há autenticação/endpoints.
+Retenção configurável portal.idempotencia.retencao (7d inicial), limpeza manual
+por lotes protegendo pendentes e respostas de pessoa com Outbox ainda pendente.
+A API futura precisa autorizar antes de reproduzir e nunca aceitar ator do corpo.

@@ -22,3 +22,40 @@ Publicação direta ou transação separada poderia perder eventos. JSONB normal
 representação textual, mas preserva conteúdo original imutável para futura repetição.
 Custos: tabela/índice, armazenamento durável e posterior monitoramento/retensão.
 Testes devem validar serialização real, schema, constraints e rollback no CI.
+
+## Aquisição atômica e canonicalização de idempotência
+
+V4: UNIQUE ator/método/recurso/chave UUID. INSERT ON CONFLICT DO NOTHING e SELECT
+FOR UPDATE em READ_COMMITTED; componente MANDATORY recusa outro isolamento.
+JdbcTemplate e JPA usam o mesmo DataSource/transaction manager; teste compara PIDs
+e os testes de rollback verificam atomicidade. Não recuperar violação de UNIQUE
+em transação abortada. Se limpeza remover expirado entre conflito e leitura,
+reaquisição limitada a duas tentativas; uma nova reserva não está expirada.
+
+Entradas são somente os cinco Records permitidos, já normalizados. Hash SHA-256
+sobre JSON UTF-8 com propriedades recursivamente ordenadas, null explícito de
+versão esperada, versão de canonicalização 1, arrays preservados; datas/UUID/enums
+seguem serialização Jackson gerenciada. É canonicalização deste contrato, não
+implementação genérica de RFC 8785. Não aceitar Map/DTO arbitrário com tokens.
+Mudanças futuras de normalização/serialização exigem compatibilidade durante a
+janela de retenção ou versionamento explícito. Nunca usar concatenação/toString.
+
+Resultado é snapshot durável, não reconstruído do cadastro atual. Reprodução
+precede comparação nova de versão e mutação. Ator neste incremento é contexto
+interno, não autenticação; futura API verifica autorização atual antes da consulta
+idempotente e resolve edição própria/por ID ao mesmo recurso pessoas/<UUID>.
+
+## Retenção, privacidade e limites
+
+Configuração portal.idempotencia.retencao, padrão sete dias após conclusão,
+mínimo configurável um dia. Limpeza explícita em lotes limitados (até 1000),
+FOR UPDATE SKIP LOCKED, nunca remove PENDENTE ou resultado ainda não expirado.
+Resultado de pessoa com Outbox pendente também fica protegido. Até haver publisher,
+esses cadastros podem ser retidos além de sete dias; avaliar capacidade/LGPD
+antes da publicação. Não há scheduler ou estados de saga antecipados.
+
+Alternativa só em memória/Redis perderia atomicidade e durabilidade. Reserva
+por insert com captura de UNIQUE abortaria a transação PostgreSQL. Custo escolhido:
+armazenamento JSONB de resposta com dados pessoais, sujeito a acesso/retenção de
+cadastros. Não guardar entrada, credenciais ou provas; hash e resposta não vão
+para logs. Fora da retenção não há promessa de deduplicação. Testes reais no CI.

@@ -415,7 +415,13 @@
 
 - **Revisar:** evento tipado, Jackson Boot, V3 JSONB, constraints/trigger imutável, índice parcial e MANDATORY.
 - **Por quê:** Persistir eventos no mesmo commit do negócio e preservar conteúdo para publicação futura, sem publisher prematuro.
-- **Onde:** outbox/, V3__criar_outbox.sql, IT.OutboxPersistence e ADR-018. Commit pendente.
+- **Onde:** outbox/, V3__criar_outbox.sql, IT.OutboxPersistence e ADR-018. Commit `d9e5b0b`; referência confirmada no Git, sem inferir aprovação individual de CI.
+
+### 69. Idempotência, hashing, constraints e controle de concorrência — 11/12/2026
+
+- **Revisar:** reserva atômica PostgreSQL, READ_COMMITTED, hash determinístico de Records normalizados, replay original e retenção segura.
+- **Por quê:** Evitar mutação duplicada sem transação abortada e isolar ator/método/recurso/chave preservando privacidade.
+- **Onde:** idempotencia/, V4__criar_idempotencia.sql, EntradaCanonicaTest, IT.IdempotenciaPersistence e ADR-018. Commit pendente.
 
 ---
 

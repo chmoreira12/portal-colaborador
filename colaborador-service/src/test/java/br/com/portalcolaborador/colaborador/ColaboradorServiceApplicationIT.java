@@ -2298,6 +2298,60 @@ class ColaboradorServiceApplicationIT {
         }
     }
 
+    @Nested
+    class IdempotenciaPersistence {
+        @Autowired private br.com.portalcolaborador.colaborador.idempotencia.IdempotenciaComandos comandos;
+        @Autowired private br.com.portalcolaborador.colaborador.idempotencia.LimpezaIdempotencia limpeza;
+        @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
+        private final UUID ator = UUID.randomUUID();
+        @AfterEach
+        void cleanup() { jdbc.update("delete from comandos_idempotentes where ator_id = ?", ator); }
+        @Test
+        void shouldReplayOriginalResultRejectDivergentInputAndRollbackReservation() {
+            var context = new br.com.portalcolaborador.colaborador.idempotencia.ContextoComando(ator, UUID.randomUUID());
+            var scope = br.com.portalcolaborador.colaborador.idempotencia.IdentidadeComando.setor(context);
+            var input = new SetorCreateRequest("Nome", "IDEMP", null, SituacaoSetor.ATIVO);
+            var expected = new SetorResponse(UUID.randomUUID(), "Nome", "IDEMP", null, SituacaoSetor.ATIVO, Instant.parse("2026-12-11T15:00:00Z"), 0L);
+            var tx = new TransactionTemplate(transactionManager);
+            SetorResponse original = tx.execute(status -> comandos.executar(scope, input, null, SetorResponse.class, () -> expected));
+            assertThat(original).isEqualTo(expected);
+            SetorResponse repeated = tx.execute(status -> comandos.executar(scope, input, null, SetorResponse.class,
+                    () -> { throw new AssertionError("Mutação não deve repetir."); }));
+            assertThat(repeated).isEqualTo(expected);
+            assertThatThrownBy(() -> tx.execute(status -> comandos.executar(scope,
+                    new SetorCreateRequest("Outro", "IDEMP", null, SituacaoSetor.ATIVO), null, SetorResponse.class, () -> expected)))
+                    .isInstanceOf(br.com.portalcolaborador.colaborador.idempotencia.ChaveIdempotenciaConflitanteException.class);
+            var failedScope = br.com.portalcolaborador.colaborador.idempotencia.IdentidadeComando.setor(
+                    new br.com.portalcolaborador.colaborador.idempotencia.ContextoComando(ator, UUID.randomUUID()));
+            assertThatThrownBy(() -> tx.execute(status -> comandos.executar(failedScope, input, null, SetorResponse.class,
+                    () -> { throw new IllegalStateException("Falha de negócio sintética."); }))).isInstanceOf(IllegalStateException.class);
+            Integer count = jdbc.queryForObject("select count(*) from comandos_idempotentes where ator_id = ?", Integer.class, ator);
+            assertThat(count).isEqualTo(1);
+            SetorResponse retried = tx.execute(status -> comandos.executar(failedScope, input, null, SetorResponse.class, () -> expected));
+            assertThat(retried).isEqualTo(expected);
+        }
+        @Test
+        void shouldShareJpaConnectionAndKeepPendingOrUnexpiredResultsDuringCleanup() {
+            var context = new br.com.portalcolaborador.colaborador.idempotencia.ContextoComando(ator, UUID.randomUUID());
+            var scope = br.com.portalcolaborador.colaborador.idempotencia.IdentidadeComando.setor(context);
+            var input = new SetorCreateRequest("Nome", "IDEMP", null, SituacaoSetor.ATIVO);
+            var tx = new TransactionTemplate(transactionManager);
+            tx.execute(status -> {
+                var em = EntityManagerFactoryUtils.getTransactionalEntityManager(entityManagerFactory);
+                int jpaPid = ((Number) java.util.Objects.requireNonNull(em).createNativeQuery("select pg_backend_pid()").getSingleResult()).intValue();
+                assertThat(jdbc.queryForObject("select pg_backend_pid()", Integer.class)).isEqualTo(jpaPid);
+                return comandos.executar(scope, input, null, SetorResponse.class, () -> new SetorResponse(UUID.randomUUID(), "Nome", "IDEMP", null,
+                        SituacaoSetor.ATIVO, Instant.now(), 0L));
+            });
+            jdbc.update("insert into comandos_idempotentes (id,ator_id,metodo,recurso,chave,hash_entrada,tipo_resultado,estado,criado_em) values (?,?,'POST','setores',?,?,'SETOR','PENDENTE',CURRENT_TIMESTAMP)",
+                    UUID.randomUUID(), ator, UUID.randomUUID(), "a".repeat(64));
+            assertThat(limpeza.limparLote(100)).isZero();
+            jdbc.update("update comandos_idempotentes set concluido_em = CURRENT_TIMESTAMP - INTERVAL '9 days', expira_em = CURRENT_TIMESTAMP - INTERVAL '1 day' where ator_id = ? and estado = 'CONCLUIDA'", ator);
+            assertThat(limpeza.limparLote(100)).isEqualTo(1);
+            assertThat(jdbc.queryForObject("select count(*) from comandos_idempotentes where ator_id = ? and estado = 'PENDENTE'", Integer.class, ator)).isEqualTo(1);
+        }
+    }
+
     private <T> T inTransaction(Function<EntityManager, T> operation) {
         try (var entityManager = entityManagerFactory.createEntityManager()) {
             var transaction = entityManager.getTransaction();
