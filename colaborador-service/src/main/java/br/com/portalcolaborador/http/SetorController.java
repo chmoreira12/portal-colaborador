@@ -6,7 +6,6 @@ import br.com.portalcolaborador.colaborador.application.ComandosCadastrais;
 import br.com.portalcolaborador.colaborador.common.dto.PageResponse;
 import br.com.portalcolaborador.colaborador.common.http.*;
 import br.com.portalcolaborador.colaborador.setor.dto.*;
-import br.com.portalcolaborador.colaborador.setor.entity.SituacaoSetor;
 import br.com.portalcolaborador.colaborador.setor.service.SetorService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -33,10 +32,12 @@ public class SetorController {
         return ResponseEntity.ok().eTag(HeadersHttp.etag(result.versao())).body(result);
     }
     @GetMapping
-    public ResponseEntity<PageResponse<SetorResumoResponse>> listarSetores(@RequestParam MultiValueMap<String, String> query) {
+    public ResponseEntity<PageResponse<SetorResumoResponse>> listarSetores(@Valid @ModelAttribute SetorFiltro filtro,
+            @RequestParam MultiValueMap<String, String> query) {
         var page = PaginacaoHttp.setores(query);
-        var filtro = new SetorFiltro(PaginacaoHttp.unico(query, "nome"), PaginacaoHttp.unico(query, "sigla"),
-                PaginacaoHttp.enumValue(PaginacaoHttp.unico(query, "situacao"), SituacaoSetor.class));
+        PaginacaoHttp.unico(query, "nome");
+        PaginacaoHttp.unico(query, "sigla");
+        PaginacaoHttp.unico(query, "situacao");
         return ResponseEntity.ok(setores.listar(filtro, page));
     }
     @PutMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)

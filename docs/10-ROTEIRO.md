@@ -510,7 +510,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** Controller fora do scan, DTOs, fluxo orquestrado no POST, Location relativo, ETag e If-Match.
 - **Por quê:** Preparar cinco operações sem ativar administração desprotegida ou duplicar regras/transações.
-- **Onde:** [SetorController](../colaborador-service/src/main/java/br/com/portalcolaborador/http/SetorController.java), [regressão normal](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [ADR-019](adr/ADR-019-http-isolado-e-contratos.md). Commit pendente.
+- **Onde:** [SetorController](../colaborador-service/src/main/java/br/com/portalcolaborador/http/SetorController.java), [regressão normal](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [ADR-019](adr/ADR-019-http-isolado-e-contratos.md). Commit `1070a88`; referência Git confirmada, sem atribuir aprovação individual de CI.
+
+### 78. Controllers de pessoas, identidade do ator, DTOs e integração com a camada de aplicação — 12/12/2026
+
+- **Revisar:** DTOs por papel, Principal UUID, cadastros orquestrados, ETag/Location e no-store, sem rotas de atualização.
+- **Por quê:** Preparar transporte com atomicidade preservada e sem ator arbitrário ou exposição antes da segurança real.
+- **Onde:** [ColaboradorController](../colaborador-service/src/main/java/br/com/portalcolaborador/http/ColaboradorController.java), [GerenteController](../colaborador-service/src/main/java/br/com/portalcolaborador/http/GerenteController.java), [AtorHttp](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/common/http/AtorHttp.java). Commit pendente.
 
 ---
 

@@ -1525,6 +1525,13 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 
 - Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `9041d15`. Hash desta entrega confirmado no próximo incremento; sem push. Novos testes/compilação/gates aguardam CI.
 
+### 2026-12-12 — Bloco 04 — Controllers de pessoas, identidade do ator, DTOs e integração com a camada de aplicação
+
+- Controllers de pessoas fora do scan, somente POST/GET/listagem. Ator exclusivamente do Principal autenticado, UUID obrigatório; Idempotency-Key validada, ComandosCadastrais exclusivo no cadastro, consultas por papel no núcleo, no-store em sucesso com dados pessoais. Sem PUT/PATCH, consulta própria ou autenticação produtiva.
+- Binding de filtros usa @Valid ModelAttribute nativo e verificação de parâmetros repetidos/desconhecidos, incluindo setores; evita depender da validação do mock do Service ou duplicar constraints em Controller. Identidades/métodos/segurança serão testados via Spring Security Test no contexto isolado do último incremento; CI pendente.
+
+- Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `1070a88`. Hash desta entrega confirmado no próximo incremento; sem push. Novos testes/compilação/gates aguardam CI.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:
