@@ -1,0 +1,15 @@
+{
+  "eventId": "8dbc6245-10d2-4b7d-ad0c-ad96578c1d82",
+  "eventType": "PESSOA_CADASTRADA",
+  "schemaVersion": 1,
+  "occurredAt": "2026-12-11T15:00:00Z",
+  "producer": "colaborador-service",
+  "pessoaId": "c4844900-5d53-472e-9867-cfe94866815c",
+  "aggregateVersion": 1,
+  "operationId": null,
+  "data": {
+    "papel": "COLABORADOR",
+    "emailCorporativo": "colaborador@empresa.example",
+    "situacao": "ATIVO"
+  }
+}

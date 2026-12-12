@@ -403,7 +403,13 @@
 
 - **Revisar:** aprovação integrada de 226 testes/gates e aplicação real do protocolo de bloqueio.
 - **Por quê:** Encerrar M02.03 sem declarar APIs, identidade ou controles de logs de banco entregues.
-- **Onde:** README.md, roadmap, progresso, ADR-016/017 e índice. Commit pendente.
+- **Onde:** README.md, roadmap, progresso, ADR-016/017 e índice. Commit `ad3f491`; referência confirmada no Git, sem inferir aprovação individual de CI.
+
+### 67. Contratos assíncronos, JSON Schema e versionamento de eventos — 11/12/2026
+
+- **Revisar:** Draft 2020-12, perfil produtor estrito e leitura aditiva, UUID/date-time/email assertivos e snapshot mínimo.
+- **Por quê:** Versionar contrato antes da Outbox e impedir dados adicionais na emissão sem quebrar evolução tolerante.
+- **Onde:** docs/contracts/kafka/, CadastroEventContractTest e pom.xml. Commit pendente.
 
 ---
 

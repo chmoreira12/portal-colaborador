@@ -1445,6 +1445,12 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 
 - Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `54fc66c`. Hash deste incremento será confirmado no seguinte; sem push. Novas implementações aguardam CI.
 
+### 2026-12-11 — Bloco 03 — Contratos assíncronos, JSON Schema e versionamento de eventos
+
+- Schemas de leitura/produção e exemplo fictício versionados antes da Outbox. NetworkNT 3.0.9, Apache 2.0, Java 17+/Jackson 3.1.8, fontes oficiais conferidas e BOM local compatível; dependência somente de teste. Formatos explicitamente assertivos. Testes positivos/negativos escritos; execução/compilação no CI pendentes. Sem Spring Kafka ou eventos futuros.
+
+- Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `ad3f491`. Hash deste incremento será confirmado no seguinte; sem push. Novas implementações aguardam CI.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:
