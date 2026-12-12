@@ -6,14 +6,16 @@
 **Branch de referência:** `main`  
 **Último commit técnico aprovado pelo mentor (evidência reportada):** `057733d`, run `48928116944`, primeira tentativa: 319 testes (201 unitários/slices MVC e 118 de integração), zero falhas/erros/ignorados. Maven, Docker, Trivy, JaCoCo e SonarQube Quality Gate aprovados. Sete commits do Bloco 04 e 79 itens do roteiro conferidos. Aprovação integrada, não execução individual dos commits. **M02.05 e M02 CONCLUÍDAS; M03.01 EM ANDAMENTO**, Bloco 05 implementado em sete incrementos locais, aguardando validação integrada no CI. Controllers permanecem fora do scan; publicação produtiva de APIs não entregue.
 
+**Última evidência parcial reportada pelo mentor:** `74edecd`, run `49004504344`, tentativa 1: 349 testes aprovados (215 unitários/slices MVC e 134 integração; 15 KafkaOutboxIT), zero falhas/erros/ignorados, Docker Build aprovado. Trivy reprovou dependências Java (LZ4/Snappy); SonarQube não executou. Não é aprovação integral da M03.01.
+
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M02.05 e marco M02, estado integrado 057733d aprovado |
-| Tarefa desta sessão | Correção da incompatibilidade de tipos em KafkaOutboxIT, reportada no run 49002419813 tentativa 1/af8c32b |
-| Próxima ação | Validar a correção e o Bloco 05 no CI; M03.01 EM ANDAMENTO, sem iniciar M03.02 |
+| Tarefa desta sessão | Remediação pontual de LZ4/Snappy transitivos do Kafka, após Trivy reprovar 74edecd/run49004504344 |
+| Próxima ação | Validar resolução dos overrides, regressão e gates no CI; M03.01 EM ANDAMENTO, sem iniciar M03.02 |
 | Código e infraestrutura | Kafka Producer, Outbox V5/claim/lease/ACK, polling/retry/retenção/métricas e testes reais escritos; V1–V4, Compose, Dockerfile, workflows, gates e isolamento HTTP preservados |
 | Última evidência remota aprovada | 057733d/run 48928116944 primeira tentativa: 319 testes e gates, origem mentor |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
@@ -1600,6 +1602,16 @@ Conferências leves efetivamente executadas: parse XML do POM e JSON dos contrat
 - Revisadas estaticamente as duas instanciações de PollingOutbox nos testes, as assinaturas e dependências de PublicadorOutbox e MetricasOutbox; nenhuma outra incompatibilidade semelhante identificada nessa revisão. Isso não equivale a compilação aprovada.
 - Revisão estática e git diff --check executados; sem builds, testes ou scans locais. Roteiro: af8c32b confirmado no item 86, item 87 acrescentado. Commit local autorizado: fix: correct outbox polling dependency in integration test. Hash confirmado posteriormente, sem commit de autorreferência.
 - M03.01 permanece EM ANDAMENTO, aguardando CI; M03.02 não iniciada. Sem push.
+
+### 2026-12-12 — Remediação das bibliotecas de compressão do Kafka
+
+- Mentor confirmou `74edecd`/run `49004504344`, tentativa 1: compilação e 349 testes aprovados (215 unitários/MVC, 134 integração, incluindo 15 KafkaOutboxIT), zero falhas/erros/ignorados; Docker Build aprovado. Trivy reprovou dependências Java no código-fonte e imagem, SonarQube não executou. Não declarar aprovação integral; última evidência de todos os gates permanece 057733d.
+- CVE-2026-106451 em at.yawk.lz4:lz4-java 1.11.2, corrigida em 1.11.4; CVE-2026-108106/CVE-2026-93451 em org.xerial.snappy:snappy-java 1.1.10.7, corrigidas em 1.1.10.9. Releases, advisories e correção do mantenedor consultados; fontes detalhadas no README. Divergência de severidade LZ4 (Low no advisory do mantenedor, HIGH no relatório Trivy) registrada sem flexibilizar o gate.
+- Origem transitiva confirmada pelo POM publicado de kafka-clients 4.2.2: ambas declaradas runtime, trazidas por Spring Kafka/módulo Boot/starter. BOM Boot 4.1.3 local não contém gerenciamento/propriedade dessas coordenadas. Implementados dois overrides em dependencyManagement com propriedades locais usadas explicitamente. Nenhuma dependência direta nova, exclusão ou mudança de escopo; Boot/Spring Kafka/Kafka Clients e demais dependências preservados.
+- Disponibilidade: consulta HTTPS somente dos POMs oficiais kafka-clients4.2.2, LZ4 1.11.4 e Snappy 1.1.10.9, todos HTTP 200/XML válido. Primeira consulta via shell teve DNS bloqueado pelo sandbox; consulta autorizada fora dele funcionou, sem instalar artefatos ou repetir cargas pesadas. Compatibilidade estática: alvos Java7/8 e limites LZ4 compatíveis com Kafka; compatibilidade binária/operacional efetiva aguardam CI. Não foi executada resolução Maven local, build, teste ou scan.
+- Overrides temporários: remover individualmente quando gestão oficial Boot/BOM ou Kafka adotado fornecer versões corrigidas compatíveis, após conferir a resolução efetiva, ausência das antigas no JAR/imagem e aprovação de testes/Trivy/demais gates. Não são soluções permanentes nem substituição geral do BOM.
+- Revisão estática do POM/documentação e git diff --check; roteiro 87 confirma 74edecd e item88 registra esta implementação. Código Java, testes, migrations, Dockerfile, Compose, workflow e política de segurança inalterados. Commit local autorizado: fix: remediate Kafka compression dependency vulnerabilities; hash confirmado em incremento posterior, sem commit de autorreferência.
+- M03.01 EM ANDAMENTO até aprovação integral do CI. Sem push, sem M03.02.
 
 ## 8. Protocolo de retomada e atualização
 

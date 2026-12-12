@@ -1839,3 +1839,53 @@ sanitizado e rollback integral. Legados incompatíveis ficam duráveis em backof
 com alerta e recuperação manual autorizada; nunca corrigidos/apagados automaticamente.
 Consumidor produtivo, Inbox, DLT/quarentena, contas, autenticação/autorização,
 atualizações sensíveis e proteção dos logs PostgreSQL permanecem pendentes.
+
+### Correção das bibliotecas de compressão transitivas do Kafka
+
+O mentor confirmou no commit `74edecd`, run `49004504344`, tentativa 1:
+349 testes aprovados (215 unitários/slices MVC e 134 integração, incluindo 15
+KafkaOutboxIT), sem falhas/erros/ignorados, e Docker Build aprovado. Trivy
+reprovou dependências Java no código-fonte e na imagem; SonarQube não executou.
+Isso valida os testes desse estado, mas não conclui M03.01 nem aprova todos os gates.
+
+Origem: starter Kafka → módulo Boot Kafka → Spring Kafka 4.1.3 →
+kafka-clients 4.2.2 → bibliotecas de compressão **runtime**. O
+[POM oficial do cliente](https://repo.maven.apache.org/maven2/org/apache/kafka/kafka-clients/4.2.2/kafka-clients-4.2.2.pom)
+declara as versões vulneráveis; o BOM Boot 4.1.3 não gerencia diretamente essas
+duas coordenadas, nem oferece propriedades para substituí-las.
+
+| Dependência | Antes | Override temporário | Vulnerabilidades reportadas HIGH pelo Trivy |
+|---|---|---|---|
+| at.yawk.lz4:lz4-java | 1.11.2 | 1.11.4 | CVE-2026-106451 |
+| org.xerial.snappy:snappy-java | 1.1.10.7 | 1.1.10.9 | CVE-2026-108106 e CVE-2026-93451 |
+
+O POM utiliza propriedades locais explicitamente referenciadas por duas entradas
+de dependencyManagement; não adiciona dependências diretas, muda escopos ou
+substitui o parent/BOM. Spring Boot, Spring Kafka, Kafka Clients e demais versões
+permanecem preservados. Não há exclusões, supressões ou redução dos gates.
+
+Correções confirmadas nas fontes dos mantenedores: [LZ4 advisory](https://github.com/yawkat/lz4-java/security/advisories/GHSA-mcr4-qmvw-px4g)
+e [release 1.11.4](https://github.com/yawkat/lz4-java/releases/tag/v1.11.4);
+[Snappy advisory](https://github.com/xerial/snappy-java/security/advisories/GHSA-q233-g92q-qxp6),
+[correção de buffer](https://github.com/xerial/snappy-java/issues/729) e
+[release 1.1.10.9](https://github.com/xerial/snappy-java/releases/tag/v1.1.10.9).
+Os três POMs publicados foram consultados por HTTPS e retornaram HTTP 200;
+nenhum JAR, build ou scan foi executado localmente. O advisory do mantenedor LZ4
+classifica o caso como Low; a classificação HIGH reportada pelo Trivy continua
+sendo respeitada sem exceção. A falha envolve extração da biblioteca nativa em
+diretório temporário compartilhado; os casos Snappy envolvem descompressão com
+alocação não limitada e overflow de buffer. Não presumir isenção só porque o
+produtor usa a compressão padrão ou não existe consumidor produtivo.
+
+Compatibilidade estática: mesmas coordenadas e linhas de versão, bibliotecas com
+alvos Java 7 (LZ4) e Java 8 (Snappy), utilizáveis na JVM 21; limites LZ4 1–17/default9
+continuam compatíveis com Kafka 4.2.2. Correções endurecem tratamento de entradas
+inválidas; compatibilidade efetiva, resolução Maven, conteúdo do JAR/imagem e
+remediação dos três CVEs aguardam o CI completo e Trivy. Os 349 testes anteriores
+não equivalem a execução com esses overrides.
+
+Remover **cada** entrada e respectiva propriedade quando a gestão oficial do
+Boot/BOM ou a dependência Kafka adotada fornecer a versão corrigida ou superior
+compatível, confirmada na resolução efetiva. A remoção requer CI/testes e gates
+aprovados e ausência das versões antigas no JAR/imagem; não remover apenas pelo
+lançamento de uma nova versão upstream. M03.01 permanece EM ANDAMENTO.

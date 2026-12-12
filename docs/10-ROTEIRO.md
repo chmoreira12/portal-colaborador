@@ -570,7 +570,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** distinção entre MeterRegistry e MetricasOutbox; bean real injetado no construtor do polling de teste; revisão estática das demais instanciações.
 - **Por quê:** corrigir compilação preservando asserções de privacidade e integridade do legado. A instância independente isola o limitador de alertas do estado compartilhado entre testes, sem substituir dependências reais ou alterar produção.
-- **Onde:** [KafkaOutboxIT.shouldRetainAndAlertInvalidLegacyEventWithoutPublishingOrLeakingPersonalData](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/KafkaOutboxIT.java), [PollingOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/PollingOutbox.java), [PollingOutboxTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/PollingOutboxTest.java). Commit pendente; compilação/testes/gates aguardam CI.
+- **Onde:** [KafkaOutboxIT.shouldRetainAndAlertInvalidLegacyEventWithoutPublishingOrLeakingPersonalData](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/KafkaOutboxIT.java), [PollingOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/PollingOutbox.java), [PollingOutboxTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/PollingOutboxTest.java). Commit `74edecd`; compilação e 349 testes aprovados no run `49004504344`, tentativa 1, conforme mentor; Trivy reprovou dependências e SonarQube não executou. Correção no item 88.
+
+### 88. Dependências transitivas do Kafka, bibliotecas de compressão, análise de vulnerabilidades e gerenciamento de versões Maven — 12/12/2026
+
+- **Revisar:** cadeia Kafka Clients → LZ4/Snappy runtime, advisories oficiais e overrides pontuais via dependencyManagement com propriedades locais explícitas; distinguir resolução declarada de validação no CI.
+- **Por quê:** corrigir três CVEs HIGH reportados pelo Trivy sem atualizar a stack Kafka inteira, excluir bibliotecas ou reduzir gates; retirar overrides quando o gerenciamento oficial corrigido for efetivamente adotado e validado.
+- **Onde:** [POM — dependencyManagement](../colaborador-service/pom.xml), [README — versões, fontes e remoção](../README.md#correção-das-bibliotecas-de-compressão-transitivas-do-kafka), [progresso](08-PROGRESSO.md). Commit pendente; remediação e compatibilidade efetiva aguardam CI.
 
 ---
 
