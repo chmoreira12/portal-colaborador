@@ -1623,6 +1623,14 @@ Criada fundação Java21/Boot4.1.3 independente, identidade_db/identidade_user, 
 
 Revisão estática e git diff --check; sem builds/testes/scans locais. Commit anterior `708fc1a` confirmado; hash desta entrega confirmado no incremento seguinte. Sem push.
 
+### 2026-12-12 — Bloco 06 — Monorepo, pipelines independentes, agregação de cobertura e qualidade contínua
+
+Pipeline evoluído sequencialmente no job existente; ambos clean verify, relatórios obrigatórios, Docker/Trivy com gates HIGH/CRITICAL e upload always14dias. Sonar único após duas coberturas, caminhos absolutos por módulo; OIDC/SHAs/Quality Gate preservados. CacheMaven chave monorepo restrita ao ambiente, cacheDocker distinto por serviço; sem filtros prematuros. Timeout60min; execução remota pendente. Harness entre processos reais será adicionado no incremento96, sem dependência produtiva entre aplicações.
+
+Revisão estática e git diff --check; sem builds/testes/scans locais. Commit anterior `a70c8ea` confirmado; hash desta entrega confirmado no incremento seguinte. Sem push.
+
+Validação desta etapa: parse YAML/XML e bash -n dos comandos aprovados. actionlint não estava instalado; tentativa de obtenção oficial/checksum bloqueada por HTTP403/rate limit da API GitHub, sem repetição. Revisão semântica manual realizada; execução remota pendente.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:

@@ -588,7 +588,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** aplicação/Wrapper/Dockerfile próprios, profiles, Hikari/JPA/Flyway, ECS/W3C e Actuator restrito.
 - **Por quê:** Separar identidade e cadastro sem módulo compartilhado, dependências de domínio desnecessárias ou acesso cruzado.
-- **Onde:** [POM](../identidade-service/pom.xml), [aplicação](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/IdentidadeServiceApplication.java), [configuração](../identidade-service/src/main/resources/application.yml), [Dockerfile](../identidade-service/Dockerfile), [teste inicial](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/IdentidadeServiceApplicationIT.java). Commit pendente; validação nova aguardando CI.
+- **Onde:** [POM](../identidade-service/pom.xml), [aplicação](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/IdentidadeServiceApplication.java), [configuração](../identidade-service/src/main/resources/application.yml), [Dockerfile](../identidade-service/Dockerfile), [teste inicial](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/IdentidadeServiceApplicationIT.java). Commit `a70c8ea` confirmado; validação nova aguardando CI.
+
+### 91. Monorepo, pipelines independentes, agregação de cobertura e qualidade contínua — 12/12/2026
+
+- **Revisar:** dois builds/relatórios/imagens, cache Maven conjunto e scopes Docker distintos; uma análise Sonar após gates.
+- **Por quê:** Validar o monorepo inteiro sem colisão de artefatos/caches ou sobrescrita concorrente do projeto Sonar.
+- **Onde:** [workflow](../.github/workflows/colaborador-ci.yml), [agregador](../pom-sonar.xml), [POM identidade](../identidade-service/pom.xml), [operação](09-OPERACAO.md). Commit pendente; validação nova aguardando CI.
 
 ---
 

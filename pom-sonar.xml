@@ -10,5 +10,6 @@
     <name>Portal do Colaborador - Sonar analysis</name>
     <modules>
         <module>colaborador-service</module>
+        <module>identidade-service</module>
     </modules>
 </project>

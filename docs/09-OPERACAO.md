@@ -363,3 +363,7 @@ Validação de startup exige ACK timeout >= delivery.timeout e lease > max.block
 pois DEBUG/TRACE do template inclui record; listener seguro registra código fixo.
 Não habilitar logs de parâmetros/payload para investigar falhas. Retenção e
 métricas aguardam execução dos testes reais no CI.
+
+### CI dos dois microsserviços — Bloco06
+
+Um job Build and Test executa os dois clean verify independentes, builds Docker com tags/scopes de cache distintos e gates Trivy completos para source e ambas imagens. Análise única Sonar pelo agregador após ambos relatórios; cada POM informa caminho absoluto próprio de JaCoCo via project.basedir, sem associação cruzada. Timeout60min cobre downloads frios/duas imagens; não significa tempo observado. Cache Maven compartilhado de artefatos imutáveis com chave portal-backend/hash dos dois wrappers/POMs, prefixo restrito ao mesmo OS/arquitetura/JDK; migração de chave pode gerar cache frio. PR restaura, main bem-sucedida grava; Docker exporta somente main. Artifacts de14dias incluem ambos relatórios, mesmo com falha, sem credenciais/settings/caches. OIDC/Sonar somente main ou PR do próprio repositório; PR de fork mantém demais gates sem autenticação Sonar. Actions/SHAs e scanners/gates preservados; sem análise concorrente ou novo projeto pago.
