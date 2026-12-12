@@ -9,10 +9,14 @@ import tools.jackson.databind.ObjectMapper;
 public class RegistroOutbox {
     private final OutboxRepository repository;
     private final ObjectMapper json;
-    public RegistroOutbox(OutboxRepository repository, ObjectMapper json) { this.repository = repository; this.json = json; }
+    private final ContratoCadastro contrato;
+    public RegistroOutbox(OutboxRepository repository, ObjectMapper json, ContratoCadastro contrato) { this.repository = repository; this.json = json; this.contrato = contrato; }
     @Transactional(propagation = Propagation.MANDATORY)
     public EventoOutbox registrarCadastro(Pessoa pessoa) {
         var evento = PessoaCadastrada.de(pessoa);
-        return repository.saveAndFlush(new EventoOutbox(evento, json.writeValueAsString(evento)));
+        contrato.validarEmail(pessoa.getEmailCorporativo());
+        var payload = json.writeValueAsString(evento);
+        contrato.validar(payload);
+        return repository.saveAndFlush(new EventoOutbox(evento, payload));
     }
 }

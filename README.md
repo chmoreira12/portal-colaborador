@@ -1789,3 +1789,9 @@ publicação Kafka e alinhamento de @Email/format:email antes da M03.01.
 ### Encerramento M02 — evidência integrada
 
 M02.05 e M02 CONCLUÍDAS no estado 057733d, run 48928116944 aprovado na primeira tentativa conforme mentor: 319 testes (201 unitários/MVC e 118 integração), sem falhas/erros/ignorados, Maven/Docker/Trivy/JaCoCo/Quality Gate aprovados. A aprovação integrada supera a pendência de CI do Bloco 04; não comprova execução separada de cada commit. Controllers continuam fora do component scan. Autenticação, autorização, alterações sensíveis e proteção dos logs PostgreSQL seguem pendentes. Próxima implementação: M03.01 Kafka Producer e Polling Publisher, ainda em andamento.
+
+### Compatibilidade cadastral e Kafka — M03.01
+
+NetworkNT 3.0.9 (Apache 2.0, Jackson 3) passa ao runtime sem trocar versão. ContratoCadastro reutiliza schemas compilados com formatos assertivos. E-mail incompatível gera entrada inválida sanitizada; evento estruturalmente inválido é falha interna. RegistroOutbox valida antes do flush, na mesma transação cadastral/idempotente. Schemas canônicos estão em src/main/resources/contracts/kafka; caminhos históricos docs/contracts/kafka são links simbólicos para a mesma fonte, sem cópias divergentes. Resolução restrita aos dois schemas classpath, sem HTTP/DNS. O antigo diagnóstico de divergência foi substituído por regressão; efetividade aguarda CI. Eventos legados inválidos serão preservados, sem edição ou exclusão automática; recuperação exige ação autorizada.
+
+Referência de procedência: https://github.com/networknt/json-schema-validator (API SchemaRegistry/ResourceLoaders; dependência já aprovada nos gates anteriores, novo escopo sujeito ao CI).

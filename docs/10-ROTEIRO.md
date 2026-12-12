@@ -528,7 +528,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** domínio, atomicidade e contratos HTTP aprovados integradamente; controllers fora do scan.
 - **Por quê:** Encerrar M02 sem confundir preparação de APIs com segurança produtiva.
-- **Onde:** [roadmap](07-ROADMAP.md), [ADR-019](adr/ADR-019-http-isolado-e-contratos.md), [progresso](08-PROGRESSO.md). Commit pendente.
+- **Onde:** [roadmap](07-ROADMAP.md), [ADR-019](adr/ADR-019-http-isolado-e-contratos.md), [progresso](08-PROGRESSO.md). Commit `cf06469`; referência Git confirmada, validação conforme progresso.
+
+### 81. Compatibilidade de contratos, validação de e-mail e garantia de integridade de eventos — 12/12/2026
+
+- **Revisar:** NetworkNT em runtime, schema compilado e resolução classpath restrita; erro de entrada separado de falha estrutural.
+- **Por quê:** Impedir cadastro orquestrado confirmado com evento incompatível, sem relaxar formatos ou perder pendências legadas.
+- **Onde:** [ContratoCadastro](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/ContratoCadastro.java), [RegistroOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/RegistroOutbox.java), [schema oficial](../colaborador-service/src/main/resources/contracts/kafka/pessoa-cadastrada-v1-producer.schema.json), [testes](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/ContratoCadastroTest.java). Commit pendente.
 
 ---
 

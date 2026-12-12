@@ -54,6 +54,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             case ConsultaSetorInvalidaException ignored -> HttpStatus.BAD_REQUEST;
             case ConsultaPessoaInvalidaException ignored -> HttpStatus.BAD_REQUEST;
             case DominioCorporativoInvalidoException ignored -> HttpStatus.BAD_REQUEST;
+            case br.com.portalcolaborador.colaborador.outbox.EmailIncompativelException ignored -> HttpStatus.BAD_REQUEST;
             case ConstraintViolationException validation -> falhaDeRetorno(validation) ? HttpStatus.INTERNAL_SERVER_ERROR : HttpStatus.BAD_REQUEST;
             default -> HttpStatus.INTERNAL_SERVER_ERROR;
         };

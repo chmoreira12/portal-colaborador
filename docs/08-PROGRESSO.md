@@ -1550,6 +1550,12 @@ Mentor confirmou 057733d/run 48928116944, primeira tentativa, 319 testes (201 un
 
 Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior `057733d` confirmado. Implementação nova aguarda CI; sem push.
 
+### 2026-12-12 — Bloco 05 — Compatibilidade de contratos, validação de e-mail e garantia de integridade de eventos
+
+NetworkNT 3.0.9 promovido de teste a runtime, sem alteração de versão. Fonte única de schemas no classpath; documentação usa symlinks. Validação assertiva antes da persistência Outbox; e-mail incompatível resulta 400/VALIDACAO_INVALIDA, falhas estruturais 500. Escritos testes de regressão e rollback de pessoa/reserva/evento; não executados localmente. Cadastros internos de domínio continuam núcleos; fluxos públicos futuros usam orquestração. Publicador deverá validar também eventos legados e mantê-los pendentes com alerta sanitizado.
+
+Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior `cf06469` confirmado. Implementação nova aguarda CI; sem push.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:

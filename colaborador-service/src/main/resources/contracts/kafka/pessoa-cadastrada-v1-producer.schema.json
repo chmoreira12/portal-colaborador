@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.portalcolaborador.invalid/kafka/pessoa-cadastrada-v1-producer.schema.json",
+  "$ref": "pessoa-cadastrada-v1.schema.json",
+  "unevaluatedProperties": false,
+  "properties": {
+    "data": {
+      "$ref": "pessoa-cadastrada-v1.schema.json#/$defs/data",
+      "unevaluatedProperties": false
+    }
+  }
+}

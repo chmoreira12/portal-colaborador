@@ -57,3 +57,9 @@ diagnóstico de CadastroEventContractTest mantém esse caso explícito. Resolver
 política comum de formatos/domínios antes de publicar eventos; a troca anterior
 de fixtures não é correção universal dessa divergência. Nenhuma flexibilização
 do schema ou validação produtiva foi introduzida neste bloco. Execução nova no CI.
+
+### Compatibilidade cadastral e Kafka — M03.01
+
+NetworkNT 3.0.9 (Apache 2.0, Jackson 3) passa ao runtime sem trocar versão. ContratoCadastro reutiliza schemas compilados com formatos assertivos. E-mail incompatível gera entrada inválida sanitizada; evento estruturalmente inválido é falha interna. RegistroOutbox valida antes do flush, na mesma transação cadastral/idempotente. Schemas canônicos estão em src/main/resources/contracts/kafka; caminhos históricos docs/contracts/kafka são links simbólicos para a mesma fonte, sem cópias divergentes. Resolução restrita aos dois schemas classpath, sem HTTP/DNS. O antigo diagnóstico de divergência foi substituído por regressão; efetividade aguarda CI. Eventos legados inválidos serão preservados, sem edição ou exclusão automática; recuperação exige ação autorizada.
+
+Referência de procedência: https://github.com/networknt/json-schema-validator (API SchemaRegistry/ResourceLoaders; dependência já aprovada nos gates anteriores, novo escopo sujeito ao CI).

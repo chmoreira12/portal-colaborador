@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.portalcolaborador.invalid/kafka/pessoa-cadastrada-v1.schema.json",
+  "title": "PESSOA_CADASTRADA v1 — contrato de leitura evolutivo",
+  "type": "object",
+  "required": [
+    "eventId",
+    "eventType",
+    "schemaVersion",
+    "occurredAt",
+    "producer",
+    "pessoaId",
+    "aggregateVersion",
+    "operationId",
+    "data"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "eventType": {
+      "const": "PESSOA_CADASTRADA"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "producer": {
+      "const": "colaborador-service"
+    },
+    "pessoaId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "aggregateVersion": {
+      "const": 1
+    },
+    "operationId": {
+      "type": "null"
+    },
+    "data": {
+      "$ref": "#/$defs/data"
+    }
+  },
+  "$defs": {
+    "data": {
+      "type": "object",
+      "required": [
+        "papel",
+        "emailCorporativo",
+        "situacao"
+      ],
+      "properties": {
+        "papel": {
+          "enum": [
+            "GERENTE",
+            "COLABORADOR"
+          ]
+        },
+        "emailCorporativo": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "pattern": "^[^A-Z\\s]+@[^A-Z\\s]+$"
+        },
+        "situacao": {
+          "enum": [
+            "ATIVO",
+            "INATIVO"
+          ]
+        }
+      }
+    }
+  }
+}

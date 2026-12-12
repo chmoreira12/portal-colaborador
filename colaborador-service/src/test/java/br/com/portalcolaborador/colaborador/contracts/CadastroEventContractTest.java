@@ -51,7 +51,7 @@ class CadastroEventContractTest {
     }
 
     @Test
-    void shouldExposeCurrentEmailCompatibilityGapBeforeKafkaPublisherIsIntroduced() throws Exception {
+    void shouldRejectIncompatibleEmailAtRuntimeWithoutWeakeningSchema() throws Exception {
         // Diagnóstico da divergência atual, não regra de negócio para rejeitar TLD reservado.
         var email = "colaborador@empresa.example";
         var request = new br.com.portalcolaborador.colaborador.pessoa.dto.GerenteCreateRequest("Pessoa", "52998224725", email,
@@ -66,6 +66,8 @@ class CadastroEventContractTest {
         var event = example();
         ((ObjectNode) event.get("data")).put("emailCorporativo",email);
         assertExpectedFailure(event,"format",email);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> new br.com.portalcolaborador.colaborador.outbox.ContratoCadastro().validarEmail(email))
+                .isInstanceOf(br.com.portalcolaborador.colaborador.outbox.EmailIncompativelException.class);
     }
 
     @ParameterizedTest

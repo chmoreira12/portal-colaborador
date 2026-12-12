@@ -2436,6 +2436,7 @@ class ColaboradorServiceApplicationIT {
 
     @Nested
     class AtomicidadeComandos {
+        @Autowired private br.com.portalcolaborador.colaborador.pessoa.config.DominiosCorporativos dominiosContrato;
         @Autowired private ComandosCadastrais comandos;
         @Autowired private PessoaService pessoas;
         @Autowired private br.com.portalcolaborador.colaborador.idempotencia.LimpezaIdempotencia limpeza;
@@ -2470,6 +2471,21 @@ class ColaboradorServiceApplicationIT {
         }
         private PessoaResponse cadastrar(ContextoComando contexto, GerenteCreateRequest request) {
             var response = comandos.cadastrarGerente(contexto, request); pessoaIds.add(response.id()); return response;
+        }
+        @Test
+        void shouldRollbackIncompatibleEmailWithoutOrphanReservationOrEvent() {
+            var domains = dominiosContrato;
+            var previous = domains.getDominiosPermitidos();
+            var context = new ContextoComando(ator, UUID.randomUUID());
+            var request = input("52998224725", "incompativel@empresa.example", "INVALID_EVENT", "Pessoa fictícia");
+            domains.setDominiosPermitidos(List.of("empresa.example.com", "empresa.example"));
+            try {
+                assertThatThrownBy(() -> comandos.cadastrarGerente(context, request))
+                        .isInstanceOf(br.com.portalcolaborador.colaborador.outbox.EmailIncompativelException.class);
+                assertThat(jdbc.queryForObject("select count(*) from pessoas where matricula = ?", Integer.class, request.matricula())).isZero();
+                assertThat(jdbc.queryForObject("select count(*) from comandos_idempotentes where ator_id = ?", Integer.class, ator)).isZero();
+                assertThat(jdbc.queryForObject("select count(*) from eventos_outbox where payload->'data'->>'emailCorporativo' = ?", Integer.class, request.emailCorporativo())).isZero();
+            } finally { domains.setDominiosPermitidos(previous); }
         }
         @ParameterizedTest
         @ValueSource(booleans = {true, false})

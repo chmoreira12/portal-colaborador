@@ -49,7 +49,6 @@
             <groupId>com.networknt</groupId>
             <artifactId>json-schema-validator</artifactId>
             <version>${json-schema-validator.version}</version>
-            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>com.googlecode.libphonenumber</groupId>
@@ -148,7 +147,7 @@
             <testResource>
                 <directory>${project.basedir}/../docs/contracts/kafka</directory>
                 <targetPath>contracts/kafka</targetPath>
-                <includes><include>*.json</include></includes>
+                <includes><include>*.example.json</include></includes>
             </testResource>
             <testResource>
                 <directory>${project.basedir}/../docs/contracts</directory>
