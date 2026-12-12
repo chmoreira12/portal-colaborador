@@ -49,3 +49,5 @@ mantê-lo até o commit da associação. Vínculo confirmado antes da inativaç�
 preservado; tentativa posterior encontra INATIVO e deve ser rejeitada. Uma leitura
 sem bloqueio seguida de insert não cumpre o protocolo. PessoaService e seu fluxo
 funcional ainda não existem; este registro é uma obrigação da etapa futura.
+
+**Evidência integrada M02.03:** 30685ef/run 48912978570 aprovado conforme mentor, 226 testes/gates. Protocolo de bloqueio aplicado e testado no PessoaService; não implica aceite público ou de identidade. Logs do PostgreSQL permanecem pendência antes da publicação.

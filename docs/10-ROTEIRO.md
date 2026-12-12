@@ -397,7 +397,13 @@
 
 - **Revisar:** git add/commit autorizados permanentemente por implementação, limites coerentes, continuidade e permissões efetivas.
 - **Por quê:** Eliminar aprovações individuais sem ampliar escopo, permitir push ou contornar sandbox.
-- **Onde:** AGENTS.md §§7/12/13/14 e docs/08-PROGRESSO.md. Commit pendente.
+- **Onde:** AGENTS.md §§7/12/13/14 e docs/08-PROGRESSO.md. Commit `54fc66c`; referência confirmada no Git, sem inferir aprovação individual de CI.
+
+### 66. Encerramento do domínio de pessoas — 11/12/2026
+
+- **Revisar:** aprovação integrada de 226 testes/gates e aplicação real do protocolo de bloqueio.
+- **Por quê:** Encerrar M02.03 sem declarar APIs, identidade ou controles de logs de banco entregues.
+- **Onde:** README.md, roadmap, progresso, ADR-016/017 e índice. Commit pendente.
 
 ---
 

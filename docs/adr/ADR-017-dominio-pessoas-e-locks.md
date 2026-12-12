@@ -1,6 +1,6 @@
 # ADR-017 — Núcleo interno de pessoas e ordem de locks
 
-**Status:** Aceita dentro do Bloco 02 autorizado; implementação aguarda CI.
+**Status:** Aceita dentro do Bloco 02 autorizado; implementação integrada aprovada em 30685ef/run 48912978570 conforme mentor.
 **Data:** 2026-12-11
 **Marco:** M02.03
 
@@ -38,3 +38,5 @@ A configuração corporativa vazia rejeita cadastro, com comparação de domíni
 completo. Validações semânticas não são impostas às fixtures de armazenamento.
 Logs devem conter códigos estáveis, nunca valores pessoais ou mensagens SQL.
 Referências: ADR-014/015/016, contratos §4.2 e requisitos RF-005–RF-012.
+
+**Evidência integrada M02.03:** 30685ef/run 48912978570 aprovado conforme mentor, 226 testes/gates. Protocolo de bloqueio aplicado e testado no PessoaService; não implica aceite público ou de identidade. Logs do PostgreSQL permanecem pendência antes da publicação.

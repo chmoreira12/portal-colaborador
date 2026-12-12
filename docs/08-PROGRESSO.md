@@ -4,18 +4,18 @@
 **Última atualização:** 2026-12-11\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit técnico revisado e aprovado pelo mentor (evidência reportada):** `f26581f`, run `48847502838`, aprovado na primeira tentativa: 171 testes (91 unitários e 80 de integração), zero falhas/erros/ignorados; Maven, Docker, Trivy, JaCoCo e SonarQube Quality Gate aprovados, inclusive oito testes concorrentes do SetorService. Aprovação integrada do estado final; não implica execução individual dos commits ab3ff52/e9cfa55/4e59765. **M02.02 CONCLUÍDA. M02.03 EM ANDAMENTO**, Bloco 02 autorizado em sete commits locais, sem push; novas implementações de pessoas aguardam CI.
+**Último commit técnico revisado e aprovado pelo mentor (evidência reportada):** `30685ef`, run `48912978570`, aprovado na primeira tentativa: 226 testes (123 unitários e 103 de integração), zero falhas/erros/ignorados; Maven, Docker, Trivy, JaCoCo e SonarQube Quality Gate aprovados. Sete commits do Bloco 02 conferidos pelo mentor no GitHub; libphonenumber 9.0.45 integrada. Aprovação do estado integrado, sem atribuir execução individual aos commits intermediários. **M02.03 CONCLUÍDA. M02.04 EM ANDAMENTO** no Bloco 03 autorizado em sete commits locais. Novas implementações aguardam CI; sem push/deploy.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
-| Última tarefa concluída | M02.02 — domínio de setores aprovado integralmente em f26581f |
-| Tarefa desta sessão | Bloco 02 implementado: sete atividades/commits locais, M02.03 aguardando CI integrado |
-| Próxima ação | Revisão/push pelo usuário e validação integrada da M02.03; não iniciar M02.04 |
+| Última tarefa concluída | M02.03 — domínio interno de pessoas aprovado em 30685ef |
+| Tarefa desta sessão | Bloco 03: autonomia, encerramento, schema, Outbox, idempotência, orquestração e atomicidade |
+| Próxima ação | Completar M02.04 no escopo autorizado e aguardar CI; não iniciar M02.05 |
 | Código e infraestrutura | Domínio interno de pessoas, nova libphonenumber, paginação comum, logs restritos, testes e docs; migrations/workflow/Dockerfile/gates preservados |
-| Última evidência remota aprovada | f26581f/run 48847502838: 171 testes e gates aprovados conforme mentor |
+| Última evidência remota aprovada | 30685ef/run 48912978570: 226 testes e gates aprovados conforme mentor |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -221,8 +221,9 @@ Estados: **PENDENTE**, **EM ANDAMENTO**, **BLOQUEADO**, **CONCLUÍDO**. Conclus�
 |---|---|---|
 | M02.01 | CONCLUÍDO | Técnica aprovada em 26740ba; fechamento 1e1d31c/run 48622914447 aprovado conforme mentor |
 | M02.02 | CONCLUÍDO | Aprovação integrada f26581f/run 48847502838: 171 testes e todos os gates; sem aceite de endpoints/autorização |
-| M02.03 | EM ANDAMENTO | Bloco 02 autorizado: normalização, DTOs, Service, consultas, atualização não sensível e concorrência; aguarda CI |
-| M02.04 a M02.05 | PENDENTE | Idempotência, Outbox e endpoints não antecipados |
+| M02.03 | CONCLUÍDO | 30685ef/run 48912978570: 226 testes/gates aprovados, protocolo de vínculo real validado |
+| M02.04 | EM ANDAMENTO | Bloco 03 autorizado: schema, Outbox, idempotência/orquestração e testes; novas entregas aguardam CI |
+| M02.05 | PENDENTE | Controllers/endpoints não autorizados neste bloco |
 
 Demonstrações D1 a D5 do roadmap: todas pendentes. Nenhum percentual de código concluído é atribuído sem evidência.
 
@@ -1436,6 +1437,13 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Autorização permanente expressa do usuário para commits locais no escopo autorizado, válida nos próximos blocos. Conventional Commits em inglês, sem alterações alheias ou acúmulo independente. Permissões da ferramenta continuam obrigatórias. Sem autorização para push/deploy/destruição ou ampliação de escopo. Bloco 03 planejado em sete commits, sem execução pesada local.
 
 - Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `30685ef`. Hash deste incremento será confirmado no seguinte; sem push. Novas implementações aguardam CI.
+
+### 2026-12-11 — Bloco 03 — Encerramento do domínio de pessoas
+
+- Evidências reportadas pelo mentor: 30685ef/run 48912978570, primeira tentativa, 123 unitários/103 integração e gates aprovados, sem falhas/erros/ignorados; sete commits do Bloco 02 conferidos e libphonenumber integrada. Item 64 confirma 30685ef.
+- M02.03 concluída pelo estado integrado, não por validações isoladas dos commits. ADR-016 efetivamente aplicado/testado em PessoaService. Logs do servidor PostgreSQL continuam pendentes antes de publicação. M02.04 em andamento; sem endpoints/autorização ou provisionamento entregue.
+
+- Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `54fc66c`. Hash deste incremento será confirmado no seguinte; sem push. Novas implementações aguardam CI.
 
 ## 8. Protocolo de retomada e atualização
 

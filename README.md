@@ -24,7 +24,7 @@ Não há endpoints de negócio. **M02.02 CONCLUÍDA**: aprovação integrada em
 80 de integração), zero falhas/erros/ignorados e todos os gates aprovados.
 Os oito testes concorrentes de setores passaram. Isso valida o estado integrado,
 sem atribuir execução isolada aos commits intermediários ou aceite de endpoints.
-**M02.03 EM ANDAMENTO**: o Bloco 02 implementou o domínio interno de pessoas,
+**M02.03 CONCLUÍDA**: o Bloco 02 implementou o domínio interno de pessoas,
 aplicando efetivamente o protocolo de bloqueio de setor, com validação integrada pendente. Novos incrementos aguardam CI.
 
 ### M02.01 — Entidade Setor e persistência
@@ -1711,3 +1711,12 @@ Sem endpoints, consulta própria autenticada, alteração sensível/situação d
 bootstrap, provisionamento de contas, idempotência, Kafka ou Outbox. Não iniciar
 M02.04. Nenhum build/teste/scan local executado; compilação do MapStruct, testes,
 segurança da dependência e gates dos novos incrementos aguardam GitHub Actions.
+
+### Fechamento integrado M02.03 e início M02.04
+
+Mentor confirmou 30685ef/run 48912978570 na primeira tentativa: 226 testes
+(123 unitários/103 integração), todos os gates aprovados e sete commits conferidos.
+O protocolo ADR-016 está efetivamente aplicado/testado no PessoaService para
+cadastro e transferência. Isso não representa aceite de endpoints, autorização
+ou fluxos de identidade. Proteção dos logs do PostgreSQL continua pendente antes
+da publicação. M02.04 em andamento, novas entregas aguardam CI integrado.
