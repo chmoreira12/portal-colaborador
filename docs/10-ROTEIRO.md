@@ -534,7 +534,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** NetworkNT em runtime, schema compilado e resolução classpath restrita; erro de entrada separado de falha estrutural.
 - **Por quê:** Impedir cadastro orquestrado confirmado com evento incompatível, sem relaxar formatos ou perder pendências legadas.
-- **Onde:** [ContratoCadastro](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/ContratoCadastro.java), [RegistroOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/RegistroOutbox.java), [schema oficial](../colaborador-service/src/main/resources/contracts/kafka/pessoa-cadastrada-v1-producer.schema.json), [testes](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/ContratoCadastroTest.java). Commit pendente.
+- **Onde:** [ContratoCadastro](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/ContratoCadastro.java), [RegistroOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/RegistroOutbox.java), [schema oficial](../colaborador-service/src/main/resources/contracts/kafka/pessoa-cadastrada-v1-producer.schema.json), [testes](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/ContratoCadastroTest.java). Commit `f155c04`; referência Git confirmada, validação conforme progresso.
+
+### 82. Spring Kafka, brokers, tópicos, partições, serialização e configuração do produtor — 12/12/2026
+
+- **Revisar:** BOM Boot, StringSerializer, idempotência do produtor, ACK all, timeouts finitos e observação nativa.
+- **Por quê:** Preparar envio desacoplado sem provisionar tópicos duplicados nem vincular disponibilidade cadastral ao broker.
+- **Onde:** [POM](../colaborador-service/pom.xml), [application.yml](../colaborador-service/src/main/resources/application.yml), [KafkaProducerConfiguration](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/KafkaProducerConfiguration.java), [operação](09-OPERACAO.md). Commit pendente.
 
 ---
 

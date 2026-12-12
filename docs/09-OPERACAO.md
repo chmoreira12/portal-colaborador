@@ -339,3 +339,11 @@ Antes da produção, definir agendamento autorizado, acesso, capacidade e descar
 LGPD; a pendência de publicação pode prolongar retenção além da janela inicial.
 Não exportar snapshots, hashes ou tabelas pessoais para artifacts/logs. Controle
 dos logs de erro/statement/parâmetros PostgreSQL continua requisito pré-publicação.
+
+### Produtor Kafka — M03.01
+
+Definir KAFKA_BOOTSTRAP_SERVERS (ou SPRING_KAFKA_BOOTSTRAP_SERVERS); somente dev assume 127.0.0.1:9092. staging/prod exigem conexão e segurança externas por spring.kafka.security.protocol, spring.kafka.ssl.* e spring.kafka.properties.* (SASL/JAAS em segredo externo), sem valores produtivos no Git. O padrão PLAINTEXT do cliente atende somente o laboratório; produção exige TLS/autenticação/ACL antes de publicação. KafkaTemplate é auto-configurado; sem NewTopic/KafkaAdmin provisioning, preservando Compose e kafka-init. Não há health indicator Kafka que afete a liveness. Indisponibilidade não impede transações cadastrais com Outbox.
+
+BOM Boot 4.1.3 declara Spring Kafka 4.1.3, kafka-clients 4.2.2 e Testcontainers 2.0.5; resolução efetiva será confirmada no CI. Bibliotecas Apache 2.0/MIT conforme projetos oficiais. Fontes: https://docs.spring.io/spring-boot/reference/messaging/kafka.html , https://docs.spring.io/spring-kafka/reference/4.1/kafka/micrometer.html , https://java.testcontainers.org/modules/kafka/ , https://kafka.apache.org/42/configuration/producer-configs/ .
+
+StringSerializer envia chave UUID/pessoaId e JSON UTF-8, sem type headers. acks=all, idempotence=true, retries=2147483647 e max.in.flight=5; retries são limitados por delivery.timeout=15s, request.timeout=5s, max.block=3s. Observação nativa habilitada. Listener de erro substitui a saída padrão com payload por código fixo, sem throwable. Nenhuma exportação externa nova.

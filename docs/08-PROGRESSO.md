@@ -1556,6 +1556,12 @@ NetworkNT 3.0.9 promovido de teste a runtime, sem alteração de versão. Fonte 
 
 Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior `cf06469` confirmado. Implementação nova aguarda CI; sem push.
 
+### 2026-12-12 — Bloco 05 — Spring Kafka, brokers, tópicos, partições, serialização e configuração do produtor
+
+Adicionados starter Kafka e Testcontainers Kafka, gerenciados pelo Boot 4.1.3. BOM local: Spring Kafka 4.1.3/kafka-clients 4.2.2/Testcontainers 2.0.5. Fontes oficiais consultadas; versões efetivamente resolvidas pendentes de CI. Broker local apache/kafka:4.2.2, três partições/retencões e kafka-init preservados. Configuração externa em staging/prod; sem credenciais. Listener seguro não registra chave, valor ou throwable.
+
+Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior `f155c04` confirmado. Implementação nova aguarda CI; sem push.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:
