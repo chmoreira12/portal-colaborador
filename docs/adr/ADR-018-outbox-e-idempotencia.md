@@ -33,7 +33,7 @@ em transação abortada. Se limpeza remover expirado entre conflito e leitura,
 reaquisição limitada a duas tentativas; uma nova reserva não está expirada.
 
 Entradas são somente os cinco Records permitidos, já normalizados. Hash SHA-256
-sobre JSON UTF-8 com propriedades recursivamente ordenadas, null explícito de
+sobre JSON UTF-8 com identificador estável do contrato de entrada (evita aliasing entre papéis), propriedades recursivamente ordenadas, null explícito de
 versão esperada, versão de canonicalização 1, arrays preservados; datas/UUID/enums
 seguem serialização Jackson gerenciada. É canonicalização deste contrato, não
 implementação genérica de RFC 8785. Não aceitar Map/DTO arbitrário com tokens.

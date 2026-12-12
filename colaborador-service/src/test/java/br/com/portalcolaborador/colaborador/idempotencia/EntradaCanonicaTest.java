@@ -33,5 +33,9 @@ class EntradaCanonicaTest {
         assertThat(IdentidadeComando.atualizarPessoa(context, person)).isNotEqualTo(IdentidadeComando.atualizarPessoa(context, UUID.randomUUID()));
         assertThatThrownBy(() -> new IdentidadeComando(context, "POST", "pessoas/me?token=ficticio")).isInstanceOf(IllegalArgumentException.class);
         assertThat(new IdempotenciaProperties().getRetencao()).isEqualTo(java.time.Duration.ofDays(7));
+        var date = LocalDate.of(2026, 1, 15);
+        var employee = new ColaboradorDadosNaoSensiveisRequest("Nome", "Cargo", person, date, null);
+        var manager = new GerenteDadosNaoSensiveisRequest("Nome", "Cargo", person, date, null);
+        assertThat(canonical.hash(employee, 0L)).isNotEqualTo(canonical.hash(manager, 0L));
     }
 }

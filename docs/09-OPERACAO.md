@@ -328,3 +328,14 @@ bem como auditoria, acesso, retenção e coleta. Detalhes de violações de UNIQ
 podem conter linhas/valores mesmo sem logs de parâmetros. Não copiar logs brutos
 de produção para artifacts do CI ou dashboards. A configuração desses controles
 não foi realizada neste bloco; não se declara isolamento de logs da infraestrutura.
+
+## Retenção local de comandos — M02.04
+
+LimpezaIdempotencia.limparLote é operação interna explícita, limitada a 1000,
+sem scheduler/endpoints. Configuração portal.idempotencia.retencao (7d por padrão).
+Limpeza protege reservas pendentes, resultados não expirados/em uso (SKIP LOCKED)
+e resultados de pessoa com Outbox pendente. Não remover eventos não publicados.
+Antes da produção, definir agendamento autorizado, acesso, capacidade e descarte
+LGPD; a pendência de publicação pode prolongar retenção além da janela inicial.
+Não exportar snapshots, hashes ou tabelas pessoais para artifacts/logs. Controle
+dos logs de erro/statement/parâmetros PostgreSQL continua requisito pré-publicação.

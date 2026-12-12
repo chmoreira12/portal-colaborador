@@ -427,7 +427,13 @@
 
 - **Revisar:** composição transacional READ_COMMITTED, reserva→domínio→evento→resultado e snapshot original.
 - **Por quê:** Reutilizar regras de domínio garantindo atomicidade e replay antes de reavaliar versão.
-- **Onde:** application/ComandosCadastrais.java, IT.ComandosApplication e ADR-018. Commit pendente.
+- **Onde:** application/ComandosCadastrais.java, IT.ComandosApplication e ADR-018. Commit `591e48f`; referência confirmada no Git, sem inferir aprovação individual de CI.
+
+### 71. Atomicidade, rollback, repetição idempotente e concorrência distribuída — 11/12/2026
+
+- **Revisar:** PostgreSQL real, transações/conexões independentes, latches/timeouts, falhas de constraints, replay durável, retenção e evolução V2→V4.
+- **Por quê:** Comprovar pessoa/evento/resultado juntos e impedir duplicação ou exposição de dados, mantendo pendências de autenticação e publicação explícitas.
+- **Onde:** IT.AtomicidadeComandos/ComandosApplication/IdempotenciaPersistence/OutboxPersistence, IdempotenciaComandosTest, EntradaCanonicaTest, schemas e ADR-018. Commit pendente.
 
 ---
 

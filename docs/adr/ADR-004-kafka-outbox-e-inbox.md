@@ -1,6 +1,6 @@
 # ADR-004 — Kafka, Transactional Outbox e consumo idempotente
 
-**Status:** Aceita (decisão planejada; implementação e validação pendentes).  
+**Status:** Aceita; persistência Outbox/composição implementadas na M02.04 aguardando CI. Publicação/consumo e demais mecanismos permanecem planejados.
 **Data do registro:** 2026-11-28  
 **Marco(s):** M02–M03, M07
 
@@ -34,3 +34,7 @@ O cadastro inicia provisionamento de identidade e sincronização de eventos sem
 - [09-OPERACAO.md §§6,12](../09-OPERACAO.md)
 
 Este ADR consolida decisões vigentes. Alternativas são registradas retrospectivamente para explicitar trade-offs; não indicam avaliações empíricas já realizadas. Parâmetros e contratos completos permanecem nos documentos normativos.
+
+**Avanço M02.04:** persistência Outbox e composição idempotente implementadas no
+Bloco 03, aguardando CI (ADR-018). Publicação, ACK/lease, Inbox, Kafka, DLT e
+provisionamento continuam planejados; esta entrega não valida publicação/consumo.

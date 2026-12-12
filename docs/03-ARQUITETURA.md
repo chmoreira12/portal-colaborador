@@ -714,3 +714,12 @@ atividade do vínculo inalterado. Nenhuma operação Setor→Pessoa adquire lock
 inversos. No-op continua verificando versão sob lock e não força incremento.
 Requests internos não incluem CPF/matrícula/e-mail; HTTP completo, prova de
 reautenticação, saga/idempotência e autorização continuam pendentes.
+
+### M02.04 — composição local de comandos
+
+ADR-018 implementa reserva idempotente → domínio → Outbox no cadastro de pessoa
+→ resultado numa única transação READ_COMMITTED. MANDATORY no registro Outbox e
+na idempotência; JPA/JdbcTemplate usam o mesmo DataSource. Lock da chave precede
+Pessoa/Setor (ADRs 016/017), sem ordem inversa. Payload original é JSONB imutável;
+estados e campos de publisher serão introduzidos aditivamente na M03.01.
+Não compartilhar entidades/classes Java com a identidade; schema JSON é o contrato.

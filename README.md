@@ -25,7 +25,7 @@ Não há endpoints de negócio. **M02.02 CONCLUÍDA**: aprovação integrada em
 Os oito testes concorrentes de setores passaram. Isso valida o estado integrado,
 sem atribuir execução isolada aos commits intermediários ou aceite de endpoints.
 **M02.03 CONCLUÍDA**: o Bloco 02 implementou o domínio interno de pessoas,
-aplicando efetivamente o protocolo de bloqueio de setor, com validação integrada pendente. Novos incrementos aguardam CI.
+aplicando efetivamente o protocolo de bloqueio de setor, aprovado no CI de 30685ef. Novos incrementos aguardam CI.
 
 ### M02.01 — Entidade Setor e persistência
 
@@ -1679,7 +1679,7 @@ Fonte: https://github.com/google/libphonenumber/releases/tag/v9.0.45 e POM ofici
 https://github.com/google/libphonenumber/blob/v9.0.45/java/pom.xml (Java 8, compatível
 com Java 21). Resolução/compilação e nova dependência serão verificadas no CI.
 
-### M02.03 — núcleo interno de pessoas implementado, aguardando CI
+### M02.03 — núcleo interno de pessoas aprovado em 30685ef
 
 PessoaService cadastra, consulta por papel e atualiza dados não sensíveis. Papel
 é definido no servidor. Setor obrigatório para colaborador e opcional para gerente;
@@ -1720,3 +1720,39 @@ O protocolo ADR-016 está efetivamente aplicado/testado no PessoaService para
 cadastro e transferência. Isso não representa aceite de endpoints, autorização
 ou fluxos de identidade. Proteção dos logs do PostgreSQL continua pendente antes
 da publicação. M02.04 em andamento, novas entregas aguardam CI integrado.
+
+### M02.04 — comandos idempotentes e Outbox (aguardando CI)
+
+M02.03 foi aprovada integrada em 30685ef/run 48912978570: 226 testes e gates.
+O Bloco 03 implementa ComandosCadastrais como entrada interna dos cinco comandos
+suportados, compondo os Services existentes sem endpoints. Pessoa, evento de
+cadastro e resultado idempotente são persistidos numa transação PostgreSQL.
+Setor e atualizações não sensíveis não geram eventos nem incrementam integração.
+
+Schema Draft 2020-12 em docs/contracts/kafka: leitura tolerante a campos novos,
+perfil produtor estrito sem CPF/matrícula/nome/telefone/segredos. NetworkNT 3.0.9
+é dependência somente de testes, Java 17+/Jackson 3, Apache 2.0; format assertions
+UUID/date-time/email explicitamente habilitadas. V3 armazena payload JSONB
+imutável, metadados consistentes, UNIQUE pessoa/versão e estado PENDENTE.
+Ainda não há publicação Kafka, lease, polling ou ACK.
+
+V4 implementa escopo ator/método/recurso/chave, aquisição atômica por INSERT ON
+CONFLICT DO NOTHING e releitura bloqueada em READ_COMMITTED. SHA-256 usa JSON
+UTF-8 ordenado recursivamente, identificador estável do contrato de entrada,
+versão esperada e versão de canonicalização. Apenas Records autorizados são
+aceitos; nunca tokens/provas. Repetição retorna snapshot original antes de nova
+comparação de versão, mesmo que o cadastro já tenha mudado.
+
+Configurar `portal.idempotencia.retencao` externamente (padrão 7d). O bean interno
+LimpezaIdempotencia.limparLote limita lotes e usa SKIP LOCKED: não remove pendentes,
+não expirados ou respostas de pessoa com Outbox pendente. Não há agendamento ou
+endpoint de limpeza. Cadastros com eventos ainda pendentes podem exceder 7 dias
+de retenção; revisar capacidade, acesso e LGPD antes da publicação.
+
+ContextoComando é estritamente interno. A API futura deverá derivar ator da
+identidade autenticada, autorizar antes do replay e usar exclusivamente os fluxos
+orquestrados. Não expor os Services de domínio como caminho alternativo de comando.
+Logs da aplicação não registram payload, hash ou resposta; logs PostgreSQL seguem
+pendência operacional. Novos testes de atomicidade, concorrência, retenção e
+migração foram escritos, mas não executados localmente. M02.04 EM ANDAMENTO,
+aguardando CI; autenticação, autorização, produtor/consumidor e conta permanecem pendentes.

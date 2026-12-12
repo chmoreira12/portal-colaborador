@@ -3,7 +3,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
-import java.util.Set;
+import java.util.Map;
 import java.util.TreeMap;
 import br.com.portalcolaborador.colaborador.pessoa.dto.*;
 import br.com.portalcolaborador.colaborador.setor.dto.SetorCreateRequest;
@@ -13,14 +13,19 @@ import tools.jackson.databind.node.*;
 
 @Component
 public class EntradaCanonica {
-    private static final Set<Class<?>> ENTRADAS = Set.of(SetorCreateRequest.class, ColaboradorCreateRequest.class,
-            GerenteCreateRequest.class, ColaboradorDadosNaoSensiveisRequest.class, GerenteDadosNaoSensiveisRequest.class);
+    private static final Map<Class<?>, String> ENTRADAS = Map.of(
+            SetorCreateRequest.class, "setor.cadastro.v1",
+            ColaboradorCreateRequest.class, "colaborador.cadastro.v1",
+            GerenteCreateRequest.class, "gerente.cadastro.v1",
+            ColaboradorDadosNaoSensiveisRequest.class, "colaborador.atualizacao-nao-sensivel.v1",
+            GerenteDadosNaoSensiveisRequest.class, "gerente.atualizacao-nao-sensivel.v1");
     private final ObjectMapper json;
     public EntradaCanonica(ObjectMapper json) { this.json = json; }
     public String hash(Object entrada, Long versaoEsperada) {
-        if (entrada == null || !ENTRADAS.contains(entrada.getClass())) { throw new IllegalArgumentException("Entrada de comando não permitida."); }
+        if (entrada == null || !ENTRADAS.containsKey(entrada.getClass())) { throw new IllegalArgumentException("Entrada de comando não permitida."); }
         var envelope = json.createObjectNode();
         envelope.put("canonicalizacao", 1);
+        envelope.put("contrato", ENTRADAS.get(entrada.getClass()));
         envelope.set("entrada", json.valueToTree(entrada));
         if (versaoEsperada == null) { envelope.putNull("versaoEsperada"); } else { envelope.put("versaoEsperada", versaoEsperada); }
         try {

@@ -12,9 +12,9 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M02.03 — domínio interno de pessoas aprovado em 30685ef |
-| Tarefa desta sessão | Bloco 03: autonomia, encerramento, schema, Outbox, idempotência, orquestração e atomicidade |
-| Próxima ação | Completar M02.04 no escopo autorizado e aguardar CI; não iniciar M02.05 |
-| Código e infraestrutura | Domínio interno de pessoas, nova libphonenumber, paginação comum, logs restritos, testes e docs; migrations/workflow/Dockerfile/gates preservados |
+| Tarefa desta sessão | Bloco 03 implementado em sete incrementos, novas garantias M02.04 aguardando CI integrado |
+| Próxima ação | Revisão/push pelo usuário e CI integrado da M02.04; M02.05 não iniciada |
+| Código e infraestrutura | Contratos, Outbox V3, idempotência V4, composição de comandos e testes; V1/V2, Dockerfile, workflow e gates preservados |
 | Última evidência remota aprovada | 30685ef/run 48912978570: 226 testes e gates aprovados conforme mentor |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
@@ -82,18 +82,16 @@ cobertura, segurança ou gates para acelerar; localmente, revisão e verificaç�
 leves. Esta alteração permite organizar o trabalho, sem autorizar novas funções
 ou commits/push nesta sessão.
 
-### Bloco autorizado — conclusão técnica da M02.02
+### Bloco 03 — escopo e continuidade
 
-Usuário autorizou implementação contínua e três commits locais, sem push:
-1. RF-003: atualização, testes e documentação (`feat: implement setor update service`).
-2. RF-004: situação, vínculos/protocolo futuro, testes e documentação (`feat: implement setor status management`).
-3. Concorrência real no Service e protocolo transacional em testes (`test: validate setor service concurrency`).
-
-Base técnica aprovada: 02dc41f/run 48690647707, 139 testes. Não executar builds,
-testes ou scans locais; revisão estática e git diff --check por atividade.
-A aprovação das novas implementações depende do GitHub Actions. M02.02 permanece
-EM ANDAMENTO; nenhuma autorização para M02.03 ou push. Confirmar hashes anteriores
-nos incrementos seguintes, sem commits de autorreferência.
+Sete incrementos autorizados: autonomia permanente; encerramento M02.03;
+schema Kafka; persistência Outbox; idempotência; orquestração; atomicidade e
+concorrência. Commits lógicos incluem código/testes/docs correspondentes, sem
+push. Hashes anteriores confirmados nos registros seguintes do roteiro 65–71.
+Base integrada aprovada: 30685ef/run 48912978570 (226 testes e gates, mentor).
+Nova implementação aguarda compilação, testes e gates no GitHub Actions.
+Autonomia de add/commit é permanente, respeitando sandbox; não inclui push ou
+ampliação de escopo. M02.04 permanece em andamento; M02.05 não autorizada.
 
 Permanecem as pendências não bloqueantes previamente triadas de JAXB,
 HdrHistogram, Logback e Commons Codec, limites de análise YAML/cache/rede,
@@ -118,8 +116,8 @@ dos gates HIGH/CRITICAL. Detalhes e origem das evidências na seção 7.
 | `08-PROGRESSO.md` | Aprovação 02dc41f/139 testes, metodologia 9a71de91 e três atividades implementadas/aguardando CI |
 | `09-OPERACAO.md` | Versionado em `7c53158` |
 | `10-ROTEIRO.md` | Item 53 confirmado em 9a71de91; itens 54–56 registram individualmente atualização, situação e concorrência |
-| `docs/adr/` | ADR-016 com Setor aprovado; ADR-017/índice registram núcleo interno de pessoas e ordem de locks |
-| `docs/contracts/` | OpenAPI e JSON Schema executáveis a versionar nos incrementos aplicáveis |
+| `docs/adr/` | ADR-016/017 com aprovação integrada; ADR-018 registra Outbox, reserva atômica, canonicalização, retenção e composição |
+| `docs/contracts/` | JSON Schema Kafka v1 de cadastro versionado com perfil produtor estrito; OpenAPI permanece pendente |
 
 A existência dos documentos não comprova a execução das respectivas funcionalidades. Em M00.05, foram verificadas a árvore remota completa, as decisões normativas e os ADRs em `4febb55`, bem como a correspondência com a saída dos comandos Git locais fornecida pelo usuário. A decisão atual de concorrência autorizada pelo mentor consta no ADR-016; não redefine outros contratos ou decisões arquiteturais.
 
@@ -170,7 +168,7 @@ dos RFs: não há endpoints. Cadastro, Repository/DTOs/Mapper estão aprovados;
 consultas internas RF-002 foram aprovadas em 02dc41f. Setor/Pessoa
 e V1/V2, concorrência e evolução V1→V2 têm evidência aprovada em 26740ba.
 M02.01 concluída; M02.02 contém cadastro e consultas/filtros/paginação aprovados,
-com atualização/situação e testes concorrentes aprovados em f26581f. M02.03 implementada neste Bloco 02, aguardando CI.
+com atualização/situação e testes concorrentes aprovados em f26581f. M02.03 aprovada em 30685ef. M02.04 implementada neste Bloco 03, aguardando CI.
 Cobertura de 89,8% permanece baseline da M01, sem nova medição nesta sessão.
 Nenhuma credencial real foi incluída e arquivos .env não foram inspecionados.
 Resultados históricos de ambiente e testes permanecem na seção 7.
@@ -1471,6 +1469,16 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 - Ordem de locks documentada: chave idempotente, Pessoa ao atualizar e único Setor de destino. API futura deve usar exclusivamente estes fluxos após autorização atual; núcleos não viram endpoints. Testes escritos de sucesso/replay/conflito e snapshot preservado após alterações posteriores; CI pendente.
 
 - Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `70e5ec9`. Hash deste incremento será confirmado no seguinte; sem push. Novas implementações aguardam CI.
+
+### 2026-12-11 — Bloco 03 — Atomicidade, rollback, repetição idempotente e concorrência distribuída
+
+- Novos testes escritos: mesma chave concorrente com entrada normalizada equivalente cria um cadastro/evento; payload divergente rejeita; atores/recursos isolados; falha de negócio desfaz reserva; repetição preserva snapshot mesmo após alteração posterior e não reavalia versão persistida nem repete efeitos.
+- Fault injection com CHECKs temporárias específicas de fixtures, removidas em finally: falha real ao inserir Outbox ou concluir resposta exige rollback de pessoa/evento/reserva e permite nova tentativa válida. Não são migrations de produção nem mocks no caminho real.
+- Retenção testa pendente, não expirado e resultado de pessoa protegido por Outbox pendente; evolução V2→V4 preserva pessoa e setor em schema isolado, removido pelo próprio teste. Conteúdo real de evento validado contra schema e logs capturados sem CPF/matrícula/nome/telefone/credenciais; parâmetros JDBC restringidos.
+- Revisão incluiu marcador estável de contrato de entrada no hash para evitar aliasing entre DTOs por papel, e formato STRING explícito do timestamp do evento para garantir RFC3339 UTC independente de defaults de Jackson. Testes unitários complementares de reserva/replay/conflito e retenção padrão escritos.
+- Validações próprias: XML do POM, sintaxe JSON, delimitadores Java, preservação de métodos dos testes anteriores e git diff --check. V1/V2, workflow, Dockerfile e gates preservados. Nenhum build/teste/scan local. Compilação, 226 testes anteriores e novos testes/gates aguardam CI; não declarados aprovados. M02.04 EM ANDAMENTO; sem M02.05, endpoints, autenticação/autorização, Kafka produtor/consumidor, publisher, saga ou provisionamento.
+
+- Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `591e48f`. Hash deste incremento será confirmado no seguinte; sem push. Novas implementações aguardam CI.
 
 ## 8. Protocolo de retomada e atualização
 

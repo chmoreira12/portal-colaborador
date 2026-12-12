@@ -1,9 +1,10 @@
 package br.com.portalcolaborador.colaborador.outbox;
 import java.time.Instant;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import java.util.UUID;
 import br.com.portalcolaborador.colaborador.pessoa.entity.*;
 
-public record PessoaCadastrada(UUID eventId, String eventType, int schemaVersion, Instant occurredAt,
+public record PessoaCadastrada(UUID eventId, String eventType, int schemaVersion, @JsonFormat(shape = JsonFormat.Shape.STRING) Instant occurredAt,
         String producer, UUID pessoaId, long aggregateVersion, UUID operationId, Dados data) {
     public record Dados(PapelPessoa papel, String emailCorporativo, SituacaoPessoa situacao) { }
     public static PessoaCadastrada de(Pessoa pessoa) {

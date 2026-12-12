@@ -2434,6 +2434,174 @@ class ColaboradorServiceApplicationIT {
         }
     }
 
+    @Nested
+    class AtomicidadeComandos {
+        @Autowired private ComandosCadastrais comandos;
+        @Autowired private PessoaService pessoas;
+        @Autowired private br.com.portalcolaborador.colaborador.idempotencia.LimpezaIdempotencia limpeza;
+        @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
+        private final UUID ator = UUID.randomUUID();
+        private final java.util.Set<UUID> atores = java.util.concurrent.ConcurrentHashMap.newKeySet();
+        private final java.util.Set<UUID> pessoaIds = java.util.concurrent.ConcurrentHashMap.newKeySet();
+        private final java.util.Set<UUID> setorIds = java.util.concurrent.ConcurrentHashMap.newKeySet();
+        private final java.util.Set<String> matriculas = java.util.concurrent.ConcurrentHashMap.newKeySet();
+        private final LocalDate admissao = LocalDate.of(2026, 1, 15);
+        @BeforeEach
+        void trackActor() { atores.add(ator); }
+        @AfterEach
+        void cleanup() {
+            matriculas.forEach(m -> pessoaIds.addAll(jdbc.query("select id from pessoas where matricula = ?",
+                    (rs, row) -> rs.getObject(1, UUID.class), m)));
+            atores.forEach(id -> jdbc.update("delete from comandos_idempotentes where ator_id = ?", id));
+            inTransaction(em -> {
+                pessoaIds.forEach(id -> {
+                    em.createNativeQuery("delete from eventos_outbox where pessoa_id = :id").setParameter("id", id).executeUpdate();
+                    var pessoa = em.find(Pessoa.class, id); if (pessoa != null) { em.remove(pessoa); }
+                });
+                em.flush();
+                setorIds.forEach(id -> { var setor = em.find(Setor.class, id); if (setor != null) { em.remove(setor); } });
+                return null;
+            });
+        }
+        private GerenteCreateRequest input(String cpf, String email, String matricula, String nome) {
+            matriculas.add(matricula);
+            return new GerenteCreateRequest(nome, cpf, email, matricula, "Cargo privado", null, admissao,
+                    "+5511987654321", SituacaoPessoa.ATIVO);
+        }
+        private PessoaResponse cadastrar(ContextoComando contexto, GerenteCreateRequest request) {
+            var response = comandos.cadastrarGerente(contexto, request); pessoaIds.add(response.id()); return response;
+        }
+        @ParameterizedTest
+        @ValueSource(booleans = {true, false})
+        void shouldCommitOnePersonAndEventUnderSameKeyAndRejectDivergentConcurrentPayload(boolean sameInput) throws Exception {
+            var context = new ContextoComando(ator, UUID.randomUUID());
+            var firstInput = input("52998224725", "atomic@empresa.example", "ATOMIC_CREATE", "Nome privado original");
+            var secondInput = sameInput ? new GerenteCreateRequest(" " + firstInput.nome() + " ", "529.982.247-25",
+                    " ATOMIC@EMPRESA.EXAMPLE ", " atomic_create ", firstInput.cargo(), null, admissao, "11987654321", firstInput.situacao())
+                    : input(firstInput.cpf(), firstInput.emailCorporativo(), firstInput.matricula(), "Outro nome privado");
+            var firstResponse = new java.util.concurrent.atomic.AtomicReference<PessoaResponse>();
+            var secondResponse = new java.util.concurrent.atomic.AtomicReference<PessoaResponse>();
+            var loggerContext = (ch.qos.logback.classic.LoggerContext) org.slf4j.LoggerFactory.getILoggerFactory();
+            var root = loggerContext.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
+            var appender = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+            appender.list = new java.util.concurrent.CopyOnWriteArrayList<>(); appender.setContext(loggerContext); appender.start(); root.addAppender(appender);
+            try {
+                var attempts = contend(em -> { var result = cadastrar(context, firstInput); firstResponse.set(result); return result.id(); },
+                        em -> { var result = cadastrar(context, secondInput); secondResponse.set(result); return result.id(); });
+                assertThat(attempts.getFirst().failure()).isNull();
+                if (sameInput) {
+                    assertThat(attempts.getLast().failure()).isNull();
+                    assertThat(attempts.getLast().id()).isEqualTo(attempts.getFirst().id());
+                    assertThat(secondResponse.get()).isEqualTo(firstResponse.get());
+                } else {
+                    assertThat(attempts.getLast().failure()).isInstanceOf(br.com.portalcolaborador.colaborador.idempotencia.ChaveIdempotenciaConflitanteException.class);
+                }
+                var id = attempts.getFirst().id();
+                assertThat(jdbc.queryForObject("select count(*) from pessoas where matricula = ?", Integer.class, firstInput.matricula())).isEqualTo(1);
+                assertThat(jdbc.queryForObject("select count(*) from eventos_outbox where pessoa_id = ?", Integer.class, id)).isEqualTo(1);
+                assertThat(jdbc.queryForObject("select count(*) from comandos_idempotentes where ator_id = ?", Integer.class, ator)).isEqualTo(1);
+                var payload = jdbc.queryForObject("select payload::text from eventos_outbox where pessoa_id = ?", String.class, id);
+                assertThat(br.com.portalcolaborador.colaborador.contracts.CadastroEventContract.validate(payload, true)).isEmpty();
+                assertThat(payload).contains(firstInput.emailCorporativo()).doesNotContain(firstInput.cpf(), firstInput.matricula(), firstInput.nome(),
+                        firstInput.telefone(), "senha", "token", "versaoIntegracao");
+                var logs = appender.list.stream().map(event -> event.getFormattedMessage()
+                        + (event.getThrowableProxy() == null ? "" : ch.qos.logback.classic.spi.ThrowableProxyUtil.asString(event.getThrowableProxy())))
+                        .collect(java.util.stream.Collectors.joining("\n"));
+                assertThat(logs).doesNotContain(firstInput.cpf(), firstInput.emailCorporativo(), firstInput.nome(), firstInput.telefone(), firstInput.matricula());
+            } finally { root.detachAppender(appender); appender.stop(); }
+        }
+        @ParameterizedTest
+        @ValueSource(booleans = {true, false})
+        void shouldRollbackAllThreeRecordsOnRealOutboxOrResultConstraintFailureAndAllowRetry(boolean failOutbox) {
+            var context = new ContextoComando(ator, UUID.randomUUID());
+            var request = input("52998224725", "atomic.fail@empresa.example", "ATOMIC_FAIL", "Falha real");
+            // Fault injection real e restrita à fixture: CHECK temporária, removida mesmo em falha.
+            var table = failOutbox ? "eventos_outbox" : "comandos_idempotentes";
+            var name = failOutbox ? "ck_it_outbox_fault" : "ck_it_result_fault";
+            var predicate = failOutbox ? "payload->'data'->>'emailCorporativo' <> 'atomic.fail@empresa.example'"
+                    : "resposta IS NULL OR resposta->>'matricula' <> 'ATOMIC_FAIL'";
+            jdbc.execute("ALTER TABLE " + table + " ADD CONSTRAINT " + name + " CHECK (" + predicate + ") NOT VALID");
+            var root = ((ch.qos.logback.classic.LoggerContext) org.slf4j.LoggerFactory.getILoggerFactory()).getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
+            var captured = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+            captured.setContext(root.getLoggerContext()); captured.start(); root.addAppender(captured);
+            try {
+                assertThatThrownBy(() -> cadastrar(context, request)).isInstanceOf(DataIntegrityViolationException.class);
+                assertThat(jdbc.queryForObject("select count(*) from pessoas where matricula = ?", Integer.class, request.matricula())).isZero();
+                assertThat(jdbc.queryForObject("select count(*) from eventos_outbox where payload->'data'->>'emailCorporativo' = ?", Integer.class, request.emailCorporativo())).isZero();
+                assertThat(jdbc.queryForObject("select count(*) from comandos_idempotentes where ator_id = ?", Integer.class, ator)).isZero();
+                var messages = captured.list.stream().map(event -> event.getFormattedMessage()
+                        + (event.getThrowableProxy() == null ? "" : ch.qos.logback.classic.spi.ThrowableProxyUtil.asString(event.getThrowableProxy())))
+                        .collect(java.util.stream.Collectors.joining("\n"));
+                assertThat(messages).doesNotContain(request.cpf(), request.emailCorporativo(), request.matricula(), request.nome(), request.telefone());
+            } finally {
+                try { jdbc.execute("ALTER TABLE " + table + " DROP CONSTRAINT " + name); }
+                finally { root.detachAppender(captured); captured.stop(); }
+            }
+            var retried = cadastrar(context, request);
+            assertThat(pessoas.buscarGerentePorId(retried.id()).id()).isEqualTo(retried.id());
+            assertThat(jdbc.queryForObject("select count(*) from eventos_outbox where pessoa_id = ?", Integer.class, retried.id())).isEqualTo(1);
+        }
+        @Test
+        void shouldRollbackBusinessFailureAndKeepActorAndResourceScopesIndependent() {
+            var key = UUID.randomUUID();
+            var context = new ContextoComando(ator, key);
+            var bad = input("52998224725", "bad@outside.example", "ATOMIC_SCOPE", "Nome privado");
+            assertThatThrownBy(() -> cadastrar(context, bad)).isInstanceOf(DominioCorporativoInvalidoException.class);
+            assertThat(jdbc.queryForObject("select count(*) from comandos_idempotentes where ator_id = ?", Integer.class, ator)).isZero();
+            var valid = input(bad.cpf(), "scope@empresa.example", bad.matricula(), bad.nome());
+            var first = cadastrar(context, valid);
+            var otherActor = UUID.randomUUID(); atores.add(otherActor);
+            var otherContext = new ContextoComando(otherActor, key);
+            assertThatThrownBy(() -> cadastrar(otherContext, valid)).isInstanceOf(DadosPessoaDuplicadosException.class);
+            var second = cadastrar(otherContext, input("11144477735", "other@empresa.example", "ATOMIC_OTHER", "Outro privado"));
+            assertThat(second.id()).isNotEqualTo(first.id());
+            assertThat(comandos.cadastrarGerente(context, valid)).isEqualTo(first);
+            var setor = comandos.cadastrarSetor(context, new SetorCreateRequest("Escopo independente", "ATOMIC_SCOPE", null, SituacaoSetor.ATIVO));
+            setorIds.add(setor.id());
+            assertThat(jdbc.queryForObject("select count(*) from comandos_idempotentes where ator_id = ?", Integer.class, ator)).isEqualTo(2);
+            assertThat(jdbc.queryForObject("select count(*) from eventos_outbox where pessoa_id = ?", Integer.class, setor.id())).isZero();
+        }
+        @Test
+        void shouldRetainExpiredPersonResultWhileOutboxPendingAndNeverRemovePendingOrProtectedResults() {
+            var person = cadastrar(new ContextoComando(ator, UUID.randomUUID()),
+                    input("52998224725", "retention@empresa.example", "ATOMIC_KEEP", "Retenção"));
+            jdbc.update("update comandos_idempotentes set concluido_em = CURRENT_TIMESTAMP - INTERVAL '9 days', expira_em = CURRENT_TIMESTAMP - INTERVAL '1 day' where pessoa_id = ?", person.id());
+            var setor = comandos.cadastrarSetor(new ContextoComando(ator, UUID.randomUUID()),
+                    new SetorCreateRequest("Retenção", "ATOMIC_KEEP", null, SituacaoSetor.ATIVO));
+            setorIds.add(setor.id());
+            jdbc.update("insert into comandos_idempotentes(id,ator_id,metodo,recurso,chave,hash_entrada,tipo_resultado,estado,criado_em) values (?,?,'POST','setores',?,?,'SETOR','PENDENTE',CURRENT_TIMESTAMP - INTERVAL '10 days')",
+                    UUID.randomUUID(), ator, UUID.randomUUID(), "b".repeat(64));
+            assertThat(limpeza.limparLote(100)).isZero();
+            assertThat(jdbc.queryForObject("select count(*) from comandos_idempotentes where ator_id = ?", Integer.class, ator)).isEqualTo(3);
+            jdbc.update("update comandos_idempotentes set concluido_em = CURRENT_TIMESTAMP - INTERVAL '9 days', expira_em = CURRENT_TIMESTAMP - INTERVAL '1 day' where ator_id = ? and tipo_resultado = 'SETOR' and estado = 'CONCLUIDA'", ator);
+            assertThat(limpeza.limparLote(100)).isEqualTo(1);
+            assertThat(jdbc.queryForObject("select count(*) from comandos_idempotentes where ator_id = ?", Integer.class, ator)).isEqualTo(2);
+        }
+        @Test
+        void shouldEvolveV2ToV4PreservingExistingPersonAndSector() {
+            var schema = "m0204_" + UUID.randomUUID().toString().replace("-", "");
+            var setorId = UUID.randomUUID(); var pessoaId = UUID.randomUUID();
+            var created = OffsetDateTime.parse("2026-12-11T15:00:00Z");
+            try {
+                Flyway.configure().dataSource(dataSource).schemas(schema).defaultSchema(schema)
+                        .locations("classpath:db/migration").target("2").load().migrate();
+                jdbc.update("insert into " + schema + ".setores(id,nome,sigla,situacao,criado_em,versao) values (?,'Anterior','BEFORE','ATIVO',?,3)", setorId, created);
+                jdbc.update("insert into " + schema + ".pessoas(id,nome,cpf,email_corporativo,matricula,cargo,setor_id,data_admissao,situacao,papel,criado_em,versao,versao_integracao) values (?,'Anterior','52998224725','schema@empresa.example','BEFORE','Cargo',?,?,'ATIVO','GERENTE',?,4,1)", pessoaId, setorId, admissao, created);
+                var migration = Flyway.configure().dataSource(dataSource).schemas(schema).defaultSchema(schema)
+                        .locations("classpath:db/migration").load();
+                migration.migrate();
+                var versions = java.util.Arrays.stream(migration.info().applied()).filter(info -> info.getVersion() != null)
+                        .map(info -> info.getVersion().getVersion()).toList();
+                assertThat(versions).containsExactly("1", "2", "3", "4");
+                assertThat(jdbc.queryForObject("select setor_id from " + schema + ".pessoas where id = ?", UUID.class, pessoaId)).isEqualTo(setorId);
+                assertThat(jdbc.queryForObject("select versao from " + schema + ".pessoas where id = ?", Long.class, pessoaId)).isEqualTo(4L);
+                assertThat(jdbc.queryForObject("select versao from " + schema + ".setores where id = ?", Long.class, setorId)).isEqualTo(3L);
+                assertThat(jdbc.queryForObject("select count(*) from " + schema + ".eventos_outbox", Integer.class)).isZero();
+                assertThat(jdbc.queryForObject("select count(*) from " + schema + ".comandos_idempotentes", Integer.class)).isZero();
+            } finally { jdbc.execute("drop schema if exists " + schema + " cascade"); }
+        }
+    }
+
     private <T> T inTransaction(Function<EntityManager, T> operation) {
         try (var entityManager = entityManagerFactory.createEntityManager()) {
             var transaction = entityManager.getTransaction();

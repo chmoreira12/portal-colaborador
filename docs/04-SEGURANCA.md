@@ -229,3 +229,18 @@ não representa auditoria integral de todos os logs ou controles do PostgreSQL.
 Antes da publicação, revisar separadamente logs de erro/statement/parâmetros do
 servidor PostgreSQL, retenção, acesso, coletores e infraestrutura. Não transportar
 SQL bruto ao logging da aplicação nem habilitar bind/extract com dados pessoais.
+
+## Resultados idempotentes — M02.04
+
+Respostas persistidas podem conter CPF/telefone e exigem controles de acesso e
+retenção equivalentes aos cadastros. Hash de entrada não é anonimização nem deve
+ser logado. Não guardar entrada bruta, credenciais, tokens ou provas. A allowlist
+de DTOs impede incluir esses campos no hash. Ator é contexto interno agora; API
+futura exige autenticação e autorização atual antes de qualquer replay, sem ator
+arbitrário no corpo. Recursos equivalentes resolvem o mesmo UUID lógico.
+
+Logs de parâmetros JdbcTemplate também são restringidos na categoria
+StatementCreatorUtils; não reduzir o controle a apenas logs Hibernate. Payload,
+hash, resultado e SQL bruto não devem entrar em logs. Snapshot Kafka expõe apenas
+e-mail/papel/situação, sem demais dados pessoais. Testes de regressão escritos;
+execução integrada e controles do servidor PostgreSQL continuam pendentes.
