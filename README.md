@@ -4,6 +4,11 @@ Plataforma corporativa educacional e de portfólio. A documentação normativa e
 em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 [08-PROGRESSO.md](docs/08-PROGRESSO.md).
 
+**M02 CONCLUÍDA; M03.01 EM ANDAMENTO, aguardando CI do Bloco 05.**
+O mentor aprovou 057733d/run 48928116944, primeira tentativa, 319 testes
+(201 unitários/MVC, 118 integração) e todos os gates. Novos testes não executados
+localmente. Controllers administrativos continuam fora do component scan.
+
 **M01 — Fundação técnica e CI inicial e M01.05 CONCLUÍDAS.**
 Fechamento documental versionado em `7a1ef2f`, com run `48601196280` aprovado
 na primeira tentativa: 32 testes, caches e todos os gates, conforme mentor.
@@ -1795,3 +1800,42 @@ M02.05 e M02 CONCLUÍDAS no estado 057733d, run 48928116944 aprovado na primeira
 NetworkNT 3.0.9 (Apache 2.0, Jackson 3) passa ao runtime sem trocar versão. ContratoCadastro reutiliza schemas compilados com formatos assertivos. E-mail incompatível gera entrada inválida sanitizada; evento estruturalmente inválido é falha interna. RegistroOutbox valida antes do flush, na mesma transação cadastral/idempotente. Schemas canônicos estão em src/main/resources/contracts/kafka; caminhos históricos docs/contracts/kafka são links simbólicos para a mesma fonte, sem cópias divergentes. Resolução restrita aos dois schemas classpath, sem HTTP/DNS. O antigo diagnóstico de divergência foi substituído por regressão; efetividade aguarda CI. Eventos legados inválidos serão preservados, sem edição ou exclusão automática; recuperação exige ação autorizada.
 
 Referência de procedência: https://github.com/networknt/json-schema-validator (API SchemaRegistry/ResourceLoaders; dependência já aprovada nos gates anteriores, novo escopo sujeito ao CI).
+
+### M03.01 — Kafka Producer e Polling Publisher implementados, aguardando CI
+
+O starter Kafka usa BOM Boot 4.1.3 (Spring Kafka 4.1.3, kafka-clients 4.2.2);
+Testcontainers Kafka 2.0.5 usa apache/kafka:4.2.2 real nos testes. NetworkNT 3.0.9
+passa ao runtime para validar o schema oficial antes de gravar/enviar eventos.
+Versões declaradas/gerenciadas conferidas estaticamente; resolução e segurança
+do novo conjunto serão confirmadas no CI. Sem alteração de versões anteriores.
+
+V5 adiciona lease/token, tentativas/backoff e confirmação ao Outbox, preservando
+V1–V4 e o JSONB original. O polling adquire um evento por vez com SKIP LOCKED,
+envia sem transação PostgreSQL, espera ACK e confirma somente com token/lease
+vigente. Timeout é incerto: duplicatas conservam eventId, versão e payload.
+Não há exactly-once fim a fim. A versão emitida continua somente a inicial 1.
+
+Configurar KAFKA_BOOTSTRAP_SERVERS por ambiente; dev usa 127.0.0.1:9092 quando
+não sobrescrito. A aplicação não provisiona tópicos: Compose/kafka-init existentes
+mantêm três partições e retenções de 7/30 dias. TLS/SASL/ACL futuros exigem
+configuração externa segura; não há credenciais versionadas. Cadastros não
+esperam Kafka: pessoa, evento e resultado idempotente permanecem transacionais.
+
+Defaults portal.outbox: polling=1s, lote=100, lease=45s, ack-timeout=20s,
+janela=30s, backoff-inicial=1s, backoff-maximo=60s, retencao=7d,
+limpeza=1h, alerta=5m. Timeouts do produtor e de metadados são finitos e validados
+contra lease. Limpeza nunca remove pendências ou resultados protegidos por elas.
+Métricas/alertas não contêm IDs/PII e não ampliam exposição do Actuator.
+
+[KafkaOutboxIT](colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/KafkaOutboxIT.java)
+usa broker/PostgreSQL reais, script de tópicos existente, pausa real do broker,
+barreiras, leases controlados por SQL e falha PostgreSQL após ACK. Scheduler é
+desligado no profile test; polling é chamado explicitamente. Execução apenas no
+GitHub Actions. Ver [ADR-020](docs/adr/ADR-020-outbox-publicacao-recuperavel.md)
+e [operação](docs/09-OPERACAO.md).
+
+A divergência de e-mail foi corrigida no caminho orquestrado, com erro de entrada
+sanitizado e rollback integral. Legados incompatíveis ficam duráveis em backoff,
+com alerta e recuperação manual autorizada; nunca corrigidos/apagados automaticamente.
+Consumidor produtivo, Inbox, DLT/quarentena, contas, autenticação/autorização,
+atualizações sensíveis e proteção dos logs PostgreSQL permanecem pendentes.

@@ -40,3 +40,9 @@ Bloco 03, aguardando CI (ADR-018). Publicação, ACK/lease, Inbox, Kafka, DLT e
 provisionamento continuam planejados; esta entrega não valida publicação/consumo.
 
 **Aprovação integrada M02.04:** 9bfcab5/run 48920754891 tentativa 2, 254 testes/gates conforme mentor. Publicação Kafka, autorização, agendamento de limpeza e logs PostgreSQL permanecem pendentes.
+
+**Avanço M03.01 — Bloco 05:** produtor Spring Kafka, claim/lease/fencing, ACK,
+polling/retenção e testes reais implementados, aguardando CI; protocolo no
+[ADR-020](ADR-020-outbox-publicacao-recuperavel.md). Inbox, consumo produtivo,
+DLT/quarentena e provisionamento continuam pendentes. Esta atualização não
+atribui aprovação remota ao código novo.

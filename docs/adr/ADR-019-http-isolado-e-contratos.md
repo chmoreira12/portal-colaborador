@@ -1,6 +1,6 @@
 # ADR-019 — Preparação HTTP isolada e contratos executáveis
 
-**Status:** Aceita no Bloco 04; implementação incremental aguardando CI.
+**Status:** Aceita; Bloco 04 aprovado integradamente em 057733d/run 48928116944, conforme mentor.
 **Data:** 2026-12-12
 **Marco:** M02.05
 

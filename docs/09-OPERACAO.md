@@ -355,3 +355,11 @@ portal.outbox externaliza polling=1s, lote=100, lease=45s, ack-timeout=20s, jane
 Backoff exponencial com jitter entre metade do teto e o teto, máximo 60s, sem máximo de tentativas. Elegibilidade/lease/retenção usam relógio do PostgreSQL. Limpeza horária em lotes remove só PUBLICADO confirmado fora da retenção e chama limpeza idempotente existente; resultados com qualquer evento não publicado ficam protegidos. Não há exclusão de pendências nem edição automática de histórico. Para evento inválido: interromper ação manual não autorizada, investigar com acesso restrito e schema oficial, preservar payload e aprovar recuperação auditada; não alterar tabelas para mascarar falhas.
 
 Métricas: portal.outbox.pendentes, portal.outbox.idade.segundos, portal.outbox.confirmadas, portal.outbox.falhas, portal.outbox.retentativas e portal.outbox.leases.recuperados, sem labels de IDs/PII. Códigos fixos de alerta, limitados ao intervalo configurado, sinalizam pendência prolongada/contrato/processamento/limpeza. Nenhum endpoint Actuator novo. Logs PostgreSQL/infraestrutura continuam exigindo proteção antes da publicação. Scheduler desligado somente no profile test para fixtures determinísticas; testes chamam polling explicitamente.
+
+Revisão de limites: admin.operation-timeout/close-timeout=3s e admin.properties
+request.timeout.ms/default.api.timeout.ms=3000 limitam metadados da observação.
+Validação de startup exige ACK timeout >= delivery.timeout e lease > max.block
++ ACK timeout + admin timeout +5s. KafkaTemplate e KafkaProducer ficam em INFO,
+pois DEBUG/TRACE do template inclui record; listener seguro registra código fixo.
+Não habilitar logs de parâmetros/payload para investigar falhas. Retenção e
+métricas aguardam execução dos testes reais no CI.

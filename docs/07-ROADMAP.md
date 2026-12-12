@@ -89,7 +89,7 @@ A implementação pode antecipar pré-requisitos técnicos de marcos posteriores
 
 ### Tarefas
 
-- M03.01: implementar tópico `portal.pessoas.cadastro.v1`, produtor Spring Kafka e Polling Publisher. Respeitar chave pessoaId, ordem por agregado, lease/claim concorrente, ACK, backoff e recuperação previstos no contrato. Testar rollback, falha do broker e duplicidade após ACK.
+- M03.01 (**EM ANDAMENTO**, Bloco 05 implementado, aguardando CI): implementar tópico `portal.pessoas.cadastro.v1`, produtor Spring Kafka e Polling Publisher. Respeitar chave pessoaId, ordem por agregado, lease/claim concorrente, ACK, backoff e recuperação previstos no contrato. Testar rollback, falha do broker e duplicidade após ACK.
 - M03.02: implementar persistência de conta única no identidade-service, estados de ativação, snapshot cadastral, restrições pré-provisionamento, versões/fences e Inbox. Consumir evento de cadastro, deduplicar, validar schema e persistir efeitos com inbox na mesma transação; offset somente após sucesso. Não compartilhar tabelas, entidades ou credenciais entre serviços.
 - M03.03: implementar tratamento de falhas Kafka, retry bloqueante, DLT, quarentena durável, recuperação ordenada e alertas mínimos conforme contrato. Testar eventos inválidos, fora de ordem e falhas de persistência/publicação antes de liberar offsets. Não remover restrições de segurança via evento isolado.
 - M03.04: implementar BCrypt, política de senhas, token opaco de convite por hash, envio persistente de e-mail com conteúdo temporário protegido, SMTP/Mailpit e ativação/reenvio de uso único. Testar token expirado/usado, concorrência, conta inelegível e falha do e-mail. A disponibilização pública depende dos controles de entrada de M04. Usar link configurado e dados fictícios.

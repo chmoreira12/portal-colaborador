@@ -558,7 +558,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** fixedDelay, claim individual, execução limitada, jitter, limpeza em lotes e métricas de baixa cardinalidade.
 - **Por quê:** Evitar perda, loops agressivos e vazamento de dados; automatizar retenção sem remover pendências.
-- **Onde:** [PollingOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/PollingOutbox.java), [AgendamentoOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/AgendamentoOutbox.java), [BackoffOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/BackoffOutbox.java), [MetricasOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/MetricasOutbox.java), [operação](09-OPERACAO.md). Commit pendente.
+- **Onde:** [PollingOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/PollingOutbox.java), [AgendamentoOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/AgendamentoOutbox.java), [BackoffOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/BackoffOutbox.java), [MetricasOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/MetricasOutbox.java), [operação](09-OPERACAO.md). Commit `882cd9a`; referência Git confirmada, validação conforme progresso.
+
+### 86. Testcontainers Kafka, testes distribuídos, recuperação, duplicidade e falhas de comunicação — 12/12/2026
+
+- **Revisar:** PostgreSQL/broker reais, pausa do broker, SKIP LOCKED, fencing, ACK incerto, falha pós-ACK e migração V4→V5; schema e W3C reais.
+- **Por quê:** Comprovar durabilidade/recuperação e proteção de dados sem confundir idempotência Kafka com exactly-once distribuído.
+- **Onde:** [KafkaOutboxIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/KafkaOutboxIT.java), [PublicadorOutboxTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/PublicadorOutboxTest.java), [PollingOutboxTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/PollingOutboxTest.java), [V5](../colaborador-service/src/main/resources/db/migration/V5__publicacao_outbox.sql), [ADR-020](adr/ADR-020-outbox-publicacao-recuperavel.md). Commit pendente.
 
 ---
 

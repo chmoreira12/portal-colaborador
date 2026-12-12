@@ -8,6 +8,11 @@ spring:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:}
     admin:
       auto-create: false
+      operation-timeout: 3s
+      close-timeout: 3s
+      properties:
+        request.timeout.ms: 3000
+        default.api.timeout.ms: 3000
     template:
       observation-enabled: true
     producer:
@@ -55,6 +60,9 @@ server:
 
 logging:
   level:
+    # Template DEBUG/TRACE inclui payload em falhas; manter diagnóstico seguro do listener.
+    org.springframework.kafka.core.KafkaTemplate: INFO
+    org.apache.kafka.clients.producer.KafkaProducer: INFO
     org.springframework.jdbc.core.StatementCreatorUtils: "OFF"
     # JDBC diagnostics and parameter values may contain personal data.
     org.hibernate.orm.jdbc.error: "OFF"

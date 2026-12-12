@@ -4,7 +4,7 @@
 **Última atualização:** 2026-12-12\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit técnico aprovado pelo mentor (evidência reportada):** `057733d`, run `48928116944`, primeira tentativa: 319 testes (201 unitários/slices MVC e 118 de integração), zero falhas/erros/ignorados. Maven, Docker, Trivy, JaCoCo e SonarQube Quality Gate aprovados. Sete commits do Bloco 04 e 79 itens do roteiro conferidos. Aprovação integrada, não execução individual dos commits. **M02.05 e M02 CONCLUÍDAS; M03.01 EM ANDAMENTO**, Bloco 05 autorizado em sete commits locais. Controllers permanecem fora do scan; publicação produtiva de APIs não entregue.
+**Último commit técnico aprovado pelo mentor (evidência reportada):** `057733d`, run `48928116944`, primeira tentativa: 319 testes (201 unitários/slices MVC e 118 de integração), zero falhas/erros/ignorados. Maven, Docker, Trivy, JaCoCo e SonarQube Quality Gate aprovados. Sete commits do Bloco 04 e 79 itens do roteiro conferidos. Aprovação integrada, não execução individual dos commits. **M02.05 e M02 CONCLUÍDAS; M03.01 EM ANDAMENTO**, Bloco 05 implementado em sete incrementos locais, aguardando validação integrada no CI. Controllers permanecem fora do scan; publicação produtiva de APIs não entregue.
 
 ## 1. Estado atual e próxima ação
 
@@ -14,8 +14,8 @@
 | Última tarefa concluída | M02.05 e marco M02, estado integrado 057733d aprovado |
 | Tarefa desta sessão | Bloco 05: encerramento M02, compatibilidade de eventos, Kafka, claim/lease, ACK, polling e testes |
 | Próxima ação | Implementar M03.01; aguardar aprovação integrada, sem iniciar M03.02 |
-| Código e infraestrutura | Contratos OpenAPI, interpretação HTTP, advice e controllers fora do scan; testes isolados e desserialização estrita. Migrations, Dockerfile, workflows e gates preservados |
-| Última evidência remota aprovada | 9bfcab5/run 48920754891 tentativa 2: 254 testes e gates, origem mentor |
+| Código e infraestrutura | Kafka Producer, Outbox V5/claim/lease/ACK, polling/retry/retenção/métricas e testes reais escritos; V1–V4, Compose, Dockerfile, workflows, gates e isolamento HTTP preservados |
+| Última evidência remota aprovada | 057733d/run 48928116944 primeira tentativa: 319 testes e gates, origem mentor |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -1579,6 +1579,18 @@ Revisão estática e git diff --check; nenhum build/teste/scan local. Commit ant
 Polling 1s/lote100, backoff exponencial com jitter até60s, sem descarte por tentativas. Lease45s/ACK20s, janela30s e scheduler shutdown60s; processa um claim por envio. Retenção7d e limpeza1h em lotes limitados incluindo idempotência existente. Métricas sem IDs/PII e alertas fixos limitados por intervalo. Test profile desliga scheduler para execução determinística. Escritos testes unitários de limites, backoff, encerramento e limpeza, aguardando CI.
 
 Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior `d6c348f` confirmado. Implementação nova aguarda CI; sem push.
+
+### 2026-12-12 — Bloco 05 — Testcontainers Kafka, testes distribuídos, recuperação, duplicidade e falhas de comunicação
+
+Testes reais escritos com PostgreSQL 18.7 e Kafka 4.2.2/Testcontainers, sem Embedded Kafka ou dependência do Compose. Script de tópicos original executado no broker do teste. Cobertura prevista: cadastro→Outbox→Kafka, snapshot/schema/chave/W3C, ACK, rollback, claim concorrente/SKIP LOCKED, recuperação/fencing, backoff/repetidas falhas, pausa real do broker e cadastro durante indisponibilidade, falha PostgreSQL real após ACK/republicação, limpeza concorrente/retencão e evolução V4→V5 preservando setor/pessoa/payload. Logs/labels são conferidos com dados fictícios. Consumidores somente de teste; sem garantia de ordenação para eventos futuros.
+
+Revisão final refinou limites de metadados Kafka (3s) e validação startup de max.block/delivery/ACK versus lease, além de INFO em categorias que emitiriam record em DEBUG/TRACE. Validação de schema usa allowlist nativa de referências e metaschemas embarcados, sem busca remota; JsonMapper é reutilizado. O teste histórico V2→V4 foi fixado em target4, sem reduzir suas asserções. Cenário diagnóstico de e-mail foi substituído por regressão, conforme autorização; demais testes preservados.
+
+Dependências: starter Kafka e Testcontainers Kafka pelo BOM Boot 4.1.3 (versões gerenciadas 4.1.3/4.2.2/2.0.5), NetworkNT3.0.9 promovido ao runtime. Fontes oficiais registradas na operação. Nenhum build/teste/scan local; a compilação, execução, segurança, cobertura e gates do conjunto novo permanecem pendentes. Última aprovação reportada: 057733d/run48928116944, 319 testes, antes deste bloco. M03.01 EM ANDAMENTO; consumidor/Inbox/DLT/quarentena/provisionamento/segurança e logs PostgreSQL pendentes; sem M03.02/push/deploy.
+
+Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior `882cd9a` confirmado. Implementação nova aguarda CI; sem push.
+
+Conferências leves efetivamente executadas: parse XML do POM e JSON dos contratos; sequência 1–86 e existência dos links do roteiro; delimitadores Java (conferência léxica, não compilação); comparação byte a byte de V1–V4, conteúdo dos schemas oficiais e Compose/Dockerfile/workflow contra 057733d; preservação dos métodos anteriores, exceto substituição autorizada do diagnóstico de e-mail. git diff --check sem erros. Nenhum processo Docker/Maven/scan foi iniciado.
 
 ## 8. Protocolo de retomada e atualização
 

@@ -8,28 +8,26 @@ import tools.jackson.databind.json.JsonMapper;
 @Component
 public class ContratoCadastro {
     private static final String ROOT = "classpath:contracts/kafka/";
+    private final JsonMapper json = JsonMapper.builder().build();
     private final Schema evento;
     private final Schema email;
     public ContratoCadastro() {
         var registry = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12, builder -> builder
                 .schemaIdResolvers(ids -> ids.mapPrefix("https://schemas.portalcolaborador.invalid/kafka/", ROOT))
-                .resourceLoaders(loaders -> loaders.values(values -> {
-                    values.clear();
-                    values.add(location -> {
-                        var iri = location.toString();
-                        if (!iri.equals(ROOT + "pessoa-cadastrada-v1.schema.json")
-                                && !iri.equals(ROOT + "pessoa-cadastrada-v1-producer.schema.json")) {
-                            throw new IllegalStateException("Referência de schema não autorizada.");
-                        }
-                        return () -> java.util.Objects.requireNonNull(ContratoCadastro.class.getResourceAsStream(
-                                "/" + iri.substring("classpath:".length())));
-                    });
+                .schemaLoader(loader -> loader.allow(location -> {
+                    var iri = location.toString();
+                    return iri.equals(ROOT + "pessoa-cadastrada-v1.schema.json")
+                            || iri.equals(ROOT + "pessoa-cadastrada-v1-producer.schema.json")
+                            || iri.equals("https://schemas.portalcolaborador.invalid/kafka/pessoa-cadastrada-v1.schema.json")
+                            || iri.equals("https://schemas.portalcolaborador.invalid/kafka/pessoa-cadastrada-v1-producer.schema.json")
+                            || iri.startsWith("https://json-schema.org/draft/2020-12/");
+                    // NetworkNT 3 não busca remotos por padrão. Metaschemas são embarcados pela biblioteca.
                 })));
         evento = registry.getSchema(SchemaLocation.of(ROOT + "pessoa-cadastrada-v1-producer.schema.json"));
         email = registry.getSchema(SchemaLocation.of(ROOT + "pessoa-cadastrada-v1.schema.json#/$defs/data/properties/emailCorporativo"));
     }
     public void validarEmail(String valor) {
-        if (!email.validate(JsonMapper.builder().build().writeValueAsString(valor), InputFormat.JSON,
+        if (!email.validate(json.writeValueAsString(valor), InputFormat.JSON,
                 context -> context.executionConfig(config -> config.formatAssertionsEnabled(true))).isEmpty()) {
             throw new EmailIncompativelException();
         }

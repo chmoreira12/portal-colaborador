@@ -257,3 +257,16 @@ M04 deverá implementar controles reais antes de qualquer importação produtiva
 A ausência de endpoints é testada no contexto normal; não declara isolamento de
 rede ou autorização implantada. Logs PostgreSQL e divergência de formatos de
 e-mail antes do produtor Kafka permanecem pendências explícitas.
+
+### Kafka Producer e proteção de dados — M03.01
+
+Outbox contém somente envelope/snapshot mínimo permitido. Schema oficial validado
+antes de gravar e enviar. Erros de entrada/estrutura não expõem mensagens do
+validador. Eventos legados inválidos não são editados ou descartados automaticamente.
+Listener do produtor usa código fixo, sem chave/payload/Throwable; KafkaTemplate
+em INFO evita DEBUG/TRACE com record. Métricas sem labels de IDs/PII. W3C vem da
+observação real de publicação, não de cabeçalhos HTTP copiados ou contexto histórico
+fabricado; sem persistência de Bearer, cookies ou baggage arbitrário. Exportação
+externa permanece desabilitada. TLS/SASL/ACL, segurança dos consumidores e logs
+PostgreSQL/infraestrutura exigem configuração antes da publicação. APIs continuam
+fora do scan e não há autenticação/autorização produtiva nova.

@@ -31,10 +31,21 @@ class PollingOutboxTest {
     @Test void shouldKeepBackoffFinitePositiveAndCappedWithoutDiscardAtHighAttemptCounts() {
         var backoff = new BackoffOutbox(properties);
         for (long attempt : new long[]{1,2,6,1000,Long.MAX_VALUE}) {
-            assertThat(backoff.atraso(attempt)).isPositive().isLessThanOrEqualTo(Duration.ofSeconds(60));
+            assertThat(backoff.atraso(attempt).toMillis()).isBetween(1L,60000L);
         }
         assertThat(properties.isTemposValidos()).isTrue();properties.setLease(Duration.ofSeconds(20));
         assertThat(properties.isTemposValidos()).isFalse();
+    }
+    @Test void shouldPreserveInvalidLegacyEventAndContinueOtherEligibleAggregates() {
+        when(claims.adquirir()).thenReturn(Optional.of(event),Optional.empty());
+        when(publisher.publicar(event)).thenReturn(PublicadorOutbox.Resultado.CONTRATO_INVALIDO);
+        assertThat(polling.processar()).isEqualTo(1);
+        verify(claims).falhar(eq(event),eq("CONTRATO_INVALIDO"),any(Duration.class));
+        verify(claims,times(2)).adquirir();verify(claims,never()).limparPublicados(anyInt());
+    }
+    @Test void shouldKeepRecoverableLeaseWhenPersistenceFails() {
+        when(claims.adquirir()).thenThrow(new IllegalStateException("private database failure"));
+        assertThat(polling.processar()).isZero();verifyNoInteractions(publisher);
     }
     @Test void shouldCleanInBoundedBatchesAndPreserveSafeLoggingOnFailure() {
         when(claims.limparPublicados(100)).thenReturn(3);when(cleanup.limparLote(100)).thenReturn(2);

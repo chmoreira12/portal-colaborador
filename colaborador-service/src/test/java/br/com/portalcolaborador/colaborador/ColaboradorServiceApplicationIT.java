@@ -2604,7 +2604,7 @@ class ColaboradorServiceApplicationIT {
                 jdbc.update("insert into " + schema + ".setores(id,nome,sigla,situacao,criado_em,versao) values (?,'Anterior','BEFORE','ATIVO',?,3)", setorId, created);
                 jdbc.update("insert into " + schema + ".pessoas(id,nome,cpf,email_corporativo,matricula,cargo,setor_id,data_admissao,situacao,papel,criado_em,versao,versao_integracao) values (?,'Anterior','52998224725','schema@empresa.example.com','BEFORE','Cargo',?,?,'ATIVO','GERENTE',?,4,1)", pessoaId, setorId, admissao, created);
                 var migration = Flyway.configure().dataSource(dataSource).schemas(schema).defaultSchema(schema)
-                        .locations("classpath:db/migration").load();
+                        .locations("classpath:db/migration").target("4").load();
                 migration.migrate();
                 var versions = java.util.Arrays.stream(migration.info().applied()).filter(info -> info.getVersion() != null)
                         .map(info -> info.getVersion().getVersion()).toList();

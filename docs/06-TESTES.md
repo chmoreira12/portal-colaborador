@@ -275,3 +275,18 @@ A estratégia acrescenta AssertJ, Surefire/Failsafe, Awaitility, Vitest, Playwri
 CadastralControllersTest importa explicitamente os três controllers fora do scan produtivo. MockMvc exercita controllers reais, serviços substituídos por Mockito e principals fornecidos pelo Spring Security Test. A política administrativa e CSRF pertencem somente ao contexto de teste; não comprovam JWT, sessões ou autorização produtiva. O contexto normal possui regressão de ausência das rotas e de Swagger/OpenAPI.
 
 Springdoc gera OpenAPI 3.1 dos controllers e Records sem carregar a especificação normativa como fonte de geração. A comparação detecta divergências relevantes de operações, campos, parâmetros e headers; NetworkNT verifica corpos com formatos assertivos. A divergência conhecida entre @Email e format: email Kafka possui teste diagnóstico e deve ser resolvida antes do produtor M03.01. Baseline de 254 testes preservada; execução dos novos testes apenas no CI.
+
+### M03.01 — Broker real e recuperação
+
+KafkaOutboxIT usa PostgreSQL 18.7 e apache/kafka:4.2.2 via Testcontainers, separado
+do contexto anterior porque acrescenta broker e tracing reais. Reutiliza o script
+kafka-init original na rede do teste, com consumidor exclusivamente de inspeção.
+Scheduler desligado; polling explícito. Cobrem-se ACK, snapshot/chave/schema/W3C,
+pausa real do broker, cadastro offline e retomada, SKIP LOCKED, leases/fencing,
+backoff, duplicidade após falha PostgreSQL pós-ACK, retenção e evolução V4→V5.
+Fixtures controlam timestamps por SQL sem Thread.sleep; disputas usam barreiras,
+latches, conexões/transações independentes e encerramento com timeouts finitos.
+Duplicatas e offsets só são afirmados para a versão inicial 1 efetivamente emitida.
+Nenhum teste comprova ordem de versões futuras ou exactly-once. Teste anterior
+V2→V4 passa a indicar target4 explicitamente, preservando seu objetivo original.
+A validação integrada dos 319 cenários anteriores e novos testes é exclusiva do CI.
