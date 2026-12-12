@@ -1518,6 +1518,13 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 
 - Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `a5d21a4`. Hash desta entrega confirmado no próximo incremento; sem push. Novos testes/compilação/gates aguardam CI.
 
+### 2026-12-12 — Bloco 04 — Spring MVC, REST Controllers, ResponseEntity e camada HTTP de setores
+
+- SetorController preparado no pacote irmão do scan principal: cadastro/consulta/listagem/atualização/situação. POST exclusivamente ComandosCadastrais com Principal e chave; demais operações SetorService, sem regra/lock duplicados ou exclusão.
+- Location relativo e ETag da versão cadastral; atualização/situação exigem If-Match. Teste no contexto PostgreSQL existente verifica ausência de registros administrativos e GETs 404, incluindo Swagger/api-docs. Testes MVC de comportamento serão completados no incremento final; execução CI pendente.
+
+- Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `9041d15`. Hash desta entrega confirmado no próximo incremento; sem push. Novos testes/compilação/gates aguardam CI.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:

@@ -2602,6 +2602,19 @@ class ColaboradorServiceApplicationIT {
         }
     }
 
+    @Test
+    void shouldNotRegisterPreparedAdministrativeControllersOrSwaggerInNormalContext() throws Exception {
+        assertThat(applicationHandlerMapping.getHandlerMethods().values()).isNotEmpty().noneSatisfy(handler ->
+                assertThat(handler.getBeanType().getPackageName()).startsWith("br.com.portalcolaborador.http"));
+        for (var path : List.of("/api/v1/setores", "/api/v1/colaboradores", "/api/v1/gerentes", "/v3/api-docs", "/swagger-ui/index.html")) {
+            mvc.perform(get(path)).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isNotFound());
+        }
+    }
+
+    @Autowired
+    @org.springframework.beans.factory.annotation.Qualifier("requestMappingHandlerMapping")
+    private org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping applicationHandlerMapping;
+
     private <T> T inTransaction(Function<EntityManager, T> operation) {
         try (var entityManager = entityManagerFactory.createEntityManager()) {
             var transaction = entityManager.getTransaction();

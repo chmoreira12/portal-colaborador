@@ -1,0 +1,32 @@
+# ADR-019 — Preparação HTTP isolada e contratos executáveis
+
+**Status:** Aceita no Bloco 04; implementação incremental aguardando CI.
+**Data:** 2026-12-12
+**Marco:** M02.05
+
+## Contexto e decisão
+
+Núcleo aprovado não autoriza publicar administração sem segurança. Controllers
+ficam em br.com.portalcolaborador.http, irmão da raiz de scan
+br.com.portalcolaborador.colaborador; nenhuma configuração principal os importa.
+Testes importam explicitamente os tipos, sem profile/feature flag que habilite
+rotas desprotegidas. M04 deverá implementar segurança real antes de ativá-los.
+
+Cadastros chamam somente ComandosCadastrais com ator UUID do Principal autenticado
+e chave validada. Não aceitar ator no corpo/header. Consultas e demais mutações
+de setores usam núcleo existente; concorrência e locks não são decididos no HTTP.
+Location é caminho relativo constante + UUID, sem confiança em Host/forwarded.
+Versão cadastral forma ETag; sem integraçãoVersion, DTOs JPA ou exclusão física.
+
+Springdoc é dependência de teste sem UI; geração e comparação com OpenAPI 3.1
+acontecem no contexto isolado, nunca no runtime. Testes usam Spring Security Test
+com política de GERENTE e Principal oficial; isso não valida JWT, sessão ou
+segurança produtiva. Testes reais de banco e regressão de não exposição permanecem.
+
+## Alternativas e consequências
+
+Profile/propriedade de bypass poderia ser habilitado inadvertidamente; rejeitado.
+Publicar controller e prometer proteção futura também foi rejeitado. Separação
+explícita exige importação deliberada posterior e teste que impeça registro acidental.
+A especificação normativa e a gerada têm conferência executável, com diferenças
+de normalização/nomenclatura declaradas, sem carregar o normativo como geração.

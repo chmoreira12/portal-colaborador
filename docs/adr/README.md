@@ -24,6 +24,7 @@ ADRs 001–013 consolidados em M00.04; ADR-014 acrescentado na M02.01 antes da i
 | [016](ADR-016-concorrencia-setores.md) | Versão cadastral, bloqueio de escrita e protocolo de associação a setor | M02.02–M02.03 | Aceita; Setor integrado aprovado em f26581f; aplicação a pessoas aprovada em 30685ef |
 | [017](ADR-017-dominio-pessoas-e-locks.md) | Núcleo interno não sensível e ordem Pessoa → Setor de destino | M02.03 | Aceita; domínio integrado aprovado em 30685ef |
 | [018](ADR-018-outbox-e-idempotencia.md) | Outbox e comandos idempotentes locais | M02.04 | Aceita; M02.04 aprovada em 9bfcab5 |
+| [019](ADR-019-http-isolado-e-contratos.md) | Controllers fora do scan e contratos HTTP em testes isolados | M02.05 | Aceita; CI pendente |
 
 ## Manutenção
 

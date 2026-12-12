@@ -504,7 +504,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** ETag/If-Match estritos, chave UUID única, paginação sem fallback, erro sanitizado e JSON estrito.
 - **Por quê:** Interpretar transporte sem mover concorrência para Controller ou enfraquecer as garantias do Service.
-- **Onde:** [HeadersHttp](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/common/http/HeadersHttp.java), [PaginacaoHttp](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/common/http/PaginacaoHttp.java), [advice](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java), ContratosHttpTest/InfraestruturaHttpMvcTest. Commit pendente.
+- **Onde:** [HeadersHttp](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/common/http/HeadersHttp.java), [PaginacaoHttp](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/common/http/PaginacaoHttp.java), [advice](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java), ContratosHttpTest/InfraestruturaHttpMvcTest. Commit `9041d15`; referência Git confirmada, sem atribuir aprovação individual de CI.
+
+### 77. Spring MVC, REST Controllers, ResponseEntity e camada HTTP de setores — 12/12/2026
+
+- **Revisar:** Controller fora do scan, DTOs, fluxo orquestrado no POST, Location relativo, ETag e If-Match.
+- **Por quê:** Preparar cinco operações sem ativar administração desprotegida ou duplicar regras/transações.
+- **Onde:** [SetorController](../colaborador-service/src/main/java/br/com/portalcolaborador/http/SetorController.java), [regressão normal](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [ADR-019](adr/ADR-019-http-isolado-e-contratos.md). Commit pendente.
 
 ---
 
