@@ -2,7 +2,22 @@
 
 **Objetivo:** revisar o projeto na mesma ordem em que foi construído, entendendo o que fizemos, por que escolhemos cada solução e onde estudar sua implementação.
 
-**Base:** branch `main`, commit `ded73bb`, de 07/12/2026. As datas abaixo são as dos commits em UTC. Leia os itens na ordem numérica. Os itens de planejamento registram decisões, não funcionalidades já implementadas. Os detalhes operacionais e as evidências ficam no [08-PROGRESSO.md](08-PROGRESSO.md).
+**Base histórica original:** branch `main`, commit `ded73bb`, de 07/12/2026. As datas abaixo são as dos commits em UTC. Leia os itens na ordem numérica. Os itens de planejamento registram decisões, não funcionalidades já implementadas. Os detalhes operacionais e as evidências ficam no [08-PROGRESSO.md](08-PROGRESSO.md).
+
+**Última revisão de rastreabilidade:** 12/12/2026, após a aprovação integrada de `9bfcab5`. Mentor confirmou correspondência dos 72 itens anteriores com as implementações; a base original não representa o HEAD atual. Referências e continuações abaixo não apagam problemas/validações pendentes no momento de cada registro.
+
+## Índice de conceitos implementados
+
+Referências transversais; os registros individuais continuam na ordem cronológica.
+
+| Conceitos | Onde revisar |
+|---|---|
+| Persistence Context; Dirty Checking | [atualizar](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/service/PessoaService.java), [atualizar](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/service/SetorService.java) |
+| Optimistic Locking; Pessimistic Locking; SELECT FOR UPDATE | [@Version](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/entity/Pessoa.java), [findByIdAndPapelForUpdate](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/repository/PessoaRepository.java), [findByIdForUpdate](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/repository/SetorRepository.java) |
+| INSERT ON CONFLICT DO NOTHING; READ_COMMITTED | [reservar/validarIsolamento](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/idempotencia/IdempotenciaRepository.java), [ComandosCadastrais.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/application/ComandosCadastrais.java) |
+| SHA-256; Canonicalização | [hash/ordenar](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/idempotencia/EntradaCanonica.java), [EntradaCanonicaTest.java](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/idempotencia/EntradaCanonicaTest.java) |
+| JSONB; Transactional Outbox; Propagation.MANDATORY | [V3__criar_outbox.sql](../colaborador-service/src/main/resources/db/migration/V3__criar_outbox.sql), [registrarCadastro](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/RegistroOutbox.java) |
+| Idempotência; Atomicidade e rollback | [executar](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/idempotencia/IdempotenciaComandos.java), [V4__criar_idempotencia.sql](../colaborador-service/src/main/resources/db/migration/V4__criar_idempotencia.sql), [AtomicidadeComandos/OutboxPersistence](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java) |
 
 ## M00 — Planejamento e arquitetura
 
@@ -302,24 +317,28 @@
 - **Revisar:** JpaRepository<Setor, UUID>, queries derivadas existsBySigla/existsBySiglaAndIdNot, sigla previamente normalizada, exclusão do próprio ID, unicidade independente da situação e rollback em testes de queries reais.
 - **Por quê:** iniciar a camada de persistência com mecanismos nativos, sem consultas customizadas ou antecipar domínio/API. Pré-consulta auxilia a validação futura, mas UNIQUE continua garantindo concorrência. Repository e testes aprovados em 499336e; M02.02 em andamento.
 - **Onde:** [SetorRepository.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/repository/SetorRepository.java), [ColaboradorServiceApplicationIT — SetorRepositoryQueries](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [Setor.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/entity/Setor.java), [V1/UNIQUE preservada](../colaborador-service/src/main/resources/db/migration/V1__criar_setores.sql), [08-PROGRESSO.md](08-PROGRESSO.md). Commit `499336e` (execução e revisão remotas aprovadas pelo mentor).
+- **Continuidade:** aprovação integrada posterior em [M02.02](#encerramento-setores); preservar o estado histórico acima.
 
 ### 50. MapStruct, Annotation Processing, Java Records, DTOs e Bean Validation — 10/12/2026
 
 - **Revisar:** MapStruct 1.6.3/processor Maven, Compiler herdado, Records com construtor compacto normalizador, Bean Validation após construção, construtor JPA, MappingTarget/allowlist, PUT null, mapper gerado testado sem contexto e fontes geradas ignoradas.
 - **Por quê:** adotar mapeamento tipado em compilação como padrão, reduzir repetição e preservar campos não editáveis sem antecipar regras/transações. Extração mínima da normalização de Setor evita divergências entre DTO e entidade; decisão registrada antes do código. Geração/compilação e testes/gates aprovados em bb330bd; M02.02 em andamento.
 - **Onde:** [SetorMapper](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/mapper/SetorMapper.java), [DTOs](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/dto/), [NormalizacaoSetor](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/normalizacao/NormalizacaoSetor.java), [SetorRequestTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/setor/dto/SetorRequestTest.java), [SetorMapperTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/setor/mapper/SetorMapperTest.java), [pom.xml](../colaborador-service/pom.xml), [ADR-015](adr/ADR-015-mapstruct-e-dtos.md), [AGENTS](../AGENTS.md). Commit `bb330bd` (geração, compilação, testes/gates e revisão aprovados pelo mentor).
+- **Continuidade:** aprovação integrada posterior em [M02.02](#encerramento-setores); preservar o estado histórico acima.
 
 ### 51. SetorService, injeção de dependências, transações e conflitos de unicidade — 10/12/2026
 
 - **Revisar:** Service/Validated, injeção por construtor/campos final, NotNull/Valid via proxy, Transactional/rollback, pré-consulta versus UNIQUE, saveAndFlush, metadata de constraint/SQLSTATE Hibernate e retorno do mapper após persistência.
 - **Por quê:** implementar somente cadastro transacional e traduzir exclusivamente a violação conhecida de sigla, sem parsing textual ou mascarar outros erros. Mensagem segura; HTTP 409/SIGLA_DUPLICADA fica para a etapa HTTP. Cadastro e testes aprovados em f7c8859; corrida completa do Service permanece no incremento específico.
-- **Onde:** [SetorService](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/service/SetorService.java), [SiglaDuplicadaException](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/exception/SiglaDuplicadaException.java), [SetorServiceTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/setor/service/SetorServiceTest.java), [ColaboradorServiceApplicationIT — SetorRegistration](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [contrato HTTP futuro](05-CONTRATOS.md#2-erros-e-códigos-http), [08-PROGRESSO.md](08-PROGRESSO.md). Commit `f7c8859` (execução e revisão remotas aprovadas pelo mentor).
+- **Onde:** [SetorService.cadastrar](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/service/SetorService.java), [SiglaDuplicadaException.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/exception/SiglaDuplicadaException.java), [SetorServiceTest.java](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/setor/service/SetorServiceTest.java). Commit `f7c8859` (execução e revisão remotas aprovadas pelo mentor).
+- **Continuidade:** aprovação integrada posterior em [M02.02](#encerramento-setores); preservar o estado histórico acima.
 
 ### 52. Spring Data JPA Specifications, Criteria API, filtros, paginação e ordenação — 10/12/2026
 
 - **Revisar:** JpaSpecificationExecutor, Criteria com AND e parâmetros, LIKE literal/escape, filtros Records normalizados, readOnly, PageResponse sem PageImpl, validação de Pageable interno, allowlist e desempate determinístico por UUID.
 - **Por quê:** implementar consultas RF-002 com mecanismos nativos e contrato estável, incluindo ativos/inativos e páginas vazias. Separar paginação interna de interpretação HTTP futura e testar Specifications no PostgreSQL real, sem mocks de Criteria. Execução/compilação pendentes no CI; M02.02 em andamento.
-- **Onde:** [SetorService](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/service/SetorService.java), [SetorSpecification](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/specification/SetorSpecification.java), [SetorFiltro](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/dto/SetorFiltro.java), [SetorPaginacao](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/service/SetorPaginacao.java), [PageResponse](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/common/dto/PageResponse.java), [SetorConsultaServiceTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/setor/service/SetorConsultaServiceTest.java), [SetorFiltroTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/setor/dto/SetorFiltroTest.java), [ColaboradorServiceApplicationIT — SetorQueries](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [contratos §3](05-CONTRATOS.md#3-paginação-e-concorrência). Commit `02dc41f`; execução remota posteriormente aprovada pelo mentor.
+- **Onde:** [SetorService.listar/buscarPorId](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/service/SetorService.java), [SetorSpecification.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/specification/SetorSpecification.java), [SetorPaginacao.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/service/SetorPaginacao.java), [SetorConsultaServiceTest.java](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/setor/service/SetorConsultaServiceTest.java). Commit `02dc41f`; execução remota posteriormente aprovada pelo mentor.
+- **Continuidade:** aprovação integrada posterior em [M02.02](#encerramento-setores); preservar o estado histórico acima.
 
 ### 53. Nova metodologia de desenvolvimento, autonomia e versionamento — 11/12/2026
 
@@ -331,25 +350,31 @@
 
 - **Revisar:** atualizar com versão esperada, Bean Validation via proxy, JPQL parametrizado/PESSIMISTIC_WRITE, entidade gerenciada, MappingTarget, flush, @Version e ausência de incremento em no-op.
 - **Por quê:** cumprir RF-003 preservando identidade/situação/criação e unicidade; compartilhar tradução restrita da constraint, sem save redundante ou mascarar erros. Testes escritos; execução no CI pendente.
-- **Onde:** SetorService.atualizar/buscarParaAlteracao/persistir, SetorRepository.findByIdForUpdate, VersaoDesatualizadaException em `colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/`; `SetorAtualizacaoServiceTest` e `ColaboradorServiceApplicationIT.SetorUpdates`; [ADR-016](adr/ADR-016-concorrencia-setores.md), [arquitetura §6.5](03-ARQUITETURA.md#65-mutações-de-setor-e-concorrência). Commit `ab3ff52`; revisão estática concluída, CI pendente.
+- **Onde:** [SetorService.atualizar/buscarParaAlteracao](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/service/SetorService.java), [findByIdForUpdate](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/repository/SetorRepository.java), [SetorAtualizacaoServiceTest.java](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/setor/service/SetorAtualizacaoServiceTest.java). Commit `ab3ff52`; revisão estática concluída, CI pendente.
+- **Continuidade:** aprovação integrada posterior em [M02.02](#encerramento-setores); preservar o estado histórico acima.
 
 ### 55. Alteração lógica de situação, preservação de vínculos e Pessimistic Locking — 11/12/2026
 
 - **Revisar:** alterarSituacao transacional com validação via proxy, reutilização do bloqueio/versionamento, alteração exclusiva do enum, no-op sem flush e preservação dos vínculos; protocolo de bloqueio do setor de destino previsto para M02.03.
 - **Por quê:** cumprir RF-004 sem exclusão física ou perda de referências e serializar futuras associações com inativação. O protocolo é documentado; PessoaService não foi implementado. Testes escritos, aguardando CI.
-- **Onde:** `SetorService.alterarSituacao`, `SetorSituacaoServiceTest`, `ColaboradorServiceApplicationIT.SetorStatusChanges`; [ADR-016](adr/ADR-016-concorrencia-setores.md) e [arquitetura](03-ARQUITETURA.md). Commit `e9cfa55`; revisão estática concluída, CI pendente.
+- **Onde:** [SetorService.alterarSituacao](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/service/SetorService.java), [SetorSituacaoServiceTest.java](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/setor/service/SetorSituacaoServiceTest.java). Commit `e9cfa55`; revisão estática concluída, CI pendente.
+- **Continuidade:** aprovação integrada posterior em [M02.02](#encerramento-setores); preservar o estado histórico acima.
 
 ### 56. Concorrência no Service, integridade transacional e protocolo de bloqueio entre setores e pessoas — 11/12/2026
 
 - **Revisar:** transações/conexões independentes via TransactionTemplate e Service real, latches/timeouts, flush antes do commit, pg_blocking_pids, disputas de UNIQUE/23505 e versão, releitura independente, rollback e limpeza explícita.
 - **Por quê:** exercitar conflitos reais no PostgreSQL e a mesma trava de linha entre cadastro e situação. Simular as duas ordens da associação com inativação prova o protocolo futuro, sem implementar PessoaService. Execução dos oito testes concorrentes aprovada conforme mentor; aprovação integral do bloco pendente devido à falha de rollback registrada no item 57.
-- **Onde:** `ColaboradorServiceApplicationIT.SetorServiceConcurrency` (contend/attempt/awaitDatabaseBlocking/associateFollowingFutureProtocol), no contexto Testcontainers existente; `SetorService` e `SetorRepository.findByIdForUpdate`; [ADR-016](adr/ADR-016-concorrencia-setores.md) e [progresso](08-PROGRESSO.md). Commit `4e59765`; oito testes concorrentes aprovados no run `48844161182` conforme mentor, com falha em outro teste e gates posteriores não executados.
+- **Onde:** [SetorServiceConcurrency/contend/awaitDatabaseBlocking](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java). Commit `4e59765`; oito testes concorrentes aprovados no run `48844161182` conforme mentor, com falha em outro teste e gates posteriores não executados.
+- **Continuidade:** aprovação integrada posterior em [M02.02](#encerramento-setores); preservar o estado histórico acima.
 
 ### 57. Normalização com String.trim() e correção do teste de rollback — 11/12/2026
 
 - **Revisar:** dado sintético com nulo interno, normalização antes da persistência, rejeição real pelo PostgreSQL, rollback e releitura independente; preservação das verificações de exceção, estado persistido e atualização posterior.
 - **Por quê:** String.trim() removia o nulo final, tornando válido o dado que deveria provocar a falha. Movê-lo para o interior corrige o cenário sem alterar produção ou relaxar asserções. Nova execução no CI pendente.
-- **Onde:** [ColaboradorServiceApplicationIT — SetorUpdates.shouldRollbackDirtyChangesAfterRealDatabaseFailure](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [NormalizacaoSetor.nome — comportamento preservado](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/normalizacao/NormalizacaoSetor.java), [progresso](08-PROGRESSO.md). Commit `f26581f`; confirmação do histórico local, sem inferir aprovação individual no CI.
+- **Onde:** [SetorUpdates.shouldRollbackDirtyChangesAfterRealDatabaseFailure](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [NormalizacaoSetor.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/setor/normalizacao/NormalizacaoSetor.java). Commit `f26581f`; confirmação do histórico local, sem inferir aprovação individual no CI.
+- **Continuidade:** aprovação integrada posterior em [M02.02](#encerramento-setores); preservar o estado histórico acima.
+
+<a id="encerramento-setores"></a>
 
 ### 58. Encerramento do domínio de setores — 11/12/2026
 
@@ -361,43 +386,51 @@
 
 - **Revisar:** normalizações compartilhadas, máscara estrita, @CPF nativo, libphonenumber 9.0.45 e lista corporativa externa fail-closed.
 - **Por quê:** Validar entrada sem mudar invariantes semânticas das fixtures de armazenamento ou inferir domínios.
-- **Onde:** pessoa/normalizacao/NormalizacaoPessoa.java, pessoa/validation/, pessoa/config/DominiosCorporativos.java, Pessoa.java, pom.xml e NormalizacaoPessoaTest. Commit `a8ef0d5`; confirmação do histórico local, sem inferir aprovação individual no CI.
+- **Onde:** [NormalizacaoPessoa.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/normalizacao/NormalizacaoPessoa.java), [DominiosCorporativos.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/config/DominiosCorporativos.java), [TelefoneValidator.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/validation/TelefoneValidator.java), [NormalizacaoPessoaTest.java](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/pessoa/normalizacao/NormalizacaoPessoaTest.java). Commit `a8ef0d5`; confirmação do histórico local, sem inferir aprovação individual no CI.
+- **Continuidade:** aprovação integrada posterior em [M02.03](#encerramento-pessoas); preservar o estado histórico acima.
 
 ### 60. Repository, DTOs por papel, MapStruct e associação ManyToOne LAZY — 11/12/2026
 
 - **Revisar:** records de criação por papel, atualização interna não sensível, constraints após normalização, mapper gerado e consultas derivadas globais/por papel.
 - **Por quê:** Não aceitar papel na entrada, não expor dados indevidos no resumo e resolver associação explicitamente no Service.
-- **Onde:** pessoa/dto/, pessoa/repository/PessoaRepository.java, pessoa/mapper/PessoaMapper.java, PessoaDtoMapperTest e ColaboradorServiceApplicationIT.PessoaRepositoryQueries. Commit `89ddedd`; confirmação do histórico local, sem inferir aprovação individual no CI.
+- **Onde:** [PessoaRepository.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/repository/PessoaRepository.java), [PessoaMapper.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/mapper/PessoaMapper.java), [ColaboradorCreateRequest.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/dto/ColaboradorCreateRequest.java), [GerenteCreateRequest.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/dto/GerenteCreateRequest.java), [PessoaDtoMapperTest.java](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/pessoa/PessoaDtoMapperTest.java). Commit `89ddedd`; confirmação do histórico local, sem inferir aprovação individual no CI.
+- **Continuidade:** aprovação integrada posterior em [M02.03](#encerramento-pessoas); preservar o estado histórico acima.
 
 ### 61. Cadastro transacional, unicidade global e regras de associação por papel — 11/12/2026
 
 - **Revisar:** Service Validated/transacional, papéis definidos no servidor, domínio explícito, consultas de unicidade e tradução por metadata/23505, lock do destino até commit.
 - **Por quê:** Aplicar o protocolo ADR-016 efetivamente no núcleo interno, sem provisionamento de conta ou publicação de endpoints.
-- **Onde:** pessoa/service/PessoaService.java, pessoa/exception/, PessoaServiceTest, ColaboradorServiceApplicationIT.PessoaDomain e application-test.yml. Commit `f981d7a`; confirmação do histórico local, sem inferir aprovação individual no CI.
+- **Onde:** [PessoaService.cadastrarColaborador/cadastrarGerente/persistir](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/service/PessoaService.java), [PessoaServiceTest.java](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/pessoa/PessoaServiceTest.java). Commit `f981d7a`; confirmação do histórico local, sem inferir aprovação individual no CI.
+- **Continuidade:** aprovação integrada posterior em [M02.03](#encerramento-pessoas); preservar o estado histórico acima.
 
 ### 62. Specifications, paginação e consultas segregadas por papel — 11/12/2026
 
 - **Revisar:** papel obrigatório em detalhe/listagem, Criteria AND, LIKE literal, PageResponse e paginação comum com allowlists específicas.
 - **Por quê:** Impedir mistura entre papéis e filtros sensíveis, preservar inativos e mapear só ID do proxy LAZY sem N+1.
-- **Onde:** PessoaService.buscarColaboradorPorId/buscarGerentePorId/listarColaboradores/listarGerentes, PessoaSpecification, PessoaFiltro, common/pagination/Paginacao, PessoaConsultaTest e IT.PessoaDomain. Commit `29beb4d`; confirmação do histórico local, sem inferir aprovação individual no CI.
+- **Onde:** [PessoaService.listar/buscar](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/service/PessoaService.java), [PessoaSpecification.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/specification/PessoaSpecification.java), [Paginacao.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/common/pagination/Paginacao.java), [PessoaConsultaTest.java](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/pessoa/PessoaConsultaTest.java). Commit `29beb4d`; confirmação do histórico local, sem inferir aprovação individual no CI.
+- **Continuidade:** aprovação integrada posterior em [M02.03](#encerramento-pessoas); preservar o estado histórico acima.
 
 ### 63. Atualização cadastral, controle de versão e transferência de setor — 11/12/2026
 
 - **Revisar:** requests internos, lock Pessoa→destino, versão obrigatória, Dirty Checking/MappingTarget, flush e no-op protegido.
 - **Por quê:** Permitir apenas campos não sensíveis, preservar identidade/papel/integração e vínculos históricos sem abrir rotas incompletas.
-- **Onde:** PessoaService.atualizarColaborador/atualizarGerente, PessoaRepository.findByIdAndPapelForUpdate, PessoaAtualizacaoTest, IT.PessoaDomain e ADR-017. Commit `fdb7202`; confirmação do histórico local, sem inferir aprovação individual no CI.
+- **Onde:** [PessoaService.atualizar](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/service/PessoaService.java), [findByIdAndPapelForUpdate](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/repository/PessoaRepository.java), [PessoaAtualizacaoTest.java](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/pessoa/PessoaAtualizacaoTest.java). Commit `fdb7202`; confirmação do histórico local, sem inferir aprovação individual no CI.
+- **Continuidade:** aprovação integrada posterior em [M02.03](#encerramento-pessoas); preservar o estado histórico acima.
 
 ### 64. Concorrência no domínio de pessoas, integridade transacional e proteção de dados nos logs — 11/12/2026
 
 - **Revisar:** Services reais, transações/conexões independentes, latches/timeouts, espera PostgreSQL observada, unicidade/versão e captura de logs de violações reais.
 - **Por quê:** Provar protocolo funcional de associação e preservar dados pessoais nos logs sem suprimir indiscriminadamente o ORM ou reduzir gates.
-- **Onde:** ColaboradorServiceApplicationIT.PessoaServiceConcurrency/contend, PessoaService.persistir, application.yml, docs/04-SEGURANCA.md, docs/09-OPERACAO.md e ADR-017. Commit `30685ef`; referência confirmada no Git, sem inferir aprovação individual de CI.
+- **Onde:** [PessoaServiceConcurrency/contend](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [PessoaService.persistir](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/service/PessoaService.java). Commit `30685ef`; referência confirmada no Git, sem inferir aprovação individual de CI.
+- **Continuidade:** aprovação integrada posterior em [M02.03](#encerramento-pessoas); preservar o estado histórico acima.
 
 ### 65. Autonomia permanente e versionamento por implementação — 11/12/2026
 
 - **Revisar:** git add/commit autorizados permanentemente por implementação, limites coerentes, continuidade e permissões efetivas.
 - **Por quê:** Eliminar aprovações individuais sem ampliar escopo, permitir push ou contornar sandbox.
 - **Onde:** AGENTS.md §§7/12/13/14 e docs/08-PROGRESSO.md. Commit `54fc66c`; referência confirmada no Git, sem inferir aprovação individual de CI.
+
+<a id="encerramento-pessoas"></a>
 
 ### 66. Encerramento do domínio de pessoas — 11/12/2026
 
@@ -409,43 +442,57 @@
 
 - **Revisar:** Draft 2020-12, perfil produtor estrito e leitura aditiva, UUID/date-time/email assertivos e snapshot mínimo.
 - **Por quê:** Versionar contrato antes da Outbox e impedir dados adicionais na emissão sem quebrar evolução tolerante.
-- **Onde:** docs/contracts/kafka/, CadastroEventContractTest e pom.xml. Commit `3762da6`; referência confirmada no Git, sem inferir aprovação individual de CI.
+- **Onde:** [CadastroEventContract.validate](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/contracts/CadastroEventContract.java), [CadastroEventContractTest.java](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/contracts/CadastroEventContractTest.java). Commit `3762da6`; referência confirmada no Git, sem inferir aprovação individual de CI.
+- **Continuidade:** aprovação integrada posterior em [M02.04](#encerramento-outbox); preservar o estado histórico acima.
 
 ### 68. Transactional Outbox, JSONB, Flyway e propagação transacional — 11/12/2026
 
 - **Revisar:** evento tipado, Jackson Boot, V3 JSONB, constraints/trigger imutável, índice parcial e MANDATORY.
 - **Por quê:** Persistir eventos no mesmo commit do negócio e preservar conteúdo para publicação futura, sem publisher prematuro.
-- **Onde:** outbox/, V3__criar_outbox.sql, IT.OutboxPersistence e ADR-018. Commit `d9e5b0b`; referência confirmada no Git, sem inferir aprovação individual de CI.
+- **Onde:** [RegistroOutbox.registrarCadastro](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/RegistroOutbox.java), [PessoaCadastrada.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/PessoaCadastrada.java), [EventoOutbox.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/EventoOutbox.java), [V3__criar_outbox.sql](../colaborador-service/src/main/resources/db/migration/V3__criar_outbox.sql). Commit `d9e5b0b`; referência confirmada no Git, sem inferir aprovação individual de CI.
+- **Continuidade:** aprovação integrada posterior em [M02.04](#encerramento-outbox); preservar o estado histórico acima.
 
 ### 69. Idempotência, hashing, constraints e controle de concorrência — 11/12/2026
 
 - **Revisar:** reserva atômica PostgreSQL, READ_COMMITTED, hash determinístico de Records normalizados, replay original e retenção segura.
 - **Por quê:** Evitar mutação duplicada sem transação abortada e isolar ator/método/recurso/chave preservando privacidade.
-- **Onde:** idempotencia/, V4__criar_idempotencia.sql, EntradaCanonicaTest, IT.IdempotenciaPersistence e ADR-018. Commit `70e5ec9`; referência confirmada no Git, sem inferir aprovação individual de CI.
+- **Onde:** [IdempotenciaComandos.executar](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/idempotencia/IdempotenciaComandos.java), [EntradaCanonica.hash/ordenar](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/idempotencia/EntradaCanonica.java), [reservar/bloquear/concluir/limparLote](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/idempotencia/IdempotenciaRepository.java), [V4__criar_idempotencia.sql](../colaborador-service/src/main/resources/db/migration/V4__criar_idempotencia.sql). Commit `70e5ec9`; referência confirmada no Git, sem inferir aprovação individual de CI.
+- **Continuidade:** aprovação integrada posterior em [M02.04](#encerramento-outbox); preservar o estado histórico acima.
 
 ### 70. Orquestração de serviços, atomicidade e integração entre domínio, idempotência e Outbox — 11/12/2026
 
 - **Revisar:** composição transacional READ_COMMITTED, reserva→domínio→evento→resultado e snapshot original.
 - **Por quê:** Reutilizar regras de domínio garantindo atomicidade e replay antes de reavaliar versão.
-- **Onde:** application/ComandosCadastrais.java, IT.ComandosApplication e ADR-018. Commit `591e48f`; referência confirmada no Git, sem inferir aprovação individual de CI.
+- **Onde:** [ComandosCadastrais.java](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/application/ComandosCadastrais.java), [ComandosApplication](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java). Commit `591e48f`; referência confirmada no Git, sem inferir aprovação individual de CI.
+- **Continuidade:** aprovação integrada posterior em [M02.04](#encerramento-outbox); preservar o estado histórico acima.
 
 ### 71. Atomicidade, rollback, repetição idempotente e concorrência distribuída — 11/12/2026
 
 - **Revisar:** PostgreSQL real, transações/conexões independentes, latches/timeouts, falhas de constraints, replay durável, retenção e evolução V2→V4.
 - **Por quê:** Comprovar pessoa/evento/resultado juntos e impedir duplicação ou exposição de dados, mantendo pendências de autenticação e publicação explícitas.
-- **Onde:** IT.AtomicidadeComandos/ComandosApplication/IdempotenciaPersistence/OutboxPersistence, IdempotenciaComandosTest, EntradaCanonicaTest, schemas e ADR-018. Commit `4612037`; execução posterior com falha no exemplo de e-mail, conforme mentor; aprovação integrada pendente.
+- **Onde:** [AtomicidadeComandos](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [IdempotenciaComandosTest.java](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/idempotencia/IdempotenciaComandosTest.java), [EntradaCanonicaTest.java](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/idempotencia/EntradaCanonicaTest.java). Commit `4612037`; execução posterior com falha no exemplo de e-mail, conforme mentor; aprovação integrada pendente.
+- **Continuidade:** aprovação integrada posterior em [M02.04](#encerramento-outbox); preservar o estado histórico acima.
 
 ### 72. Validação de contratos e dados sintéticos de e-mail — 11/12/2026
 
 - **Revisar:** domínios reservados sob example.com, fixtures/allowlist consistentes, divergência @Email versus format: email, baseline válida e asserções da keyword responsável pela rejeição.
 - **Por quê:** corrigir o dado sintético rejeitado pelo NetworkNT sem relaxar formatos ou fechamento do produtor; distinguir falha de formato de erros derivados de unevaluatedProperties e preservar evolução do consumidor. Correção aguardando CI.
-- **Onde:** CadastroEventContractTest, fixtures de Pessoa/Outbox/atomicidade em ColaboradorServiceApplicationIT, application-test.yml, exemplo JSON e nota em [contracts/kafka](contracts/kafka/README.md). Commit `9bfcab5`; referência Git confirmada, sem atribuir aprovação individual de CI.
+- **Onde:** [CadastroEventContractTest.java](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/contracts/CadastroEventContractTest.java), [OutboxPersistence/AtomicidadeComandos](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java). Commit `9bfcab5`; referência Git confirmada, sem atribuir aprovação individual de CI.
+- **Continuidade:** aprovação integrada posterior em [M02.04](#encerramento-outbox); preservar o estado histórico acima.
+
+<a id="encerramento-outbox"></a>
 
 ### 73. Encerramento da infraestrutura de idempotência e Outbox — 12/12/2026
 
 - **Revisar:** aprovação integrada, atomicidade, snapshot idempotente e limites da entrega.
 - **Por quê:** Encerrar M02.04 sem declarar Kafka, autorização, limpeza agendada ou logs de banco resolvidos.
-- **Onde:** [README](../README.md), [roadmap](07-ROADMAP.md), [ADR-018](adr/ADR-018-outbox-e-idempotencia.md). Commit pendente.
+- **Onde:** [README](../README.md), [roadmap](07-ROADMAP.md), [ADR-018](adr/ADR-018-outbox-e-idempotencia.md). Commit `114e0ea`; referência Git confirmada, sem atribuir aprovação individual de CI.
+
+### 74. Rastreabilidade e organização do estudo técnico — 12/12/2026
+
+- **Revisar:** links navegáveis, base original versus revisão atual, conceitos explícitos e referências aos encerramentos posteriores.
+- **Por quê:** Preparar revisão e futura apostila sem apagar problemas, pendências históricas ou ordem das implementações.
+- **Onde:** [roteiro técnico](10-ROTEIRO.md) e [progresso](08-PROGRESSO.md). Commit pendente.
 
 ---
 

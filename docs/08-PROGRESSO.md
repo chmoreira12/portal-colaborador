@@ -1497,6 +1497,13 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 
 - Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `9bfcab5`. Hash desta entrega confirmado no próximo incremento; sem push. Novos testes/compilação/gates aguardam CI.
 
+### 2026-12-12 — Bloco 04 — Rastreabilidade e organização do estudo técnico
+
+- Preservada sequência 01–73 e formato Revisar/Por quê/Onde. Itens recentes recebem links reais a classes/métodos; continuidade remete aos encerramentos sem apagar o estado histórico. Base ded73bb separada da revisão de 12/12/2026.
+- Índice conciso relaciona Persistence Context, Dirty Checking, Optimistic/Pessimistic Locking, SELECT FOR UPDATE, INSERT ON CONFLICT DO NOTHING, MANDATORY, READ_COMMITTED, SHA-256, canonicalização, JSONB, Outbox, idempotência, atomicidade/rollback ao código existente. Caminhos relativos e sequência conferidos estaticamente; auditoria prévia dos 72 itens confirmada pelo mentor.
+
+- Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `114e0ea`. Hash desta entrega confirmado no próximo incremento; sem push. Novos testes/compilação/gates aguardam CI.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:
