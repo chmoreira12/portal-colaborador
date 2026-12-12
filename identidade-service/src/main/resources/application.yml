@@ -1,0 +1,87 @@
+spring:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:}
+    admin:
+      auto-create: false
+      operation-timeout: 3s
+      properties:
+        request.timeout.ms: 3000
+        default.api.timeout.ms: 3000
+    listener:
+      auto-startup: false
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  application:
+    name: identidade-service
+  datasource:
+    hikari:
+      pool-name: identidade-pool
+      maximum-pool-size: 5
+      minimum-idle: 2
+      connection-timeout: 3000
+      validation-timeout: 1000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-init-sql: "SET TIME ZONE 'UTC'"
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    validate-on-migrate: true
+    clean-disabled: true
+    baseline-on-migrate: false
+
+server:
+  port: ${SERVER_PORT:8081}
+  address: ${SERVER_ADDRESS:127.0.0.1}
+
+logging:
+  level:
+    # Template DEBUG/TRACE inclui payload em falhas; manter diagnóstico seguro do listener.
+    org.springframework.kafka.core.KafkaTemplate: INFO
+    org.apache.kafka.clients.producer.KafkaProducer: INFO
+    org.springframework.jdbc.core.StatementCreatorUtils: "OFF"
+    # JDBC diagnostics and parameter values may contain personal data.
+    org.hibernate.orm.jdbc.error: "OFF"
+    org.hibernate.orm.jdbc.warn: "OFF"
+    org.hibernate.orm.jdbc.batch: "OFF"
+    org.hibernate.orm.jdbc.bind: "OFF"
+    org.hibernate.orm.jdbc.extract: "OFF"
+  structured:
+    format:
+      console: ecs
+
+management:
+  tracing:
+    propagation:
+      type: w3c
+    export:
+      otlp:
+        enabled: false
+  otlp:
+    metrics:
+      export:
+        enabled: false
+  logging:
+    export:
+      otlp:
+        enabled: false
+  endpoints:
+    web:
+      discovery:
+        enabled: false
+      exposure:
+        include: health
+    jmx:
+      exposure:
+        exclude: '*'
+  endpoint:
+    health:
+      show-details: never
+      show-components: never

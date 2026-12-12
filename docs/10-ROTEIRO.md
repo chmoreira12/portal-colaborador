@@ -582,7 +582,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** 349 testes/gates integrados, recuperação e limites at-least-once; histórico de correções e overrides temporários.
 - **Por quê:** Encerrar publicação sem confundir produtor aprovado com consumo/segurança produtiva.
-- **Onde:** [roadmap](07-ROADMAP.md), [ADR-020](adr/ADR-020-outbox-publicacao-recuperavel.md), [progresso](08-PROGRESSO.md). Commit pendente; validação nova aguardando CI.
+- **Onde:** [roadmap](07-ROADMAP.md), [ADR-020](adr/ADR-020-outbox-publicacao-recuperavel.md), [progresso](08-PROGRESSO.md). Commit `708fc1a` confirmado; validação nova aguardando CI.
+
+### 90. Microsserviços independentes, isolamento de bancos e fundação Spring Boot — 12/12/2026
+
+- **Revisar:** aplicação/Wrapper/Dockerfile próprios, profiles, Hikari/JPA/Flyway, ECS/W3C e Actuator restrito.
+- **Por quê:** Separar identidade e cadastro sem módulo compartilhado, dependências de domínio desnecessárias ou acesso cruzado.
+- **Onde:** [POM](../identidade-service/pom.xml), [aplicação](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/IdentidadeServiceApplication.java), [configuração](../identidade-service/src/main/resources/application.yml), [Dockerfile](../identidade-service/Dockerfile), [teste inicial](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/IdentidadeServiceApplicationIT.java). Commit pendente; validação nova aguardando CI.
 
 ---
 

@@ -1,0 +1,4 @@
+# Homologação: migrações executadas por Job antes do runtime.
+spring:
+  flyway:
+    enabled: false

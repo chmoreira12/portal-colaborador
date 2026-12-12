@@ -1617,6 +1617,12 @@ Mentor confirmou16ea815/run49007205144 na primeira tentativa, 349 testes/gates, 
 
 Revisão estática e git diff --check; sem builds/testes/scans locais. Commit anterior `16ea815` confirmado; hash desta entrega confirmado no incremento seguinte. Sem push.
 
+### 2026-12-12 — Bloco 06 — Microsserviços independentes, isolamento de bancos e fundação Spring Boot
+
+Criada fundação Java21/Boot4.1.3 independente, identidade_db/identidade_user, porta8081 e loopback. Copiados Wrapper e checksum já aprovados e Docker multi-stage com digests/remediação glibc/usuário não root. POM sem MapStruct/libphonenumber/Springdoc/segurança HTTP desnecessários; Kafka/NetworkNT/OTel/JPA/validação/Actuator/testes/JaCoCo pelo padrão aprovado. Profiletest isolado por ServiceConnection. Testes de contexto/UTC/configuração/health/restrição escritos, não executados. Migração inicial real de contas será a atividade4; sem migration artificial.
+
+Revisão estática e git diff --check; sem builds/testes/scans locais. Commit anterior `708fc1a` confirmado; hash desta entrega confirmado no incremento seguinte. Sem push.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:
