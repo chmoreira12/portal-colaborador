@@ -1,4 +1,9 @@
 spring:
+  task:
+    scheduling:
+      shutdown:
+        await-termination: true
+        await-termination-period: 60s
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:}
     admin:
@@ -89,3 +94,16 @@ management:
     health:
       show-details: never
       show-components: never
+
+portal:
+  outbox:
+    polling: 1s
+    lote: 100
+    lease: 45s
+    ack-timeout: 20s
+    janela: 30s
+    backoff-inicial: 1s
+    backoff-maximo: 60s
+    retencao: 7d
+    limpeza: 1h
+    alerta: 5m

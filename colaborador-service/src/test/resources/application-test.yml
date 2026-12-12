@@ -4,6 +4,8 @@ spring:
     enabled: true
 
 portal:
+  outbox:
+    scheduling-enabled: false
   pessoas:
     dominios-permitidos:
       - empresa.example.com

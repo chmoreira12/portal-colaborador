@@ -552,7 +552,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** snapshot original, future do KafkaTemplate, ACK real, timeout incerto e confirmação condicional; transações separadas.
 - **Por quê:** Evitar perda entre PostgreSQL e Kafka sem prometer exactly-once; manter identidade nas repetições.
-- **Onde:** [PublicadorOutbox.publicar](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/PublicadorOutbox.java), [testes unitários](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/PublicadorOutboxTest.java), [ADR-020](adr/ADR-020-outbox-publicacao-recuperavel.md). Commit pendente.
+- **Onde:** [PublicadorOutbox.publicar](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/PublicadorOutbox.java), [testes unitários](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/PublicadorOutboxTest.java), [ADR-020](adr/ADR-020-outbox-publicacao-recuperavel.md). Commit `d6c348f`; referência Git confirmada, validação conforme progresso.
+
+### 85. Scheduling, Polling Publisher, backoff exponencial, jitter, retenção e métricas — 12/12/2026
+
+- **Revisar:** fixedDelay, claim individual, execução limitada, jitter, limpeza em lotes e métricas de baixa cardinalidade.
+- **Por quê:** Evitar perda, loops agressivos e vazamento de dados; automatizar retenção sem remover pendências.
+- **Onde:** [PollingOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/PollingOutbox.java), [AgendamentoOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/AgendamentoOutbox.java), [BackoffOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/BackoffOutbox.java), [MetricasOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/outbox/MetricasOutbox.java), [operação](09-OPERACAO.md). Commit pendente.
 
 ---
 

@@ -1574,6 +1574,12 @@ Publicador com Propagation.NEVER valida eventos legados e aguarda ACK finito. S�
 
 Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior `c887ad7` confirmado. Implementação nova aguarda CI; sem push.
 
+### 2026-12-12 — Bloco 05 — Scheduling, Polling Publisher, backoff exponencial, jitter, retenção e métricas
+
+Polling 1s/lote100, backoff exponencial com jitter até60s, sem descarte por tentativas. Lease45s/ACK20s, janela30s e scheduler shutdown60s; processa um claim por envio. Retenção7d e limpeza1h em lotes limitados incluindo idempotência existente. Métricas sem IDs/PII e alertas fixos limitados por intervalo. Test profile desliga scheduler para execução determinística. Escritos testes unitários de limites, backoff, encerramento e limpeza, aguardando CI.
+
+Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior `d6c348f` confirmado. Implementação nova aguarda CI; sem push.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:
