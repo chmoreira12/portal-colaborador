@@ -1451,6 +1451,13 @@ O commit da própria atualização deve ser registrado após sua confirmação, 
 
 - Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `ad3f491`. Hash deste incremento será confirmado no seguinte; sem push. Novas implementações aguardam CI.
 
+### 2026-12-11 — Bloco 03 — Transactional Outbox, JSONB, Flyway e propagação transacional
+
+- Outbox com UUID, FK, versão, ocorrência/registro UTC, payload JSONB consistente/imutável e UNIQUE pessoa/versão. Estado PENDENTE e índice parcial; sem publicação/lease/ACK. Serialização Jackson gerenciada, MANDATORY. Testes de persistência/schema/duplicidade/imutabilidade/rollback escritos.
+- Teste histórico V1→V2 agora compara a versão do schema compartilhado capturada antes do teste, em vez de assumir V2 como última após novas migrations; mesma garantia de isolamento preservada. V1/V2 inalteradas. Execução no CI pendente.
+
+- Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `3762da6`. Hash deste incremento será confirmado no seguinte; sem push. Novas implementações aguardam CI.
+
 ## 8. Protocolo de retomada e atualização
 
 Em cada nova sessão:

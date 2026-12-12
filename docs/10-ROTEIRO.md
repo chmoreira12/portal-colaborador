@@ -409,7 +409,13 @@
 
 - **Revisar:** Draft 2020-12, perfil produtor estrito e leitura aditiva, UUID/date-time/email assertivos e snapshot mínimo.
 - **Por quê:** Versionar contrato antes da Outbox e impedir dados adicionais na emissão sem quebrar evolução tolerante.
-- **Onde:** docs/contracts/kafka/, CadastroEventContractTest e pom.xml. Commit pendente.
+- **Onde:** docs/contracts/kafka/, CadastroEventContractTest e pom.xml. Commit `3762da6`; referência confirmada no Git, sem inferir aprovação individual de CI.
+
+### 68. Transactional Outbox, JSONB, Flyway e propagação transacional — 11/12/2026
+
+- **Revisar:** evento tipado, Jackson Boot, V3 JSONB, constraints/trigger imutável, índice parcial e MANDATORY.
+- **Por quê:** Persistir eventos no mesmo commit do negócio e preservar conteúdo para publicação futura, sem publisher prematuro.
+- **Onde:** outbox/, V3__criar_outbox.sql, IT.OutboxPersistence e ADR-018. Commit pendente.
 
 ---
 

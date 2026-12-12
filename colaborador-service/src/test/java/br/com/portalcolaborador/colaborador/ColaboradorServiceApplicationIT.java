@@ -807,6 +807,7 @@ class ColaboradorServiceApplicationIT {
 
         @Test
         void shouldMigrateIsolatedSchemaFromV1ToV2PreservingExistingSetor() throws Exception {
+            var sharedVersion = flyway.info().current().getVersion().getVersion();
             // Somente identificador gerado pelo teste; nunca recebe entrada externa.
             var schema = "m0201_evolucao_" + UUID.randomUUID().toString().replace("-", "");
             var id = UUID.randomUUID();
@@ -859,7 +860,7 @@ class ColaboradorServiceApplicationIT {
                         assertThat(result.getString(1)).isEqualTo(schema + ".pessoas");
                     }
                 }
-                assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("2");
+                assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo(sharedVersion);
             } finally {
                 try (var connection = dataSource.getConnection();
                      var statement = connection.createStatement()) {
@@ -2236,6 +2237,64 @@ class ColaboradorServiceApplicationIT {
                 }
             }
             throw new AssertionError("Violação PostgreSQL esperada não encontrada.");
+        }
+    }
+
+    @Nested
+    class OutboxPersistence {
+        @Autowired private br.com.portalcolaborador.colaborador.outbox.RegistroOutbox registro;
+        @Autowired private br.com.portalcolaborador.colaborador.outbox.OutboxRepository outbox;
+        @Autowired private PessoaRepository pessoas;
+        private UUID pessoaId;
+        @AfterEach
+        void cleanup() {
+            if (pessoaId != null) {
+                inTransaction(em -> {
+                    em.createNativeQuery("delete from eventos_outbox where pessoa_id = :id").setParameter("id", pessoaId).executeUpdate();
+                    em.remove(em.find(Pessoa.class, pessoaId)); return null;
+                });
+            }
+        }
+        private void seed() {
+            pessoaId = inTransaction(em -> {
+                var p = new Pessoa("Outbox", "52998224725", "outbox@empresa.example", "OUTBOX_TEST", "Cargo", null,
+                        LocalDate.of(2026, 1, 15), null, SituacaoPessoa.ATIVO, PapelPessoa.GERENTE);
+                em.persist(p); return p.getId();
+            });
+        }
+        private br.com.portalcolaborador.colaborador.outbox.EventoOutbox register() {
+            return new TransactionTemplate(transactionManager).execute(status -> registro.registrarCadastro(pessoas.findById(pessoaId).orElseThrow()));
+        }
+        @Test
+        void shouldPersistImmutablePayloadAndValidateActualSerializedContract() {
+            seed();
+            var created = register();
+            var persisted = outbox.findById(created.getEventId()).orElseThrow();
+            assertThat(persisted.getPessoaId()).isEqualTo(pessoaId);
+            assertThat(persisted.getVersaoIntegracao()).isEqualTo(1L);
+            assertThat(persisted.getEstado()).isEqualTo("PENDENTE");
+            assertThat(persisted.getRegistradoEm()).isNotNull();
+            assertThat(br.com.portalcolaborador.colaborador.contracts.CadastroEventContract.validate(persisted.getPayload(), true)).isEmpty();
+            assertThat(persisted.getPayload()).doesNotContain("52998224725", "OUTBOX_TEST", "senha", "telefone");
+            assertThatThrownBy(this::register).isInstanceOf(DataIntegrityViolationException.class);
+            assertThat(outbox.findById(created.getEventId())).isPresent();
+            assertThatThrownBy(() -> inTransaction(em -> em.createNativeQuery(
+                    "update eventos_outbox set payload = jsonb_set(payload, '{data,emailCorporativo}', '\"outro@empresa.example\"') where event_id = :id")
+                    .setParameter("id", created.getEventId()).executeUpdate())).isInstanceOf(PersistenceException.class);
+            assertThat(outbox.findById(created.getEventId()).orElseThrow().getPayload()).isEqualTo(persisted.getPayload());
+        }
+        @Test
+        void shouldRequireExistingTransactionAndRollbackRegisteredEvent() {
+            seed();
+            assertThatThrownBy(() -> registro.registrarCadastro(pessoas.findById(pessoaId).orElseThrow()))
+                    .isInstanceOf(org.springframework.transaction.IllegalTransactionStateException.class);
+            var id = new java.util.concurrent.atomic.AtomicReference<UUID>();
+            assertThatThrownBy(() -> new TransactionTemplate(transactionManager).execute(status -> {
+                id.set(registro.registrarCadastro(pessoas.findById(pessoaId).orElseThrow()).getEventId());
+                throw new IllegalStateException("Falha posterior ao registro.");
+            })).isInstanceOf(IllegalStateException.class);
+            assertThat(outbox.findById(id.get())).isEmpty();
+            assertThat(register().getEventId()).isNotNull();
         }
     }
 
