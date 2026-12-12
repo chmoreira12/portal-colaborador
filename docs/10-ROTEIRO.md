@@ -522,7 +522,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** controllers reais em slice MVC, política administrativa exclusivamente de teste, Principal oficial, contratos de corpo e geração OpenAPI independente do JSON normativo; erros, headers, serialização e privacidade.
 - **Por quê:** Conferir transporte e contrato sem expor APIs desprotegidas, simular JWT produtivo ou repetir testes pesados locais.
-- **Onde:** [CadastralControllersTest](../colaborador-service/src/test/java/br/com/portalcolaborador/http/CadastralControllersTest.java), [HttpMvcTestConfiguration](../colaborador-service/src/test/java/br/com/portalcolaborador/http/HttpMvcTestConfiguration.java), [ContratoRest.validarCorpo](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/contracts/ContratoRest.java), [diagnóstico de e-mail](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/contracts/CadastroEventContractTest.java). Commit pendente.
+- **Onde:** [CadastralControllersTest](../colaborador-service/src/test/java/br/com/portalcolaborador/http/CadastralControllersTest.java), [HttpMvcTestConfiguration](../colaborador-service/src/test/java/br/com/portalcolaborador/http/HttpMvcTestConfiguration.java), [ContratoRest.validarCorpo](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/contracts/ContratoRest.java), [diagnóstico de e-mail](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/contracts/CadastroEventContractTest.java). Commit `057733d`; referência Git confirmada, validação conforme progresso.
+
+### 80. Encerramento do domínio cadastral e preparação dos contratos REST — 12/12/2026
+
+- **Revisar:** domínio, atomicidade e contratos HTTP aprovados integradamente; controllers fora do scan.
+- **Por quê:** Encerrar M02 sem confundir preparação de APIs com segurança produtiva.
+- **Onde:** [roadmap](07-ROADMAP.md), [ADR-019](adr/ADR-019-http-isolado-e-contratos.md), [progresso](08-PROGRESSO.md). Commit pendente.
 
 ---
 

@@ -4,16 +4,16 @@
 **Última atualização:** 2026-12-12\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Último commit técnico revisado e aprovado pelo mentor (evidência reportada):** `9bfcab5`, run `48920754891`, tentativa 2 aprovada: 254 testes (137 unitários e 117 de integração), zero falhas/erros/ignorados; Maven, Docker, Trivy, JaCoCo e SonarQube Quality Gate aprovados, cache Maven atualizado. Oito commits do Bloco 03, V3/V4, ADR-018 e componentes centrais revisados pelo mentor. Aprovação integrada, não execução individual dos commits. **M02.04 CONCLUÍDA; M02.05 e M02 EM ANDAMENTO**, Bloco 04 autorizado em sete commits, sem push. Novas garantias HTTP e testes aguardam CI.
+**Último commit técnico aprovado pelo mentor (evidência reportada):** `057733d`, run `48928116944`, primeira tentativa: 319 testes (201 unitários/slices MVC e 118 de integração), zero falhas/erros/ignorados. Maven, Docker, Trivy, JaCoCo e SonarQube Quality Gate aprovados. Sete commits do Bloco 04 e 79 itens do roteiro conferidos. Aprovação integrada, não execução individual dos commits. **M02.05 e M02 CONCLUÍDAS; M03.01 EM ANDAMENTO**, Bloco 05 autorizado em sete commits locais. Controllers permanecem fora do scan; publicação produtiva de APIs não entregue.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
-| Última tarefa concluída | M02.04 — idempotência e Outbox aprovadas integradamente em 9bfcab5 |
-| Tarefa desta sessão | Bloco 04 autorizado: encerramento, roteiro, OpenAPI, infraestrutura HTTP, controllers isolados e testes |
-| Próxima ação | Bloco 04 implementado em sete incrementos; revisão/execução integrada no GitHub Actions pendente. Não iniciar M03 |
+| Última tarefa concluída | M02.05 e marco M02, estado integrado 057733d aprovado |
+| Tarefa desta sessão | Bloco 05: encerramento M02, compatibilidade de eventos, Kafka, claim/lease, ACK, polling e testes |
+| Próxima ação | Implementar M03.01; aguardar aprovação integrada, sem iniciar M03.02 |
 | Código e infraestrutura | Contratos OpenAPI, interpretação HTTP, advice e controllers fora do scan; testes isolados e desserialização estrita. Migrations, Dockerfile, workflows e gates preservados |
 | Última evidência remota aprovada | 9bfcab5/run 48920754891 tentativa 2: 254 testes e gates, origem mentor |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
@@ -1543,6 +1543,12 @@ Dependências adicionais exclusivamente de teste: spring-security-config, spring
 Diagnóstico automatizado documenta que @Email aceita endereço com TLD .example rejeitado pelo format: email do schema Kafka. Nenhuma validação foi relaxada; solução semântica permanece obrigatória antes da publicação do produtor na M03.01. A baseline aprovada continua sendo 254 testes em 9bfcab5, run 48920754891 tentativa 2, reportada pelo mentor. Nenhum novo teste ou gate foi executado localmente; M02.05 e M02 permanecem EM ANDAMENTO até aprovação integrada.
 
 - Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior confirmado: `25d163d`. Hash desta entrega confirmado no próximo incremento; sem push. Novos testes/compilação/gates aguardam CI.
+
+### 2026-12-12 — Bloco 05 — Encerramento do domínio cadastral e preparação dos contratos REST
+
+Mentor confirmou 057733d/run 48928116944, primeira tentativa, 319 testes (201 unitários/MVC e 118 integração), todos gates aprovados. M02.05/M02 concluídas; M03.01 iniciada, sem M03.02. Preservadas pendências de identidade, autorização, alterações sensíveis e logs PostgreSQL.
+
+Revisão estática e git diff --check; nenhum build/teste/scan local. Commit anterior `057733d` confirmado. Implementação nova aguarda CI; sem push.
 
 ## 8. Protocolo de retomada e atualização
 

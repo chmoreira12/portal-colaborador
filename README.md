@@ -1785,3 +1785,7 @@ A política isolada testa papel e identidade via Spring Security Test, não JWT,
 sessões ou proteção produtiva. Nenhum build/teste/scan foi executado localmente.
 M02.05 e M02 EM ANDAMENTO até aprovação integrada. Persistem logs PostgreSQL,
 publicação Kafka e alinhamento de @Email/format:email antes da M03.01.
+
+### Encerramento M02 — evidência integrada
+
+M02.05 e M02 CONCLUÍDAS no estado 057733d, run 48928116944 aprovado na primeira tentativa conforme mentor: 319 testes (201 unitários/MVC e 118 integração), sem falhas/erros/ignorados, Maven/Docker/Trivy/JaCoCo/Quality Gate aprovados. A aprovação integrada supera a pendência de CI do Bloco 04; não comprova execução separada de cada commit. Controllers continuam fora do component scan. Autenticação, autorização, alterações sensíveis e proteção dos logs PostgreSQL seguem pendentes. Próxima implementação: M03.01 Kafka Producer e Polling Publisher, ainda em andamento.

@@ -731,3 +731,7 @@ sem importação produtiva. Cadastros usam ComandosCadastrais e UUID do Principa
 M04 deverá autorizar e validar JWT/sessão antes da ativação. Contratos OpenAPI
 3.1 e geração Springdoc só nos testes, sem UI ou api-docs em runtime. DTOs, versão,
 locks e atomicidade permanecem no núcleo/orquestração, não no transporte.
+
+### Encerramento M02 — evidência integrada
+
+M02.05 e M02 CONCLUÍDAS no estado 057733d, run 48928116944 aprovado na primeira tentativa conforme mentor: 319 testes (201 unitários/MVC e 118 integração), sem falhas/erros/ignorados, Maven/Docker/Trivy/JaCoCo/Quality Gate aprovados. A aprovação integrada supera a pendência de CI do Bloco 04; não comprova execução separada de cada commit. Controllers continuam fora do component scan. Autenticação, autorização, alterações sensíveis e proteção dos logs PostgreSQL seguem pendentes. Próxima implementação: M03.01 Kafka Producer e Polling Publisher, ainda em andamento.

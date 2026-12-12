@@ -69,7 +69,7 @@ A implementação pode antecipar pré-requisitos técnicos de marcos posteriores
 
 **Conclusão:** aplicações backend iniciais compilam e iniciam com dependências reais; CI inicial executado e evidenciado; smoke tests passam; isolamento dos bancos demonstrado. Sem endpoint de negócio exposto desprotegido.
 
-## 5. M02 — Núcleo cadastral, setores, pessoas e Outbox
+## 5. M02 — Núcleo cadastral, setores, pessoas e Outbox — CONCLUÍDO
 
 ### Tarefas
 
@@ -77,7 +77,7 @@ A implementação pode antecipar pré-requisitos técnicos de marcos posteriores
 - M02.02 (**CONCLUÍDA**, estado integrado f26581f/run 48847502838 aprovado pelo mentor; sem aceite de endpoints): implementar domínio de setores: criação, consulta, atualização, alteração lógica de situação, normalização de sigla, constraints, preservação de vínculos. Implementar repositories e services com transações, DTOs, mappers e testes. Preservar integridade quando criação/transferência de pessoa concorre com inativação de setor.
 - M02.03 (**CONCLUÍDA**, aprovação integrada 30685ef/run 48912978570, sem aceite de APIs/identidade): implementar núcleo de cadastro de pessoas, campos/normalização do contrato, validações por papel, vínculo obrigatório/opcional, restrição de setor ativo e unicidade global. Implementar consultas e alterações não sensíveis de forma testável, sem incluir alterações de e-mail/situação ainda dependentes da saga. Não implementar rota de troca de papel ou exclusão física.
 - M02.04 (**CONCLUÍDA**, aprovação integrada 9bfcab5/run 48920754891 tentativa 2): implementar infraestrutura de idempotência pública e Outbox no colaborador-service: registrar pessoa, evento `PESSOA_CADASTRADA` e resultado idempotente na mesma transação. Versionar JSON Schema v1 antes do produtor. Implementar versionamento otimista e tratamento de conflitos no núcleo.
-- M02.05: preparar contratos OpenAPI e testes dos controllers do incremento; usar Spring Security Test em testes, sem login falso, perfil de bypass, senha padrão ou rota administrativa pública. A publicação/ativação das rotas protegidas depende de M04; testar componentes internos e slices até lá. As rotas de atualização devem permanecer não disponibilizadas enquanto não garantirem todos os controles previstos em seu contrato; não retornar sucesso para alterações sensíveis incompletas.
+- M02.05 (**CONCLUÍDA**, 057733d/run 48928116944, 319 testes/gates aprovados pelo mentor; preparação HTTP sem exposição produtiva): preparar contratos OpenAPI e testes dos controllers do incremento; usar Spring Security Test em testes, sem login falso, perfil de bypass, senha padrão ou rota administrativa pública. A publicação/ativação das rotas protegidas depende de M04; testar componentes internos e slices até lá. As rotas de atualização devem permanecer não disponibilizadas enquanto não garantirem todos os controles previstos em seu contrato; não retornar sucesso para alterações sensíveis incompletas.
 
 **RFs iniciados:** RF-001 a RF-009, RF-011, RF-012, RF-014, RF-020. Aceite parcial de domínio, não aceite funcional integral.
 

@@ -36,3 +36,7 @@ sem starter de segurança ou auto-configuração produtiva. CSRF permanece nativ
 contexto isolado. A geração Springdoc parte dos tipos reais e recebe somente
 metadados HTTP de teste; a especificação normativa é lida apenas na comparação.
 Divergências intencionais e limites estão em docs/contracts/README.md.
+
+### Encerramento M02 — evidência integrada
+
+M02.05 e M02 CONCLUÍDAS no estado 057733d, run 48928116944 aprovado na primeira tentativa conforme mentor: 319 testes (201 unitários/MVC e 118 integração), sem falhas/erros/ignorados, Maven/Docker/Trivy/JaCoCo/Quality Gate aprovados. A aprovação integrada supera a pendência de CI do Bloco 04; não comprova execução separada de cada commit. Controllers continuam fora do component scan. Autenticação, autorização, alterações sensíveis e proteção dos logs PostgreSQL seguem pendentes. Próxima implementação: M03.01 Kafka Producer e Polling Publisher, ainda em andamento.
