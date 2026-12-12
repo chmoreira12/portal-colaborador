@@ -1,6 +1,6 @@
 # ADR-004 — Kafka, Transactional Outbox e consumo idempotente
 
-**Status:** Aceita; persistência Outbox/composição aprovadas na M02.04 em 9bfcab5. Publicação/consumo e demais mecanismos permanecem planejados.
+**Status:** Aceita; publicação aprovada integradamente em16ea815. Consumo/Inbox implementados no Bloco06, aguardando CI; demais mecanismos permanecem planejados.
 **Data do registro:** 2026-11-28  
 **Marco(s):** M02–M03, M07
 
@@ -50,3 +50,5 @@ atribui aprovação remota ao código novo.
 ### Aprovação integrada M03.01
 
 16ea815/run49007205144, primeira tentativa, aprovados pelo mentor: 349 testes (215 unitários/MVC e134 integração, 15KafkaOutboxIT), sem falhas/erros/ignorados; Maven/Docker/Trivy/JaCoCo/Quality Gate aprovados. M03.01 CONCLUÍDA; M03.02 é a próxima implementação. Falhas anteriores preservadas: af8c32b falhou em tipo do teste (corrigido em74edecd); 74edecd passou testes/Docker e falhou no Trivy (corrigido em16ea815). Overrides LZ4/Snappy são temporários até gerenciamento upstream corrigido efetivamente adotado e validado. ACK incerto continua permitindo duplicatas; sem exactly-once. Segurança produtiva e logs PostgreSQL pendentes.
+
+**Avanço Bloco06:** identidade independente, Inbox/conta transacionais e consumer fail-closed implementados conforme ADR-021, aguardando validação integrada. Não entrega retry/DLT/quarentena, convite ou segurança produtiva.

@@ -18,6 +18,10 @@ class CadastroListenerTest {
             assertThatThrownBy(()->listener.receber(record)).isInstanceOf(CadastroListener.ConsumoInterrompidoException.class)
                     .hasMessage("KAFKA_CONSUMO_INTERROMPIDO").hasNoCause();
             assertThat(metrics.counter("portal.identidade.eventos.falhas").count()).isEqualTo(1);
+            when(service.processarKafka("key","private payload")).thenThrow(new br.com.portalcolaborador.identidade.inbox.IntegridadeEventoException(
+                    br.com.portalcolaborador.identidade.inbox.IntegridadeEventoException.Motivo.CHAVE_INVALIDA));
+            assertThatThrownBy(()->listener.receber(record)).isInstanceOf(CadastroListener.ConsumoInterrompidoException.class).hasNoCause();
+            assertThat(metrics.counter("portal.identidade.eventos.falhas").count()).isEqualTo(2);
             metrics.getMeters().forEach(m->assertThat(m.getId().getTags()).isEmpty());
         }
     }

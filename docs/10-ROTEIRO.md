@@ -618,7 +618,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** consumo textual individual, chave UUID/pessoaId, commit local antes de retorno, AckMode.RECORD e parada nativa fail-closed.
 - **Por quê:** Não perder registros ao esgotar retry padrão nem confirmar offset antes da atomicidade PostgreSQL.
-- **Onde:** [CadastroListener](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/kafka/CadastroListener.java), [ConsumerConfiguration](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/kafka/ConsumerConfiguration.java), [configuração](../identidade-service/src/main/resources/application.yml), [operação](09-OPERACAO.md). Commit pendente; validação nova aguardando CI.
+- **Onde:** [CadastroListener](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/kafka/CadastroListener.java), [ConsumerConfiguration](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/kafka/ConsumerConfiguration.java), [configuração](../identidade-service/src/main/resources/application.yml), [operação](09-OPERACAO.md). Commit `63fe703` confirmado; validação nova aguardando CI.
+
+### 96. Testes entre microsserviços, integração Kafka real, offsets, duplicidade e consistência eventual — 12/12/2026
+
+- **Revisar:** PostgreSQL/Kafka reais, reserva concorrente, rollback, offsets, janela pós-commit e duas aplicações em JVMs/bancos separados.
+- **Por quê:** Comprovar provisão durável e repetição idempotente sem dependência produtiva entre serviços ou endpoint de bypass.
+- **Onde:** [KafkaConsumerIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/KafkaConsumerIT.java), [testes de domínio](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/IdentidadeServiceApplicationIT.java), [harness](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [fixture sem HTTP](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/integration/CadastroPublicacaoFixture.java), [workflow](../.github/workflows/colaborador-ci.yml), [ADR-021](adr/ADR-021-identidade-inbox-e-provisionamento.md). Commit pendente; validação nova aguardando CI.
 
 ---
 

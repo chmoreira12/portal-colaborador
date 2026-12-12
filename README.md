@@ -4,10 +4,11 @@ Plataforma corporativa educacional e de portfólio. A documentação normativa e
 em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 [08-PROGRESSO.md](docs/08-PROGRESSO.md).
 
-**M02 CONCLUÍDA; M03.01 EM ANDAMENTO, aguardando CI do Bloco 05.**
-O mentor aprovou 057733d/run 48928116944, primeira tentativa, 319 testes
-(201 unitários/MVC, 118 integração) e todos os gates. Novos testes não executados
-localmente. Controllers administrativos continuam fora do component scan.
+**M03.01 CONCLUÍDA; M03.02 EM ANDAMENTO, aguardando CI do Bloco06.**
+O mentor aprovou16ea815/run49007205144, primeira tentativa:349 testes
+(215 unitários/MVC,134 integração,15KafkaOutboxIT) e todos os gates.
+O novo identidade-service e testes distribuídos ainda não foram executados.
+Controllers administrativos do colaborador-service permanecem fora do scan.
 
 **M01 — Fundação técnica e CI inicial e M01.05 CONCLUÍDAS.**
 Fechamento documental versionado em `7a1ef2f`, com run `48601196280` aprovado
@@ -1897,3 +1898,57 @@ lançamento de uma nova versão upstream. M03.01 permanece EM ANDAMENTO.
 ### identidade-service — fundação independente
 
 Aplicação Java21/Boot4.1.3, banco identidade_db/identidade_user, porta local8081 e bind loopback. Credenciais por SPRING_DATASOURCE_PASSWORD, conexão externa em staging/prod; profiles/Flyway/JPA validate/Hikari/UTC/ECS/W3C/Actuator seguem fundação aprovada. Sem dependência Java do colaborador-service ou controllers de negócio. Wrapper3.3.4/Maven3.9.12 e checksum ZIP reaproveitados integralmente; unzip apenas no build Docker. Imagens Temurin21/Noble e digests da fundação aprovada, remediação glibc em ambos stages e UID/GID10001 preservados; sem pull/build local. Referência oficial: https://hub.docker.com/_/eclipse-temurin . Overrides PG42.7.15/OTel1.67.0/LZ4 1.11.4/Snappy1.1.10.9 aplicáveis preservados. Bibliotecas/BOM já aprovados; novo conjunto ainda aguarda CI. Não há login, credenciais, sessão ou ativação.
+
+### M03.02 — Conta pendente, Kafka Consumer e Inbox implementados, aguardando CI
+
+O identidade-service é independente: Java21/Boot4.1.3, Hikari/PostgreSQL/Flyway,
+JPA validate, porta8081/loopback, ECS/W3C e Actuator somente health. DataSource
+local aponta identidade_db/identidade_user; senha externa sem default, staging/prod
+inteiramente externos e migrações por Job futuro. Docker preserva digests Temurin21/
+Noble e remediação glibc aprovados, usuário não root e unzip apenas no build.
+Maven3.9.12/Wrapper3.3.4 com checksum ZIP idêntico à referência aprovada; scripts
+não editados. Nenhuma arquitetura ARM64 foi validada em execução nesta sessão.
+
+Conta possui UUID local, pessoaId/e-mail únicos, papel, snapshot cadastral, ativação
+PENDENTE, @Version e versões observada/de segurança independentes. Restrições
+pré-provisionamento e fences não são apagados pela criação da conta. Âncora pessoa
+com INSERT ON CONFLICT + FOR UPDATE serializa operações antes de conta/Inbox em
+READ_COMMITTED. Conta e Inbox persistem ou sofrem rollback juntas. Duplicata igual
+não repete efeitos; eventId/conteúdo ou pessoa/versão divergentes são falhas de
+integridade. Hash SHA-256 considera campos conhecidos normalizados; extras
+compatíveis não alteram equivalência e não são persistidos. Sem limpeza Inbox,
+horizonte mínimo90dias e preservação futura de fences.
+
+Consumer Kafka individual no group identidade-service-pessoas-v1, autoCommitfalse,
+AckMode.RECORD e commit local antes de retornar ao container. Chave UUID deve
+corresponder à pessoa do envelope. Schema de leitura tolerante, formatos assertivos
+e somente referências locais. Cópia física do schema tem cmp obrigatório no CI
+contra fonte normativa única; nenhuma classe/entidade compartilhada entre serviços.
+Falhas param container nativamente, sem descartes/avanço fictício de offset;
+retry/DLT/quarentena completos continuam M03.03. Esse comportamento pode bloquear
+todas partições do container até recuperação autorizada. Não iniciar M03.03 agora.
+
+[Harness externo](integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java)
+usará PostgreSQL/Kafka Testcontainers, bancos/usuários e JVMs separados. Fixture
+somente de teste aciona ComandosCadastrais→Outbox→polling reais sem HTTP; consumidor
+produtivo cria conta/Inbox no processo identidade. Replay do JSON original verifica
+unicidade e avanço real do offset. Nenhuma dependência Maven produtiva cruzada,
+nenhum endpoint de bypass, fixture na imagem ou credencial de CI encaminhada aos
+processos (ambiente dos filhos é explicitamente restrito). Logs efêmeros não são
+artifacts. Este harness exige os dois builds prévios; cada serviço mantém clean
+verify independente, e o CI executa o harness separado depois deles.
+
+Pipeline sequencial executa ambos serviços e harness, duas imagens/Trivy e uma
+análise Sonar agregada, com coberturas absolutas por módulo e harness classificado
+como testes. Failures continuam bloqueantes; artifacts always/14dias. Dependências
+runtime/overrides já aprovados foram reutilizados, sem MapStruct/libphonenumber/
+Springdoc desnecessários na identidade. Awaitility4.3.0 de teste e plugin Maven
+Dependency3.10.0 pelo BOM são usados no harness; versões efetivamente resolvidas,
+compatibilidade, cobertura e segurança do novo conjunto aguardam CI.
+
+Referências: [ADR-021](docs/adr/ADR-021-identidade-inbox-e-provisionamento.md),
+[operação](docs/09-OPERACAO.md), [roteiro89–96](docs/10-ROTEIRO.md).
+Não foram implementados login, JWT, BCrypt, sessão, convite, ativação, bootstrap, saga ou
+provisionamento externo. Elegibilidade de domínio não concede acesso; ATIVO
+cadastral não ativa conta, INATIVO permanece inelegível. Logs PostgreSQL e segurança
+produtiva continuam pendentes. Sem builds/testes/scans locais, push ou deploy.

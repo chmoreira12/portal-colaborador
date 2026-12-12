@@ -290,3 +290,27 @@ Duplicatas e offsets só são afirmados para a versão inicial 1 efetivamente em
 Nenhum teste comprova ordem de versões futuras ou exactly-once. Teste anterior
 V2→V4 passa a indicar target4 explicitamente, preservando seu objetivo original.
 A validação integrada dos 319 cenários anteriores e novos testes é exclusiva do CI.
+
+### Bloco06 — Inbox, offsets e teste real entre serviços
+
+IdentidadeServiceApplicationIT reutiliza o PostgreSQL do contexto inicial para
+migrations/configuração/contas/Inbox, formatos, rollback, unicidade, concorrência e
+restrições pré-provisionamento. KafkaConsumerIT usa broker real, falha PostgreSQL
+real e checagem de offsets com AdminClient. Listener de fault injection somente em
+teste demonstra a janela commit local→offset sem alterar produção. Contadores,
+logs sanitizados e propagação de contexto real são conferidos; sem Thread.sleep.
+
+integration-tests é harness exclusivamente de testes, sem dependência de artefatos
+Java das aplicações. Pré-requisitos gerados no CI: ambos clean verify (JARs/classes
+compilados) e classpath do launcher via dependency-plugin3.10.0. Harness executa
+JVMs independentes e bancos distintos Testcontainers, cadastro orquestrado/outbox/
+polling/consumer reais e replay com comprovação de offset e unicidade. A fixture
+não possui HTTP, não é empacotada na imagem e não cria autenticação fictícia. Apenas
+ela é copiada para classpath de teste do processo, sem demais slices/fixtures.
+Relatórios Failsafe do harness são obrigatórios no CI e publicados com always;
+Sonar o classifica como módulo test-only, sem exclusões artificiais de cobertura.
+
+Awaitility4.3.0 gerenciado pelo Boot, licençaApache2.0, compatível Java21; fontes:
+https://www.awaitility.org/ e https://maven.apache.org/plugins/maven-dependency-plugin/build-classpath-mojo.html .
+Nenhum build/teste/scan local; 349 cenários anteriores preservados, nova contagem
+só será conhecida no CI. Validação estática não comprova compilação ou gates.

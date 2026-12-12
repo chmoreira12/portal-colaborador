@@ -270,3 +270,15 @@ fabricado; sem persistência de Bearer, cookies ou baggage arbitrário. Exporta�
 externa permanece desabilitada. TLS/SASL/ACL, segurança dos consumidores e logs
 PostgreSQL/infraestrutura exigem configuração antes da publicação. APIs continuam
 fora do scan e não há autenticação/autorização produtiva nova.
+
+### Identidade M03.02 — limites de segurança
+
+Conta PENDENTE não autentica. Ativação, snapshot e restrições são independentes;
+eventos não removem fences nem concedem acesso. SHA-256 da Inbox vincula campos
+conhecidos sem copiar payload pessoal, com acesso/retencão sujeitos aos controles
+operacionais e horizonte mínimo90dias. Processamento transacional e parada fail-closed
+preservam registro com erro até recuperação autorizada. Logs recebem códigos, sem
+mensagem SQL/corpo/exceção encadeada; métricas sem labels pessoais. Banco/usuário
+isolados, sem FK/acesso a cadastro. Proteção dos logs PostgreSQL, autenticação,
+autorização/TLS/ACL, credenciais/sessões e fluxos de convite/ativação permanecem
+pendentes das respectivas etapas; não foram simulados em produção.

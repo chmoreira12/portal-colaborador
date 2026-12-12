@@ -389,3 +389,22 @@ Observação Micrometer/W3C nativa; métricas processados/duplicados/falhas sem 
 Nenhuma autenticação Kafka fictícia: TLS/SASL/ACL externos antes de publicação produtiva.
 Referências: https://docs.spring.io/spring-kafka/reference/4.1/kafka/annotation-error-handling.html
  e https://docs.spring.io/spring-kafka/reference/4.1/kafka/receiving-messages/message-listener-container.html .
+
+### Execução do harness entre serviços (somente CI)
+
+Depois dos dois clean verify, gerar target/integration-classpath.txt do colaborador
+com dependency-plugin3.10.0:build-classpath (scope=test, não repete testes). Executar
+./colaborador-service/mvnw -B -f integration-tests/pom.xml clean verify na raiz.
+O harness exige Docker Testcontainers, inicia dois PostgreSQL18.7 com bancos/usuários
+exclusivos e credenciais fictícias geradas, Kafka4.2.2/script de tópicos original e
+as duas JVMs. Não usa Compose, não acessa volumes locais nem controllers preparados.
+Filhos recebem somente variáveis necessárias à conexão e execução, sem tokens/credenciais
+do CI herdados. Logs são efêmeros, conferidos quanto a PII e removidos; artifacts
+incluem apenas relatórios de teste/qualidade/segurança autorizados. Processos de
+teste têm timeouts e encerramento próprio. Nenhum servidor/serviço externo criado.
+
+CI inclui harness test-only na análise Sonar única após os dois módulos, mantendo
+relatórios de cobertura por aplicação. Maven cache também considera seu POM.
+A ferramenta actionlint não estava disponível; API oficial respondeu403/rate limit
+na tentativa de obter release, sem repetição. YAML/XML, bash -n e revisão semântica
+substituem somente a checagem estática local; pipeline real permanece pendente.

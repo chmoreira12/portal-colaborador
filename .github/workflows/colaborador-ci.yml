@@ -43,7 +43,7 @@ jobs:
             ~/.m2/repository
             ~/.m2/wrapper/dists
             !~/.m2/**/settings*.xml
-          key: maven-v2-portal-backend-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-temurin-21-${{ hashFiles('colaborador-service/pom.xml', 'colaborador-service/.mvn/**', 'colaborador-service/mvnw', 'colaborador-service/mvnw.cmd', 'identidade-service/pom.xml', 'identidade-service/.mvn/**', 'identidade-service/mvnw', 'identidade-service/mvnw.cmd') }}
+          key: maven-v2-portal-backend-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-temurin-21-${{ hashFiles('colaborador-service/pom.xml', 'colaborador-service/.mvn/**', 'colaborador-service/mvnw', 'colaborador-service/mvnw.cmd', 'identidade-service/pom.xml', 'identidade-service/.mvn/**', 'identidade-service/mvnw', 'identidade-service/mvnw.cmd', 'integration-tests/pom.xml') }}
           restore-keys: |
             maven-v2-portal-backend-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-temurin-21-
 
@@ -58,6 +58,13 @@ jobs:
         working-directory: identidade-service
         run: ./mvnw -B clean verify
 
+      - name: Prepare test-only cadastro launcher classpath
+        run: ./mvnw -B org.apache.maven.plugins:maven-dependency-plugin:3.10.0:build-classpath -DincludeScope=test -Dmdep.outputFile=target/integration-classpath.txt
+
+      - name: Verify distributed provisioning between independent services
+        working-directory: ${{ github.workspace }}
+        run: ./colaborador-service/mvnw -B -f integration-tests/pom.xml clean verify
+
       - name: Verify required reports
         run: |
           for service in colaborador-service identidade-service; do
@@ -66,6 +73,7 @@ jobs:
             test -s "../$service/target/site/jacoco/index.html"
             test -s "../$service/target/site/jacoco/jacoco.xml"
           done
+          compgen -G '../integration-tests/target/failsafe-reports/TEST-*.xml' > /dev/null
 
       - name: Install verified Trivy 0.77.0
         working-directory: ${{ runner.temp }}
@@ -188,6 +196,7 @@ jobs:
             identidade-service/target/surefire-reports/
             identidade-service/target/failsafe-reports/
             identidade-service/target/site/jacoco/
+            integration-tests/target/failsafe-reports/
           retention-days: 14
           if-no-files-found: warn
 

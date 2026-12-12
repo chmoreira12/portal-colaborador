@@ -11,5 +11,6 @@
     <modules>
         <module>colaborador-service</module>
         <module>identidade-service</module>
+        <module>integration-tests</module>
     </modules>
 </project>

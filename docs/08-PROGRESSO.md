@@ -12,10 +12,10 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M03.01, estado integrado 16ea815 aprovado |
-| Tarefa desta sessão | Bloco06: fechamento M03.01, identidade independente, pipeline, contas, Inbox, provisionamento, listener e testes entre serviços |
-| Próxima ação | Implementar M03.02 e aguardar CI integrado; não iniciar M03.03 |
+| Tarefa desta sessão | Bloco06 implementado em oito incrementos: identidade/Inbox/consumer e harness real escritos, aguardando CI |
+| Próxima ação | Revisão e CI integrado da M03.02; não iniciar M03.03 |
 | Código e infraestrutura | Kafka Producer, Outbox V5/claim/lease/ACK, polling/retry/retenção/métricas e testes reais escritos; V1–V4, Compose, Dockerfile, workflows, gates e isolamento HTTP preservados |
-| Última evidência remota aprovada | 057733d/run 48928116944 primeira tentativa: 319 testes e gates, origem mentor |
+| Última evidência remota aprovada | 16ea815/run49007205144 primeira tentativa:349 testes/gates, origem mentor; anterior ao Bloco06 |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -1654,6 +1654,20 @@ Revisão estática e git diff --check; sem builds/testes/scans locais. Commit an
 Listener chama processarKafka transacional sem transação própria; chave textual estrita validada antes de locks. AckMode.RECORD/autoCommitfalse; erro sanitizado sem causa bruta e CommonContainerStoppingErrorHandler param consumo, sem descarte/commit por esgotamento. Limitação: poison pill pode parar todas partições até intervenção/restart autorizado; retry/DLT/quarentena completos continuam M03.03. Timeouts finitos, observação nativaW3C e contadores de baixa cardinalidade. Testprofile não auto-inicia listener; testes reais o iniciarão explicitamente. Unitário escrito, CI pendente.
 
 Revisão estática e git diff --check; sem builds/testes/scans locais. Commit anterior `4e35154` confirmado; hash desta entrega confirmado no incremento seguinte. Sem push.
+
+### 2026-12-12 — Bloco 06 — Testes entre microsserviços, integração Kafka real, offsets, duplicidade e consistência eventual
+
+Escritos testes de contrato/formato, papéis/estado pendente, unicidade/duplicação/divergências, versões antigas/futuras, extras compatíveis, rollback PostgreSQL, chave Kafka, concorrência e restrição pré-conta. KafkaConsumerIT verifica offset após commit, parada sem ACK em falha real de constraint e retomada, janela pós-commit/pre-offset com fault injection test-only, W3C real e logs/métricas sem dados pessoais.
+
+Harness externo test-only com dois PostgreSQL e Kafka Testcontainers inicia identidade pelo JAR e colaborador por launcher exclusivo de teste, em JVMs separadas e bancos/usuários distintos. Cadastro real ComandosCadastrais→Outbox→polling→Kafka→consumer→conta/Inbox; replay do JSON original confirma offset sem duplicar efeitos. Nenhum endpoint de bypass ou dependência Maven produtiva cruzada; classpath isolado da fixture, ambiente dos processos restrito e logs efêmeros não publicados. Harness exige ambos builds prévios; cada serviço mantém build independente. CI executa harness separadamente e Sonar agrega um único projeto com ambos módulos e harness classificado como testes.
+
+Novas dependências somente de teste: Awaitility4.3.0 gerenciado; harness usa JUnit/AssertJ/Testcontainers/KafkaClients/JDBC pelo BOM, com overrides de compressão aprovados. PluginDependency3.10.0 gera classpath sem repetir testes. Nenhum build/teste/scan local; compilação, contagem de testes, cobertura, imagens, resolução e gates do novo estado aguardam CI. M03.02 EM ANDAMENTO; sem M03.03, login/JWT/BCrypt/sessão/convite/ativação/saga, push ou deploy. Última aprovação reportada continua16ea815/run49007205144, anterior ao bloco.
+
+Revisão estática e git diff --check; sem builds/testes/scans locais. Commit anterior `63fe703` confirmado; hash desta entrega confirmado no incremento seguinte. Sem push.
+
+Conferências leves efetivas: XML dos três POMs/agregador, YAML de workflow/profiles, bash -n dos comandos CI, delimitadores Java (checagem léxica, não compilação), roteiro1–96/links, cópias do schema byte a byte, Wrapper/scripts/checksum e permissão executável. Comparação contra16ea815 confirmou preservação integral dos fontes/testes/migrations existentes do colaborador; somente novo launcher de teste e propriedade Sonar no POM acrescentados. Compose e Dockerfile do colaborador preservados. Novo Dockerfile mantém digests/blocosAPT e usuário aprovados. Nenhuma dependência produtiva cruzada ou controller na identidade. git diff --check aprovado; actionlint indisponível (403na obtenção oficial). Novo conjunto ainda não compilado/testado/scaneado; somente CI poderá aprovar.
+
+A revisão final removeu uma consulta de e-mail não utilizada do repository da conta, sem introduzir busca de login antecipada. Testes da identidade usam identidade_db/identidade_user com senhas efêmeras geradas, nunca credenciais reais; o harness também verifica rejeição de conexão cruzada.
 
 ## 8. Protocolo de retomada e atualização
 
