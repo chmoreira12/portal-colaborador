@@ -63,7 +63,7 @@ class KafkaConsumerIT {
     @AfterEach void cleanup() {
         registry.getListenerContainers().forEach(MessageListenerContainer::stop);
         jdbc.execute("ALTER TABLE contas DROP CONSTRAINT IF EXISTS ck_it_consumer_fault");
-        jdbc.update("DELETE FROM recuperacoes_kafka");jdbc.update("DELETE FROM particoes_suspensas");
+        jdbc.update("DELETE FROM auditoria_recuperacao");jdbc.update("DELETE FROM recuperacoes_kafka");jdbc.update("DELETE FROM particoes_suspensas");
         jdbc.update("DELETE FROM ocorrencias_kafka");jdbc.update("DELETE FROM quarentenas_pessoa");
         jdbc.update("DELETE FROM eventos_inbox");jdbc.update("DELETE FROM contas");jdbc.update("DELETE FROM restricoes_pessoa");jdbc.update("DELETE FROM protecoes_pessoa");
     }

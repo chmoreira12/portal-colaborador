@@ -684,7 +684,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** ProducerRecord novo somente com metadados allowlisted; ACK real fora da transação e confirmação PostgreSQL em nova transação; idempotência da ocorrência.
 - **Por quê:** preservar offset até a confirmação durável e tolerar duplicata na janela pós-ACK, sem copiar payload/headers/SQL para DLT.
-- **Onde:** [PublicadorDlt](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/quarentena/PublicadorDlt.java), [testes unitários](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/quarentena/PublicadorDltTest.java), [KafkaConsumerIT.shouldPublishOnlySanitizedMetadataAndConfirmRealDltAck](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/KafkaConsumerIT.java), [configuração](../identidade-service/src/main/resources/application.yml). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [PublicadorDlt](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/quarentena/PublicadorDlt.java), [testes unitários](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/quarentena/PublicadorDltTest.java), [KafkaConsumerIT.shouldPublishOnlySanitizedMetadataAndConfirmRealDltAck](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/KafkaConsumerIT.java), [configuração](../identidade-service/src/main/resources/application.yml). Commit `e0db7a2`; CI integrado pendente.
+
+### 107. Recuperação operacional restrita e auditoria durável — 13/12/2026
+
+- **Revisar:** profile exclusivo sem web/listener/Flyway, auditoriaV4, lotes100 em READ_COMMITTED, âncora e reuso de ProvisionamentoContas/Inbox; UUID de operação idempotente.
+- **Por quê:** reconciliar material original sem editar eventos ou retirar fences; responsável é metadado, autorização permanece externa IAM/OS. Implementado antes da troca do handler por dependência dos testes de regressão.
+- **Onde:** [RecuperacaoOperacional](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/recuperacao/RecuperacaoOperacional.java), [TransacaoRecuperacao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/recuperacao/TransacaoRecuperacao.java), [RecuperacaoCli](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/recuperacao/RecuperacaoCli.java), [V4](../identidade-service/src/main/resources/db/migration/V4__auditar_tentativas_recuperacao.sql), [runbook](09-OPERACAO.md), [QuarentenaIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/QuarentenaIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

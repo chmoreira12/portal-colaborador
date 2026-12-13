@@ -408,3 +408,56 @@ relatórios de cobertura por aplicação. Maven cache também considera seu POM.
 A ferramenta actionlint não estava disponível; API oficial respondeu403/rate limit
 na tentativa de obter release, sem repetição. YAML/XML, bash -n e revisão semântica
 substituem somente a checagem estática local; pipeline real permanece pendente.
+
+### Recuperação Kafka M03.03 — execução restrita
+
+O profile `recuperacao` é exclusivo, sem servidor web, sem listener e sem execução
+Flyway. Executar somente após autorização operacional externa registrada (IAM/OS,
+acesso temporário ao ambiente/banco e aprovação do incidente); o parâmetro
+`responsavel` é metadado auditável, **não autenticação ou autorização**. O processo
+não fornece credencial padrão nem endpoint de bypass. Não executar esse profile
+em paralelo com a aplicação no mesmo processo; consumo normal pode continuar em
+outras réplicas sob a mesma âncora transacional por pessoa.
+
+Pré-requisitos: migrations implantadas por processo aprovado, credenciais externas
+do identidade-service e Kafka, registro durável/ACK DLT confirmado e causa corrigida.
+Inspecionar apenas metadados necessários com acesso autorizado; payloads pessoais
+não são logs nem artifacts. Não editar payload/eventId, remover fences ou fabricar
+snapshot para forçar sucesso. Motivos aceitos: INFRAESTRUTURA_RESTAURADA,
+CONTRATO_CORRIGIDO, ANALISE_CONCLUIDA. Identificar o responsável pelo principal da
+sessão operacional autorizada; não aceitar identidade enviada por cliente HTTP.
+
+```bash
+java -jar identidade-service/target/identidade-service-0.0.1-SNAPSHOT.jar \
+  --spring.profiles.active=recuperacao --alvo=pessoa \
+  --pessoa-id='<UUID da quarentena>' --operacao-id='<UUID da operação autorizada>' \
+  --responsavel='<principal operacional autorizado>' --motivo=INFRAESTRUTURA_RESTAURADA
+```
+
+A operação revalida o material original e reutiliza ProvisionamentoContas/Inbox em
+READ_COMMITTED sob a âncora pessoa. Processa até100 pendências por operação na ordem
+partição/offset; múltiplas partições para o mesmo agregado exigem reconciliação e são
+rejeitadas. Resultado PARCIAL mantém quarentena; nova operação autorizada continua o
+lote seguinte. Repetir a mesma operação reproduz seu resultado durável; operação
+interrompida antes do commit pode ser repetida. Falha desfaz todo o lote, preserva
+quarentena e registra REJEITADA em transação independente; nova tentativa após causa
+corrigida recebe outro UUID auditável. V1 não resolve versões/papéis/identidades
+incompatíveis: manter quarentena e escalar ao domínio responsável. Nunca liberar
+por mera chegada de evento posterior. Restrições independentes permanecem.
+
+Para partição suspensa, usar os mesmos metadados e `--alvo=particao --particao=N`
+(no lugar de pessoa-id). O procedimento lê o registro original no offset bloqueado,
+sem commit de consumer operacional, e exige chave/schema/identidade válidos. Se
+material expirou no Kafka, chave continua inválida ou identidade é ambígua, rejeita
+sem liberar. Não há reset/avanço de offset. Após liberação durável e revisão do
+resultado, reiniciar/rebalancear controladamente o consumidor normal conforme
+procedimento de operação autorizado; ele relê o offset não confirmado. Não purgar
+DLT/tópico nem apagar suspensão para contornar a verificação.
+
+Resultados, responsável, motivo, recurso, operação e UTC estão em recuperacoes_kafka
+/auditoria_recuperacao. Exit0 indica CONCLUIDA/SEM_PENDENCIAS; exit2 indica
+PARCIAL/REJEITADA. Logs mostram apenas código/resultado fixo. Conservar auditoria
+(referência180dias), Inbox mínimo90dias e material pendente até reconciliação/revisão
+LGPD autorizada. Não há limpeza automática desses dados; revisão de retenção,
+criptografia/backup, ACLs operacionais e logs PostgreSQL são obrigações antes da
+publicação, não controles de infraestrutura já validados por este incremento.

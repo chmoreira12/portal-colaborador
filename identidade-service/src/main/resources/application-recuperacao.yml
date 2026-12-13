@@ -1,0 +1,9 @@
+# Executar apenas em ambiente operacional restrito IAM/OS, sem HTTP e sem consumir.
+spring:
+  main:
+    web-application-type: none
+  kafka:
+    listener:
+      auto-startup: false
+  flyway:
+    enabled: false
