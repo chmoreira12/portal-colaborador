@@ -660,7 +660,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** aprovação integrada de Conta, Inbox, consumidor e harness independente;371 testes e gates remotos aprovados.
 - **Por quê:** encerrar o provisionamento de conta pendente sem confundir com ativação ou autorização.
-- **Onde:** [ADR-021](adr/ADR-021-identidade-inbox-e-provisionamento.md), [roadmap](07-ROADMAP.md), [progresso](08-PROGRESSO.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [ADR-021](adr/ADR-021-identidade-inbox-e-provisionamento.md), [roadmap](07-ROADMAP.md), [progresso](08-PROGRESSO.md). Commit `06a5739`; CI integrado pendente.
+
+### 103. Política permanente de validação local — 13/12/2026
+
+- **Revisar:** revisão preventiva, compilação, testes locais por commit e suíte integrada final; execução sequencial monitorada em disco.
+- **Por quê:** detectar incompatibilidades e falhas funcionais antes do push sem sobrecarregar o notebook ou substituir gates remotos.
+- **Onde:** [AGENTS §9](../AGENTS.md), [progresso](08-PROGRESSO.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

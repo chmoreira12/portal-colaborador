@@ -143,7 +143,9 @@ A autorização para implementar um bloco permite alterar os arquivos necessári
 
 Toda alteração deve ser validada de acordo com sua natureza e `docs/06-TESTES.md`. Priorizar testes unitários e de integração. Não reduzir testes, cobertura, controles de segurança ou quality gates para acelerar entregas. Manter todos os critérios obrigatórios nos incrementos em que se aplicam.
 
-Executar builds, testes pesados e scans no GitHub Actions, preservando os recursos do notebook do usuário. Limitar as validações locais à revisão estática e a verificações leves compatíveis com o escopo; não iniciar essas cargas pesadas localmente por iniciativa própria.
+São obrigatórias revisão técnica preventiva, compilação do código produtivo e de testes, execução local dos testes unitários e de integração aplicáveis, correção autônoma de falhas e revalidação. Cada commit de código recebe as verificações locais pertinentes; antes de liberar para push, executar a suíte completa aplicável ao estado final e a validação integrada entre serviços quando afetada. Revisão estática não substitui testes executados.
+
+Executar sequencialmente com JDK21, sem paralelismo Maven desnecessário, monitorando RAM e swap. Utilizar temporários em disco (não tmpfs), limites de JVM e limiares de interrupção segura comprovados nos itens99–101 do roteiro. Preservar processos/dados de desenvolvimento; limpar somente recursos das próprias execuções. Docker Build, Trivy e SonarQube Cloud continuam reservados ao GitHub Actions. Em limitação real de recursos/infraestrutura, registrar o bloqueador e não declarar PRONTO PARA PUSH sem as validações necessárias. Validação local não equivale a aprovação integrada do CI.
 
 Realizar somente validações manuais essenciais ao comportamento ou risco do incremento. Aproveitar evidências já registradas e evitar testes redundantes ou repetição de verificações concluídas; repetir quando alterações, falhas ou dúvidas concretas justificarem nova execução. Essa orientação não dispensa verificações obrigatórias do pipeline e dos critérios de conclusão.
 
@@ -232,7 +234,7 @@ Ao finalizar, apresentar de forma objetiva e proporcional:
 
 1. Implementações realizadas e estado do bloco/marco, distinguindo entrega de código e validação aprovada.
 2. Arquivos/componentes relevantes criados ou alterados.
-3. Verificações leves próprias e evidências de CI executadas ou reportadas, com origem, commit e alcance; indicar testes/gates pendentes.
+3. Validações locais próprias e evidências de CI executadas ou reportadas, com origem, commit e alcance; indicar testes/gates pendentes.
 4. Impedimentos, limitações e pendências reais, incluindo atividades independentes concluídas apesar de bloqueios parciais.
 5. Documentos atualizados e itens individuais acrescentados ao roteiro, preservando sua sequência.
 6. Limites dos commits e commits locais realizados sob a autorização permanente; se impedidos pela ferramenta ou autorização revogada, comandos de versionamento pelo usuário. Informar separadamente o estado do CI e qualquer autorização ainda necessária para push/deploy, sem executá-los por inferência.

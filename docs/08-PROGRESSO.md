@@ -1798,3 +1798,7 @@ HTML/XML presentes em colaborador-service/target/site/jacoco/ e identidade-servi
 ### 2026-12-13 — Item 102: Encerramento da M03.02
 
 Mentor confirmou16032bc/run49150730669, tentativa1 SUCCESS. M03.02 concluída. Bloco07 autorizado em incrementos lógicos102–110, com testes locais sequenciais por código e suíte final; sem Docker Build/Trivy/Sonar locais, push ou M03.04. Git inicial limpo emmain, HEAD16032bc. Memória inicial disponível2384MiB, swap4005MiB; nenhum contêiner ativo; temporários/logs em /var/tmp/portal-bloco07 no disco. Preservados os limites/monitor do bloco anterior.
+
+### 2026-12-13 — Item 103: Política permanente de validação local
+
+Política atualizada; autonomia de commits preservada. Testes aplicáveis obrigatórios a cada implementação e estado final. Docker Build/Trivy/Sonar permanecem exclusivos do runner. Revisão documental e git diff --check aprovados.
