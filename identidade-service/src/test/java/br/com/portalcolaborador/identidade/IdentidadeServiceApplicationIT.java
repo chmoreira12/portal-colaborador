@@ -31,7 +31,7 @@ class IdentidadeServiceApplicationIT {
         }
         assertThat(flyway.getConfiguration().isCleanDisabled()).isTrue();
         assertThat(java.util.Arrays.stream(flyway.info().applied()).filter(info->info.getVersion()!=null)
-                .map(info->info.getVersion().getVersion()).toList()).containsExactly("1","2");
+                .map(info->info.getVersion().getVersion()).toList()).containsExactly("1","2","3");
         assertThat(flyway.getConfiguration().isBaselineOnMigrate()).isFalse();
         var pool=(com.zaxxer.hikari.HikariDataSource)dataSource;
         assertThat(pool.getPoolName()).isEqualTo("identidade-pool");assertThat(pool.getMaximumPoolSize()).isEqualTo(5);

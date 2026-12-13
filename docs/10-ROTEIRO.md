@@ -672,7 +672,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** classificação por tipos/SQLSTATE recuperável, exceção sanitizada sem causa e DefaultErrorHandler com BackOff exponencial1/2/4segundos (3 retries), teto5; desconhecidas não descartadas.
 - **Por quê:** não tratar RuntimeException arbitrária como recuperável nem expor SQL ao Kafka; compor a política com recuperação durável antes de substituir a parada intermediária.
-- **Onde:** [ClassificacaoFalhas](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/kafka/ClassificacaoFalhas.java), [PoliticaRetry](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/kafka/PoliticaRetry.java), [testes](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/kafka/PoliticaRetryTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [ClassificacaoFalhas](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/kafka/ClassificacaoFalhas.java), [PoliticaRetry](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/kafka/PoliticaRetry.java), [testes](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/kafka/PoliticaRetryTest.java). Commit `40eeb9a`; CI integrado pendente.
+
+### 105. Quarentena durável e identidade de transporte — 13/12/2026
+
+- **Revisar:** migrationV3 aditiva, âncora por pessoa, ocorrência imutável por tópico/partição/offset, material limitado/allowlisted, suspensão e auditoria persistentes; guarda de provisionamento/elegibilidade.
+- **Por quê:** preservar recuperação sem remover fences, sem conta prévia e sem depender de Redis/memória; material inseguro não autoriza avanço de offset.
+- **Onde:** [V3](../identidade-service/src/main/resources/db/migration/V3__criar_quarentena_e_recuperacao.sql), [QuarentenaStore](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/quarentena/QuarentenaStore.java), [MaterialEvento](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/quarentena/MaterialEvento.java), [QuarentenaIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/QuarentenaIT.java), [ADR-022](adr/ADR-022-kafka-quarentena-e-recuperacao.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

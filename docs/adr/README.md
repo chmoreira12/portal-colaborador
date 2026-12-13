@@ -45,4 +45,6 @@ ADRs 001–013 consolidados em M00.04; ADR-014 acrescentado na M02.01 antes da i
 
 - [ADR-020 — Publicação recuperável do Outbox](ADR-020-outbox-publicacao-recuperavel.md): lease, SKIP LOCKED, fencing e limites de entrega; aprovado em16ea815/run49007205144 conforme mentor.
 
-- [ADR-021 — Identidade, proteção por pessoa e Inbox](ADR-021-identidade-inbox-e-provisionamento.md): estados independentes e locks; aguardando CI.
+- [ADR-021 — Identidade, proteção por pessoa e Inbox](ADR-021-identidade-inbox-e-provisionamento.md): estados independentes e locks; aprovado no estado integrado16032bc/run49150730669.
+
+- [ADR-022 — Retry, quarentena e recuperação](ADR-022-kafka-quarentena-e-recuperacao.md): fronteiras transacionais, material restrito, DLT confirmada e isolamento; implementação M03.03 em andamento.

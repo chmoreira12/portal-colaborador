@@ -1806,3 +1806,7 @@ Política atualizada; autonomia de commits preservada. Testes aplicáveis obriga
 ### 2026-12-13 — Item 104: Classificação segura de falhas e política de retry bloqueante
 
 Compilação e12 testes unitários da identidade aprovados com ./mvnw -B test, JDK21/monitor em disco, mínimo2197MiB. Listener preserva tipo/código seguro sem causa. Política nativa pronta para composição; container ainda usa parada intermediária até persistência/DLT/isolamento estarem implementados nos próximos itens autorizados. APIs verificadas por javap das dependências4.1.3 e documentação oficial4.1; nenhuma dependência adicionada.
+
+### 2026-12-13 — Item 105: Quarentena durável e identidade de transporte
+
+Validação própria: clean verify aprovado com12 unitários/14 integrações; após guarda de provisionamento, verify -Dit.test=QuarentenaIT aprovou12 unitários/3 integrações focadas. Falhas de compilação encontradas/corrigidas antes do commit: inferência AssertJ/TransactionTemplate e referência de classe digitada incorretamente no novo teste. Review adicional tornou retenção de JSON estruturalmente inválido fail-closed. Mínimo1470MiB disponível, sem interrupção por memória. Material e identidade protegidos por trigger; PUBLIC sem privilégios; nenhum descarte automático. ADR-022 registrado antes da adoção de DLT/isolamento; demais etapas em andamento.

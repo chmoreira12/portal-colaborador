@@ -24,6 +24,7 @@ public class ProvisionamentoContas {
     }
     private ResultadoProvisionamento aplicar(EventoCadastro event) {
         protecao.bloquear(event.pessoaId());
+        if(protecao.quarentenaAberta(event.pessoaId())) { throw new IntegridadeEventoException(IntegridadeEventoException.Motivo.QUARENTENA_ATIVA); }
         boolean nova=inbox.reservar(event);
         var existing=contas.findByPessoaId(event.pessoaId());
         boolean possuiRestricoes=protecao.possuiRestricoes(event.pessoaId());

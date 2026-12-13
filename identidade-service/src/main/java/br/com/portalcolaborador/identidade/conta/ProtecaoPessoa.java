@@ -20,7 +20,10 @@ public class ProtecaoPessoa {
         boolean same=Boolean.TRUE.equals(jdbc.queryForObject("SELECT pessoa_id=? AND tipo=? AND versao_fence=? FROM restricoes_pessoa WHERE id=?",Boolean.class,pessoaId,tipo.name(),fence,restricaoId));
         if(!same) { throw new IllegalStateException("Identidade de restrição divergente."); }
     }
+    public boolean quarentenaAberta(UUID pessoaId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM quarentenas_pessoa WHERE pessoa_id=? AND estado='ABERTA')",Boolean.class,pessoaId));
+    }
     public boolean possuiRestricoes(UUID pessoaId) {
-        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM restricoes_pessoa WHERE pessoa_id=?)",Boolean.class,pessoaId));
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM restricoes_pessoa WHERE pessoa_id=?) OR EXISTS(SELECT 1 FROM quarentenas_pessoa WHERE pessoa_id=? AND estado<>'RESOLVIDA')",Boolean.class,pessoaId,pessoaId));
     }
 }
