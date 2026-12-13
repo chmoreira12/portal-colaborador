@@ -6,21 +6,22 @@
 **Branch de referência:** `main`  
 **Última aprovação integrada reportada pelo mentor:** `16032bc19373d792e64fdcc8ae3f2621ffa7b982`, run `49150730669`, tentativa1 SUCCESS:371 testes (349 cadastrais,21 identidade,1 distribuído), zero falhas/erros/ignorados. Docker Build dos dois serviços, Trivy e SonarQube Quality Gate aprovados. **M03.02 CONCLUÍDA; M03.03 EM ANDAMENTO**, Bloco07 autorizado. Aprovação integrada, sem atribuir validação individual aos commits.
 
-**Última execução parcial reportada pelo mentor:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
+**Histórico da execução parcial anterior, superado pela aprovação de16032bc acima:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
-| Última tarefa concluída | M03.02, estado integrado16032bc aprovado |
-| Tarefa desta sessão | Correção dos dois AdminClients e revisão técnica/funcional completa do Bloco06 com validações locais explicitamente autorizadas |
-| Próxima ação | Push exclusivamente pelo usuário e CI integrado da M03.02; revisão/validação local aprovada; não iniciar M03.03 |
-| Código e infraestrutura | Bloco06 implementado: identidade-service independente, Conta/Inbox/proteções, consumidor fail-closed, harness real e pipeline agregado; revisão e testes locais aprovados. Sem alteração de produção, migrations, dependências, workflow ou gates nesta correção |
-| Última evidência remota aprovada | 16ea815/run49007205144 primeira tentativa:349 testes/gates, origem mentor; anterior ao Bloco06 |
-| Última validação local própria | 13/12/2026: compilação, testes dos dois serviços e harness aprovados; 371 testes distintos, zero falhas/erros/ignorados; CI integrado ainda pendente |
+| Última tarefa concluída | M03.02, estado integrado16032bc/run49150730669 aprovado pelo mentor |
+| Tarefa desta sessão | Bloco07/M03.03 implementado e validado localmente; aguardando aprovação integrada do CI |
+| Próxima ação | Revisão do mentor/push pelo usuário e GitHub Actions integrado; M03.04 não iniciada |
+| Código e infraestrutura | Retry classificado, quarentena/pendências, DLT confirmada, isolamento, recuperação e métricas implementados no identidade-service; migrations aditivasV3–V5; sem mudar dependências, Dockerfiles, workflow ou infraestrutura |
+| Última evidência remota aprovada | 16032bc/run49150730669 tentativa1 SUCCESS, 371 testes e gates, origem mentor; anterior ao Bloco07 |
+| Última validação local própria | Bloco07:410 testes distintos (349 cadastrais,60 identidade,1 distribuído), zero falhas/erros/ignorados; relatórios conferidos |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
+
 
 ### Critérios de encerramento conferidos — roadmap §4
 
@@ -1834,3 +1835,94 @@ Implementação e verificação local da identidade concluídas:25 unitários e3
 Revisão final encontrou e corrigiu liberação de partição com schema válido mas material durável inseguro: agora compara hash/identidade do transporte e rejeita ausência do material antes de remover suspensão. Teste real usa campo adicional tolerado pelo leitor e falha PostgreSQL, remove a causa e comprova que a retomada ainda é rejeitada com MATERIAL_INSEGURO; nenhum valor extra foi retido. Detecção estrita de propriedades JSON duplicadas e tokens após o objeto impede conteúdo oculto no texto original. Teste de broker indisponível agora aguarda o contador de falha real de publicação antes de restaurar o broker, pois stop pode retornar pelo timeout de shutdown antes do envio terminar.
 
 Teste operacional real encerra somente a própria JVM durante transação bloqueada por trigger de teste: Conta, Inbox e reserva da operação sofrem rollback; mesmo UUID de operação/eventId pode ser reaplicado sem duplicar efeitos. Nenhum processo do usuário foi encerrado. Harness e consolidação final registrados no próximo item; aprovação de CI permanece pendente.
+
+### 2026-12-13 — Item 110: Validação integrada e documentação final da M03.03
+
+410 testes distintos aprovados localmente:349 cadastrais,60 identidade,1 distribuído, zero falhas/erros/ignorados. Compilação e execuções sequenciais com JDK21/limites de JVM e temporários em disco; nenhuma validação pesada simultânea. Interrupção ocorreu somente por limite temporário do Codex, não OOM. M03.03 permanece EM ANDAMENTO até CI; sem push/M03.04.
+
+### 2026-12-13 — Consolidação do Bloco07 e retomada após limite de utilização
+
+Interrupção exclusivamente por limite temporário do Codex, não OOM. Retomada confirmou
+main em720f771, sete commits locais, alterações válidas de observabilidade/recuperação,
+relatórios preservados e nenhum processo Java/contêiner remanescente. RAM disponível
+3741MiB/swap2924MiB; mantidos diretório em disco e limites. Clean verify da identidade
+já tinha25 unitários/35 integrações aprovados; evidência aproveitada. Revisão posterior
+identificou material inseguro ainda capaz de liberar partição com schema válido;
+corrigido e revalidado, com histórico/código de rejeição e asserção de transporte.
+Teste de broker agora observa falha efetiva antes da restauração, sem depender apenas
+do retorno de stop. Colaborador não mudou: evidências349 preservadas, sem repetição
+sem causa. Não houve descarte de trabalho, alteração em infraestrutura ou push.
+
+**Comandos próprios finais, JDK21, sequenciais:**
+
+```text
+# colaborador-service
+./mvnw -B test-compile
+./mvnw -B test
+./mvnw -B clean verify
+# identidade-service (reexecutados após correções pertinentes)
+./mvnw -B test-compile
+./mvnw -B test
+./mvnw -B clean verify
+# colaborador-service
+./mvnw -B org.apache.maven.plugins:maven-dependency-plugin:3.10.0:build-classpath -DincludeScope=test -Dmdep.outputFile=target/integration-classpath.txt
+# raiz
+./colaborador-service/mvnw -B -f integration-tests/pom.xml clean verify
+```
+
+| Alvo | Unitários/slices | Integração | Falhas | Erros | Ignorados |
+|---|---:|---:|---:|---:|---:|
+| colaborador-service | 215 | 134 | 0 | 0 | 0 |
+| identidade-service | 25 | 35 | 0 | 0 | 0 |
+| harness distribuído | — | 1 | 0 | 0 | 0 |
+| Total distinto | 240 | 170 | 0 | 0 | 0 |
+
+410 testes distintos; reexecuções não somadas. Incluídos todos os371 anteriores,
+com adaptação da parada intermediária, sem remover garantias. Harness comprova duas
+aplicações/JVMs/bancos/usuários separados, cadastro orquestrado, Outbox/ACK, Kafka,
+Conta/Inbox, deduplicação/offsets e encerramento. Cenários novos incluem falhas reais
+PostgreSQL/broker/constraints, janelas pós-ACK e crash controlado do processo de
+recuperação. Sem flags para ignorar testes. Testcases individuais e failsafe-summary
+conferidos; diferença histórica do atributo tests do XML aninhado cadastral não
+representa teste faltante (134 casos e resumo concordam).
+
+| JaCoCo combinado local | Linhas | Branches |
+|---|---:|---:|
+| colaborador-service | 900/940 (95.74%) | 332/420 (79.05%) |
+| identidade-service | 446/466 (95.71%) | 259/362 (71.55%) |
+
+HTML/XML presentes em cada serviço/target/site/jacoco/; Surefire/Failsafe nos respectivos
+targets e integration-tests/target/failsafe-reports/. Harness só contém testes, sem
+relatório produtivo próprio. Métricas JaCoCo não equivalem ao Sonar remoto. Relatórios,
+logs e checkpoints em disco são evidência local, não arquivos versionados/artifacts
+publicados pelo agente. Nenhuma dependência nova, supressão/exclusão artificial,
+redução de severidade/cobertura/gate ou migration anterior alterada.
+
+**Revisão/verificações:** APIs efetivas Spring Kafka4.1.3/Kafka Clients4.2.2 e Jackson3
+conferidas nas dependências/documentação; classificação por tipos/SQLSTATE, rollback,
+ACK/offset, hashes/identidade, locks, idempotência, recursos e perfis revisados.
+Métricas sem labels pessoais, logs/DLT/erros sem valores sensíveis fictícios nos
+cenários testados. Source checkpoint confirma192 arquivos de implementação/build/
+workflow sem mudanças após a validação final. actionlint1.7.12, bash -n nos comandos
+run do workflow/scripts, sh -n wrappers, 4XML/13YAML/7JSON, schemas equivalentes,
+links do roteiro e git diff --check aprovados. Nenhum teste foi substituído por lint.
+
+**Recursos:** RAM disponível mínima nos comandos finais 1973MiB; no conjunto de todo o bloco 1136MiB, swap livre mínima 2755MiB. Sem OOM ou interrupção por limiar. Monitor amostrou em disco, limites Maven192MiB/testes384MiB/metaspace256MiB/2CPUs;
+JVMs filhas256MiB/metaspace192MiB/2CPUs, Kafka de teste512MiB. Limiar650MiB RAM ou
+450MiB swap em duas amostras encerra somente execução própria; nunca atingido.
+Temporários em /var/tmp/portal-bloco07, não /tmp tmpfs. Nenhum processo do usuário,
+contêiner/volume/dado de desenvolvimento removido; somente recursos próprios de teste.
+
+**Critérios e limites:** código do Bloco07 implementado e validação local aprovada;
+PRONTO PARA PUSH pelo usuário após revisão. M03.03 EM ANDAMENTO até CI integrado;
+M03.04 não iniciada. Docker Build/Trivy/Sonar não executados localmente e continuam
+obrigatórios no runner. Sem exactly-once; duplicação DLT preserva ocorrência/eventId.
+Conflitos irresolúveis v1/material inseguro mantêm quarentena/suspensão; não editar
+payload ou resetar offsets. Retomada de partição exige reinício controlado da aplicação
+normal após liberação persistida (rebalance isolado não garante limpar flags locais).
+Se infraestrutura impedir isolamento durável, fail-closed exige recuperação operacional.
+Autorização IAM/OS do profile é obrigação externa, não identidade declarada nem segurança
+pública implementada. Inbox mínimo90dias/fences/pendências sem limpeza automática;
+retenção terminal/LGPD, criptografia/backup, ACLs reais e logs PostgreSQL/infraestrutura
+seguem pendentes antes da publicação. Fonte remota aprovada permanece16032bc, não os
+novos commits locais. Push/deploy/provisionamento não realizados.

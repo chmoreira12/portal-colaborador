@@ -370,6 +370,9 @@ Um job Build and Test executa os dois clean verify independentes, builds Docker 
 
 ### Consumo identidade-service — limitação intermediária M03.02
 
+**Registro histórico:** substituído na M03.03 pelo ADR-022 e runbook de recuperação
+abaixo. A parada do container não é mais a política normal de falhas conhecidas.
+
 KAFKA_BOOTSTRAP_SERVERS externo (dev127.0.0.1:9092), group identidade-service-pessoas-v1,
 StringDeserializer/UTF-8, enable.auto.commit=false e AckMode.RECORD. Serviço transacional
 retorna após commit de conta+Inbox, só então listener retorna e container confirma offset

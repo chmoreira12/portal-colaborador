@@ -49,8 +49,7 @@ Sob o lock do agregado, revalidar e aplicar material original em ordem, pela mes
 transação/Inbox. Repetição/interrupção não repete efeitos nem remove fences; liberar
 quarentena somente após reconciliação de todas pendências. V1 não resolve conflito de
 identidade/papel/versão por edição de payload ou novo eventId: rejeitar e preservar.
-Partição só pode ser retomada com validação do registro original e reinício/rebalance
-controlado, sem avançar offsets, purgar tópicos ou apagar material.
+Partição só pode ser retomada com validação do registro original e reinício controlado da aplicação consumidora, sem avançar offsets, purgar tópicos ou apagar material.
 
 Retry topics foram rejeitados pelo risco de ultrapassagem; DLT padrão com payload e
 headers foi rejeitada por privacidade; estado só em memória/Redis não sobrevive a
@@ -77,7 +76,7 @@ quatro tentativas e persistência. Reavaliar com carga/infraestrutura produtivas
 Recuperação de DLT indisponível tem backoff nativo5s, sem loop agressivo. Se o banco
 impedir verificar/persistir isolamento, pausar conservadoramente e recuperar sob
 procedimento operacional; não há confirmação de offset ou promessa de disponibilidade
-nesse estado. Após liberação de partição, reiniciar aplicação/rebalancear de modo
+nesse estado. Após liberação de partição, reiniciar a aplicação consumidora de modo
 controlado; não avançar offset para eliminar o registro problemático.
 
 V5 preserva histórico de cada incidente de partição (backfill do estado anterior).

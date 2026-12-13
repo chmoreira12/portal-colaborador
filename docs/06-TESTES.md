@@ -312,5 +312,31 @@ Sonar o classifica como módulo test-only, sem exclusões artificiais de cobertu
 
 Awaitility4.3.0 gerenciado pelo Boot, licençaApache2.0, compatível Java21; fontes:
 https://www.awaitility.org/ e https://maven.apache.org/plugins/maven-dependency-plugin/build-classpath-mojo.html .
-Nenhum build/teste/scan local; 349 cenários anteriores preservados, nova contagem
-só será conhecida no CI. Validação estática não comprova compilação ou gates.
+Registro histórico da implementação inicial do Bloco06: naquele incremento não houve
+build/teste/scan local. Revisão posterior nos itens99–101 executou as suítes; a política
+permanente foi atualizada no item103. Validação estática não substitui execução.
+
+### Validação local obrigatória e resiliência — M03.03
+
+Conforme AGENTS §9/item103: revisão preventiva, test-compile, test e clean verify por
+serviço; classpath/harness quando aplicável, correção/revalidação antes de push.
+Execução sequencial JDK21, temporários em disco, heap/metaspace/CPUs limitados e
+monitor RAM/swap; sem Docker Build/Trivy/Sonar locais. Bloqueador impede declarar
+pronto. CI continua obrigatório e independente da aprovação local.
+
+KafkaResilienciaIT usa PostgreSQL/Kafka reais: retries com txids distintos, esgotamento,
+transição permanente, DLT/ACK, falhas de persistência e broker/PG, pendências e offsets,
+reinício/redistribuição e chaves inválidas. Cada cenário tem grupo efêmero iniciado
+antes de produzir seus dados; não depende da ordem dos métodos. Reinícios no cenário
+preservam grupo/offsets, sem reset do registro em teste. Esperar falha real do envio
+antes de restaurar broker, pois stop tem timeout próprio.
+
+KafkaMaterialInseguroIT comprova suspensão com material não seguro, recusa de liberação
+mesmo com schema válido e sobrevivência em container novo; outras partições continuam.
+QuarentenaIT prova constraints/imutabilidade, versões/migrations2→5, recuperação
+ordenada, concorrência com consumo, rejeição/auditoria, profile sem web e encerramento
+forçado da própria JVM antes do commit, com rollback e repetição do mesmo UUID/eventId.
+Testes anteriores de parada foram adaptados sem remover atomicidade, privacidade,
+reentrega ou offsets. Harness mantém aplicações/bancos independentes e fluxo real
+cadastro→Outbox→Kafka→Conta/Inbox. Novos testes não usam H2/Embedded Kafka nem sleeps
+para provocar concorrência. Relatórios finais/contagens estão no progresso.

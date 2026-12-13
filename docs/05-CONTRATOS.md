@@ -404,6 +404,36 @@ Após esgotamento ou falha permanente, encaminhar ao DLT com metadados sanitizad
 
 Reprocessamento operacional autorizado, auditado, sem regenerar eventId, com validação de schema, versão e operação; retomar registros pendentes em ordem ou usar snapshot autoritativo comprovadamente suficiente. Não remover quarentena nem desbloquear conta apenas pela existência de evento posterior. Reter inbox/fences pelo horizonte de replay e recuperação, inicialmente ao menos 90 dias para inbox após processamento; versões e fences de segurança persistem enquanto necessários para impedir replay antigo. Retenção e descarte de payloads pessoais revisados antes de produção.
 
+#### Implementação da seção10.4 — M03.03
+
+DefaultErrorHandler/BackOff nativos: inicial +3 retries transitórios, 1/2/4s com teto5s.
+Permanentes sem retry; mudança para falha permanente interrompe tentativas restantes.
+Desconhecidas isolam conservadoramente, sem descarte/offset confirmado. max.poll.records1,
+max.poll.interval180s; timeouts de rede/entrega finitos, configuráveis externamente.
+
+DLT `portal.pessoas.cadastro.v1.dlt` preserva3partições/replicação1/ret30dias local.
+Novo JSON contém somente topicoOriginal(string), particaoOriginal(int), offsetOriginal(long),
+ocorrenciaId(UUID), codigo(estável), timestamp(RFC3339 UTC), eventId/pessoaId quando
+recuperáveis. Chave é pessoaId e partição corresponde à origem; headers somente contexto
+W3C nativo quando disponível, nunca payload, e-mail/CPF ou headers arbitrários.
+Sequência: commit quarentena/ocorrência → publicação/ACK fora da transação → commit
+CONFIRMADA → offset. Falha mantém offset; duplicação da notificação mantém ocorrência.
+
+Quarentena ABERTA/RECUPERANDO/RESOLVIDA; ocorrências ORIGEM/POSTERIOR e
+PENDENTE/PROCESSADO; DLT PENDENTE/CONFIRMADA (origem) ou NAO_EXIGIDA (posteriores).
+Mesmo TPO/conteúdo repete sem novo registro; identidade divergente suspende. Pendências
+posteriores não causam efeitos e só liberam seu offset após persistência segura.
+Material conhecido limitado a64KiB; JSON duplicado/trailing e conteúdo desconhecido não
+são retidos indiscriminadamente. Sem material seguro, manter suspensão/offset mesmo
+com chave válida; leitor normal continua tolerante a campos adicionais compatíveis.
+
+Recuperação revalida schema, chave, hash/material, versão e Inbox, com eventId original,
+locks e auditoria. PARCIAL mantém quarentena; inconsistência v1 registra rejeição com
+código seguro e não libera por evento posterior. Partição só é liberada após conferir
+o registro original, sem reset; reiniciar controladamente a aplicação normal depois.
+Nenhuma limpeza automática de pendências/Inbox/fences; Inbox mínimo90dias preservado.
+[Runbook](09-OPERACAO.md) define autorização externa, retenção e limites operacionais.
+
 ## 11. Compatibilidade e verificação de contratos
 
 - Alterações aditivas de resposta/evento podem permanecer na v1 quando consumidores toleram campos desconhecidos e o significado dos campos existentes é preservado. Requisições REST continuam estritas; consumidores de resposta e de eventos toleram campos novos opcionais. Campos obrigatórios e semântica não mudam silenciosamente. Mudanças incompatíveis usam `/api/v2`, `/internal/v2` ou tópico `.v2` e plano de migração; não publicar em duas versões sem estratégia de deduplicação.

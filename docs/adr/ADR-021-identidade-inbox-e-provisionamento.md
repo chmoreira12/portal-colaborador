@@ -1,6 +1,6 @@
 # ADR-021 — Estados independentes, proteção por pessoa e Inbox
 
-**Status:** Aceita e validada no estado integrado `16032bc`, run `49150730669`, tentativa1 (evidência do mentor). O tratamento intermediário de falhas será substituído pelo ADR-022 na M03.03.
+**Status:** Aceita e validada no estado integrado `16032bc`, run `49150730669`, tentativa1 (evidência do mentor). O tratamento intermediário de falhas foi substituído pelo ADR-022 na M03.03, cuja aprovação integrada de CI permanece pendente.
 **Data:** 2026-12-12
 **Marco:** M03.02
 
@@ -41,6 +41,8 @@ Nenhuma limpeza agora; horizonte mínimo90dias e futuras limpezas preservam vers
 Mudança de canonicalização exige estratégia compatível antes de migrar registros.
 
 ## Confirmação e operação intermediária
+
+Descrição histórica da M03.02; tratamento de falhas substituído pelo [ADR-022](ADR-022-kafka-quarentena-e-recuperacao.md), preservadas atomicidade/Inbox/fences.
 
 Listener não é transacional; chama serviço proxy com commit local antes de retornar.
 AckMode.RECORD/autoCommitfalse confirmam somente após sucesso. CommonContainerStoppingErrorHandler

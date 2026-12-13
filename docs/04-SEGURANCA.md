@@ -282,3 +282,25 @@ mensagem SQL/corpo/exceção encadeada; métricas sem labels pessoais. Banco/usu
 isolados, sem FK/acesso a cadastro. Proteção dos logs PostgreSQL, autenticação,
 autorização/TLS/ACL, credenciais/sessões e fluxos de convite/ativação permanecem
 pendentes das respectivas etapas; não foram simulados em produção.
+
+### M03.03 — quarentena e material de recuperação
+
+Quarentena durável por pessoa bloqueia efeitos/eligibilidade sob a mesma âncora de
+provisionamento e recuperação; não remove restrições/fences independentes. Material
+mínimo do contrato, imutável, até64KiB, sem headers/campos arbitrários, armazenado no
+banco de identidade com PUBLIC sem privilégios; não é log/artifact. Material inseguro
+não libera offset. DLT carrega apenas metadados sanitizados, sem payload/pilha/SQL.
+Categorias específicas que emitem valores foram restringidas (incluindo
+FailedRecordTracker); diagnóstico próprio por códigos, métricas sem IDs e traces
+reais preservado. Não desabilitado indiscriminadamente todo o logging.
+
+Profile de recuperação é exclusivo/sem web e depende de autorização externa IAM/OS
+e acesso temporário ao ambiente. Responsável informado serve somente à auditoria,
+não prova autorização. Argumentos malformados e rejeições recebem mensagens/códigos
+seguros; auditoria registra responsável/motivo/UTC/resultado sem credenciais. Nunca
+editar evento, regenerar eventId ou retirar fence para forçar sucesso. Mantidos Inbox
+mínimo90dias e pendências sem descarte automático; auditoria referência180dias e
+revisão LGPD/retencão terminal antes de produção. Criptografia/backup, IAM/ACLs reais
+e proteção dos logs do servidor PostgreSQL/infraestrutura continuam pendentes;
+validação de logs da aplicação não comprova esses controles. Não há autenticação,
+autorização pública, convite ou ativação implementados por este incremento.

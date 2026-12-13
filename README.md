@@ -4,10 +4,10 @@ Plataforma corporativa educacional e de portfólio. A documentação normativa e
 em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 [08-PROGRESSO.md](docs/08-PROGRESSO.md).
 
-**M03.01 CONCLUÍDA; M03.02 EM ANDAMENTO. Revisão e validação local do Bloco06 aprovadas em 13/12/2026; aprovação integrada do CI pendente.**
-O mentor aprovou16ea815/run49007205144, primeira tentativa:349 testes
-(215 unitários/MVC,134 integração,15KafkaOutboxIT) e todos os gates.
-O novo identidade-service e testes distribuídos ainda não foram executados.
+**M03.02 CONCLUÍDA (16032bc/run49150730669); M03.03 EM ANDAMENTO. Bloco07 implementado e validado localmente; aprovação integrada do CI pendente.**
+O mentor aprovou `16032bc`/run `49150730669`, primeira tentativa: 371 testes
+(349 cadastrais, 21 de identidade e 1 distribuído) e todos os gates.
+O Bloco 07 possui 410 testes aprovados localmente; os novos commits aguardam CI.
 Controllers administrativos do colaborador-service permanecem fora do scan.
 
 **M01 — Fundação técnica e CI inicial e M01.05 CONCLUÍDAS.**
@@ -1966,3 +1966,35 @@ Nenhum Docker Build, Trivy ou Sonar executado localmente. **Pronto para push pel
 ### Encerramento M03.02 — aprovação integrada
 
 Mentor confirmou `16032bc19373d792e64fdcc8ae3f2621ffa7b982`, run `49150730669`, tentativa1 SUCCESS:371 testes (349 cadastrais,21 identidade,1 distribuído), zero falhas/erros/ignorados; Docker dos dois serviços, Trivy e Sonar Quality Gate aprovados. M03.02 CONCLUÍDA; M03.03 EM ANDAMENTO. Aprovação do estado integrado, sem atribuir execução individual a cada commit. Conta pendente não equivale a ativação/autenticação/autorização; histórico das falhas e correções preservado.
+
+### M03.03 — Resiliência Kafka, DLT e recuperação
+
+O identidade-service classifica falhas por tipos/códigos seguros e usa DefaultErrorHandler:
+tentativa inicial +3 retries transitórios (1/2/4s, teto5s); permanentes seguem para
+quarentena. Cada entrega tem nova transação; causa SQL/payload não chega ao logger Kafka.
+Após commit da quarentena, envia DLT somente com metadados, espera ACK e confirma
+estado no PostgreSQL antes de permitir offset. Duplicatas preservam ocorrência/eventId;
+sem exactly-once PostgreSQL/Kafka. Pendências por pessoa não alteram conta/fences;
+agregados saudáveis continuam quando seguro. Chave ambígua ou material inseguro
+suspende duravelmente a partição. Material permitido é imutável e limitado a64KiB;
+JSON duplicado/trailing é rejeitado e campos adicionais do leitor continuam tolerados
+na operação normal, sem retenção indiscriminada de dados desconhecidos.
+
+Recuperação pelo profile exclusivo `recuperacao`, sem web/listener, sob autorização
+externa IAM/OS; responsável declarado é metadado de auditoria, não autenticação.
+Reutiliza Conta/Inbox, UUID original e locks por pessoa; não edita payload/fences.
+Valida material/hash antes de liberar partição; após liberação, reiniciar a aplicação
+consumidora sem resetar offsets. Conflitos irresolúveis v1 permanecem bloqueados.
+[Procedimento operacional](docs/09-OPERACAO.md), [decisão](docs/adr/ADR-022-kafka-quarentena-e-recuperacao.md).
+Métricas sem labels pessoais e alertas sanitizados limitados por código; nenhum
+endpoint Actuator adicional, dependência, workflow ou Dockerfile alterado neste bloco.
+
+Validação própria: **410 testes aprovados**, zero falhas/erros/ignorados (349 cadastrais,
+60 identidade e1 distribuído). Suíte completa dos dois serviços e fluxo real entre
+aplicações/bancos independentes aprovados. Relatórios em `<serviço>/target/surefire-reports/`,
+`target/failsafe-reports/`, `target/site/jacoco/{index.html,jacoco.xml}`; harness em
+`integration-tests/target/failsafe-reports/`. Métricas locais JaCoCo não são resultado Sonar.
+[Comandos, cobertura e limitações](docs/08-PROGRESSO.md). Docker Build, Trivy e Sonar
+continuam exclusivos do GitHub Actions. Sem autenticação/ativação/convites produtivos;
+proteção dos logs PostgreSQL, controles IAM/infraestrutura e revisão de retenção
+permanecem requisitos antes da publicação. M03.04 não iniciada.

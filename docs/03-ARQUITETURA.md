@@ -743,3 +743,23 @@ PublicadorOutbox usa KafkaTemplate, chave pessoaId UUID e JSON original persisti
 ### Identidade M03.02
 
 Conta, ativação, snapshot e restrições são independentes; âncora por pessoa serializa também pré-provisionamento em READ_COMMITTED. Sem FK para cadastro, sem credenciais/sessões/saga. Ver [ADR-021](adr/ADR-021-identidade-inbox-e-provisionamento.md).
+
+### Implementação M03.03 — falhas e recuperação Kafka
+
+[ADR-022](adr/ADR-022-kafka-quarentena-e-recuperacao.md) substitui a parada intermediária
+do ADR-021. Flow usa TransactionTemplate READ_COMMITTED/10s por entrega; o núcleo
+ProvisionamentoContas participa via REQUIRED. Captura apenas classificação segura
+antes do rollback, inclusive quando este também falha; listener retorna após commit.
+Retry nativo bloqueante, quarentena/ocorrências/pendências e incidentes duráveis;
+âncora pessoa → quarentena/ocorrências → Inbox/Conta. Recuperação acrescenta operação/
+auditoria após a âncora, com lotes100/30s. Sem lock/transação PostgreSQL durante envio
+DLT: persistência, ACK e confirmação são fronteiras separadas e idempotentes.
+
+TPO identifica transporte; eventId/versão/hash conhecido identificam equivalência de
+evento. Material original não é reconstruído do cadastro atual. Guardas persistentes,
+pause/seek nativos e nova atribuição preservam isolamento. Quando infraestrutura não
+permite isolamento, comportamento fail-closed exige recuperação operacional. CLI
+sem web sob autorização externa, auditoria durável e revalidação; origem insegura,
+identidade/versão/papel divergentes não são corrigidos editando evento. Não há Saga,
+provisionamento de credencial ou ativação por simples status ATIVO. Implementado e
+validado localmente; aprovação integrada M03.03 permanece pendente.
