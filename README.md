@@ -1962,3 +1962,7 @@ Validação própria executada com JDK21, sequencialmente e com memória monitor
 Relatórios combinados JaCoCo locais: colaborador **95,74% linhas /79,05% branches**; identidade **95,80% linhas /69,12% branches**. HTML e XML em `<serviço>/target/site/jacoco/`; relatórios de testes em `target/surefire-reports/` e `target/failsafe-reports/`, incluindo este último no harness. Não equivalem às métricas Sonar remotas. Schemas equivalentes, XML/YAML, scripts shell, actionlint1.7.12 e git diff --check aprovados. [Evidências e comandos](docs/08-PROGRESSO.md).
 
 Nenhum Docker Build, Trivy ou Sonar executado localmente. **Pronto para push pelo usuário quanto às validações locais; M03.02 continua EM ANDAMENTO até aprovação integrada do GitHub Actions.** Segurança produtiva, logs do servidor PostgreSQL, retry/DLT/quarentena, convites e ativação permanecem pendentes. Nenhum endpoint administrativo foi ativado, nenhuma migration anterior ou dependência foi alterada nesta revisão.
+
+### Encerramento M03.02 — aprovação integrada
+
+Mentor confirmou `16032bc19373d792e64fdcc8ae3f2621ffa7b982`, run `49150730669`, tentativa1 SUCCESS:371 testes (349 cadastrais,21 identidade,1 distribuído), zero falhas/erros/ignorados; Docker dos dois serviços, Trivy e Sonar Quality Gate aprovados. M03.02 CONCLUÍDA; M03.03 EM ANDAMENTO. Aprovação do estado integrado, sem atribuir execução individual a cada commit. Conta pendente não equivale a ativação/autenticação/autorização; histórico das falhas e correções preservado.

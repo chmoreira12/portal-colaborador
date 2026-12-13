@@ -4,7 +4,7 @@
 **Última atualização:** 2026-12-13\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Última aprovação integrada reportada pelo mentor:** `16ea815`, run `49007205144`, primeira tentativa: 349 testes (215 unitários/slices MVC e 134 integração, incluindo 15 KafkaOutboxIT), zero falhas/erros/ignorados; Maven, Docker, Trivy, JaCoCo e SonarQube Quality Gate aprovados. LZ4 1.11.4/Snappy1.1.10.9 resolvidos; nove commits do Bloco05 e componentes/roteiro revisados. **M03.01 CONCLUÍDA; M03.02 EM ANDAMENTO**, Bloco06 autorizado em oito commits locais. Aprovação integrada, sem atribuir execução individual aos commits. Segurança produtiva, logs PostgreSQL e consumo completo com DLT/quarentena permanecem pendentes.
+**Última aprovação integrada reportada pelo mentor:** `16032bc19373d792e64fdcc8ae3f2621ffa7b982`, run `49150730669`, tentativa1 SUCCESS:371 testes (349 cadastrais,21 identidade,1 distribuído), zero falhas/erros/ignorados. Docker Build dos dois serviços, Trivy e SonarQube Quality Gate aprovados. **M03.02 CONCLUÍDA; M03.03 EM ANDAMENTO**, Bloco07 autorizado. Aprovação integrada, sem atribuir validação individual aos commits.
 
 **Última execução parcial reportada pelo mentor:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
@@ -13,7 +13,7 @@
 | Item | Estado |
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
-| Última tarefa concluída | M03.01, estado integrado 16ea815 aprovado |
+| Última tarefa concluída | M03.02, estado integrado16032bc aprovado |
 | Tarefa desta sessão | Correção dos dois AdminClients e revisão técnica/funcional completa do Bloco06 com validações locais explicitamente autorizadas |
 | Próxima ação | Push exclusivamente pelo usuário e CI integrado da M03.02; revisão/validação local aprovada; não iniciar M03.03 |
 | Código e infraestrutura | Bloco06 implementado: identidade-service independente, Conta/Inbox/proteções, consumidor fail-closed, harness real e pipeline agregado; revisão e testes locais aprovados. Sem alteração de produção, migrations, dependências, workflow ou gates nesta correção |
@@ -1794,3 +1794,7 @@ HTML/XML presentes em colaborador-service/target/site/jacoco/ e identidade-servi
 **Verificações leves finais:** actionlint1.7.12 (binário oficial com SHA256 conferido); bash -n em todos os comandos run do workflow; 4 POMs/XML válidos; 12 YAMLs de configuração/workflow/Compose válidos e sem chaves duplicadas; schemas Kafka idênticos; links relativos do roteiro existentes; git diff --check sem erros. Logs/saídas de testes avaliados sem publicar dados pessoais ou credenciais. A falha inicial do helper externo de sumarização era apenas uma contagem esperada de8 comandos versus9 efetivamente executados (incluindo revalidação); helper corrigido e conferência concluída, sem falha de teste/produto.
 
 **Parecer local: PRONTO PARA PUSH pelo usuário.** M03.02 permanece EM ANDAMENTO até aprovação integral do GitHub Actions. Docker Build, Trivy e Sonar não executados localmente por limite autorizado; seus gates continuam obrigatórios no runner. Sem push/deploy/provisionamento, sem M03.03. Limites funcionais preservados: autenticação/autorização produtivas, proteção dos logs do servidor PostgreSQL, convites/ativação e tratamento completo retry/DLT/quarentena pendentes. O teste distribuído comprova o fluxo de cadastro v1, não processamento de eventos futuros ou exactly-once.
+
+### 2026-12-13 — Item 102: Encerramento da M03.02
+
+Mentor confirmou16032bc/run49150730669, tentativa1 SUCCESS. M03.02 concluída. Bloco07 autorizado em incrementos lógicos102–110, com testes locais sequenciais por código e suíte final; sem Docker Build/Trivy/Sonar locais, push ou M03.04. Git inicial limpo emmain, HEAD16032bc. Memória inicial disponível2384MiB, swap4005MiB; nenhum contêiner ativo; temporários/logs em /var/tmp/portal-bloco07 no disco. Preservados os limites/monitor do bloco anterior.

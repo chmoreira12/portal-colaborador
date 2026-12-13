@@ -654,7 +654,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** asserção vinculada ao log estruturado do CadastroListener exige o traceId da publicação e spanId, evitando sucesso apenas por logs do produtor. Revisão de transações/offsets, clientes, mocks, recursos, JVMs independentes e pipeline; compilação, suítes e harness executados sequencialmente.
 - **Por quê:** comprovar a propagação W3C até o consumidor real e validar funcionalmente a integração antes do push, com limites de memória, sem substituir execução por revisão estática ou antecipar aprovação dos gates remotos.
-- **Onde:** [KafkaConsumerIT.shouldCommitBeforeOffsetStopOnRealFailureAndRecoverWithoutDuplicateEffects](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/KafkaConsumerIT.java), [harness](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [listener](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/kafka/CadastroListener.java), [pipeline](../.github/workflows/colaborador-ci.yml), [relatório de validação](08-PROGRESSO.md). Commit a confirmar no próximo incremento. Validação local aprovada: 349 testes cadastrais, 21 de identidade e 1 distribuído; M03.02 aguarda CI integrado.
+- **Onde:** [KafkaConsumerIT.shouldCommitBeforeOffsetStopOnRealFailureAndRecoverWithoutDuplicateEffects](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/KafkaConsumerIT.java), [harness](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [listener](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/kafka/CadastroListener.java), [pipeline](../.github/workflows/colaborador-ci.yml), [relatório de validação](08-PROGRESSO.md). Commit `16032bc`. Validação local aprovada: 349 testes cadastrais, 21 de identidade e 1 distribuído; M03.02 aguarda CI integrado.
+
+### 102. Encerramento da M03.02 — 13/12/2026
+
+- **Revisar:** aprovação integrada de Conta, Inbox, consumidor e harness independente;371 testes e gates remotos aprovados.
+- **Por quê:** encerrar o provisionamento de conta pendente sem confundir com ativação ou autorização.
+- **Onde:** [ADR-021](adr/ADR-021-identidade-inbox-e-provisionamento.md), [roadmap](07-ROADMAP.md), [progresso](08-PROGRESSO.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 
