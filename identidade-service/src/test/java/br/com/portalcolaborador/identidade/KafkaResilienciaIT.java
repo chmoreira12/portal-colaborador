@@ -36,7 +36,7 @@ import static org.mockito.Mockito.*;
 @ExtendWith(OutputCaptureExtension.class)
 class KafkaResilienciaIT {
     static final String TOPIC=QuarentenaStore.TOPIC;
-    String group;
+    String group;double retriesBefore;
     static final Network network=Network.newNetwork();
     @Container @ServiceConnection static final PostgreSQLContainer postgres=new PostgreSQLContainer("postgres:18.7")
         .withDatabaseName("identidade_db").withUsername("identidade_user").withPassword(UUID.randomUUID().toString());
@@ -54,6 +54,7 @@ class KafkaResilienciaIT {
     MessageListenerContainer container() { return registry.getListenerContainer("pessoas-cadastro"); }
     @BeforeEach void start() throws Exception {
         storeTarget=org.springframework.test.util.AopTestUtils.getUltimateTargetObject(store);flowTarget=org.springframework.test.util.AopTestUtils.getUltimateTargetObject(flow);
+        retriesBefore=metrics.counter("portal.identidade.retry.agendados").count();
         group="resiliencia-"+UUID.randomUUID();container().getContainerProperties().setGroupId(group);
         // Grupo efêmero por cenário: posição inicial definida ANTES de produzir seus dados.
         // Reinícios/rebalances dentro do cenário reutilizam o grupo sem reset de offsets.
@@ -114,7 +115,7 @@ class KafkaResilienciaIT {
         fault(2,"40001");var person=UUID.randomUUID();long source=send(person,payload(person),0);committed(source,0);
         assertThat(accounts(person)).isEqualTo(1);assertThat(jdbc.queryForObject("SELECT last_value FROM it_attempt_0",Long.class)).isEqualTo(3);
         var txids=new HashSet<Long>();for(int i=1;i<=3;i++) { txids.add(jdbc.queryForObject("SELECT last_value FROM it_attempt_"+i,Long.class)); }
-        assertThat(txids).hasSize(3);assertThat(store.aberta(person)).isFalse();
+        assertThat(txids).hasSize(3);assertThat(metrics.counter("portal.identidade.retry.agendados").count()-retriesBefore).isEqualTo(2);assertThat(store.aberta(person)).isFalse();
         assertThat(logs.getAll()).doesNotContain("fixture.","private-token");
     }
     @Test void shouldStopRetryingAsSoonAsFailureBecomesPermanent() throws Exception {
@@ -136,6 +137,9 @@ class KafkaResilienciaIT {
         fault(4,"40001");var person=UUID.randomUUID();long source=send(person,payload(person),0);committed(source,0);
         assertThat(jdbc.queryForObject("SELECT last_value FROM it_attempt_0",Long.class)).isEqualTo(4);
         assertThat(accounts(person)).isZero();assertThat(store.aberta(person)).isTrue();
+        assertThat(metrics.counter("portal.identidade.retry.agendados").count()-retriesBefore).isEqualTo(3);
+        assertThat(metrics.get("portal.identidade.quarentenas.abertas").gauge().value()).isEqualTo(1);
+        assertThat(metrics.get("portal.identidade.eventos.pendentes").gauge().value()).isEqualTo(1);
         var e=store.buscar(TOPIC,0,source).orElseThrow();assertThat(e.dlt()).isEqualTo("CONFIRMADA");
         assertThat(e.codigo()).isEqualTo("PERSISTENCIA_TEMPORARIA");
     }
@@ -207,6 +211,7 @@ class KafkaResilienciaIT {
         }
     }
     @Test void shouldResumeDltAfterRealBrokerOutageAndRestartWithoutLosingOccurrence() throws Exception {
+        double failedBefore=metrics.counter("portal.identidade.dlt.falhas").count();
         var paused=new java.util.concurrent.atomic.AtomicBoolean();var acknowledged=new CountDownLatch(1);
         doAnswer(invocation->{var e=invocation.callRealMethod();if(!acknowledged.await(10,TimeUnit.SECONDS)) { throw new IllegalStateException("TESTE_TIMEOUT"); }
             if(paused.compareAndSet(false,true)) { kafka.getDockerClient().pauseContainerCmd(kafka.getContainerId()).exec(); }return e;}).when(storeTarget).registrar(any(),anyString());
@@ -215,11 +220,15 @@ class KafkaResilienciaIT {
         try {
             await().atMost(Duration.ofSeconds(20)).until(paused::get);
             await().atMost(Duration.ofSeconds(20)).until(()->store.buscar(TOPIC,0,source).isPresent());
-            container().stop();assertThat(store.buscar(TOPIC,0,source).orElseThrow().dlt()).isEqualTo("PENDENTE");
+            container().stop();
+            // stop pode retornar pelo shutdown timeout antes de send/get terminar; observar a falha real antes de restaurar o broker.
+            await().atMost(Duration.ofSeconds(25)).until(()->metrics.counter("portal.identidade.dlt.falhas").count()>failedBefore);
+            assertThat(store.buscar(TOPIC,0,source).orElseThrow().dlt()).isEqualTo("PENDENTE");
         } finally {
             if(paused.get()) { kafka.getDockerClient().unpauseContainerCmd(kafka.getContainerId()).exec(); }
             doCallRealMethod().when(storeTarget).registrar(any(),anyString());
         }
+        await().atMost(Duration.ofSeconds(25)).until(()->!container().isRunning() && (container().getAssignedPartitions()==null || container().getAssignedPartitions().isEmpty()));
         assertThat(offset(0)).isLessThanOrEqualTo(source);container().start();committed(source,0);
         assertThat(store.buscar(TOPIC,0,source).orElseThrow().dlt()).isEqualTo("CONFIRMADA");assertThat(accounts(person)).isZero();
     }
@@ -251,6 +260,7 @@ class KafkaResilienciaIT {
             long ambiguous=send(UUID.randomUUID(),payload(UUID.randomUUID()),1);
             await().atMost(Duration.ofSeconds(20)).until(()->store.suspensao(TOPIC,1).isPresent());assertThat(offset(1)).isLessThanOrEqualTo(ambiguous);
             assertThat(recovery.particao(2,pedido())).isEqualTo("REJEITADA");assertThat(store.suspensao(TOPIC,2)).contains(invalid);
+            assertThat(metrics.get("portal.identidade.particoes.suspensas").gauge().value()).isEqualTo(3);
         } finally { second.stop(); }
     }
 }

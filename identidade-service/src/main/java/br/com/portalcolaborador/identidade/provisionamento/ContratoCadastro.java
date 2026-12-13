@@ -6,7 +6,8 @@ import br.com.portalcolaborador.identidade.inbox.*;
 @Component
 public class ContratoCadastro {
     private final Schema schema;
-    private final JsonMapper json=JsonMapper.builder().enable(tools.jackson.core.StreamReadFeature.STRICT_DUPLICATE_DETECTION).build();
+    private final JsonMapper json=JsonMapper.builder().enable(tools.jackson.core.StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+        .enable(tools.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS).build();
     public ContratoCadastro() {
         String root="classpath:contracts/kafka/pessoa-cadastrada-v1.schema.json";
         var registry=SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12,builder->builder

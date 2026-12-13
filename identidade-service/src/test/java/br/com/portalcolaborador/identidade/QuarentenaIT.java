@@ -35,6 +35,8 @@ class QuarentenaIT {
     @Test void shouldPersistQuarantineWithoutAccountAndDeduplicateTransport() {
         var pessoa=UUID.randomUUID();var r=record(pessoa,0);var occurrence=store.registrar(r,"CONTRATO_INVALIDO");
         assertThat(store.registrar(r,"CONTRATO_INVALIDO").id()).isEqualTo(occurrence.id());
+        assertThatNoException().isThrownBy(()->store.conferirRetomada(r));
+        assertThatThrownBy(()->store.conferirRetomada(record(pessoa,0))).hasMessage("KAFKA_CONSUMO_INTERROMPIDO");
         assertThat(store.aberta(pessoa)).isTrue();assertThat(protecao.possuiRestricoes(pessoa)).isTrue();
         assertThatThrownBy(()->service.processar(r.value())).isInstanceOf(br.com.portalcolaborador.identidade.inbox.IntegridadeEventoException.class);
         assertThat(occurrence.payload()).isEqualTo(r.value());assertThat(occurrence.dlt()).isEqualTo("PENDENTE");
@@ -59,8 +61,12 @@ class QuarentenaIT {
         var person=UUID.randomUUID();var r=record(person,0);var raw=r.value().replace("\"data\":","\"token\":\"private\",\"data\":");
         assertThat(MaterialEvento.preservar(raw)).isNull();
         var occurrence=store.registrar(new ConsumerRecord<>(r.topic(),0,0,r.key(),raw),"CONTRATO_INVALIDO");assertThat(occurrence.payload()).isNull();
+        assertThatThrownBy(()->store.conferirRetomada(new ConsumerRecord<>(r.topic(),0,0,r.key(),raw))).hasMessage("KAFKA_CONSUMO_INTERROMPIDO");
         store.suspender(r.topic(),0,0,"MATERIAL_INSEGURO");store.suspender(r.topic(),0,3,"MATERIAL_INSEGURO");
         assertThat(store.suspensao(r.topic(),0)).contains(0L);
+        jdbc.update("UPDATE particoes_suspensas SET estado='LIBERADA',liberada_em=statement_timestamp() WHERE particao=0");
+        store.suspender(r.topic(),0,7,"MATERIAL_INSEGURO");assertThat(store.suspensao(r.topic(),0)).contains(7L);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM incidentes_particao",Long.class)).isEqualTo(3);
         assertThatThrownBy(()->MaterialEvento.pessoa(UUID.randomUUID().toString(),r.value())).hasMessage("KAFKA_CONSUMO_INTERROMPIDO");
     }
 
@@ -84,9 +90,10 @@ class QuarentenaIT {
         var e=store.registrar(new ConsumerRecord<>(r.topic(),0,0,r.key(),bad),"CONTRATO_INVALIDO");store.confirmarDlt(e.id());
         assertThat(recovery.pessoa(person,pedido())).isEqualTo("REJEITADA");assertThat(store.aberta(person)).isTrue();
         assertThat(store.buscar(e.id()).estado()).isEqualTo("PENDENTE");
+        assertThat(jdbc.queryForObject("SELECT resultado FROM recuperacoes_kafka",String.class)).isEqualTo("REJEITADA_CONTRATO_INVALIDO");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM eventos_inbox",Long.class)).isZero();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM contas",Long.class)).isZero();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM auditoria_recuperacao WHERE resultado='REJEITADA'",Long.class)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM auditoria_recuperacao WHERE resultado LIKE 'REJEITADA%'",Long.class)).isEqualTo(1);
     }
     @Test void shouldRollbackInterruptedRecoveryAndAllowNewAuthorizedAttempt() {
         var person=UUID.randomUUID();var r=record(person,0);var e=store.registrar(r,"PERSISTENCIA_FALHOU");store.confirmarDlt(e.id());
@@ -97,18 +104,22 @@ class QuarentenaIT {
         assertThat(recovery.pessoa(person,pedido())).isEqualTo("CONCLUIDA");
     }
 
+    private Process iniciarCli(UUID person,UUID operation,java.nio.file.Path log) throws java.io.IOException {
+        var command=new ProcessBuilder(java.nio.file.Path.of(System.getProperty("java.home"),"bin","java").toString(),
+            "-Xmx256m","-XX:MaxMetaspaceSize=192m","-XX:ActiveProcessorCount=2","-Djava.io.tmpdir="+System.getProperty("java.io.tmpdir"),
+            "-jar",java.nio.file.Path.of("target/identidade-service-0.0.1-SNAPSHOT.jar").toAbsolutePath().toString(),"--spring.profiles.active=recuperacao","--alvo=pessoa","--pessoa-id="+person,
+            "--operacao-id="+operation,"--responsavel=iam:operador","--motivo=INFRAESTRUTURA_RESTAURADA")
+            .redirectErrorStream(true).redirectOutput(log.toFile());
+        var env=command.environment();env.clear();env.put("LANG","C.UTF-8");env.put("TZ","UTC");env.put("SPRING_DATASOURCE_URL",postgres.getJdbcUrl());env.put("SPRING_DATASOURCE_USERNAME",postgres.getUsername());
+        env.put("SPRING_DATASOURCE_PASSWORD",postgres.getPassword());env.put("KAFKA_BOOTSTRAP_SERVERS","127.0.0.1:1");
+        return command.start();
+    }
+
     @Test void shouldExecuteRestrictedOperationalProfileWithoutWebOrActiveListener() throws Exception {
         var person=UUID.randomUUID();var e=store.registrar(record(person,0),"PERSISTENCIA_FALHOU");store.confirmarDlt(e.id());
         var log=java.nio.file.Files.createTempFile("recuperacao-cli-",".log");Process process=null;
         try {
-            var command=new ProcessBuilder(java.nio.file.Path.of(System.getProperty("java.home"),"bin","java").toString(),
-                "-Xmx256m","-XX:MaxMetaspaceSize=192m","-XX:ActiveProcessorCount=2","-Djava.io.tmpdir="+System.getProperty("java.io.tmpdir"),
-                "-jar",java.nio.file.Path.of("target/identidade-service-0.0.1-SNAPSHOT.jar").toAbsolutePath().toString(),"--spring.profiles.active=recuperacao","--alvo=pessoa","--pessoa-id="+person,
-                "--operacao-id="+UUID.randomUUID(),"--responsavel=iam:operador","--motivo=INFRAESTRUTURA_RESTAURADA")
-                .redirectErrorStream(true).redirectOutput(log.toFile());
-            var env=command.environment();env.clear();env.put("LANG","C.UTF-8");env.put("TZ","UTC");env.put("SPRING_DATASOURCE_URL",postgres.getJdbcUrl());env.put("SPRING_DATASOURCE_USERNAME",postgres.getUsername());
-            env.put("SPRING_DATASOURCE_PASSWORD",postgres.getPassword());env.put("KAFKA_BOOTSTRAP_SERVERS","127.0.0.1:1");
-            process=command.start();assertThat(process.waitFor(60,java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+            process=iniciarCli(person,UUID.randomUUID(),log);assertThat(process.waitFor(60,java.util.concurrent.TimeUnit.SECONDS)).isTrue();
             assertThat(process.exitValue()).isZero();assertThat(store.aberta(person)).isFalse();
             assertThat(java.nio.file.Files.readString(log)).contains("RECUPERACAO_KAFKA resultado=CONCLUIDA")
                 .doesNotContain("Tomcat started","Kafka Consumer version","safe@empresa.example.com",postgres.getPassword());
@@ -182,5 +193,43 @@ class QuarentenaIT {
                 try(var rows=statement.executeQuery("SELECT offset_origem FROM incidentes_particao")) { assertThat(rows.next()).isTrue();assertThat(rows.getLong(1)).isEqualTo(7); }
             }
         } finally { jdbc.execute("DROP DATABASE \""+database+"\" WITH (FORCE)"); }
+    }
+
+    @Test void shouldRollbackKilledOperationalProcessAndRepeatSameOperationWithOriginalEvent() throws Exception {
+        var person=UUID.randomUUID();var e=store.registrar(record(person,0),"PERSISTENCIA_FALHOU");store.confirmarDlt(e.id());
+        var operation=UUID.randomUUID();var log=java.nio.file.Files.createTempFile("recuperacao-interrompida-",".log");Process process=null;
+        jdbc.execute("""
+            CREATE FUNCTION it_recovery_wait() RETURNS trigger LANGUAGE plpgsql AS $$
+            BEGIN
+                IF NEW.resultado='CONCLUIDA' THEN PERFORM pg_advisory_xact_lock(987654321); END IF;
+                RETURN NEW;
+            END $$
+            """);
+        jdbc.execute("CREATE TRIGGER trg_it_recovery_wait BEFORE INSERT ON auditoria_recuperacao FOR EACH ROW EXECUTE FUNCTION it_recovery_wait()");
+        try(var holder=java.sql.DriverManager.getConnection(postgres.getJdbcUrl(),postgres.getUsername(),postgres.getPassword());var statement=holder.createStatement()) {
+            statement.execute("SELECT pg_advisory_lock(987654321)");
+            try {
+                process=iniciarCli(person,operation,log);var running=process;
+                org.awaitility.Awaitility.await().atMost(java.time.Duration.ofSeconds(45)).untilAsserted(()->{
+                    assertThat(running.isAlive()).isTrue();
+                    assertThat(jdbc.queryForObject("SELECT count(*) FROM pg_stat_activity WHERE wait_event_type='Lock' AND query LIKE 'INSERT INTO auditoria_recuperacao%'",Long.class)).isPositive();
+                });
+                process.destroyForcibly();assertThat(process.waitFor(10,java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+            } finally { statement.execute("SELECT pg_advisory_unlock(987654321)"); }
+            org.awaitility.Awaitility.await().atMost(java.time.Duration.ofSeconds(10)).untilAsserted(()->assertThat(jdbc.queryForObject(
+                "SELECT count(*) FROM pg_stat_activity WHERE query LIKE 'INSERT INTO auditoria_recuperacao%'",Long.class)).isZero());
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM contas",Long.class)).isZero();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM eventos_inbox",Long.class)).isZero();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM recuperacoes_kafka WHERE operacao_id=?",Long.class,operation)).isZero();
+            assertThat(store.aberta(person)).isTrue();assertThat(store.buscar(e.id()).estado()).isEqualTo("PENDENTE");
+            var retry=new br.com.portalcolaborador.identidade.recuperacao.PedidoRecuperacao(operation,"iam:operador",br.com.portalcolaborador.identidade.recuperacao.PedidoRecuperacao.Motivo.INFRAESTRUTURA_RESTAURADA);
+            assertThat(recovery.pessoa(person,retry)).isEqualTo("CONCLUIDA");assertThat(recovery.pessoa(person,retry)).isEqualTo("CONCLUIDA");
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM eventos_inbox WHERE event_id=?",Long.class,e.eventId())).isEqualTo(1);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM auditoria_recuperacao WHERE operacao_id=?",Long.class,operation)).isEqualTo(1);
+            assertThat(java.nio.file.Files.readString(log)).doesNotContain("safe@empresa.example.com",postgres.getPassword());
+        } finally {
+            if(process!=null && process.isAlive()) { process.destroyForcibly();assertThat(process.waitFor(10,java.util.concurrent.TimeUnit.SECONDS)).isTrue(); }
+            jdbc.execute("DROP TRIGGER IF EXISTS trg_it_recovery_wait ON auditoria_recuperacao");jdbc.execute("DROP FUNCTION IF EXISTS it_recovery_wait()");java.nio.file.Files.deleteIfExists(log);
+        }
     }
 }

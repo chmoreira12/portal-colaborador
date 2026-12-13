@@ -1,6 +1,6 @@
 # ADR-022 — Retry, quarentena durável, DLT e recuperação
 
-**Status:** Aceita para implementação no Bloco07; validação integrada pendente.
+**Status:** Implementada e validada localmente no Bloco07; aprovação integrada do GitHub Actions pendente.
 **Data:** 2026-12-13
 **Marco:** M03.03
 
@@ -88,3 +88,22 @@ recuperação: âncora pessoa → operação/auditoria → quarentena/ocorrênci
 Somente o estado RECUPERANDO na transação que detém a âncora autoriza aplicar o
 material original; concorrentes normais aguardam o mesmo lock. Lotes100 e transação30s
 limitam recursos; PARCIAL mantém quarentena e exige próxima operação autorizada.
+
+## Observabilidade e retomada segura
+
+Counters de falhas/classificação, retries agendados, confirmações/falhas DLT e resultados
+de chamadas de recuperação; gauges PostgreSQL de quarentenas/pendências/partições e
+idades. Sem IDs ou dados pessoais em labels. Alertas por código limitados a30s por
+instância. Medição indisponível retorna NaN e diagnóstico seguro, nunca SQL/causas.
+Contadores são operacionais (incluem reentregas/repetições); auditoria durável é a
+referência das operações únicas. Retry agendado mede decisão de repetir, não promessa
+de execução após desligamento.
+
+A recuperação de partição revalida também identidade/hash do registro persistido e
+presença do material necessário, além do schema e da chave. Material inseguro mantém
+suspensão, mesmo se o schema de leitura tolerar campos adicionais. Rejeições guardam
+código estável em resultado/auditoria e não refletem argumentos ou mensagens internas.
+JSON duplicado ou conteúdo posterior ao objeto são rejeitados nos leitores estritos.
+Após liberação durável, reiniciar controladamente a aplicação consumidora: um rebalance
+sozinho não garante remover solicitações locais de pausa da instância anterior.
+Nenhum reset/avanço arbitrário de offset é permitido.

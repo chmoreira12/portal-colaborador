@@ -450,9 +450,14 @@ Para partição suspensa, usar os mesmos metadados e `--alvo=particao --particao
 sem commit de consumer operacional, e exige chave/schema/identidade válidos. Se
 material expirou no Kafka, chave continua inválida ou identidade é ambígua, rejeita
 sem liberar. Não há reset/avanço de offset. Após liberação durável e revisão do
-resultado, reiniciar/rebalancear controladamente o consumidor normal conforme
+resultado, reiniciar controladamente a aplicação consumidora normal conforme
 procedimento de operação autorizado; ele relê o offset não confirmado. Não purgar
 DLT/tópico nem apagar suspensão para contornar a verificação.
+
+A retomada verifica também identidade/hash do transporte e material durável disponível.
+Schema válido sozinho não libera material inseguro. Rejeições registram códigos
+REJEITADA_<CODIGO>, informados sem SQL/dados pessoais. Um rebalance isolado pode
+preservar flags locais de pausa; usar reinício controlado após liberação durável.
 
 Resultados, responsável, motivo, recurso, operação e UTC estão em recuperacoes_kafka
 /auditoria_recuperacao. Exit0 indica CONCLUIDA/SEM_PENDENCIAS; exit2 indica

@@ -61,6 +61,13 @@ public class QuarentenaStore {
         try { return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest((payload==null?"":payload).getBytes(StandardCharsets.UTF_8))); }
         catch(NoSuchAlgorithmException ex) { throw new IllegalStateException("HASH_INDISPONIVEL"); }
     }
+    /** Não liberar partição se o material necessário continuar indisponível ou divergente. */
+    public void conferirRetomada(ConsumerRecord<String,String> record) {
+        buscar(record.topic(),record.partition(),record.offset()).ifPresent(event->{
+            conferir(record,event);
+            if(event.payload()==null) { throw new FalhaConsumo(FalhaConsumo.Tipo.SUSPENSA,"MATERIAL_INSEGURO"); }
+        });
+    }
     private void conferir(ConsumerRecord<String,String> r,Ocorrencia e) {
         var stored=jdbc.queryForObject("SELECT hash_original FROM ocorrencias_kafka WHERE id=?",String.class,e.id());
         if(!e.pessoaId().equals(MaterialEvento.pessoa(r.key(),r.value())) || !hash(r.value()).equals(stored)) {

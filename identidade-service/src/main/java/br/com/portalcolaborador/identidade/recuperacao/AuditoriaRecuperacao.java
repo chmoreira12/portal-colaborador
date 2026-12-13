@@ -21,7 +21,7 @@ public class AuditoriaRecuperacao {
     }
     private String conferir(PedidoRecuperacao p,String recurso,Map<String,Object> row) {
         if(!recurso.equals(row.get("recurso")) || !p.responsavel().equals(row.get("responsavel")) || !p.motivo().name().equals(row.get("motivo"))) {
-            throw new IllegalStateException("OPERACAO_DIVERGENTE");
+            throw new RecuperacaoRejeitadaException(RecuperacaoRejeitadaException.Codigo.OPERACAO_DIVERGENTE);
         }
         return (String)row.get("resultado");
     }
@@ -31,10 +31,12 @@ public class AuditoriaRecuperacao {
         tentativa(p,recurso,resultado);return resultado;
     }
     @Transactional(propagation=Propagation.REQUIRES_NEW,timeout=10)
-    public String rejeitar(PedidoRecuperacao p,String recurso) {
-        jdbc.update("INSERT INTO recuperacoes_kafka(operacao_id,recurso,responsavel,motivo,resultado) VALUES (?,?,?,?,'REJEITADA') ON CONFLICT DO NOTHING",
-            p.operacaoId(),recurso,p.responsavel(),p.motivo().name());
-        tentativa(p,recurso,"REJEITADA");return "REJEITADA";
+    public String rejeitar(PedidoRecuperacao p,String recurso,String codigo) {
+        String resultado="REJEITADA_"+codigo;
+        if(!codigo.matches("[A-Z0-9_]{1,29}")) { throw new IllegalArgumentException("CODIGO_RECUPERACAO_INVALIDO"); }
+        jdbc.update("INSERT INTO recuperacoes_kafka(operacao_id,recurso,responsavel,motivo,resultado) VALUES (?,?,?,?,?) ON CONFLICT DO NOTHING",
+            p.operacaoId(),recurso,p.responsavel(),p.motivo().name(),resultado);
+        tentativa(p,recurso,resultado);return "REJEITADA";
     }
     private void tentativa(PedidoRecuperacao p,String recurso,String resultado) {
         jdbc.update("INSERT INTO auditoria_recuperacao(id,operacao_id,recurso,responsavel,motivo,resultado) VALUES (?,?,?,?,?,?)",

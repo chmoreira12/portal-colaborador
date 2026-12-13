@@ -9,14 +9,14 @@ import br.com.portalcolaborador.identidade.quarentena.*;
 
 /** Seek/pause ficam no CommonErrorHandler, nunca no listener anotado. */
 public class TratamentoKafka extends DefaultErrorHandler {
-    private final QuarentenaStore store;
+    private final QuarentenaStore store;private final MetricasResiliencia metrics;
     private final ThreadLocal<Boolean> recoveryFailed=new ThreadLocal<>();
-    public TratamentoKafka(QuarentenaStore store,PublicadorDlt dlt) {
+    public TratamentoKafka(QuarentenaStore store,PublicadorDlt dlt,MetricasResiliencia metrics) {
         super((record,failure)->{
             var safe=ClassificacaoFalhas.classificar(failure);
             try {
                 var original=new ConsumerRecord<String,String>(record.topic(),record.partition(),record.offset(),(String)record.key(),(String)record.value());
-                var event=store.registrar(original,safe.codigo());
+                var event=store.registrar(original,safe.codigo());metrics.quarentena();
                 if(event.payload()==null) {
                     store.suspender(record.topic(),record.partition(),record.offset(),"MATERIAL_INSEGURO");
                     throw new FalhaConsumo(FalhaConsumo.Tipo.SUSPENSA,"MATERIAL_INSEGURO");
@@ -25,16 +25,18 @@ public class TratamentoKafka extends DefaultErrorHandler {
             } catch(FalhaConsumo ex) { throw ex; }
             catch(RuntimeException ex) { throw new FalhaConsumo(FalhaConsumo.Tipo.TRANSITORIA,"RECUPERACAO_INDISPONIVEL"); }
         },new FixedBackOff(5000,FixedBackOff.UNLIMITED_ATTEMPTS));
-        this.store=store;setBackOffFunction((record,failure)->PoliticaRetry.backOff(failure));
+        this.store=store;this.metrics=metrics;setBackOffFunction((record,failure)->PoliticaRetry.backOff(failure));
         addNotRetryableExceptions(CadastroListener.Permanente.class);setResetStateOnExceptionChange(true);
         setResetStateOnRecoveryFailure(false);setLogLevel(KafkaException.Level.WARN);
         setRetryListeners(new RetryListener() {
-            @Override public void failedDelivery(ConsumerRecord<?,?> record,Exception ex,int attempt) { }
+            @Override public void failedDelivery(ConsumerRecord<?,?> record,Exception ex,int attempt) {
+                if(ClassificacaoFalhas.classificar(ex).tipo()==FalhaConsumo.Tipo.TRANSITORIA && attempt<=3) { metrics.retryAgendado(); }
+            }
             @Override public void recoveryFailed(ConsumerRecord<?,?> record,Exception original,Exception failure) { recoveryFailed.set(true); }
         });
     }
     @Override public void handleRemaining(Exception failure,List<ConsumerRecord<?,?>> records,Consumer<?,?> consumer,MessageListenerContainer container) {
-        var safe=ClassificacaoFalhas.classificar(failure);
+        var safe=ClassificacaoFalhas.classificar(failure);metrics.falha(safe.tipo());
         var record=records.getFirst();
         if(safe.tipo()==FalhaConsumo.Tipo.SUSPENSA || safe.tipo()==FalhaConsumo.Tipo.DESCONHECIDA) {
             suspender(safe.codigo(),records,consumer,container);return;
@@ -49,7 +51,7 @@ public class TratamentoKafka extends DefaultErrorHandler {
                     suspender("PARTICAO_SUSPENSA",records,consumer,container);
                 }
             } catch(KafkaException paused) { throw paused; }
-            catch(RuntimeException unavailable) { container.pause(); }
+            catch(RuntimeException unavailable) { container.pause();metrics.isolamentoIndisponivel(); }
             // Evitar loop agressivo em falha de persistência/ACK. Backoff nativo interrompível.
             new DefaultBackOffHandler().onNextBackOff(container,new FalhaConsumo(FalhaConsumo.Tipo.TRANSITORIA,"RECUPERACAO_INDISPONIVEL"),5000);
             throw new KafkaException("KAFKA_REENTREGA_NECESSARIA");
@@ -57,8 +59,8 @@ public class TratamentoKafka extends DefaultErrorHandler {
     }
     private void suspender(String code,List<ConsumerRecord<?,?>> records,Consumer<?,?> consumer,MessageListenerContainer container) {
         var first=records.getFirst();var tp=new TopicPartition(first.topic(),first.partition());
-        try { store.suspender(first.topic(),first.partition(),first.offset(),code); }
-        catch(RuntimeException ex) { container.pause(); }
+        try { store.suspender(first.topic(),first.partition(),first.offset(),code);metrics.suspensao(); }
+        catch(RuntimeException ex) { container.pause();metrics.isolamentoIndisponivel(); }
         var positions=new LinkedHashMap<TopicPartition,Long>();
         for(var r:records) { positions.merge(new TopicPartition(r.topic(),r.partition()),r.offset(),Math::min); }
         positions.forEach(consumer::seek);container.pausePartition(tp);
@@ -71,9 +73,9 @@ public class TratamentoKafka extends DefaultErrorHandler {
                 var offset=store.suspensao(tp.topic(),tp.partition());
                 if(offset.isPresent()) { consumer.seek(tp,offset.get());consumer.pause(List.of(tp));publishPause.run(); }
             }
-        } catch(RuntimeException ex) { consumer.pause(partitions);throw new KafkaException("KAFKA_ISOLAMENTO_INDISPONIVEL"); }
+        } catch(RuntimeException ex) { consumer.pause(partitions);metrics.isolamentoIndisponivel();throw new KafkaException("KAFKA_ISOLAMENTO_INDISPONIVEL"); }
     }
     @Override public void handleOtherException(Exception failure,Consumer<?,?> consumer,MessageListenerContainer container,boolean batch) {
-        container.pause();throw new KafkaException("KAFKA_INFRAESTRUTURA_INDISPONIVEL");
+        container.pause();metrics.isolamentoIndisponivel();throw new KafkaException("KAFKA_INFRAESTRUTURA_INDISPONIVEL");
     }
 }

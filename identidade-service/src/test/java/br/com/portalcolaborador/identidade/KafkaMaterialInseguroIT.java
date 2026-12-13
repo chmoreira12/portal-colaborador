@@ -53,8 +53,9 @@ class KafkaMaterialInseguroIT {
         try {
             original.start();await().atMost(Duration.ofSeconds(25)).until(()->original.getAssignedPartitions()!=null && original.getAssignedPartitions().size()==3);
             var malformed=UUID.randomUUID();var secret=UUID.randomUUID();
+            jdbc.execute("ALTER TABLE contas ADD CONSTRAINT ck_it_unsafe CHECK(email_corporativo <> 'restricted@empresa.example.com')");
             long bad=send(malformed,"{invalid private-token",0);
-            var unsafe=EventosTeste.evento(UUID.randomUUID(),secret,"GERENTE","restricted@empresa.example.com","ATIVO").replace("\"schemaVersion\":1","\"schemaVersion\":2").replace("\"data\":","\"token\":\"private-token\",\"data\":");
+            var unsafe=EventosTeste.evento(UUID.randomUUID(),secret,"GERENTE","restricted@empresa.example.com","ATIVO").replace("\"data\":","\"token\":\"private-token\",\"data\":");
             long hidden=send(secret,unsafe,1);
             await().atMost(Duration.ofSeconds(25)).until(()->store.suspensao(TOPIC,0).isPresent() && store.suspensao(TOPIC,1).isPresent());
             assertThat(store.buscar(TOPIC,0,bad).orElseThrow().payload()).isNull();assertThat(store.buscar(TOPIC,1,hidden).orElseThrow().payload()).isNull();
@@ -62,7 +63,10 @@ class KafkaMaterialInseguroIT {
             assertThat(accounts(malformed)).isZero();assertThat(accounts(secret)).isZero();
             var dlt=List.of(new TopicPartition(PublicadorDlt.TOPIC,0),new TopicPartition(PublicadorDlt.TOPIC,1),new TopicPartition(PublicadorDlt.TOPIC,2));
             assertThat(inspector.endOffsets(dlt,Duration.ofSeconds(10)).values()).containsOnly(0L);
+            jdbc.execute("ALTER TABLE contas DROP CONSTRAINT ck_it_unsafe");
             assertThat(recovery.pessoa(malformed,pedido())).isEqualTo("REJEITADA");assertThat(recovery.particao(1,pedido())).isEqualTo("REJEITADA");
+            assertThat(store.suspensao(TOPIC,1)).contains(hidden);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM auditoria_recuperacao WHERE resultado='REJEITADA_MATERIAL_INSEGURO'",Long.class)).isEqualTo(1);
             original.stop();restarted=factory.createContainer(TOPIC);restarted.getContainerProperties().setGroupId("identidade-service-pessoas-v1");
             restarted.setupMessageListener((MessageListener<String,String>)listener::receber);restarted.start();var running=restarted;
             await().atMost(Duration.ofSeconds(25)).until(()->running.getAssignedPartitions()!=null && running.getAssignedPartitions().size()==3);
@@ -72,6 +76,7 @@ class KafkaMaterialInseguroIT {
             assertThat(accounts(behind)).isZero();assertThat(store.suspensao(TOPIC,0)).contains(bad);
             assertThat(logs.getAll()).doesNotContain("private-token","restricted@empresa.example.com","behind@empresa.example.com","healthy@empresa.example.com");
         } finally {
+            jdbc.execute("ALTER TABLE contas DROP CONSTRAINT IF EXISTS ck_it_unsafe");
             original.stop();if(restarted!=null) { restarted.stop(); }inspector.close(Duration.ofSeconds(5));
             for(var table:List.of("auditoria_recuperacao","recuperacoes_kafka","incidentes_particao","particoes_suspensas","ocorrencias_kafka","quarentenas_pessoa","eventos_inbox","contas","restricoes_pessoa","protecoes_pessoa")) { jdbc.update("DELETE FROM "+table); }
         }

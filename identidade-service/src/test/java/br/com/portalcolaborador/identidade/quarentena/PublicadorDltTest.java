@@ -20,13 +20,13 @@ class PublicadorDltTest {
             verifyNoInteractions(store);var r=(ProducerRecord<String,String>)invocation.getArgument(0);
             future.complete(new SendResult<>(r,new RecordMetadata(new TopicPartition(r.topic(),0),0,0,0,0,0)));return future;
         });
-        new PublicadorDlt(kafka,store).publicar(event);
+        new PublicadorDlt(kafka,store,mock(br.com.portalcolaborador.identidade.kafka.MetricasResiliencia.class)).publicar(event);
         var captor=ArgumentCaptor.forClass(ProducerRecord.class);verify(kafka).send(captor.capture());
         assertThat(captor.getValue().value().toString()).contains(event.id().toString()).doesNotContain("private@","payload","exception","stack");
         assertThat(captor.getValue().headers()).isEmpty();verify(store).confirmarDlt(event.id());
     }
     @Test @SuppressWarnings("unchecked") void shouldNotConfirmFailedSendAndSanitizeFailureAfterAck() {
-        var kafka=(KafkaTemplate<String,String>)mock(KafkaTemplate.class);var store=mock(QuarentenaStore.class);var publisher=new PublicadorDlt(kafka,store);var event=event();
+        var kafka=(KafkaTemplate<String,String>)mock(KafkaTemplate.class);var store=mock(QuarentenaStore.class);var publisher=new PublicadorDlt(kafka,store,mock(br.com.portalcolaborador.identidade.kafka.MetricasResiliencia.class));var event=event();
         when(kafka.send(any(ProducerRecord.class))).thenReturn(CompletableFuture.failedFuture(new IllegalStateException("private SQL")));
         assertThatThrownBy(()->publisher.publicar(event)).hasNoCause().hasMessage("KAFKA_CONSUMO_INTERROMPIDO");verifyNoInteractions(store);
         doAnswer(invocation->{var r=(ProducerRecord<String,String>)invocation.getArgument(0);return CompletableFuture.completedFuture(new SendResult<>(r,new RecordMetadata(new TopicPartition(r.topic(),0),0,0,0,0,0)));}).when(kafka).send(any(ProducerRecord.class));

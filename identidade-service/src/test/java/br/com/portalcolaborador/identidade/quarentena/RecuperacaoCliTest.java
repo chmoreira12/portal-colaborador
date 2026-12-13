@@ -24,7 +24,18 @@ class RecuperacaoCliTest {
         var store=mock(QuarentenaStore.class);var contract=mock(br.com.portalcolaborador.identidade.provisionamento.ContratoCadastro.class);
         var pedido=new PedidoRecuperacao(UUID.randomUUID(),"iam:operador",PedidoRecuperacao.Motivo.ANALISE_CONCLUIDA);
         when(audit.anterior(pedido,"particoes/"+QuarentenaStore.TOPIC+"/0")).thenReturn("CONCLUIDA");
-        assertThat(new RecuperacaoOperacional(transaction,audit,consumers,store,contract).particao(0,pedido)).isEqualTo("CONCLUIDA");
+        assertThat(new RecuperacaoOperacional(transaction,audit,consumers,store,contract,mock(br.com.portalcolaborador.identidade.kafka.MetricasResiliencia.class)).particao(0,pedido)).isEqualTo("CONCLUIDA");
         verifyNoInteractions(transaction,consumers,store,contract);
+    }
+    @Test void shouldSanitizeMalformedOperationalArgumentsInsteadOfEchoingInput() {
+        var service=mock(RecuperacaoOperacional.class);var env=mock(Environment.class);when(env.getActiveProfiles()).thenReturn(new String[]{"recuperacao"});
+        var cli=new RecuperacaoCli(service,env);String id=UUID.randomUUID().toString();
+        for(var args:java.util.List.of(
+            new DefaultApplicationArguments("--alvo=pessoa","--operacao-id=private-token","--responsavel=iam:operador","--motivo=ANALISE_CONCLUIDA"),
+            new DefaultApplicationArguments("--alvo=particao","--particao=private-token","--operacao-id="+id,"--responsavel=iam:operador","--motivo=ANALISE_CONCLUIDA"),
+            new DefaultApplicationArguments("--alvo=pessoa","--operacao-id="+id,"--responsavel=iam:operador","--motivo=private-token"))) {
+            assertThatThrownBy(()->cli.run(args)).hasMessage("PARAMETROS_RECUPERACAO_INVALIDOS").hasNoCause();
+        }
+        verifyNoInteractions(service);
     }
 }

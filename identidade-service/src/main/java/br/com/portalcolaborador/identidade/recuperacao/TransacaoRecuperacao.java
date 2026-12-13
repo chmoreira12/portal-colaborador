@@ -18,15 +18,16 @@ public class TransacaoRecuperacao {
         protecao.bloquear(pessoa);String recurso="pessoas/"+pessoa;
         var previous=auditoria.iniciar(pedido,recurso);if(previous!=null) { return previous; }
         var states=jdbc.queryForList("SELECT estado FROM quarentenas_pessoa WHERE pessoa_id=?",String.class,pessoa);
-        if(states.isEmpty()) { throw new IllegalStateException("QUARENTENA_INEXISTENTE"); }
+        if(states.isEmpty()) { throw new RecuperacaoRejeitadaException(RecuperacaoRejeitadaException.Codigo.QUARENTENA_INEXISTENTE); }
         if("RESOLVIDA".equals(states.getFirst())) { return auditoria.finalizar(pedido,recurso,"SEM_PENDENCIAS"); }
         jdbc.update("UPDATE quarentenas_pessoa SET estado='RECUPERANDO' WHERE pessoa_id=?",pessoa);
         var ids=jdbc.queryForList("SELECT id FROM ocorrencias_kafka WHERE pessoa_id=? AND estado='PENDENTE' ORDER BY particao,offset_origem LIMIT 100",UUID.class,pessoa);
         Long partitions=jdbc.queryForObject("SELECT count(DISTINCT particao) FROM ocorrencias_kafka WHERE pessoa_id=? AND estado='PENDENTE'",Long.class,pessoa);
-        if(ids.isEmpty() || partitions==null || partitions>1) { throw new IllegalStateException("ORDEM_NAO_RECONCILIAVEL"); }
+        if(ids.isEmpty() || partitions==null || partitions>1) { throw new RecuperacaoRejeitadaException(RecuperacaoRejeitadaException.Codigo.ORDEM_NAO_RECONCILIAVEL); }
         for(var id:ids) {
             var e=store.buscar(id);
-            if(e.payload()==null || ("ORIGEM".equals(e.origem()) && !"CONFIRMADA".equals(e.dlt()))) { throw new IllegalStateException("MATERIAL_NAO_RECONCILIAVEL"); }
+            if(e.payload()==null) { throw new RecuperacaoRejeitadaException(RecuperacaoRejeitadaException.Codigo.MATERIAL_INDISPONIVEL); }
+            if("ORIGEM".equals(e.origem()) && !"CONFIRMADA".equals(e.dlt())) { throw new RecuperacaoRejeitadaException(RecuperacaoRejeitadaException.Codigo.DLT_NAO_CONFIRMADA); }
             // Mesmo schema, chave, eventId, Inbox e regras de Conta. A âncora permanece bloqueada.
             provisionamento.processarKafka(e.pessoaId().toString(),e.payload());
             jdbc.update("UPDATE ocorrencias_kafka SET estado='PROCESSADO',resolvida_em=statement_timestamp() WHERE id=?",id);
@@ -42,7 +43,7 @@ public class TransacaoRecuperacao {
         var previous=auditoria.iniciar(pedido,recurso);if(previous!=null) { return previous; }
         int changed=jdbc.update("UPDATE particoes_suspensas SET estado='LIBERADA',liberada_em=statement_timestamp() WHERE topico=? AND particao=? AND offset_bloqueado=? AND estado='SUSPENSA'",
             QuarentenaStore.TOPIC,partition,offset);
-        if(changed!=1) { throw new IllegalStateException("SUSPENSAO_DIVERGENTE"); }
+        if(changed!=1) { throw new RecuperacaoRejeitadaException(RecuperacaoRejeitadaException.Codigo.SUSPENSAO_DIVERGENTE); }
         jdbc.update("UPDATE incidentes_particao SET resolvida_em=statement_timestamp() WHERE topico=? AND particao=? AND offset_origem=?",QuarentenaStore.TOPIC,partition,offset);
         return auditoria.finalizar(pedido,recurso,"CONCLUIDA");
     }

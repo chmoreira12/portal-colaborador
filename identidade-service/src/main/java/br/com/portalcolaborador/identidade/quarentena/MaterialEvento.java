@@ -9,7 +9,8 @@ import br.com.portalcolaborador.identidade.kafka.FalhaConsumo;
 /** Não retém headers nem campos desconhecidos em material de recuperação. */
 public final class MaterialEvento {
     public static final int MAX_BYTES=65536;
-    private static final JsonMapper JSON=JsonMapper.builder().enable(tools.jackson.core.StreamReadFeature.STRICT_DUPLICATE_DETECTION).build();
+    private static final JsonMapper JSON=JsonMapper.builder().enable(tools.jackson.core.StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+        .enable(tools.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS).build();
     private static final Set<String> ENVELOPE=Set.of("eventId","eventType","schemaVersion","occurredAt","producer","pessoaId","aggregateVersion","operationId","data");
     private MaterialEvento() { }
     public static UUID uuid(String value) {

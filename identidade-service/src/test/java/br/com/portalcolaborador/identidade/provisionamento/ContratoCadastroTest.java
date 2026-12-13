@@ -30,5 +30,6 @@ class ContratoCadastroTest {
     @Test void shouldRejectAmbiguousDuplicatePropertiesWithoutLeakingOriginalValues() {
         var raw=valid().replace("\"schemaVersion\":1","\"schemaVersion\":1,\"schemaVersion\":1");
         assertThatThrownBy(()->contract.validar(raw)).isInstanceOf(IntegridadeEventoException.class).hasNoCause();
+        assertThatThrownBy(()->contract.validar(valid()+"{\"token\":\"private\"}")).isInstanceOf(IntegridadeEventoException.class).hasNoCause();
     }
 }
