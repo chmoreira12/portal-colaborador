@@ -666,7 +666,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** revisão preventiva, compilação, testes locais por commit e suíte integrada final; execução sequencial monitorada em disco.
 - **Por quê:** detectar incompatibilidades e falhas funcionais antes do push sem sobrecarregar o notebook ou substituir gates remotos.
-- **Onde:** [AGENTS §9](../AGENTS.md), [progresso](08-PROGRESSO.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [AGENTS §9](../AGENTS.md), [progresso](08-PROGRESSO.md). Commit `0d2b89a`; CI integrado pendente.
+
+### 104. Classificação segura de falhas e política de retry bloqueante — 13/12/2026
+
+- **Revisar:** classificação por tipos/SQLSTATE recuperável, exceção sanitizada sem causa e DefaultErrorHandler com BackOff exponencial1/2/4segundos (3 retries), teto5; desconhecidas não descartadas.
+- **Por quê:** não tratar RuntimeException arbitrária como recuperável nem expor SQL ao Kafka; compor a política com recuperação durável antes de substituir a parada intermediária.
+- **Onde:** [ClassificacaoFalhas](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/kafka/ClassificacaoFalhas.java), [PoliticaRetry](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/kafka/PoliticaRetry.java), [testes](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/kafka/PoliticaRetryTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

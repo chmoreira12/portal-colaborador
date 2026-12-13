@@ -1802,3 +1802,7 @@ Mentor confirmou16032bc/run49150730669, tentativa1 SUCCESS. M03.02 concluída. B
 ### 2026-12-13 — Item 103: Política permanente de validação local
 
 Política atualizada; autonomia de commits preservada. Testes aplicáveis obrigatórios a cada implementação e estado final. Docker Build/Trivy/Sonar permanecem exclusivos do runner. Revisão documental e git diff --check aprovados.
+
+### 2026-12-13 — Item 104: Classificação segura de falhas e política de retry bloqueante
+
+Compilação e12 testes unitários da identidade aprovados com ./mvnw -B test, JDK21/monitor em disco, mínimo2197MiB. Listener preserva tipo/código seguro sem causa. Política nativa pronta para composição; container ainda usa parada intermediária até persistência/DLT/isolamento estarem implementados nos próximos itens autorizados. APIs verificadas por javap das dependências4.1.3 e documentação oficial4.1; nenhuma dependência adicionada.

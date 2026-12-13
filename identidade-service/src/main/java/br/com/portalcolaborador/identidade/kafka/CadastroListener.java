@@ -23,13 +23,13 @@ public class CadastroListener {
             var resultado=service.processarKafka(record.key(),record.value());
             if(resultado.duplicado()) { duplicados.increment(); } else { processados.increment(); }
         } catch(RuntimeException ex) {
-            falhas.increment();var codigo=ex instanceof IntegridadeEventoException integrity ? integrity.getMotivo().name() : "PERSISTENCIA_FALHOU";
+            falhas.increment();var safe=ClassificacaoFalhas.classificar(ex);var codigo=safe.codigo();
             LOG.warn("KAFKA_CONSUMO_INTERROMPIDO codigo={}",codigo);
             // Não encadear causa SQL/payload em logs do framework.
-            throw new ConsumoInterrompidoException();
+            throw new ConsumoInterrompidoException(safe);
         }
     }
-    public static class ConsumoInterrompidoException extends RuntimeException {
-        public ConsumoInterrompidoException() { super("KAFKA_CONSUMO_INTERROMPIDO"); }
+    public static class ConsumoInterrompidoException extends FalhaConsumo {
+        public ConsumoInterrompidoException(FalhaConsumo safe) { super(safe.tipo(),safe.codigo()); }
     }
 }
