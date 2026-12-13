@@ -68,7 +68,8 @@ class KafkaConsumerIT {
         return jdbc.queryForObject(query,Long.class);
     }
     private long offset(String group,int partition) throws Exception {
-        var admin=AdminClient.create(Map.of(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG,kafka.getBootstrapServers(),AdminClientConfig.DEFAULT_API_TIMEOUT_MS_CONFIG,10000));
+        var admin=AdminClient.create(Map.of(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG,kafka.getBootstrapServers(),
+                AdminClientConfig.REQUEST_TIMEOUT_MS_CONFIG,5000,AdminClientConfig.DEFAULT_API_TIMEOUT_MS_CONFIG,10000));
         try {
             var value=admin.listConsumerGroupOffsets(group).partitionsToOffsetAndMetadata().get(10,TimeUnit.SECONDS).get(new TopicPartition(TOPIC,partition));
             return value==null?-1:value.offset();

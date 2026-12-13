@@ -6,7 +6,7 @@
 **Branch de referência:** `main`  
 **Última aprovação integrada reportada pelo mentor:** `16ea815`, run `49007205144`, primeira tentativa: 349 testes (215 unitários/slices MVC e 134 integração, incluindo 15 KafkaOutboxIT), zero falhas/erros/ignorados; Maven, Docker, Trivy, JaCoCo e SonarQube Quality Gate aprovados. LZ4 1.11.4/Snappy1.1.10.9 resolvidos; nove commits do Bloco05 e componentes/roteiro revisados. **M03.01 CONCLUÍDA; M03.02 EM ANDAMENTO**, Bloco06 autorizado em oito commits locais. Aprovação integrada, sem atribuir execução individual aos commits. Segurança produtiva, logs PostgreSQL e consumo completo com DLT/quarentena permanecem pendentes.
 
-**Última execução parcial reportada pelo mentor:** `ab45910`, run `49146960092`, tentativa 1: compilação corrigida; 349 testes do colaborador-service aprovados; 10 testes unitários do identidade-service executados, com 9 aprovados e 1 erro no restubbing de CadastroListenerTest. Etapas posteriores não executadas; M03.02 permanece EM ANDAMENTO.
+**Última execução parcial reportada pelo mentor:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
 ## 1. Estado atual e próxima ação
 
@@ -14,7 +14,7 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M03.01, estado integrado 16ea815 aprovado |
-| Tarefa desta sessão | Correção do restubbing do listener e revisão preventiva dos testes novos, após run49146960092/ab45910 |
+| Tarefa desta sessão | Correção dos dois AdminClients e revisão técnica/funcional completa do Bloco06 com validações locais explicitamente autorizadas |
 | Próxima ação | Revisão e CI integrado da M03.02; não iniciar M03.03 |
 | Código e infraestrutura | Kafka Producer, Outbox V5/claim/lease/ACK, polling/retry/retenção/métricas e testes reais escritos; V1–V4, Compose, Dockerfile, workflows, gates e isolamento HTTP preservados |
 | Última evidência remota aprovada | 16ea815/run49007205144 primeira tentativa:349 testes/gates, origem mentor; anterior ao Bloco06 |
@@ -1721,3 +1721,12 @@ Preencher somente com fatos observados; remover campos inaplicáveis ou indicar 
 ```
 
 Não manter credenciais, tokens, dados pessoais reais, valores de segredos ou logs sensíveis neste arquivo. Referenciar relatórios e commits sanitizados quando existirem. O registro deve facilitar auditoria, handoff e retomada; não substituir os contratos, os testes nem a Definition of Done de `06-TESTES.md`.
+
+### 2026-12-13 — Correção de timeouts e revisão integral do Bloco06 (item 99)
+
+- Origem da falha: evidência do mentor sobre `6bec67b`/run `49147972158`; 369 testes aprovados e um erro de integração. Configurados request.timeout.ms=5000 e default.api.timeout.ms=10000 tanto em KafkaConsumerIT.offset quanto no AdminClient do harness distribuído.
+- Bloco autorizado: revisão de produção/testes, clientes Kafka, transações/offsets, recursos, harness e pipeline; compilação/unitários dos dois serviços, clean verify sequencial e harness real. Commits lógicos para correções independentes; sem push e sem M03.03.
+- Recursos iniciais observados: RAM total 7294 MiB, disponível 2256 MiB; swap livre 2547 MiB; nenhum contêiner em execução. IntelliJ e navegador mantidos intactos. `/tmp` é tmpfs; temporários e logs desta revisão em `/var/tmp/portal-bloco06-review` (disco).
+- JDK 21 em `/usr/lib/jvm/java-21-openjdk-amd64`; Maven limitado a heap 192 MiB, JVMs de teste a 384 MiB/2 CPUs, sem paralelismo de suítes. Monitor externo encerra somente o grupo de processos da própria execução se RAM disponível ficar abaixo de 650 MiB ou swap livre abaixo de 450 MiB em duas amostras. Não executar Docker Build, Trivy ou Sonar localmente.
+- Validação própria até este registro: `colaborador-service/./mvnw -B test-compile` e `./mvnw -B test` aprovados. Demais etapas em andamento; nenhum resultado pendente foi declarado aprovado. Relatório final será registrado após execução.
+- Referência oficial: [AdminClient Kafka 4.2](https://kafka.apache.org/42/configuration/admin-configs/). Preservados os fechamentos dos clientes e todas as asserções de offsets, privacidade e recuperação.

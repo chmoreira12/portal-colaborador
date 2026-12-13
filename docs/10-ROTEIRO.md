@@ -636,7 +636,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** when avalia a chamada ao mock antes de configurar o novo comportamento; doThrow().when() reconfigura exceções sem executar o stubbing anterior. Fechamento do registry preservado; cleanup independente dos processos do harness em finally encadeados.
 - **Por quê:** permitir testar a segunda falha do listener sem disparar a exceção durante a preparação, mantendo contadores/sanitização; não abandonar outros recursos se uma etapa de encerramento falhar.
-- **Onde:** [CadastroListenerTest.shouldCountSuccessOnlyAfterServiceReturnsAndSanitizePersistenceFailure](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/kafka/CadastroListenerTest.java), [ProvisionamentoDistribuidoIT — cleanup](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [progresso](08-PROGRESSO.md). Commit pendente; testes e gates aguardam CI.
+- **Onde:** [CadastroListenerTest.shouldCountSuccessOnlyAfterServiceReturnsAndSanitizePersistenceFailure](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/kafka/CadastroListenerTest.java), [ProvisionamentoDistribuidoIT — cleanup](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [progresso](08-PROGRESSO.md). Commit `6bec67b`; run `49147972158` aprovou os testes unitários, mas detectou timeout incompatível no AdminClient; correção no item 99.
+
+### 99. Configuração de timeouts Kafka e validação de clientes — 13/12/2026
+
+- **Revisar:** default.api.timeout.ms de 10000 ms e request.timeout.ms de 5000 ms definidos explicitamente nos dois AdminClients; relações entre timeouts, validação executada e revisão do Bloco06.
+- **Por quê:** impedir ConfigException antes das verificações de offsets; o timeout total da API não pode ser menor que o timeout de requisição. Corrigir ambas as ocorrências sem reduzir asserções.
+- **Onde:** [KafkaConsumerIT.offset](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/KafkaConsumerIT.java), [ProvisionamentoDistribuidoIT](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [progresso](08-PROGRESSO.md). Commit a confirmar no próximo incremento; validação local completa em andamento; aprovação integrada remota pendente.
 
 ---
 

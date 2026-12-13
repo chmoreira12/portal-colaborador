@@ -101,7 +101,8 @@ class ProvisionamentoDistribuidoIT {
                     ProducerConfig.REQUEST_TIMEOUT_MS_CONFIG,5000,ProducerConfig.DELIVERY_TIMEOUT_MS_CONFIG,10000));
             try { resent=producer.send(new ProducerRecord<>(TOPIC,original.key(),original.value())).get(15,TimeUnit.SECONDS); }
             finally { producer.close(Duration.ofSeconds(5)); }
-            var admin=AdminClient.create(Map.of(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG,kafka.getBootstrapServers(),AdminClientConfig.DEFAULT_API_TIMEOUT_MS_CONFIG,10000));
+            var admin=AdminClient.create(Map.of(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG,kafka.getBootstrapServers(),
+                AdminClientConfig.REQUEST_TIMEOUT_MS_CONFIG,5000,AdminClientConfig.DEFAULT_API_TIMEOUT_MS_CONFIG,10000));
             try {
                 await().atMost(Duration.ofSeconds(30)).untilAsserted(()->{
                     var offsets=admin.listConsumerGroupOffsets("identidade-service-pessoas-v1").partitionsToOffsetAndMetadata().get(10,TimeUnit.SECONDS);
