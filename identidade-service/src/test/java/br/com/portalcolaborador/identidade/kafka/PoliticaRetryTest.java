@@ -23,4 +23,10 @@ class PoliticaRetryTest {
             assertThat(PoliticaRetry.backOff(safe).start().nextBackOff()).isEqualTo(BackOffExecution.STOP);
         }
     }
+    @Test void shouldInspectOriginalApplicationFailureWhenRollbackAlsoFails() {
+        var rollback=new org.springframework.transaction.TransactionSystemException("private rollback",new IllegalStateException("connection closed"));
+        rollback.initApplicationException(new DataAccessResourceFailureException("private SQL",new SQLException("private","08006")));
+        assertThat(ClassificacaoFalhas.classificar(rollback).tipo()).isEqualTo(FalhaConsumo.Tipo.TRANSITORIA);
+        assertThat(ClassificacaoFalhas.classificar(new IllegalStateException("wrapped",new DataIntegrityViolationException("private"))).tipo()).isEqualTo(FalhaConsumo.Tipo.PERMANENTE);
+    }
 }

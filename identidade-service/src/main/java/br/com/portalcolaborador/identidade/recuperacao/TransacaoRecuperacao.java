@@ -43,6 +43,7 @@ public class TransacaoRecuperacao {
         int changed=jdbc.update("UPDATE particoes_suspensas SET estado='LIBERADA',liberada_em=statement_timestamp() WHERE topico=? AND particao=? AND offset_bloqueado=? AND estado='SUSPENSA'",
             QuarentenaStore.TOPIC,partition,offset);
         if(changed!=1) { throw new IllegalStateException("SUSPENSAO_DIVERGENTE"); }
+        jdbc.update("UPDATE incidentes_particao SET resolvida_em=statement_timestamp() WHERE topico=? AND particao=? AND offset_origem=?",QuarentenaStore.TOPIC,partition,offset);
         return auditoria.finalizar(pedido,recurso,"CONCLUIDA");
     }
 }

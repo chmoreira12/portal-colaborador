@@ -56,6 +56,7 @@ class KafkaConsumerIT {
     @Autowired MeterRegistry metrics;
     @Autowired Tracer tracer;
     @Autowired PostCommitFixture fixture;
+    @Autowired br.com.portalcolaborador.identidade.recuperacao.RecuperacaoOperacional recovery;
     @Autowired br.com.portalcolaborador.identidade.quarentena.QuarentenaStore quarantine;
     @Autowired br.com.portalcolaborador.identidade.quarentena.PublicadorDlt dlt;
     @BeforeAll static void provisionTopics() throws Exception { assertThat(kafka.execInContainer("/bin/bash","/tmp/topics.sh").getExitCode()).isZero(); }
@@ -63,7 +64,7 @@ class KafkaConsumerIT {
     @AfterEach void cleanup() {
         registry.getListenerContainers().forEach(MessageListenerContainer::stop);
         jdbc.execute("ALTER TABLE contas DROP CONSTRAINT IF EXISTS ck_it_consumer_fault");
-        jdbc.update("DELETE FROM auditoria_recuperacao");jdbc.update("DELETE FROM recuperacoes_kafka");jdbc.update("DELETE FROM particoes_suspensas");
+        jdbc.update("DELETE FROM auditoria_recuperacao");jdbc.update("DELETE FROM recuperacoes_kafka");jdbc.update("DELETE FROM incidentes_particao");jdbc.update("DELETE FROM particoes_suspensas");
         jdbc.update("DELETE FROM ocorrencias_kafka");jdbc.update("DELETE FROM quarentenas_pessoa");
         jdbc.update("DELETE FROM eventos_inbox");jdbc.update("DELETE FROM contas");jdbc.update("DELETE FROM restricoes_pessoa");jdbc.update("DELETE FROM protecoes_pessoa");
     }
@@ -105,14 +106,20 @@ class KafkaConsumerIT {
         var span=tracer.nextSpan().name("consumer-fault-test").start();String trace=span.context().traceId();long failed;
         try(var scope=tracer.withSpan(span)) { failed=send(failPerson.toString(),failure,0); }
         finally { span.end(); }
-        stopped(container);
-        assertThat(offset(GROUP,0)).isEqualTo(failed);assertThat(count("contas")).isEqualTo(1);assertThat(count("eventos_inbox")).isEqualTo(1);
+        await().atMost(Duration.ofSeconds(30)).untilAsserted(()->{
+            assertThat(quarantine.buscar(TOPIC,0,failed)).isPresent();
+            assertThat(quarantine.buscar(TOPIC,0,failed).orElseThrow().dlt()).isEqualTo("CONFIRMADA");
+            assertThat(offset(GROUP,0)).isGreaterThan(failed);
+        });
+        assertThat(container.isRunning()).isTrue();assertThat(count("contas")).isEqualTo(1);assertThat(count("eventos_inbox")).isEqualTo(1);
         assertThat(logs.getAll()).contains("KAFKA_CONSUMO_INTERROMPIDO","PERSISTENCIA_FALHOU",trace).doesNotContain("private@empresa.example.com");
         // O trace deve chegar ao listener, não apenas aparecer nos logs do produtor de teste.
         assertThat(logs.getAll().lines().filter(line->line.contains("\"logger\":\"br.com.portalcolaborador.identidade.kafka.CadastroListener\"")
                 && line.contains("KAFKA_CONSUMO_INTERROMPIDO codigo=PERSISTENCIA_FALHOU")).toList())
                 .anySatisfy(line->assertThat(line).contains("\"traceId\":\""+trace+"\"","\"spanId\":\""));
-        jdbc.execute("ALTER TABLE contas DROP CONSTRAINT ck_it_consumer_fault");container.start();
+        jdbc.execute("ALTER TABLE contas DROP CONSTRAINT ck_it_consumer_fault");
+        assertThat(recovery.pessoa(failPerson,new br.com.portalcolaborador.identidade.recuperacao.PedidoRecuperacao(UUID.randomUUID(),"iam:operador",
+            br.com.portalcolaborador.identidade.recuperacao.PedidoRecuperacao.Motivo.INFRAESTRUTURA_RESTAURADA))).isEqualTo("CONCLUIDA");
         await().atMost(Duration.ofSeconds(25)).untilAsserted(()->{assertThat(count("contas")).isEqualTo(2);assertThat(offset(GROUP,0)).isGreaterThan(failed);});
         assertThat(jdbc.queryForObject("SELECT estado_ativacao FROM contas WHERE pessoa_id=?",String.class,failPerson)).isEqualTo("PENDENTE_ATIVACAO");
         assertThat(jdbc.queryForObject("SELECT situacao_cadastral FROM contas WHERE pessoa_id=?",String.class,failPerson)).isEqualTo("INATIVO");
@@ -122,10 +129,11 @@ class KafkaConsumerIT {
         var post=registry.getListenerContainer("post-commit-fixture");post.start();
         await().atMost(Duration.ofSeconds(25)).until(()->post.getAssignedPartitions()!=null && !post.getAssignedPartitions().isEmpty());
         var another=UUID.randomUUID();var event=EventosTeste.evento(UUID.randomUUID(),another,"GERENTE","postcommit@empresa.example.com","ATIVO");
-        long unacknowledged=send(another.toString(),event,1);stopped(post);
+        long unacknowledged=send(another.toString(),event,1);
+        assertThat(fixture.committed.await(10,TimeUnit.SECONDS)).isTrue();
         assertThat(count("contas")).isEqualTo(3);assertThat(count("eventos_inbox")).isEqualTo(3);
         assertThat(offset("identity-post-commit-test",1)).isLessThanOrEqualTo(unacknowledged);
-        post.start();
+        fixture.release.countDown();
         await().atMost(Duration.ofSeconds(25)).untilAsserted(()->{
             assertThat(offset("identity-post-commit-test",1)).isGreaterThan(unacknowledged);assertThat(fixture.duplicated.get()).isTrue();
         });
@@ -137,7 +145,9 @@ class KafkaConsumerIT {
         var invalid=registry.getListenerContainer("invalid-key-fixture");invalid.start();
         await().atMost(Duration.ofSeconds(25)).until(()->invalid.getAssignedPartitions()!=null && !invalid.getAssignedPartitions().isEmpty());
         var absent=UUID.randomUUID();long wrongKey=send(UUID.randomUUID().toString(),EventosTeste.evento(UUID.randomUUID(),absent,"GERENTE","key@empresa.example.com","ATIVO"),2);
-        stopped(invalid);assertThat(offset("identity-invalid-key-test",2)).isLessThanOrEqualTo(wrongKey);
+        await().atMost(Duration.ofSeconds(25)).until(()->invalid.isPartitionPaused(new TopicPartition(TOPIC,2)));
+        assertThat(quarantine.suspensao(TOPIC,2)).contains(wrongKey);
+        assertThat(offset("identity-invalid-key-test",2)).isLessThanOrEqualTo(wrongKey);
         assertThat(count("contas")).isEqualTo(3);assertThat(count("eventos_inbox")).isEqualTo(3);
     }
     @Test void shouldPublishOnlySanitizedMetadataAndConfirmRealDltAck() throws Exception {
@@ -171,20 +181,26 @@ class KafkaConsumerIT {
         @Bean PostCommitFixture postCommitFixture(ProvisionamentoContas service) { return new PostCommitFixture(service); }
     }
     static class PostCommitFixture {
+        private final java.util.concurrent.CountDownLatch committed=new java.util.concurrent.CountDownLatch(1),release=new java.util.concurrent.CountDownLatch(1);
         private final ProvisionamentoContas service;private final AtomicBoolean failOnce=new AtomicBoolean(true),duplicated=new AtomicBoolean();
         PostCommitFixture(ProvisionamentoContas service) { this.service=service; }
         @KafkaListener(id="post-commit-fixture",groupId="identity-post-commit-test",autoStartup="false",
                 topicPartitions=@org.springframework.kafka.annotation.TopicPartition(topic=TOPIC,partitions="1"))
         public void afterCommit(ConsumerRecord<String,String> record) {
             var result=service.processarKafka(record.key(),record.value());duplicated.set(result.duplicado());
-            if(failOnce.getAndSet(false)) { throw new IllegalStateException("FALHA_TESTE_APOS_COMMIT"); }
+            if(failOnce.getAndSet(false)) {
+                committed.countDown();
+                try { if(!release.await(10,TimeUnit.SECONDS)) { throw new IllegalStateException("TESTE_TIMEOUT"); } }
+                catch(InterruptedException ex) { Thread.currentThread().interrupt();throw new IllegalStateException("TESTE_INTERROMPIDO"); }
+                throw new br.com.portalcolaborador.identidade.kafka.FalhaConsumo(br.com.portalcolaborador.identidade.kafka.FalhaConsumo.Tipo.TRANSITORIA,"FALHA_TESTE_APOS_COMMIT");
+            }
         }
         @KafkaListener(id="invalid-key-fixture",groupId="identity-invalid-key-test",autoStartup="false",
                 topicPartitions=@org.springframework.kafka.annotation.TopicPartition(topic=TOPIC,partitions="2"))
         public void invalidKey(ConsumerRecord<String,String> record) {
             // Usar núcleo real, mas sanitizar como o listener produtivo.
             try { service.processarKafka(record.key(),record.value()); }
-            catch(RuntimeException ex) { throw new IllegalStateException("CHAVE_INVALIDA"); }
+            catch(RuntimeException ex) { throw new br.com.portalcolaborador.identidade.kafka.FalhaConsumo(br.com.portalcolaborador.identidade.kafka.FalhaConsumo.Tipo.SUSPENSA,"CHAVE_INVALIDA"); }
         }
     }
 }

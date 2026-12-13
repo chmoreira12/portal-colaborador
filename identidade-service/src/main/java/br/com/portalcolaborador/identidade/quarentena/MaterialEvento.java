@@ -9,7 +9,7 @@ import br.com.portalcolaborador.identidade.kafka.FalhaConsumo;
 /** Não retém headers nem campos desconhecidos em material de recuperação. */
 public final class MaterialEvento {
     public static final int MAX_BYTES=65536;
-    private static final JsonMapper JSON=JsonMapper.builder().build();
+    private static final JsonMapper JSON=JsonMapper.builder().enable(tools.jackson.core.StreamReadFeature.STRICT_DUPLICATE_DETECTION).build();
     private static final Set<String> ENVELOPE=Set.of("eventId","eventType","schemaVersion","occurredAt","producer","pessoaId","aggregateVersion","operationId","data");
     private MaterialEvento() { }
     public static UUID uuid(String value) {
@@ -19,15 +19,18 @@ public final class MaterialEvento {
         var person=uuid(key);
         if(person==null) { throw new FalhaConsumo(FalhaConsumo.Tipo.SUSPENSA,"CHAVE_INVALIDA"); }
         var tree=tree(payload);
-        var claimed=tree==null?null:uuid(tree.path("pessoaId").asString());
+        var claimed=tree==null?null:fieldUuid(tree,"pessoaId");
         if(claimed!=null && !claimed.equals(person)) { throw new FalhaConsumo(FalhaConsumo.Tipo.SUSPENSA,"IDENTIDADE_AMBIGUA"); }
         return person;
+    }
+    private static UUID fieldUuid(JsonNode tree,String name) {
+        var value=tree.path(name);return value.isString()?uuid(value.asString()):null;
     }
     private static JsonNode tree(String raw) {
         if(raw==null || raw.getBytes(StandardCharsets.UTF_8).length>MAX_BYTES) { return null; }
         try { return JSON.readTree(raw); } catch(RuntimeException ex) { return null; }
     }
-    public static UUID eventId(String raw) { var tree=tree(raw);return tree==null?null:uuid(tree.path("eventId").asString()); }
+    public static UUID eventId(String raw) { var tree=tree(raw);return tree==null?null:fieldUuid(tree,"eventId"); }
     public static Long versao(String raw) { var tree=tree(raw);if(tree==null || !tree.path("aggregateVersion").isIntegralNumber()) { return null; }
         long v=tree.path("aggregateVersion").asLong();return v>0?v:null; }
     public static String preservar(String raw) {

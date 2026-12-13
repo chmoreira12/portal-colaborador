@@ -74,9 +74,10 @@ public class QuarentenaStore {
     }
     @Transactional(timeout=10)
     public void suspender(String topic,int partition,long offset,String code) {
+        jdbc.update("INSERT INTO incidentes_particao(topico,particao,offset_origem,codigo) VALUES (?,?,?,?) ON CONFLICT DO NOTHING",topic,partition,offset,code);
         jdbc.update("""
                 INSERT INTO particoes_suspensas(topico,particao,offset_bloqueado,codigo) VALUES (?,?,?,?)
-                ON CONFLICT(topico,particao) DO UPDATE SET offset_bloqueado=LEAST(particoes_suspensas.offset_bloqueado,excluded.offset_bloqueado),
+                ON CONFLICT(topico,particao) DO UPDATE SET offset_bloqueado=CASE WHEN particoes_suspensas.estado='LIBERADA' THEN excluded.offset_bloqueado ELSE LEAST(particoes_suspensas.offset_bloqueado,excluded.offset_bloqueado) END,
                 estado='SUSPENSA',codigo=excluded.codigo,liberada_em=NULL
                 """,topic,partition,offset,code);
     }

@@ -1,9 +1,8 @@
 package br.com.portalcolaborador.identidade.kafka;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.*;
 import org.springframework.kafka.listener.CommonErrorHandler;
-import org.springframework.kafka.listener.CommonContainerStoppingErrorHandler;
+import br.com.portalcolaborador.identidade.quarentena.*;
 @Configuration(proxyBeanMethods=false)
 public class ConsumerConfiguration {
-    @Bean CommonErrorHandler kafkaErrorHandler() { return new CommonContainerStoppingErrorHandler(); }
+    @Bean CommonErrorHandler kafkaErrorHandler(QuarentenaStore store,PublicadorDlt dlt) { return new TratamentoKafka(store,dlt); }
 }

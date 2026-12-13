@@ -22,9 +22,10 @@ class QuarentenaIT {
     @Autowired QuarentenaStore store;@Autowired JdbcTemplate jdbc;@Autowired ProtecaoPessoa protecao;
     @Autowired PlatformTransactionManager transactions;
     @Autowired br.com.portalcolaborador.identidade.recuperacao.RecuperacaoOperacional recovery;
+    @Autowired br.com.portalcolaborador.identidade.kafka.FluxoCadastroKafka consumo;
     @Autowired br.com.portalcolaborador.identidade.provisionamento.ProvisionamentoContas service;
     @BeforeEach @AfterEach void cleanup() {
-        jdbc.update("DELETE FROM auditoria_recuperacao");jdbc.update("DELETE FROM recuperacoes_kafka");jdbc.update("DELETE FROM particoes_suspensas");jdbc.update("DELETE FROM ocorrencias_kafka");
+        jdbc.update("DELETE FROM auditoria_recuperacao");jdbc.update("DELETE FROM recuperacoes_kafka");jdbc.update("DELETE FROM incidentes_particao");jdbc.update("DELETE FROM particoes_suspensas");jdbc.update("DELETE FROM ocorrencias_kafka");
         jdbc.update("DELETE FROM quarentenas_pessoa");jdbc.update("DELETE FROM eventos_inbox");jdbc.update("DELETE FROM contas");
         jdbc.update("DELETE FROM restricoes_pessoa");jdbc.update("DELETE FROM protecoes_pessoa");
     }
@@ -115,5 +116,71 @@ class QuarentenaIT {
             if(process!=null && process.isAlive()) { process.destroy();if(!process.waitFor(10,java.util.concurrent.TimeUnit.SECONDS)) { process.destroyForcibly();assertThat(process.waitFor(10,java.util.concurrent.TimeUnit.SECONDS)).isTrue(); } }
             java.nio.file.Files.deleteIfExists(log);
         }
+    }
+
+    @Test void shouldSerializeConcurrentRecoveryAndPreserveSingleInboxAndAccount() throws Exception {
+        var person=UUID.randomUUID();var e=store.registrar(record(person,0),"PERSISTENCIA_FALHOU");store.confirmarDlt(e.id());
+        var start=new java.util.concurrent.CyclicBarrier(2);var executor=java.util.concurrent.Executors.newFixedThreadPool(2);var operation=pedido();
+        try {
+            var first=executor.submit(()->{start.await(10,java.util.concurrent.TimeUnit.SECONDS);return recovery.pessoa(person,operation);});
+            var second=executor.submit(()->{start.await(10,java.util.concurrent.TimeUnit.SECONDS);return recovery.pessoa(person,operation);});
+            assertThat(first.get(40,java.util.concurrent.TimeUnit.SECONDS)).isEqualTo("CONCLUIDA");
+            assertThat(second.get(40,java.util.concurrent.TimeUnit.SECONDS)).isEqualTo("CONCLUIDA");
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM contas",Long.class)).isEqualTo(1);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM eventos_inbox",Long.class)).isEqualTo(1);
+            assertThat(store.aberta(person)).isFalse();
+        } finally { executor.shutdownNow();assertThat(executor.awaitTermination(10,java.util.concurrent.TimeUnit.SECONDS)).isTrue(); }
+    }
+    @Test void shouldCoordinateRecoveryAndNormalConsumptionThroughSameAnchor() throws Exception {
+        var person=UUID.randomUUID();var original=record(person,0);var e=store.registrar(original,"PERSISTENCIA_FALHOU");store.confirmarDlt(e.id());
+        var release=new java.util.concurrent.CountDownLatch(1);var held=new java.util.concurrent.CountDownLatch(1);
+        var executor=java.util.concurrent.Executors.newFixedThreadPool(3);
+        try {
+            var holder=executor.submit(()->new TransactionTemplate(transactions).execute(status->{
+                protecao.bloquear(person);held.countDown();
+                try { if(!release.await(10,java.util.concurrent.TimeUnit.SECONDS)) { throw new IllegalStateException("TESTE_TIMEOUT"); } }
+                catch(InterruptedException ex) { Thread.currentThread().interrupt();throw new IllegalStateException("TESTE_INTERROMPIDO"); }return true;
+            }));
+            assertThat(held.await(5,java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+            var recover=executor.submit(()->recovery.pessoa(person,pedido()));
+            var later=new org.apache.kafka.clients.consumer.ConsumerRecord<>(original.topic(),0,1,original.key(),original.value());
+            var consume=executor.submit(()->consumo.processar(later));
+            org.awaitility.Awaitility.await().atMost(java.time.Duration.ofSeconds(5)).untilAsserted(()->assertThat(jdbc.queryForObject(
+                "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type='Lock' AND query LIKE '%protecoes_pessoa%'",Long.class)).isGreaterThanOrEqualTo(2));
+            release.countDown();assertThat(holder.get(15,java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+            assertThat(recover.get(40,java.util.concurrent.TimeUnit.SECONDS)).isEqualTo("CONCLUIDA");
+            // Se o consumo ganhou o lock, foi retido e recuperado; caso contrário já encontra quarentena resolvida.
+            assertThat(consume.get(40,java.util.concurrent.TimeUnit.SECONDS)).isIn(br.com.portalcolaborador.identidade.kafka.FluxoCadastroKafka.Resultado.RETIDO,br.com.portalcolaborador.identidade.kafka.FluxoCadastroKafka.Resultado.DUPLICADO);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM contas",Long.class)).isEqualTo(1);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM eventos_inbox",Long.class)).isEqualTo(1);
+        } finally { release.countDown();executor.shutdownNow();assertThat(executor.awaitTermination(10,java.util.concurrent.TimeUnit.SECONDS)).isTrue(); }
+    }
+    @Test void shouldEvolveExistingAccountInboxAndSuspensionWithoutLosingHistory() throws Exception {
+        String database="evolucao_"+UUID.randomUUID().toString().replace("-","");
+        jdbc.execute("CREATE DATABASE \""+database+"\"");
+        String url="jdbc:postgresql://"+postgres.getHost()+":"+postgres.getMappedPort(5432)+"/"+database;
+        try {
+            org.flywaydb.core.Flyway.configure().dataSource(url,postgres.getUsername(),postgres.getPassword()).target("2").load().migrate();
+            var person=UUID.randomUUID();var account=UUID.randomUUID();var event=UUID.randomUUID();
+            try(var connection=java.sql.DriverManager.getConnection(url,postgres.getUsername(),postgres.getPassword())) {
+                try(var insert=connection.prepareStatement("INSERT INTO protecoes_pessoa(pessoa_id) VALUES (?)")) { insert.setObject(1,person);insert.executeUpdate(); }
+                try(var insert=connection.prepareStatement("INSERT INTO contas(id,pessoa_id,email_corporativo,papel,situacao_cadastral,estado_ativacao,versao_observada,versao_seguranca_efetivada,versao,criado_em,alterado_em) VALUES (?,?,'migration@empresa.example.com','GERENTE','ATIVO','PENDENTE_ATIVACAO',1,8,0,now(),now())")) {
+                    insert.setObject(1,account);insert.setObject(2,person);insert.executeUpdate();
+                }
+                try(var insert=connection.prepareStatement("INSERT INTO eventos_inbox VALUES (?,?,1,'PESSOA_CADASTRADA',?,now())")) {
+                    insert.setObject(1,event);insert.setObject(2,person);insert.setString(3,"0".repeat(64));insert.executeUpdate();
+                }
+            }
+            org.flywaydb.core.Flyway.configure().dataSource(url,postgres.getUsername(),postgres.getPassword()).target("4").load().migrate();
+            try(var connection=java.sql.DriverManager.getConnection(url,postgres.getUsername(),postgres.getPassword());var statement=connection.createStatement()) {
+                statement.executeUpdate("INSERT INTO particoes_suspensas(topico,particao,offset_bloqueado,codigo) VALUES ('portal.pessoas.cadastro.v1',2,7,'CHAVE_INVALIDA')");
+            }
+            org.flywaydb.core.Flyway.configure().dataSource(url,postgres.getUsername(),postgres.getPassword()).load().migrate();
+            try(var connection=java.sql.DriverManager.getConnection(url,postgres.getUsername(),postgres.getPassword());var statement=connection.createStatement()) {
+                try(var rows=statement.executeQuery("SELECT id,versao_seguranca_efetivada FROM contas")) { assertThat(rows.next()).isTrue();assertThat(rows.getObject(1)).isEqualTo(account);assertThat(rows.getLong(2)).isEqualTo(8); }
+                try(var rows=statement.executeQuery("SELECT event_id FROM eventos_inbox")) { assertThat(rows.next()).isTrue();assertThat(rows.getObject(1)).isEqualTo(event); }
+                try(var rows=statement.executeQuery("SELECT offset_origem FROM incidentes_particao")) { assertThat(rows.next()).isTrue();assertThat(rows.getLong(1)).isEqualTo(7); }
+            }
+        } finally { jdbc.execute("DROP DATABASE \""+database+"\" WITH (FORCE)"); }
     }
 }

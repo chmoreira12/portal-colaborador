@@ -57,3 +57,34 @@ headers foi rejeitada por privacidade; estado só em memória/Redis não sobrevi
 reinícios. PostgreSQL/Kafka não têm transação distribuída; confirmações e reentregas
 são idempotentes e deliberadamente at-least-once. O custo é armazenamento protegido,
 operação de recuperação restrita e retenção potencialmente longa de incidentes.
+
+## Detalhes verificados durante a implementação
+
+FluxoCadastroKafka usa TransactionTemplate nativo por entrega, timeout10s e
+READ_COMMITTED; ProvisionamentoContas continua REQUIRED e participa da mesma transação.
+Classificação segura é capturada dentro do callback antes do rollback. Perda real
+de conexão demonstrou que um rollback JPA também pode falhar e substituir a exceção
+original por SQLException sem SQLSTATE; nessa janela mantém-se somente tipo/código
+seguros, sem transportar causa. Falha de commit sem classificação conhecida permanece
+conservadora. Não continuar numa transação abortada: o callback termina e a próxima
+entrega abre outra. TransactionSystemException.getOriginalException é considerado
+quando disponível. Tipos sanitizados distintos para transitória/permanente permitem
+interromper imediatamente o retry quando a natureza da falha muda.
+
+Timeout de rede pgJDBC10s, conexão3s e cancelamento3s (configuráveis externamente),
+DLT delivery15s/get20s e max.poll.interval180s dão margem ao processamento individual,
+quatro tentativas e persistência. Reavaliar com carga/infraestrutura produtivas.
+Recuperação de DLT indisponível tem backoff nativo5s, sem loop agressivo. Se o banco
+impedir verificar/persistir isolamento, pausar conservadoramente e recuperar sob
+procedimento operacional; não há confirmação de offset ou promessa de disponibilidade
+nesse estado. Após liberação de partição, reiniciar aplicação/rebalancear de modo
+controlado; não avançar offset para eliminar o registro problemático.
+
+V5 preserva histórico de cada incidente de partição (backfill do estado anterior).
+Nova suspensão após liberação começa no novo offset; somente uma suspensão ainda
+ativa usa o menor offset bloqueado. Auditoria é append-only pela aplicação em V4;
+reserva/resultados idempotentes e histórico de tentativas são distintos. Ordem de
+recuperação: âncora pessoa → operação/auditoria → quarentena/ocorrências → Inbox/Conta.
+Somente o estado RECUPERANDO na transação que detém a âncora autoriza aplicar o
+material original; concorrentes normais aguardam o mesmo lock. Lotes100 e transação30s
+limitam recursos; PARCIAL mantém quarentena e exige próxima operação autorizada.

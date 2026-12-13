@@ -1,6 +1,5 @@
 package br.com.portalcolaborador.identidade.kafka;
 
-import org.springframework.kafka.listener.*;
 import org.springframework.kafka.support.ExponentialBackOffWithMaxRetries;
 import org.springframework.util.backoff.*;
 
@@ -16,11 +15,5 @@ public final class PoliticaRetry {
                 backoff.setInitialInterval(1000);backoff.setMultiplier(2);backoff.setMaxInterval(5000);yield backoff;
             }
         };
-    }
-    public static DefaultErrorHandler criar(ConsumerRecordRecoverer recoverer) {
-        var handler=new DefaultErrorHandler(recoverer,new FixedBackOff(5000,FixedBackOff.UNLIMITED_ATTEMPTS));
-        handler.setBackOffFunction((record,failure)->backOff(failure));
-        handler.setResetStateOnRecoveryFailure(false);
-        return handler;
     }
 }

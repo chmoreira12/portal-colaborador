@@ -27,4 +27,8 @@ class ContratoCadastroTest {
         node=(tools.jackson.databind.node.ObjectNode)json.readTree(valid());node.remove("operationId");var missing=node.toString();
         assertThatThrownBy(()->contract.validar(missing)).isInstanceOf(IntegridadeEventoException.class);
     }
+    @Test void shouldRejectAmbiguousDuplicatePropertiesWithoutLeakingOriginalValues() {
+        var raw=valid().replace("\"schemaVersion\":1","\"schemaVersion\":1,\"schemaVersion\":1");
+        assertThatThrownBy(()->contract.validar(raw)).isInstanceOf(IntegridadeEventoException.class).hasNoCause();
+    }
 }
