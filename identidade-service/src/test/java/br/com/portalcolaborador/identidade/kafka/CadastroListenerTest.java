@@ -8,7 +8,8 @@ import static org.mockito.Mockito.*;
 class CadastroListenerTest {
     @Test void shouldCountSuccessOnlyAfterServiceReturnsAndSanitizePersistenceFailure() {
         var service=mock(ProvisionamentoContas.class);
-        try(var metrics=new SimpleMeterRegistry()) {
+        var metrics=new SimpleMeterRegistry();
+        try {
             var listener=new CadastroListener(service,metrics);var record=new ConsumerRecord<>("portal.pessoas.cadastro.v1",0,0L,"key","private payload");
             when(service.processarKafka("key","private payload")).thenReturn(new ResultadoProvisionamento(false,false),new ResultadoProvisionamento(true,false));
             listener.receber(record);listener.receber(record);
@@ -23,6 +24,8 @@ class CadastroListenerTest {
             assertThatThrownBy(()->listener.receber(record)).isInstanceOf(CadastroListener.ConsumoInterrompidoException.class).hasNoCause();
             assertThat(metrics.counter("portal.identidade.eventos.falhas").count()).isEqualTo(2);
             metrics.getMeters().forEach(m->assertThat(m.getId().getTags()).isEmpty());
+        } finally {
+            metrics.close();
         }
     }
 }

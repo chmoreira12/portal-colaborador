@@ -1,10 +1,12 @@
 # Portal do Colaborador — Progresso e continuidade
 
 **Versão-alvo:** 1.0  
-**Última atualização:** 2026-12-12\
+**Última atualização:** 2026-12-13\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
 **Última aprovação integrada reportada pelo mentor:** `16ea815`, run `49007205144`, primeira tentativa: 349 testes (215 unitários/slices MVC e 134 integração, incluindo 15 KafkaOutboxIT), zero falhas/erros/ignorados; Maven, Docker, Trivy, JaCoCo e SonarQube Quality Gate aprovados. LZ4 1.11.4/Snappy1.1.10.9 resolvidos; nove commits do Bloco05 e componentes/roteiro revisados. **M03.01 CONCLUÍDA; M03.02 EM ANDAMENTO**, Bloco06 autorizado em oito commits locais. Aprovação integrada, sem atribuir execução individual aos commits. Segurança produtiva, logs PostgreSQL e consumo completo com DLT/quarentena permanecem pendentes.
+
+**Última execução parcial reportada pelo mentor:** `bdd58be`, run `49143256999`, tentativa 1: 349 testes do colaborador-service aprovados; compilação dos testes do identidade-service falhou no uso de SimpleMeterRegistry em try-with-resources. Etapas posteriores não executadas; não representa aprovação integrada do Bloco06.
 
 ## 1. Estado atual e próxima ação
 
@@ -12,7 +14,7 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M03.01, estado integrado 16ea815 aprovado |
-| Tarefa desta sessão | Bloco06 implementado em oito incrementos: identidade/Inbox/consumer e harness real escritos, aguardando CI |
+| Tarefa desta sessão | Correção do ciclo de vida do SimpleMeterRegistry em CadastroListenerTest, após falha de compilação no run49143256999 |
 | Próxima ação | Revisão e CI integrado da M03.02; não iniciar M03.03 |
 | Código e infraestrutura | Kafka Producer, Outbox V5/claim/lease/ACK, polling/retry/retenção/métricas e testes reais escritos; V1–V4, Compose, Dockerfile, workflows, gates e isolamento HTTP preservados |
 | Última evidência remota aprovada | 16ea815/run49007205144 primeira tentativa:349 testes/gates, origem mentor; anterior ao Bloco06 |
@@ -1668,6 +1670,14 @@ Revisão estática e git diff --check; sem builds/testes/scans locais. Commit an
 Conferências leves efetivas: XML dos três POMs/agregador, YAML de workflow/profiles, bash -n dos comandos CI, delimitadores Java (checagem léxica, não compilação), roteiro1–96/links, cópias do schema byte a byte, Wrapper/scripts/checksum e permissão executável. Comparação contra16ea815 confirmou preservação integral dos fontes/testes/migrations existentes do colaborador; somente novo launcher de teste e propriedade Sonar no POM acrescentados. Compose e Dockerfile do colaborador preservados. Novo Dockerfile mantém digests/blocosAPT e usuário aprovados. Nenhuma dependência produtiva cruzada ou controller na identidade. git diff --check aprovado; actionlint indisponível (403na obtenção oficial). Novo conjunto ainda não compilado/testado/scaneado; somente CI poderá aprovar.
 
 A revisão final removeu uma consulta de e-mail não utilizada do repository da conta, sem introduzir busca de login antecipada. Testes da identidade usam identidade_db/identidade_user com senhas efêmeras geradas, nunca credenciais reais; o harness também verifica rejeição de conexão cruzada.
+
+### 2026-12-13 — Correção do ciclo de vida do registry no teste do listener
+
+- Evidência reportada pelo mentor: commit `bdd58be`, run `49143256999`, tentativa 1. Os 349 testes do colaborador-service foram aprovados; compilação dos testes do identidade-service falhou em CadastroListenerTest.java, linha 11 naquele commit. SimpleMeterRegistry não implementa AutoCloseable na versão gerenciada, embora disponibilize close. Etapas posteriores não executadas; sem aprovação da identidade, harness ou gates desse estado.
+- Corrigido somente o teste: registry criado antes do try e encerrado explicitamente no finally. Todas as asserções anteriores preservadas: processados, duplicados, falhas, mensagens sanitizadas, ausência de causa bruta e tags sem dados pessoais. O finally também executa quando uma asserção lança erro.
+- Revisados estaticamente os try-with-resources dos testes novos da identidade, harness e launcher cadastral: demais tipos são recursos JDBC, stream de Files.walk, contexto Spring e escopo de tracing; nenhum outro registry usado como AutoCloseable identificado. Não equivale a compilação aprovada.
+- Código produtivo, dependências, migrations, workflow e quality gates preservados. Revisão estática e git diff --check realizados; sem builds, testes ou scans locais. Roteiro confirma bdd58be no item96 e acrescenta item97. Commit local autorizado: fix: correct meter registry lifecycle in listener test; hash confirmado posteriormente, sem commit de autorreferência.
+- M03.02 EM ANDAMENTO até aprovação integral do CI; M03.03 não iniciada. Sem push.
 
 ## 8. Protocolo de retomada e atualização
 

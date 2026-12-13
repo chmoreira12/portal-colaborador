@@ -624,7 +624,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** PostgreSQL/Kafka reais, reserva concorrente, rollback, offsets, janela pós-commit e duas aplicações em JVMs/bancos separados.
 - **Por quê:** Comprovar provisão durável e repetição idempotente sem dependência produtiva entre serviços ou endpoint de bypass.
-- **Onde:** [KafkaConsumerIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/KafkaConsumerIT.java), [testes de domínio](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/IdentidadeServiceApplicationIT.java), [harness](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [fixture sem HTTP](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/integration/CadastroPublicacaoFixture.java), [workflow](../.github/workflows/colaborador-ci.yml), [ADR-021](adr/ADR-021-identidade-inbox-e-provisionamento.md). Commit pendente; validação nova aguardando CI.
+- **Onde:** [KafkaConsumerIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/KafkaConsumerIT.java), [testes de domínio](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/IdentidadeServiceApplicationIT.java), [harness](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [fixture sem HTTP](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/integration/CadastroPublicacaoFixture.java), [workflow](../.github/workflows/colaborador-ci.yml), [ADR-021](adr/ADR-021-identidade-inbox-e-provisionamento.md). Commit `bdd58be`; run `49143256999`, tentativa 1: 349 testes do colaborador aprovados, compilação dos testes da identidade falhou; correção no item 97.
+
+### 97. AutoCloseable, try-with-resources e gerenciamento do ciclo de vida de recursos — 13/12/2026
+
+- **Revisar:** contrato AutoCloseable exigido por try-with-resources; instanciação de SimpleMeterRegistry antes do try e close explícito em finally, inclusive quando asserções falham.
+- **Por quê:** adequar o teste à API gerenciada sem trocar dependências ou reduzir verificações de contadores, sanitização e privacidade; ter close não implica implementar AutoCloseable.
+- **Onde:** [CadastroListenerTest.shouldCountSuccessOnlyAfterServiceReturnsAndSanitizePersistenceFailure](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/kafka/CadastroListenerTest.java), [progresso](08-PROGRESSO.md). Commit pendente; compilação, testes e gates aguardam CI.
 
 ---
 
