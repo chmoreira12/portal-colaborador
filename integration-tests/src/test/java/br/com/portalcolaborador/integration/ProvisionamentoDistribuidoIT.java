@@ -116,8 +116,17 @@ class ProvisionamentoDistribuidoIT {
             }}).isInstanceOf(java.sql.SQLException.class);
             for(var log:List.of(identityLog,producerLog)) { assertThat(Files.readString(log)).doesNotContain("cross@empresa.example.com","52998224725","CROSS_001",cadastro.getPassword(),identidade.getPassword()); }
         } finally {
-            stop(producerProcess);stop(identityProcess);
-            try(var paths=Files.walk(temp)) { for(var path:paths.sorted(Comparator.reverseOrder()).toList()) { Files.deleteIfExists(path); } }
+            try {
+                stop(producerProcess);
+            } finally {
+                try {
+                    stop(identityProcess);
+                } finally {
+                    try(var paths=Files.walk(temp)) {
+                        for(var path:paths.sorted(Comparator.reverseOrder()).toList()) { Files.deleteIfExists(path); }
+                    }
+                }
+            }
         }
     }
 }

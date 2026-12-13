@@ -6,7 +6,7 @@
 **Branch de referência:** `main`  
 **Última aprovação integrada reportada pelo mentor:** `16ea815`, run `49007205144`, primeira tentativa: 349 testes (215 unitários/slices MVC e 134 integração, incluindo 15 KafkaOutboxIT), zero falhas/erros/ignorados; Maven, Docker, Trivy, JaCoCo e SonarQube Quality Gate aprovados. LZ4 1.11.4/Snappy1.1.10.9 resolvidos; nove commits do Bloco05 e componentes/roteiro revisados. **M03.01 CONCLUÍDA; M03.02 EM ANDAMENTO**, Bloco06 autorizado em oito commits locais. Aprovação integrada, sem atribuir execução individual aos commits. Segurança produtiva, logs PostgreSQL e consumo completo com DLT/quarentena permanecem pendentes.
 
-**Última execução parcial reportada pelo mentor:** `bdd58be`, run `49143256999`, tentativa 1: 349 testes do colaborador-service aprovados; compilação dos testes do identidade-service falhou no uso de SimpleMeterRegistry em try-with-resources. Etapas posteriores não executadas; não representa aprovação integrada do Bloco06.
+**Última execução parcial reportada pelo mentor:** `ab45910`, run `49146960092`, tentativa 1: compilação corrigida; 349 testes do colaborador-service aprovados; 10 testes unitários do identidade-service executados, com 9 aprovados e 1 erro no restubbing de CadastroListenerTest. Etapas posteriores não executadas; M03.02 permanece EM ANDAMENTO.
 
 ## 1. Estado atual e próxima ação
 
@@ -14,7 +14,7 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M03.01, estado integrado 16ea815 aprovado |
-| Tarefa desta sessão | Correção do ciclo de vida do SimpleMeterRegistry em CadastroListenerTest, após falha de compilação no run49143256999 |
+| Tarefa desta sessão | Correção do restubbing do listener e revisão preventiva dos testes novos, após run49146960092/ab45910 |
 | Próxima ação | Revisão e CI integrado da M03.02; não iniciar M03.03 |
 | Código e infraestrutura | Kafka Producer, Outbox V5/claim/lease/ACK, polling/retry/retenção/métricas e testes reais escritos; V1–V4, Compose, Dockerfile, workflows, gates e isolamento HTTP preservados |
 | Última evidência remota aprovada | 16ea815/run49007205144 primeira tentativa:349 testes/gates, origem mentor; anterior ao Bloco06 |
@@ -1678,6 +1678,15 @@ A revisão final removeu uma consulta de e-mail não utilizada do repository da 
 - Revisados estaticamente os try-with-resources dos testes novos da identidade, harness e launcher cadastral: demais tipos são recursos JDBC, stream de Files.walk, contexto Spring e escopo de tracing; nenhum outro registry usado como AutoCloseable identificado. Não equivale a compilação aprovada.
 - Código produtivo, dependências, migrations, workflow e quality gates preservados. Revisão estática e git diff --check realizados; sem builds, testes ou scans locais. Roteiro confirma bdd58be no item96 e acrescenta item97. Commit local autorizado: fix: correct meter registry lifecycle in listener test; hash confirmado posteriormente, sem commit de autorreferência.
 - M03.02 EM ANDAMENTO até aprovação integral do CI; M03.03 não iniciada. Sem push.
+
+### 2026-12-13 — Correção do restubbing Mockito e revisão preventiva
+
+- Evidência reportada pelo mentor: `ab45910`, run `49146960092`, tentativa 1. Compilação corrigida, 349 testes do colaborador-service aprovados; 10 unitários da identidade executados (9 aprovados, 1 erro). O novo when(service.processarKafka(...)).thenThrow(...) avaliava a chamada já configurada para lançar exceção, causando erro na preparação. Etapas posteriores não executadas; sem aprovação integrada do Bloco06.
+- Os dois stubbings de exceção do listener agora usam doThrow(...).when(service).processarKafka(...). O stubbing inicial de retornos permanece when/thenReturn. Todas as asserções e close explícito do SimpleMeterRegistry no finally foram preservados, incluindo contadores, mensagens sanitizadas, ausência de causa e tags pessoais.
+- Revisão preventiva abrangeu os demais mocks/stubbings, recursos JDBC/Kafka, contexto Spring, escopo de tracing, streams, timeouts e configurações dos testes de integração novos. Nenhum outro restubbing semelhante encontrado nesses testes. Identificada inconsistência concreta no harness: exceção ao encerrar o produtor impediria encerramento da identidade e limpeza dos arquivos. Finally encadeados agora garantem tentativa de cada etapa, sem alterar asserções, timeouts ou fluxos de negócio.
+- Somente dois arquivos de teste e esta documentação/roteiro alterados; nenhum código produtivo, dependência, migration, requisito ou quality gate modificado. Compatibilidade e configuração revisadas estaticamente, sem afirmar execução de integração ainda pendente.
+- Revisão estática e git diff --check executados; sem builds/testes/scans locais. Referência ab45910 confirmada no item97; item98 acrescentado com Revisar/Por quê/Onde. Commit local autorizado: fix: correct exception restubbing in Kafka listener test; hash confirmado posteriormente, sem commit de autorreferência.
+- M03.02 EM ANDAMENTO até aprovação integral do CI; sem push ou início da M03.03.
 
 ## 8. Protocolo de retomada e atualização
 

@@ -630,7 +630,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** contrato AutoCloseable exigido por try-with-resources; instanciação de SimpleMeterRegistry antes do try e close explícito em finally, inclusive quando asserções falham.
 - **Por quê:** adequar o teste à API gerenciada sem trocar dependências ou reduzir verificações de contadores, sanitização e privacidade; ter close não implica implementar AutoCloseable.
-- **Onde:** [CadastroListenerTest.shouldCountSuccessOnlyAfterServiceReturnsAndSanitizePersistenceFailure](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/kafka/CadastroListenerTest.java), [progresso](08-PROGRESSO.md). Commit pendente; compilação, testes e gates aguardam CI.
+- **Onde:** [CadastroListenerTest.shouldCountSuccessOnlyAfterServiceReturnsAndSanitizePersistenceFailure](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/kafka/CadastroListenerTest.java), [progresso](08-PROGRESSO.md). Commit `ab45910`; compilação corrigida no run `49146960092`, tentativa 1; teste do listener apresentou erro de restubbing, corrigido no item 98.
+
+### 98. Mockito, stubbing, thenThrow, doThrow e reconfiguração de mocks — 13/12/2026
+
+- **Revisar:** when avalia a chamada ao mock antes de configurar o novo comportamento; doThrow().when() reconfigura exceções sem executar o stubbing anterior. Fechamento do registry preservado; cleanup independente dos processos do harness em finally encadeados.
+- **Por quê:** permitir testar a segunda falha do listener sem disparar a exceção durante a preparação, mantendo contadores/sanitização; não abandonar outros recursos se uma etapa de encerramento falhar.
+- **Onde:** [CadastroListenerTest.shouldCountSuccessOnlyAfterServiceReturnsAndSanitizePersistenceFailure](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/kafka/CadastroListenerTest.java), [ProvisionamentoDistribuidoIT — cleanup](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [progresso](08-PROGRESSO.md). Commit pendente; testes e gates aguardam CI.
 
 ---
 
