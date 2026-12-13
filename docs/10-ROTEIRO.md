@@ -678,7 +678,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** migrationV3 aditiva, âncora por pessoa, ocorrência imutável por tópico/partição/offset, material limitado/allowlisted, suspensão e auditoria persistentes; guarda de provisionamento/elegibilidade.
 - **Por quê:** preservar recuperação sem remover fences, sem conta prévia e sem depender de Redis/memória; material inseguro não autoriza avanço de offset.
-- **Onde:** [V3](../identidade-service/src/main/resources/db/migration/V3__criar_quarentena_e_recuperacao.sql), [QuarentenaStore](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/quarentena/QuarentenaStore.java), [MaterialEvento](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/quarentena/MaterialEvento.java), [QuarentenaIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/QuarentenaIT.java), [ADR-022](adr/ADR-022-kafka-quarentena-e-recuperacao.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [V3](../identidade-service/src/main/resources/db/migration/V3__criar_quarentena_e_recuperacao.sql), [QuarentenaStore](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/quarentena/QuarentenaStore.java), [MaterialEvento](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/quarentena/MaterialEvento.java), [QuarentenaIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/QuarentenaIT.java), [ADR-022](adr/ADR-022-kafka-quarentena-e-recuperacao.md). Commit `aba9314`; CI integrado pendente.
+
+### 106. Publicação DLT confirmada e sanitizada — 13/12/2026
+
+- **Revisar:** ProducerRecord novo somente com metadados allowlisted; ACK real fora da transação e confirmação PostgreSQL em nova transação; idempotência da ocorrência.
+- **Por quê:** preservar offset até a confirmação durável e tolerar duplicata na janela pós-ACK, sem copiar payload/headers/SQL para DLT.
+- **Onde:** [PublicadorDlt](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/quarentena/PublicadorDlt.java), [testes unitários](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/quarentena/PublicadorDltTest.java), [KafkaConsumerIT.shouldPublishOnlySanitizedMetadataAndConfirmRealDltAck](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/KafkaConsumerIT.java), [configuração](../identidade-service/src/main/resources/application.yml). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

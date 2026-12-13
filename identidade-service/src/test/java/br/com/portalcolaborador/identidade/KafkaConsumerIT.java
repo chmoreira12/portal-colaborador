@@ -56,11 +56,15 @@ class KafkaConsumerIT {
     @Autowired MeterRegistry metrics;
     @Autowired Tracer tracer;
     @Autowired PostCommitFixture fixture;
+    @Autowired br.com.portalcolaborador.identidade.quarentena.QuarentenaStore quarantine;
+    @Autowired br.com.portalcolaborador.identidade.quarentena.PublicadorDlt dlt;
     @BeforeAll static void provisionTopics() throws Exception { assertThat(kafka.execInContainer("/bin/bash","/tmp/topics.sh").getExitCode()).isZero(); }
     @AfterAll static void releaseNetwork() { kafka.stop();network.close(); }
     @AfterEach void cleanup() {
         registry.getListenerContainers().forEach(MessageListenerContainer::stop);
         jdbc.execute("ALTER TABLE contas DROP CONSTRAINT IF EXISTS ck_it_consumer_fault");
+        jdbc.update("DELETE FROM recuperacoes_kafka");jdbc.update("DELETE FROM particoes_suspensas");
+        jdbc.update("DELETE FROM ocorrencias_kafka");jdbc.update("DELETE FROM quarentenas_pessoa");
         jdbc.update("DELETE FROM eventos_inbox");jdbc.update("DELETE FROM contas");jdbc.update("DELETE FROM restricoes_pessoa");jdbc.update("DELETE FROM protecoes_pessoa");
     }
     private long count(String table) {
@@ -135,6 +139,32 @@ class KafkaConsumerIT {
         var absent=UUID.randomUUID();long wrongKey=send(UUID.randomUUID().toString(),EventosTeste.evento(UUID.randomUUID(),absent,"GERENTE","key@empresa.example.com","ATIVO"),2);
         stopped(invalid);assertThat(offset("identity-invalid-key-test",2)).isLessThanOrEqualTo(wrongKey);
         assertThat(count("contas")).isEqualTo(3);assertThat(count("eventos_inbox")).isEqualTo(3);
+    }
+    @Test void shouldPublishOnlySanitizedMetadataAndConfirmRealDltAck() throws Exception {
+        var person=UUID.randomUUID();var raw=EventosTeste.evento(UUID.randomUUID(),person,"GERENTE","private-dlt@empresa.example.com","ATIVO");
+        var original=new ConsumerRecord<String,String>(TOPIC,0,500,person.toString(),raw);
+        original.headers().add("Authorization","private-token".getBytes(StandardCharsets.UTF_8));
+        var event=quarantine.registrar(original,"CONTRATO_INVALIDO");dlt.publicar(event);
+        assertThat(quarantine.buscar(event.id()).dlt()).isEqualTo("CONFIRMADA");
+        var consumer=new org.apache.kafka.clients.consumer.KafkaConsumer<String,String>(Map.of(
+            org.apache.kafka.clients.consumer.ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG,kafka.getBootstrapServers(),
+            org.apache.kafka.clients.consumer.ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG,false,
+            org.apache.kafka.clients.consumer.ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG,org.apache.kafka.common.serialization.StringDeserializer.class,
+            org.apache.kafka.clients.consumer.ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,org.apache.kafka.common.serialization.StringDeserializer.class,
+            org.apache.kafka.clients.consumer.ConsumerConfig.REQUEST_TIMEOUT_MS_CONFIG,5000,
+            org.apache.kafka.clients.consumer.ConsumerConfig.DEFAULT_API_TIMEOUT_MS_CONFIG,10000));
+        try {
+            var partition=new TopicPartition(TOPIC+".dlt",0);consumer.assign(java.util.List.of(partition));consumer.seekToBeginning(java.util.List.of(partition));
+            await().atMost(Duration.ofSeconds(15)).untilAsserted(()->{
+                var found=java.util.stream.StreamSupport.stream(consumer.poll(Duration.ofMillis(500)).spliterator(),false)
+                    .filter(r->r.value().contains(event.id().toString())).findFirst();
+                assertThat(found).isPresent();var record=found.orElseThrow();
+                assertThat(record.value()).doesNotContain("private-dlt@","private-token","payload","stack","SQL");
+                assertThat(record.key()).isEqualTo(person.toString());
+                for(var header:record.headers()) { assertThat(header.key()).isIn("traceparent","tracestate"); }
+            });
+        } finally { consumer.close(Duration.ofSeconds(5)); }
+        assertThat(count("contas")).isZero();assertThat(count("eventos_inbox")).isZero();
     }
     @TestConfiguration(proxyBeanMethods=false)
     static class FaultConfiguration {

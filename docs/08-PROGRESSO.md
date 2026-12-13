@@ -1810,3 +1810,7 @@ Compilação e12 testes unitários da identidade aprovados com ./mvnw -B test, J
 ### 2026-12-13 — Item 105: Quarentena durável e identidade de transporte
 
 Validação própria: clean verify aprovado com12 unitários/14 integrações; após guarda de provisionamento, verify -Dit.test=QuarentenaIT aprovou12 unitários/3 integrações focadas. Falhas de compilação encontradas/corrigidas antes do commit: inferência AssertJ/TransactionTemplate e referência de classe digitada incorretamente no novo teste. Review adicional tornou retenção de JSON estruturalmente inválido fail-closed. Mínimo1470MiB disponível, sem interrupção por memória. Material e identidade protegidos por trigger; PUBLIC sem privilégios; nenhum descarte automático. ADR-022 registrado antes da adoção de DLT/isolamento; demais etapas em andamento.
+
+### 2026-12-13 — Item 106: Publicação DLT confirmada e sanitizada
+
+Verificações próprias aprovadas:14 unitários e2 integrações KafkaConsumerIT com PG/Kafka reais. Tópico existente3partições/ret30dias conferido no script; nenhuma criação duplicada pela aplicação. Configurado produtor String,acks=all,idempotência,timeouts finitos; max.poll.interval180s cobre4transações10s+backoff7s+envio/registroDLT com margem. FailedRecordTracker OFF evita log nativo de ConsumerRecord em falha de recoverer; diagnóstico seguro próprio. Próximo passo ajustado por dependência: recuperação operacional antes da troca do handler, para adaptar os cenários existentes diretamente ao mecanismo real sem teste provisório.

@@ -16,11 +16,24 @@ spring:
       max-poll-records: 1
       properties:
         allow.auto.create.topics: false
-        max.poll.interval.ms: 60000
+        max.poll.interval.ms: 180000
         request.timeout.ms: 15000
         default.api.timeout.ms: 15000
         session.timeout.ms: 10000
         heartbeat.interval.ms: 3000
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 2147483647
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+        max.block.ms: 3000
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 15000
+    template:
+      observation-enabled: true
     listener:
       auto-startup: true
       type: single
@@ -66,6 +79,8 @@ logging:
     org.springframework.kafka.listener.KafkaMessageListenerContainer: INFO
     # Template DEBUG/TRACE inclui payload em falhas; manter diagnóstico seguro do listener.
     org.springframework.kafka.core.KafkaTemplate: INFO
+    # Tracker pode registrar ConsumerRecord em falha do recoverer; diagnóstico seguro próprio.
+    org.springframework.kafka.listener.FailedRecordTracker: "OFF"
     org.apache.kafka.clients.producer.KafkaProducer: INFO
     org.springframework.jdbc.core.StatementCreatorUtils: "OFF"
     # JDBC diagnostics and parameter values may contain personal data.
