@@ -15,9 +15,10 @@
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M03.01, estado integrado 16ea815 aprovado |
 | Tarefa desta sessão | Correção dos dois AdminClients e revisão técnica/funcional completa do Bloco06 com validações locais explicitamente autorizadas |
-| Próxima ação | Revisão e CI integrado da M03.02; não iniciar M03.03 |
-| Código e infraestrutura | Kafka Producer, Outbox V5/claim/lease/ACK, polling/retry/retenção/métricas e testes reais escritos; V1–V4, Compose, Dockerfile, workflows, gates e isolamento HTTP preservados |
+| Próxima ação | Push exclusivamente pelo usuário e CI integrado da M03.02; revisão/validação local aprovada; não iniciar M03.03 |
+| Código e infraestrutura | Bloco06 implementado: identidade-service independente, Conta/Inbox/proteções, consumidor fail-closed, harness real e pipeline agregado; revisão e testes locais aprovados. Sem alteração de produção, migrations, dependências, workflow ou gates nesta correção |
 | Última evidência remota aprovada | 16ea815/run49007205144 primeira tentativa:349 testes/gates, origem mentor; anterior ao Bloco06 |
+| Última validação local própria | 13/12/2026: compilação, testes dos dois serviços e harness aprovados; 371 testes distintos, zero falhas/erros/ignorados; CI integrado ainda pendente |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -1736,3 +1737,60 @@ Não manter credenciais, tokens, dados pessoais reais, valores de segredos ou lo
 - Revisão identificou que `ProcessBuilder.environment().clear()` preservava o isolamento, mas também impedia a aplicação dos limites locais de JAVA_TOOL_OPTIONS às duas aplicações filhas. Agora cada filho recebe heap 256 MiB, metaspace 192 MiB, 2 CPUs e java.io.tmpdir do executor; sem herdar tokens/ambiente do CI e sem alterar Dockerfiles ou configuração produtiva.
 - Correção de timeout versionada em `05c7709`. Etapa A executada e aprovada nos dois serviços (test-compile e test, JDK21). Clean verify do colaborador em andamento, sequencialmente; harness ainda não aprovado.
 - Workflow validado com actionlint 1.7.12, binário oficial baixado em disco e checksum conferido. Não houve Docker Build, Trivy ou Sonar local.
+
+### 2026-12-13 — Revisão técnica/funcional completa e liberação local do Bloco06 (item 101)
+
+**Origem das evidências:** execuções próprias do Codex nesta sessão; não são aprovação do GitHub Actions. Preservada a evidência do mentor do run49147972158/6bec67b (349 cadastrais +10 unitários e10 integrações da identidade aprovados, 1 erro; total369 aprovados). Correções anteriores: `05c7709` timeouts dos dois AdminClients; `bf557b5` limites das JVMs filhas. A revisão adicional reforçou a asserção W3C: localizar o traceId em qualquer log poderia aceitar apenas o produtor; agora exige o log do CadastroListener com o traceId de origem e spanId. Nenhuma asserção anterior foi removida.
+
+**Revisão realizada:**
+
+- Clientes Kafka: Admin API10000>=request5000; configurações administrativas produtivas3000/3000 e consumidor15000/15000 coerentes; session/heartbeat10000/3000; producer do harness acks=all/idempotência, entrega10000>=request5000+linger padrão. Operações e fechamentos finitos. APIs efetivamente compiladas: Spring Kafka4.1.3, Kafka Clients4.2.2, Testcontainers2.0.5, Spring Framework7.0.11, Micrometer1.17.3.
+- Produção: âncora por pessoa antes de Inbox/Conta, READ_COMMITTED, reserva ON CONFLICT, hash de campos conhecidos, rejeição de divergências; JPA/JDBC na mesma transação. Commit do proxy de provisionamento precede retorno do listener/AckMode.RECORD; falha interrompe container sem recuperação fictícia ou avanço de offset. Preservação de restrições e versões; não há ativação por situação ATIVO.
+- Testes: assinaturas/construtores/imports, doThrow para restubbing, fechamento explícito do registry, executores e barreiras com timeout, reinício de listeners e recursos Testcontainers. KafkaConsumerIT passou recuperação após falha real, janela pós-commit/pre-offset, duplicidade, rejeição de chave e privacidade. Protocolo de proteção concorrente e rollback Conta/Inbox aprovado com PostgreSQL real.
+- Harness: classpath com apenas launcher test-only, não todas as fixtures; duas JVMs e dois bancos/usuários separados, ambiente limpo, credenciais exclusivamente externas, encerramento em finally independentes e temporários removidos. Cadastro orquestrado real, Outbox publicado após ACK, mensagem Kafka original, consumidor produtivo, Conta/Inbox atômicos, repetição e offsets comprovados; sem dependência produtiva entre aplicações ou endpoint de bypass.
+- Pipeline: builds sequenciais independentes e harness antes dos scans; caches Maven/Docker sem colisão, relatórios de ambos serviços, uma análise Sonar agregada após coberturas, OIDC condicionado a contexto confiável, gates preservados e uploads always. Dockerfiles/digests, Wrapper/checksum, profiles, credenciais externas, JPA/Flyway/UTC, endpoints técnicos e schemas conferidos; sem alteração produtiva nesta revisão.
+
+**Comandos executados, na ordem (JDK21):**
+
+```text
+cd colaborador-service
+./mvnw -B test-compile
+./mvnw -B test
+cd ../identidade-service
+./mvnw -B test-compile
+./mvnw -B test
+cd ../colaborador-service
+./mvnw -B clean verify
+cd ../identidade-service
+./mvnw -B clean verify
+cd ../colaborador-service
+./mvnw -B org.apache.maven.plugins:maven-dependency-plugin:3.10.0:build-classpath -DincludeScope=test -Dmdep.outputFile=target/integration-classpath.txt
+cd ..
+./colaborador-service/mvnw -B -f integration-tests/pom.xml clean verify
+cd identidade-service
+./mvnw -B clean verify
+```
+
+O último clean verify revalidou toda a identidade após reforçar a asserção de rastreamento. Não foi necessário repetir o colaborador ou o harness, cujos códigos/produção não mudaram depois das execuções aprovadas.
+
+| Alvo | Unitários/slices | Integração | Falhas | Erros | Ignorados |
+|---|---:|---:|---:|---:|---:|
+| colaborador-service | 215 | 134 (inclui15 KafkaOutboxIT) | 0 | 0 | 0 |
+| identidade-service | 10 | 11 (inclui KafkaConsumerIT real) | 0 | 0 | 0 |
+| harness externo | — | 1 | 0 | 0 | 0 |
+| Total distinto | 225 | 146 | 0 | 0 | 0 |
+
+**371 testes distintos aprovados.** Reexecuções não somadas ao total. Todos os processos Maven retornaram0; nenhum teste ignorado ou flag para pular testes. XMLs/Surefire/Failsafe, testcases individuais e failsafe-summary.xml conferidos. Particularidade do relatório aninhado cadastral: o atributo tests do XML de ColaboradorServiceApplicationIT informa115, mas contém116 testcases distintos; summary e log Failsafe confirmam134 integrações totais (116+15+3). Sem teste ausente/ignorado; não alterado plugin ou contagem para ocultar a diferença.
+
+| JaCoCo combinado | Linhas cobertas/total | Cobertura linhas | Branches cobertas/total | Cobertura branches |
+|---|---:|---:|---:|---:|
+| colaborador-service | 900/940 | 95,74% | 332/420 | 79,05% |
+| identidade-service | 114/119 | 95,80% | 47/68 | 69,12% |
+
+HTML/XML presentes em colaborador-service/target/site/jacoco/ e identidade-service/target/site/jacoco/. Surefire/Failsafe em cada target; harness em integration-tests/target/failsafe-reports/. Harness contém somente código de teste, sem relatório de cobertura produtiva próprio. Relatórios locais ignorados pelo Git; não versionar logs, credenciais ou artefatos. Métricas JaCoCo não representam nova análise Sonar.
+
+**Recursos e segurança:** execução sequencial, sem paralelismo Maven; monitor externo em disco registrou mínimo1033 MiB de RAM disponível (harness), sem atingir limiar crítico ou interromper suítes. Mínimos dos clean verify: colaborador1169 MiB, identidade1425 MiB na primeira execução e1560 MiB na final. JVMs filhas256 MiB heap/192 MiB metaspace/2CPUs; demais limites do item99 preservados. Sem OOM observado nesta sessão. Nenhuma aplicação do usuário foi encerrada ou volume de desenvolvimento removido; infraestrutura de testes efêmera encerrada pelos próprios testes/Testcontainers.
+
+**Verificações leves finais:** actionlint1.7.12 (binário oficial com SHA256 conferido); bash -n em todos os comandos run do workflow; 4 POMs/XML válidos; 12 YAMLs de configuração/workflow/Compose válidos e sem chaves duplicadas; schemas Kafka idênticos; links relativos do roteiro existentes; git diff --check sem erros. Logs/saídas de testes avaliados sem publicar dados pessoais ou credenciais. A falha inicial do helper externo de sumarização era apenas uma contagem esperada de8 comandos versus9 efetivamente executados (incluindo revalidação); helper corrigido e conferência concluída, sem falha de teste/produto.
+
+**Parecer local: PRONTO PARA PUSH pelo usuário.** M03.02 permanece EM ANDAMENTO até aprovação integral do GitHub Actions. Docker Build, Trivy e Sonar não executados localmente por limite autorizado; seus gates continuam obrigatórios no runner. Sem push/deploy/provisionamento, sem M03.03. Limites funcionais preservados: autenticação/autorização produtivas, proteção dos logs do servidor PostgreSQL, convites/ativação e tratamento completo retry/DLT/quarentena pendentes. O teste distribuído comprova o fluxo de cadastro v1, não processamento de eventos futuros ou exactly-once.

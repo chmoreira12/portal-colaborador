@@ -104,6 +104,10 @@ class KafkaConsumerIT {
         stopped(container);
         assertThat(offset(GROUP,0)).isEqualTo(failed);assertThat(count("contas")).isEqualTo(1);assertThat(count("eventos_inbox")).isEqualTo(1);
         assertThat(logs.getAll()).contains("KAFKA_CONSUMO_INTERROMPIDO","PERSISTENCIA_FALHOU",trace).doesNotContain("private@empresa.example.com");
+        // O trace deve chegar ao listener, não apenas aparecer nos logs do produtor de teste.
+        assertThat(logs.getAll().lines().filter(line->line.contains("\"logger\":\"br.com.portalcolaborador.identidade.kafka.CadastroListener\"")
+                && line.contains("KAFKA_CONSUMO_INTERROMPIDO codigo=PERSISTENCIA_FALHOU")).toList())
+                .anySatisfy(line->assertThat(line).contains("\"traceId\":\""+trace+"\"","\"spanId\":\""));
         jdbc.execute("ALTER TABLE contas DROP CONSTRAINT ck_it_consumer_fault");container.start();
         await().atMost(Duration.ofSeconds(25)).untilAsserted(()->{assertThat(count("contas")).isEqualTo(2);assertThat(offset(GROUP,0)).isGreaterThan(failed);});
         assertThat(jdbc.queryForObject("SELECT estado_ativacao FROM contas WHERE pessoa_id=?",String.class,failPerson)).isEqualTo("PENDENTE_ATIVACAO");

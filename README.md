@@ -4,7 +4,7 @@ Plataforma corporativa educacional e de portfólio. A documentação normativa e
 em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 [08-PROGRESSO.md](docs/08-PROGRESSO.md).
 
-**M03.01 CONCLUÍDA; M03.02 EM ANDAMENTO, aguardando CI do Bloco06.**
+**M03.01 CONCLUÍDA; M03.02 EM ANDAMENTO. Revisão e validação local do Bloco06 aprovadas em 13/12/2026; aprovação integrada do CI pendente.**
 O mentor aprovou16ea815/run49007205144, primeira tentativa:349 testes
 (215 unitários/MVC,134 integração,15KafkaOutboxIT) e todos os gates.
 O novo identidade-service e testes distribuídos ainda não foram executados.
@@ -1952,3 +1952,13 @@ Não foram implementados login, JWT, BCrypt, sessão, convite, ativação, boots
 provisionamento externo. Elegibilidade de domínio não concede acesso; ATIVO
 cadastral não ativa conta, INATIVO permanece inelegível. Logs PostgreSQL e segurança
 produtiva continuam pendentes. Sem builds/testes/scans locais, push ou deploy.
+
+### Revisão e validação local do Bloco06 — 13/12/2026
+
+Após o run `49147972158`/`6bec67b` (369 testes aprovados e um erro de integração, conforme mentor), os dois AdminClients de teste receberam `request.timeout.ms=5000` e `default.api.timeout.ms=10000` (`05c7709`). O timeout total da API não pode ser inferior ao timeout de requisição. As JVMs independentes do harness têm limites explícitos de recursos e temporários no diretório do executor (`bf557b5`), sem herdar credenciais/ambiente do CI. A asserção de rastreamento agora exige o traceId no log do listener, além dos logs do produtor.
+
+Validação própria executada com JDK21, sequencialmente e com memória monitorada: `test-compile`, `test` e `clean verify` nos dois serviços; preparação do classpath e `clean verify` do harness conforme workflow. Resultado final: **349 testes do colaborador-service (215 unitários/slices e134 integração), 21 do identidade-service (10 unitários e11 integração) e1 distribuído**, zero falhas, erros ou ignorados. O harness comprovou cadastro→Outbox→Kafka→conta/Inbox em aplicações/bancos separados, repetição idempotente, offsets e encerramento dos processos. A identidade foi revalidada após reforçar a asserção de W3C.
+
+Relatórios combinados JaCoCo locais: colaborador **95,74% linhas /79,05% branches**; identidade **95,80% linhas /69,12% branches**. HTML e XML em `<serviço>/target/site/jacoco/`; relatórios de testes em `target/surefire-reports/` e `target/failsafe-reports/`, incluindo este último no harness. Não equivalem às métricas Sonar remotas. Schemas equivalentes, XML/YAML, scripts shell, actionlint1.7.12 e git diff --check aprovados. [Evidências e comandos](docs/08-PROGRESSO.md).
+
+Nenhum Docker Build, Trivy ou Sonar executado localmente. **Pronto para push pelo usuário quanto às validações locais; M03.02 continua EM ANDAMENTO até aprovação integrada do GitHub Actions.** Segurança produtiva, logs do servidor PostgreSQL, retry/DLT/quarentena, convites e ativação permanecem pendentes. Nenhum endpoint administrativo foi ativado, nenhuma migration anterior ou dependência foi alterada nesta revisão.

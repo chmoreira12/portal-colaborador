@@ -642,13 +642,19 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** default.api.timeout.ms de 10000 ms e request.timeout.ms de 5000 ms definidos explicitamente nos dois AdminClients; relações entre timeouts, validação executada e revisão do Bloco06.
 - **Por quê:** impedir ConfigException antes das verificações de offsets; o timeout total da API não pode ser menor que o timeout de requisição. Corrigir ambas as ocorrências sem reduzir asserções.
-- **Onde:** [KafkaConsumerIT.offset](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/KafkaConsumerIT.java), [ProvisionamentoDistribuidoIT](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [progresso](08-PROGRESSO.md). Commit `05c7709`; validação local completa em andamento; aprovação integrada remota pendente.
+- **Onde:** [KafkaConsumerIT.offset](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/KafkaConsumerIT.java), [ProvisionamentoDistribuidoIT](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [progresso](08-PROGRESSO.md). Commit `05c7709`; validação local completa aprovada nesta revisão (ver item 101 e progresso); aprovação integrada remota pendente.
 
 ### 100. Recursos das JVMs independentes e isolamento do harness — 13/12/2026
 
 - **Revisar:** ProcessBuilder com ambiente limpo e limites explícitos por JVM filha (heap 256 MiB, metaspace 192 MiB e 2 CPUs); diretório temporário herdado exclusivamente da propriedade java.io.tmpdir do executor.
 - **Por quê:** JAVA_TOOL_OPTIONS do Maven não alcança processos com environment.clear(); limitar apenas a JVM de testes não controla as aplicações independentes. Preservar isolamento de credenciais e evitar temporários em tmpfs quando o executor usa disco.
-- **Onde:** [ProvisionamentoDistribuidoIT.start](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [progresso](08-PROGRESSO.md). Commit a confirmar no próximo incremento; execução distribuída pendente neste registro. Nenhum parâmetro JVM produtivo foi alterado.
+- **Onde:** [ProvisionamentoDistribuidoIT.start](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [progresso](08-PROGRESSO.md). Commit `bf557b5`; execução distribuída aprovada localmente (ver item 101 e progresso). Nenhum parâmetro JVM produtivo foi alterado.
+
+### 101. Propagação real de trace e revisão integrada do Bloco06 — 13/12/2026
+
+- **Revisar:** asserção vinculada ao log estruturado do CadastroListener exige o traceId da publicação e spanId, evitando sucesso apenas por logs do produtor. Revisão de transações/offsets, clientes, mocks, recursos, JVMs independentes e pipeline; compilação, suítes e harness executados sequencialmente.
+- **Por quê:** comprovar a propagação W3C até o consumidor real e validar funcionalmente a integração antes do push, com limites de memória, sem substituir execução por revisão estática ou antecipar aprovação dos gates remotos.
+- **Onde:** [KafkaConsumerIT.shouldCommitBeforeOffsetStopOnRealFailureAndRecoverWithoutDuplicateEffects](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/KafkaConsumerIT.java), [harness](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [listener](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/kafka/CadastroListener.java), [pipeline](../.github/workflows/colaborador-ci.yml), [relatório de validação](08-PROGRESSO.md). Commit a confirmar no próximo incremento. Validação local aprovada: 349 testes cadastrais, 21 de identidade e 1 distribuído; M03.02 aguarda CI integrado.
 
 ---
 
