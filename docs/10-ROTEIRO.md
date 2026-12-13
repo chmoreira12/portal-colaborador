@@ -642,7 +642,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** default.api.timeout.ms de 10000 ms e request.timeout.ms de 5000 ms definidos explicitamente nos dois AdminClients; relações entre timeouts, validação executada e revisão do Bloco06.
 - **Por quê:** impedir ConfigException antes das verificações de offsets; o timeout total da API não pode ser menor que o timeout de requisição. Corrigir ambas as ocorrências sem reduzir asserções.
-- **Onde:** [KafkaConsumerIT.offset](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/KafkaConsumerIT.java), [ProvisionamentoDistribuidoIT](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [progresso](08-PROGRESSO.md). Commit a confirmar no próximo incremento; validação local completa em andamento; aprovação integrada remota pendente.
+- **Onde:** [KafkaConsumerIT.offset](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/KafkaConsumerIT.java), [ProvisionamentoDistribuidoIT](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [progresso](08-PROGRESSO.md). Commit `05c7709`; validação local completa em andamento; aprovação integrada remota pendente.
+
+### 100. Recursos das JVMs independentes e isolamento do harness — 13/12/2026
+
+- **Revisar:** ProcessBuilder com ambiente limpo e limites explícitos por JVM filha (heap 256 MiB, metaspace 192 MiB e 2 CPUs); diretório temporário herdado exclusivamente da propriedade java.io.tmpdir do executor.
+- **Por quê:** JAVA_TOOL_OPTIONS do Maven não alcança processos com environment.clear(); limitar apenas a JVM de testes não controla as aplicações independentes. Preservar isolamento de credenciais e evitar temporários em tmpfs quando o executor usa disco.
+- **Onde:** [ProvisionamentoDistribuidoIT.start](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [progresso](08-PROGRESSO.md). Commit a confirmar no próximo incremento; execução distribuída pendente neste registro. Nenhum parâmetro JVM produtivo foi alterado.
 
 ---
 

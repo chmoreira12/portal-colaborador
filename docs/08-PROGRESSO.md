@@ -1730,3 +1730,9 @@ Não manter credenciais, tokens, dados pessoais reais, valores de segredos ou lo
 - JDK 21 em `/usr/lib/jvm/java-21-openjdk-amd64`; Maven limitado a heap 192 MiB, JVMs de teste a 384 MiB/2 CPUs, sem paralelismo de suítes. Monitor externo encerra somente o grupo de processos da própria execução se RAM disponível ficar abaixo de 650 MiB ou swap livre abaixo de 450 MiB em duas amostras. Não executar Docker Build, Trivy ou Sonar localmente.
 - Validação própria até este registro: `colaborador-service/./mvnw -B test-compile` e `./mvnw -B test` aprovados. Demais etapas em andamento; nenhum resultado pendente foi declarado aprovado. Relatório final será registrado após execução.
 - Referência oficial: [AdminClient Kafka 4.2](https://kafka.apache.org/42/configuration/admin-configs/). Preservados os fechamentos dos clientes e todas as asserções de offsets, privacidade e recuperação.
+
+### 2026-12-13 — Controle de recursos do harness (item 100)
+
+- Revisão identificou que `ProcessBuilder.environment().clear()` preservava o isolamento, mas também impedia a aplicação dos limites locais de JAVA_TOOL_OPTIONS às duas aplicações filhas. Agora cada filho recebe heap 256 MiB, metaspace 192 MiB, 2 CPUs e java.io.tmpdir do executor; sem herdar tokens/ambiente do CI e sem alterar Dockerfiles ou configuração produtiva.
+- Correção de timeout versionada em `05c7709`. Etapa A executada e aprovada nos dois serviços (test-compile e test, JDK21). Clean verify do colaborador em andamento, sequencialmente; harness ainda não aprovado.
+- Workflow validado com actionlint 1.7.12, binário oficial baixado em disco e checksum conferido. Não houve Docker Build, Trivy ou Sonar local.

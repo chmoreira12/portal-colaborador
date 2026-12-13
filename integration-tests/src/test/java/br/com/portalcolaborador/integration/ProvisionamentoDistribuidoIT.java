@@ -40,7 +40,12 @@ class ProvisionamentoDistribuidoIT {
     @AfterAll static void releaseNetwork() { kafka.stop();NETWORK.close(); }
     private static String java() { return Path.of(System.getProperty("java.home"),"bin","java").toString(); }
     private Process start(List<String> command,PostgreSQLContainer db,Path log) throws Exception {
-        var builder=new ProcessBuilder(command).directory(ROOT.toFile()).redirectErrorStream(true).redirectOutput(log.toFile());
+        // Filhos não herdam o ambiente do runner: limitar cada JVM explicitamente,
+        // inclusive temporários em disco quando configurados pelo executor de testes.
+        var boundedCommand=new ArrayList<>(command);
+        boundedCommand.addAll(1,List.of("-Xmx256m","-XX:MaxMetaspaceSize=192m","-XX:ActiveProcessorCount=2",
+                "-Djava.io.tmpdir="+System.getProperty("java.io.tmpdir")));
+        var builder=new ProcessBuilder(boundedCommand).directory(ROOT.toFile()).redirectErrorStream(true).redirectOutput(log.toFile());
         var env=builder.environment();env.clear();env.put("LANG","C.UTF-8");env.put("TZ","UTC");env.put("SPRING_DATASOURCE_URL",db.getJdbcUrl());env.put("SPRING_DATASOURCE_USERNAME",db.getUsername());
         env.put("SPRING_DATASOURCE_PASSWORD",db.getPassword());env.put("KAFKA_BOOTSTRAP_SERVERS",kafka.getBootstrapServers());
         env.put("SERVER_ADDRESS","127.0.0.1");env.put("SERVER_PORT","0");env.remove("SPRING_PROFILES_ACTIVE");
