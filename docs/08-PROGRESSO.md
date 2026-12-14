@@ -2135,3 +2135,7 @@ Testes criptográficos reais aprovados: pública anterior+privada ativa, JWKS se
 ### 2026-12-14 — Item 141: Emissão RS256 de Access Token com claims mínimas
 
 tokens-unit aprovado:10 testes criptográficos/estruturais (4 chaves,4 JWT,2 refresh), JDK21,18s, RAM mínima993MiB. RSA e NimbusJwtDecoder reais comprovaram claims/header/5min, limitação por inatividade/absoluta, jti distinto, assinatura adulterada/chave incorreta/HS256 rejeitados e coexistência de assinaturas antigas/novas na rotação. Não há validaçãoHTTP produtiva. Swap recuperou folga suficiente para teste unitário limitado; startup PostgreSQL ainda não revalidado.
+
+### 2026-12-14 — Item 142: Refresh opaco, entropia e proteção de material
+
+Dois testes de geração/estrutura passaram na execução tokens-unit:32bytes/43caracteres, valores independentes, digest conferido por MessageDigest, entrada ausente/tamanho incorreto/caracteres inválidos e Base64 não canônico rejeitados. Material original não é logado/serializado por DTO HTTP, não é gravado no banco. Rotação e sessões serão integradas nos próximos itens do mesmo bloco autorizado.

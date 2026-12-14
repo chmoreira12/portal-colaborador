@@ -894,7 +894,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** NimbusJwtEncoder, kid ativo, at+jwt, sub/iss/aud/iat/exp/jti/sid/roles e ClockUTC; expiração limitada pela sessão e sem dados pessoais adicionais.
 - **Por quê:** assinar com bibliotecas reais e preparar perfil inequívoco de usuário, sem antecipar Resource Server ou endpoint.
-- **Onde:** [EmissorAccessToken](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/EmissorAccessToken.java), [resultado protegido](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/AccessTokenEmitido.java), [testes criptográficos](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/EmissorAccessTokenTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [EmissorAccessToken](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/EmissorAccessToken.java), [resultado protegido](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/AccessTokenEmitido.java), [testes criptográficos](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/EmissorAccessTokenTest.java). Commit `40847cf`; CI integrado pendente.
+
+### 142. Refresh opaco, entropia e proteção de material — 14/12/2026
+
+- **Revisar:** SecureRandom256bits, Base64URL canônico sem padding, SHA-256 e representação interna com toString protegido, finalidade separada da ativação.
+- **Por quê:** persistir somente hash e rejeitar entradas malformadas antes da consulta, sem cookies ou reutilização de convite.
+- **Onde:** [TokensRefresh](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/TokensRefresh.java), [testes](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/sessao/TokensRefreshTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 
