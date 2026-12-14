@@ -99,6 +99,9 @@ server:
 
 logging:
   level:
+    # DaoAuthenticationProvider inclui o username de entrada em DEBUG quando inexistente.
+    org.springframework.security.authentication.dao.DaoAuthenticationProvider: INFO
+    org.springframework.security.authentication.ProviderManager: INFO
     org.springframework.mail: WARN
     org.eclipse.angus.mail: WARN
     jakarta.mail: WARN

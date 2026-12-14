@@ -4,7 +4,7 @@
 **Última atualização:** 2026-12-14\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Última aprovação integrada reportada pelo mentor:** `c67d1b5f311abb6e589909a5be0332457183dafb`, run `49295505656`, SUCCESS: 488 testes (368 cadastrais, 118 identidade, 2 distribuídos), zero falhas/erros/ignorados; Docker Build, Trivy e SonarQube Quality Gate aprovados. **M03.05 e M03 CONCLUÍDAS; M04.01 EM ANDAMENTO.** Bloco10A concluído localmente; Bloco10B autorizado somente para autenticação interna de credenciais.
+**Última aprovação integrada reportada pelo mentor:** `c67d1b5f311abb6e589909a5be0332457183dafb`, run `49295505656`, SUCCESS: 488 testes (368 cadastrais, 118 identidade, 2 distribuídos), zero falhas/erros/ignorados; Docker Build, Trivy e SonarQube Quality Gate aprovados. **M03.05 e M03 CONCLUÍDAS; M04.01 EM ANDAMENTO.** Blocos10A/10B concluídos localmente; CI novo pendente. M04.01 permanece em andamento, sem liberação para push.
 
 **Histórico da execução parcial anterior, superado posteriormente por16032bc e pelo encerramento da M03.02:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
@@ -16,11 +16,11 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M03 e M03.05, c67d1b5/run49295505656 aprovados pelo mentor |
-| Tarefa desta sessão | Bloco10B: carregamento de identidade e autenticação interna; CI de10A/10B pendente |
-| Próxima ação | Concluir somente10B e interromper; não iniciar10C. Suíte completa dos dois serviços/harness obrigatória ao final da M04.01 |
-| Código e infraestrutura | V11 na identidade: sessões e histórico de refresh por hash; bootstrap/continuidade preservados. Sem login/JWT, geração de refresh ou novos endpoints |
+| Tarefa desta sessão | Bloco10B CONCLUÍDO localmente; autenticação interna e revisão de credenciais V12, CI pendente |
+| Próxima ação | Aguardar próxima orientação; não iniciar10C. Suíte completa dos dois serviços/harness obrigatória ao final da M04.01 |
+| Código e infraestrutura | V11 sessões, V12 revisão da credencial e Spring Security Core/UserDetails/AuthenticationManager internos. Sem sessão criada, JWT, refresh gerado ou endpoints |
 | Última evidência remota aprovada | c67d1b5/run49295505656 SUCCESS, 488 testes e gates; origem mentor |
-| Última validação local própria | Bloco10A:49 unitários+22 integrações da identidade aprovados; validação parcial do incremento. Baseline integrado c67d1b5:488 testes aprovados pelo mentor |
+| Última validação local própria | Bloco10B:56 unitários+31 integrações da identidade aprovados; validação parcial. Baseline integrado c67d1b5:488 testes, origem mentor |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -2113,3 +2113,13 @@ Validação sequencial com Maven192MiB/testes384MiB/CPU2, temporários/logs em /
 ### 2026-12-14 — Item 137: Spring Security Core, carregamento da identidade e authorities
 
 Bloco10B autorizado exclusivamente; Git inicial limpo/c3edcbf. Saldo da janela Codex não é acessível. Core7.1.3 confirmado no BOM e APIs locais javap/código oficial. identity-details-fixed:51 unitários e17 integrações PostgreSQL aprovados (4 novos+13 existentes), sem falhas/erros/ignorados; compilação produtiva/testes,54s, RAM mínima1505MiB. Credenciais versionadas sem devolver hash; PII/serialização protegidas e falta de infraestrutura sanitizada. Primeira compilação detectou dependência colocada somente em dependencyManagement; corrigida para dependência efetiva, preservando BOM. Sem segurança web no classpath. Não há login, sessão ou token emitido. CI dos novos commits pendente; baseline remoto permanece c67d1b5/run49295505656,488 testes conforme mentor.
+
+### 2026-12-14 — Item 138: AuthenticationManager, DaoAuthenticationProvider e credenciais seguras
+
+Bloco10B CONCLUÍDO localmente; M04.01 EM ANDAMENTO. Execução própria authentication-final no identidade-service: ./mvnw -B -Dit.test=AutenticacaoCredenciaisIT,IdentidadeServiceApplicationIT,SessoesPersistenciaIT verify e dependency-plugin3.10.0:tree. Compilação produtiva/de testes,56 unitários e31 integrações aprovados (9 autenticação,9 sessões,13 existentes), zero falhas/erros/ignorados. PostgreSQL18.7 via Testcontainers; migraçãoV11→V12 preserva hash existente, mudança posterior altera revisão; teste históricoV10→V11 limitado ao alvo11 e aplicaçãoV11 verificada entre migrations aplicadas. V1–V11 preservadas.
+
+Core/Crypto7.1.3 confirmados na árvore efetiva, sem security-web/config ou starter-security. PasswordEncoder é exatamente a instância existente de Senhas. Nenhuma configuração HTTP produtiva, login padrão ou credencial gerada. NativeDao mantém hash substituto BCrypt para usuário inexistente, comparação adicional em estado inválido e NullUserCache. Testes unitários verificam chamada real ao mecanismo de comparação nesses caminhos, sem medir tempo constante. Integração usa BCrypt real para ambos os papéis, senha incorreta, desconhecido, pendente/sem credencial, inativo, restrito e quarentenaABERTA/RECUPERANDO; falha real de consulta é sanitizada e fail-closed.
+
+Testados normalização somente do e-mail, preservação de espaços/Unicode, limites antes do encoder, entrada UTF-8 inválida, descarte da cópia da senha, principal/hash protegido em toString/Jackson/serialização, Request não serializável, identidade sem senha/hash e ausência de sessões/refresh/contexto persistente. Categorias nativas DaoAuthenticationProvider/ProviderManager mantidas emINFO para impedir diagnóstico com identificadores. Não há rehash: futura mutação deve usar versão e escrita condicional. Snapshot exige releitura de conta/credencial/proteções sob transação antes de qualquer emissão.
+
+Execução sequencial JDK21, Maven192MiB/testes384MiB/CPU2, temporários/logs em /var/tmp/portal-bloco10b e monitor RAM/swap:84s, mínimo disponível831MiB, sem atingir limiares de interrupção. Contêineres de teste encerrados. Revisão preventiva, XML/YAML/JSON, scripts, actionlint, equivalência de schemas, links e git diff --check aprovados. Nenhum Docker Build/Trivy/Sonar local. CI novo e suíte completa dos dois serviços/harness permanecem pendentes e obrigatórios no fechamento da M04.01; não há liberação para push. Não iniciar10C/M04.02.

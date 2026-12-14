@@ -870,7 +870,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** Core7.1.3 gerenciado pelo Boot4.1.3, UserDetailsService JDBC no primário, principal protegido e ROLE_GERENTE/ROLE_COLABORADOR; V12 versiona alterações de credencial.
 - **Por quê:** carregar identidade do servidor e preparar revalidação sem expor hash, entidade JPA ou ativar segurança HTTP.
-- **Onde:** [POM](../identidade-service/pom.xml), [IdentidadesUserDetailsService](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/autenticacao/IdentidadesUserDetailsService.java), [principal](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/autenticacao/IdentidadeUserDetails.java), [V12](../identidade-service/src/main/resources/db/migration/V12__versionar_credenciais_para_revalidacao.sql), [testes](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/AutenticacaoCredenciaisIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [POM](../identidade-service/pom.xml), [IdentidadesUserDetailsService](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/autenticacao/IdentidadesUserDetailsService.java), [principal](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/autenticacao/IdentidadeUserDetails.java), [V12](../identidade-service/src/main/resources/db/migration/V12__versionar_credenciais_para_revalidacao.sql), [testes](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/AutenticacaoCredenciaisIT.java). Commit `6ff4d55`; CI integrado pendente.
+
+### 138. AuthenticationManager, DaoAuthenticationProvider e credenciais seguras — 14/12/2026
+
+- **Revisar:** ProviderManager/DaoAuthenticationProvider com encoder existente, cache nulo, mitigação nativa de enumeração e apagamento de credenciais; serviço interno limita entrada e retorna snapshot minimizado.
+- **Por quê:** comprovar credenciais e estados sem criar sessão, emitir tokens ou antecipar filtros HTTP; preparar revalidação transacional posterior.
+- **Onde:** [ConfiguracaoAutenticacao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/autenticacao/ConfiguracaoAutenticacao.java), [AutenticacaoCredenciais](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/autenticacao/AutenticacaoCredenciais.java), [snapshot](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/autenticacao/IdentidadeAutenticada.java), [testes unitários](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/autenticacao/AutenticacaoCredenciaisTest.java), [integração](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/AutenticacaoCredenciaisIT.java), [segurança](04-SEGURANCA.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

@@ -63,7 +63,7 @@ class SessoesPersistenciaIT {
         });
     }
     @Test void shouldApplyMigrationAndPersistIndependentSessionsForOneAccount() {
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("11");
+        assertThat(java.util.Arrays.stream(flyway.info().applied()).filter(i -> i.getVersion()!=null).map(i -> i.getVersion().getVersion())).contains("11");
         var primeira = sessao();var segunda = sessao();inserir(primeira);inserir(segunda);
         assertThat(repository.buscar(primeira.id())).contains(primeira);
         assertThat(repository.buscar(segunda.id())).contains(segunda);
@@ -160,7 +160,7 @@ class SessoesPersistenciaIT {
                     statement.setObject(1,account);statement.setObject(2,person);assertThat(statement.executeUpdate()).isEqualTo(1);
                 }
             }
-            Flyway.configure().dataSource(url,postgres.getUsername(),postgres.getPassword()).load().migrate();
+            Flyway.configure().dataSource(url,postgres.getUsername(),postgres.getPassword()).target("11").load().migrate();
             try(var connection=java.sql.DriverManager.getConnection(url,postgres.getUsername(),postgres.getPassword());var statement=connection.prepareStatement("SELECT (SELECT count(*) FROM contas WHERE id=?)=1 AND (SELECT count(*) FROM controle_administrativo)=1 AND (SELECT count(*) FROM sessoes)=0 AND (SELECT count(*) FROM refresh_tokens)=0")) {
                 statement.setObject(1,account);try(var rows=statement.executeQuery()) {assertThat(rows.next()).isTrue();assertThat(rows.getBoolean(1)).isTrue();}
             }

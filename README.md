@@ -6,7 +6,7 @@ em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 
 **M03 e M03.05 CONCLUÍDAS (c67d1b5/run49295505656, conforme mentor). M04.01 EM ANDAMENTO.**
 488 testes aprovados: 368 cadastrais, 118 de identidade e 2 distribuídos; zero falhas, erros ou ignorados. Docker Build, Trivy e SonarQube Quality Gate aprovados.
-Bloco10A autorizado exclusivamente para encerramento documental e fundação da persistência de sessões/refresh tokens, sem login ou endpoints.
+Bloco10A concluído localmente; Bloco10B acrescenta autenticação interna de credenciais, sem sessão, JWT ou endpoints. M04.01 permanece em andamento.
 Controllers administrativos do colaborador-service permanecem fora do scan.
 
 **M01 — Fundação técnica e CI inicial e M01.05 CONCLUÍDAS.**
@@ -2036,3 +2036,7 @@ Validação própria:488 testes (cadastro223+145, identidade49+69, harness2), ze
 ### Bloco 10A — Fundação da persistência de sessões
 
 Identidade-service: V11 adiciona sessões por conta e histórico de refresh tokens por hash SHA-256 único, com limites temporais e integridade referencial. Records internos e repository JDBC transacional seguem os padrões existentes. Não há geração/rotação de tokens, login, JWT, revogação por serviço ou endpoints. M04.01 permanece EM ANDAMENTO; validação completa dos dois serviços e harness obrigatória ao final desse incremento. Este sub-bloco não libera push nem autoriza o Bloco 10B.
+
+### Bloco 10B — Autenticação interna de credenciais
+
+Spring Security Core7.1.3 gerenciado pelo Boot, UserDetailsService no primário, authorities do papel persistido e AuthenticationManager/DaoAuthenticationProvider usando o encoder existente. V12 adiciona revisão de credencial para futura revalidação sem retornar hash. Falhas de credenciais são genéricas; indisponibilidade nega acesso e permanece distinguível internamente. Nenhuma segurança HTTP, sessão ou emissão de tokens implementada. Validação integrada completa dos dois serviços/harness continua obrigatória ao final da M04.01; não há liberação para push neste sub-bloco.

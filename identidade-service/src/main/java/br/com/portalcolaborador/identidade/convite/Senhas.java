@@ -32,6 +32,7 @@ public class Senhas {
         catch(java.security.NoSuchAlgorithmException ex) { throw new IllegalStateException("SHA256_INDISPONIVEL"); }
         finally { if(bytes!=null) { Arrays.fill(bytes,(byte)0); } }
     }
+    public PasswordEncoder encoderAutenticacao() { return encoder; }
     public String codificar(char[] senha) { validar(senha);return encoder.encode(CharBuffer.wrap(senha)); }
     public boolean conferir(char[] senha,String hash) { return senha!=null && encoder.matches(CharBuffer.wrap(senha),hash); }
     private IllegalArgumentException invalida() { return new IllegalArgumentException("SENHA_INVALIDA"); }
