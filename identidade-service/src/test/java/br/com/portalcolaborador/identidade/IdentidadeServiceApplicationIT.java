@@ -31,7 +31,7 @@ class IdentidadeServiceApplicationIT {
         }
         assertThat(flyway.getConfiguration().isCleanDisabled()).isTrue();
         assertThat(java.util.Arrays.stream(flyway.info().applied()).filter(info->info.getVersion()!=null)
-                .map(info->info.getVersion().getVersion()).toList()).containsExactly("1","2","3","4","5");
+                .map(info->info.getVersion().getVersion()).toList()).containsExactly("1","2","3","4","5","6");
         assertThat(flyway.getConfiguration().isBaselineOnMigrate()).isFalse();
         var pool=(com.zaxxer.hikari.HikariDataSource)dataSource;
         assertThat(pool.getPoolName()).isEqualTo("identidade-pool");assertThat(pool.getMaximumPoolSize()).isEqualTo(5);
@@ -64,6 +64,18 @@ class IdentidadeServiceApplicationIT {
         @org.junit.jupiter.api.BeforeEach @org.junit.jupiter.api.AfterEach void limpar() {
             jdbc.update("DELETE FROM eventos_inbox");jdbc.update("DELETE FROM restricoes_pessoa");
             jdbc.update("DELETE FROM contas");jdbc.update("DELETE FROM protecoes_pessoa");
+        }
+        @Test void shouldEnforceSingleActiveTokenAndCredentialStateAtCommit() {
+            var person=java.util.UUID.randomUUID();service.processar(EventosTeste.evento(java.util.UUID.randomUUID(),person,"GERENTE","tokens@empresa.example.com","ATIVO"));
+            var account=contas.findByPessoaId(person).orElseThrow();var tokens=new br.com.portalcolaborador.identidade.convite.Tokens();
+            String sql="INSERT INTO tokens_ativacao(id,conta_id,finalidade,token_hash,estado,criado_em,expira_em) VALUES (?,?,'ATIVACAO',?,'ATIVO',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP+interval '24 hours')";
+            jdbc.update(sql,java.util.UUID.randomUUID(),account.getId(),tokens.gerar().hash());
+            assertThatThrownBy(()->jdbc.update(sql,java.util.UUID.randomUUID(),account.getId(),tokens.gerar().hash())).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
+            jdbc.update("UPDATE tokens_ativacao SET estado='REVOGADO',encerrado_em=CURRENT_TIMESTAMP WHERE conta_id=?",account.getId());
+            assertThat(jdbc.update(sql,java.util.UUID.randomUUID(),account.getId(),tokens.gerar().hash())).isEqualTo(1);
+            assertThatThrownBy(()->jdbc.update("UPDATE contas SET estado_ativacao='ATIVA' WHERE id=?",account.getId())).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM credenciais WHERE conta_id=?",Long.class,account.getId())).isZero();
+            assertThat(contas.findById(account.getId()).orElseThrow().getEstadoAtivacao()).isEqualTo(br.com.portalcolaborador.identidade.conta.EstadoAtivacao.PENDENTE_ATIVACAO);
         }
         @Test void shouldProvisionBothRolesWithPendingActivationAndSeparateVersions() {
             for(var role:br.com.portalcolaborador.identidade.conta.Papel.values()) {

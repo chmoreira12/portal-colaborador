@@ -13,7 +13,7 @@ import org.springframework.core.env.Environment;
 @EnableConfigurationProperties(ConfiguracaoConvites.Parametros.class)
 public class ConfiguracaoConvites {
     @Bean Clock relogioConvites() { return Clock.systemUTC(); }
-    @Bean ConfiguracaoValidada configuracaoConvites(Parametros p,Environment env) {
+    @Bean("parametrosConvitesValidados") ConfiguracaoValidada configuracaoConvites(Parametros p,Environment env) {
         try {
             var origin=URI.create(p.origem);var from=new jakarta.mail.internet.InternetAddress(p.remetente,true);from.validate();
             boolean local=p.local && java.util.Arrays.stream(env.getActiveProfiles()).anyMatch(x->x.equals("dev")||x.equals("test"));

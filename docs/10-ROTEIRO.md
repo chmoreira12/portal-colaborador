@@ -732,7 +732,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** DelegatingPasswordEncoder/{bcrypt}, salt aleatório, custo12, mínimo15 pontos de código e máximo72bytes UTF-8, lista local100mil hashes públicos; char[] de entrada sem toString pessoal.
 - **Por quê:** rejeitar senhas fracas sem serviços externos, normalização, truncamento ou composição artificial; BCrypt é maduro, Argon2id permanece alternativa documentada.
-- **Onde:** [Senhas](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/Senhas.java), [SenhasTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/convite/SenhasTest.java), [proveniência da lista](../identidade-service/src/main/resources/security/README.md), [ADR-023](adr/ADR-023-credenciais-convites-e-notificacoes.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [Senhas](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/Senhas.java), [SenhasTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/convite/SenhasTest.java), [proveniência da lista](../identidade-service/src/main/resources/security/README.md), [ADR-023](adr/ADR-023-credenciais-convites-e-notificacoes.md). Commit `66c5d27`; CI integrado pendente.
+
+### 115. Persistência e ciclo de vida dos tokens — 13/12/2026
+
+- **Revisar:** V6, credencial única por conta, constraint diferida de estado, tokens256bits/Base64URL canônico, SHA-256, finalidade/expiração/estados explícitos e índice parcial semNOW().
+- **Por quê:** garantir uma credencial por conta ativa e nenhum acesso pendente; impedir tokens ativos concorrentes sem índices temporais inválidos.
+- **Onde:** [V6](../identidade-service/src/main/resources/db/migration/V6__criar_credenciais_e_tokens.sql), [Tokens](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/Tokens.java), [TokensTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/convite/TokensTest.java), [integração](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/IdentidadeServiceApplicationIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

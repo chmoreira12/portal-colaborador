@@ -1966,3 +1966,7 @@ Coordenadas confirmadas nas referências oficiais Spring Password Storage e Boot
 ### 2026-12-13 — Item 114: Política de senhas e BCrypt
 
 35 unitários aprovados após corrigir fixture para uma entrada real da lista pública (a primeira não pertencia ao conjunto). Duas codificações com custo12 medidas localmente; tempo exato nos logs do incremento, sem tratar comoSLA. Fonte SecLists/MIT commit5a98e2e46bb1d30269853325e3c10e3b9f37b785,100mil entradas, somente hashes SHA-256 empacotados. Checksum/origem/licença preservados no recurso README. Nenhuma senha real ou consulta remota de senhas. Memória monitorada e temporários em disco.
+
+### 2026-12-13 — Item 115: Persistência e ciclo de vida dos tokens
+
+37 unitários +11 integrações PostgreSQL aprovados em verify direcionado à fundação. V6 aplicada, teste confirma unicidade de tokenativo, revogação liberando nova emissão e rejeição de contaATIVA sem credencial. Corrigida colisão entre nome da configuração Spring e método@Bean (nome explícito); fixture passou a usar Mailpit efêmero por contexto com encerramentoSpring, preservando health sem ignorar SMTP. Atualizada asserção de migrations paraV6; não removida validação. Primeiras tentativas reprovadas por esses defeitos; última execução aprovada. Custo12:duas codificações820ms na medição do incremento114, semSLA.
