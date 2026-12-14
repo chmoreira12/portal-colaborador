@@ -4,7 +4,7 @@
 **Última atualização:** 2026-12-14\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Última aprovação integrada reportada pelo mentor:** `c67d1b5f311abb6e589909a5be0332457183dafb`, run `49295505656`, SUCCESS: 488 testes (368 cadastrais, 118 identidade, 2 distribuídos), zero falhas/erros/ignorados; Docker Build, Trivy e SonarQube Quality Gate aprovados. **M03.05 e M03 CONCLUÍDAS; M04.01 EM ANDAMENTO.** Bloco10A limitado à persistência de sessões/refresh tokens; sem autorização para Bloco10B nesta execução.
+**Última aprovação integrada reportada pelo mentor:** `c67d1b5f311abb6e589909a5be0332457183dafb`, run `49295505656`, SUCCESS: 488 testes (368 cadastrais, 118 identidade, 2 distribuídos), zero falhas/erros/ignorados; Docker Build, Trivy e SonarQube Quality Gate aprovados. **M03.05 e M03 CONCLUÍDAS; M04.01 EM ANDAMENTO.** Bloco10A concluído localmente; Bloco10B autorizado somente para autenticação interna de credenciais.
 
 **Histórico da execução parcial anterior, superado posteriormente por16032bc e pelo encerramento da M03.02:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
@@ -16,8 +16,8 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M03 e M03.05, c67d1b5/run49295505656 aprovados pelo mentor |
-| Tarefa desta sessão | Bloco10A CONCLUÍDO localmente: encerramento M03 e persistência de sessões V11; CI do novo código pendente |
-| Próxima ação | Aguardar orientação posterior; não iniciar10B. Suíte completa dos dois serviços/harness obrigatória ao final da M04.01 |
+| Tarefa desta sessão | Bloco10B: carregamento de identidade e autenticação interna; CI de10A/10B pendente |
+| Próxima ação | Concluir somente10B e interromper; não iniciar10C. Suíte completa dos dois serviços/harness obrigatória ao final da M04.01 |
 | Código e infraestrutura | V11 na identidade: sessões e histórico de refresh por hash; bootstrap/continuidade preservados. Sem login/JWT, geração de refresh ou novos endpoints |
 | Última evidência remota aprovada | c67d1b5/run49295505656 SUCCESS, 488 testes e gates; origem mentor |
 | Última validação local própria | Bloco10A:49 unitários+22 integrações da identidade aprovados; validação parcial do incremento. Baseline integrado c67d1b5:488 testes aprovados pelo mentor |
@@ -2109,3 +2109,7 @@ Bloco10A implementado e validado localmente. Execução própria no identidade-s
 Persistência JDBC segue o padrão de credenciais/tokens já adotado. Não gera tokens nem calcula prazos de login; recebe somente hash canônico e datas. Índices de FKs não duplicam PK/UNIQUE. Prazo absoluto e metadados emitidos não são prorrogáveis; marcas terminais não são apagadas por atualização. Nenhuma limpeza implementada: histórico permanece pelo menos até a duração absoluta, conforme contrato. Notas de desenho registradas na seção4 de segurança para o futuro ADR, sem decidir antecipadamente fluxos de autenticação.
 
 Validação sequencial com Maven192MiB/testes384MiB/CPU2, temporários/logs em /var/tmp/portal-bloco10a, monitor RAM/swap a cada3s;51s, mínimo disponível1157MiB e nenhuma interrupção por memória. Nenhum contêiner de teste remanescente. Revisão de SQL/Java/documentação e git diff --check aprovados. Nenhuma dependência, migration anterior, pipeline ou gate alterado. Não executados Docker Build/Trivy/Sonar nem suíte completa dos dois serviços/harness; estes testes integrados são obrigatórios no fechamento da M04.01. M04.01 EM ANDAMENTO. Bloco10A encerrado aqui, sem autorização de avanço10B nesta execução e sem liberação para push.
+
+### 2026-12-14 — Item 137: Spring Security Core, carregamento da identidade e authorities
+
+Bloco10B autorizado exclusivamente; Git inicial limpo/c3edcbf. Saldo da janela Codex não é acessível. Core7.1.3 confirmado no BOM e APIs locais javap/código oficial. identity-details-fixed:51 unitários e17 integrações PostgreSQL aprovados (4 novos+13 existentes), sem falhas/erros/ignorados; compilação produtiva/testes,54s, RAM mínima1505MiB. Credenciais versionadas sem devolver hash; PII/serialização protegidas e falta de infraestrutura sanitizada. Primeira compilação detectou dependência colocada somente em dependencyManagement; corrigida para dependência efetiva, preservando BOM. Sem segurança web no classpath. Não há login, sessão ou token emitido. CI dos novos commits pendente; baseline remoto permanece c67d1b5/run49295505656,488 testes conforme mentor.
