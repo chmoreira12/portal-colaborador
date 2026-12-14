@@ -16,32 +16,32 @@ public class FluxoSessoes {
     public EmissaoSessao autenticar(String email,char[] senha) {
         try {return transacao.criar(autenticacao.autenticar(email,senha));}
         catch(CredenciaisInvalidasException invalid) {auditarFalha(EventoSessao.AUTENTICACAO,"AUTENTICACAO_INVALIDA");throw new CredenciaisInvalidasException();}
-        catch(RuntimeException unavailable) {throw falha(unavailable);}
+        catch(RuntimeException unavailable) {throw falha(unavailable,EventoSessao.AUTENTICACAO);}
     }
     public EmissaoSessao renovar(String token) {
         ResultadoRenovacao result;
         try {result=transacao.renovar(refresh.hash(token));}
         catch(CredenciaisInvalidasException invalid) {auditarFalha(EventoSessao.RENOVACAO,"AUTENTICACAO_INVALIDA");throw new CredenciaisInvalidasException();}
-        catch(RuntimeException unavailable) {throw falha(unavailable);}
+        catch(RuntimeException unavailable) {throw falha(unavailable,EventoSessao.RENOVACAO);}
         if(!result.aprovado()) {throw new CredenciaisInvalidasException();}return result.emissao();
     }
     public void revogar(UUID conta,UUID sessao,MotivoRevogacao motivo) {
         try {transacao.revogar(conta,sessao,motivo);}
-        catch(CredenciaisInvalidasException invalid) {throw new CredenciaisInvalidasException();}
-        catch(RuntimeException unavailable) {throw falha(unavailable);}
+        catch(CredenciaisInvalidasException invalid) {auditarFalha(EventoSessao.REVOGACAO,"AUTENTICACAO_INVALIDA");throw new CredenciaisInvalidasException();}
+        catch(RuntimeException unavailable) {throw falha(unavailable,EventoSessao.REVOGACAO);}
     }
     public void revogarTodas(UUID conta,MotivoRevogacao motivo) {
         try {transacao.revogarTodas(conta,motivo);}
-        catch(CredenciaisInvalidasException invalid) {throw new CredenciaisInvalidasException();}
-        catch(RuntimeException unavailable) {throw falha(unavailable);}
+        catch(CredenciaisInvalidasException invalid) {auditarFalha(EventoSessao.REVOGACAO_GLOBAL,"AUTENTICACAO_INVALIDA");throw new CredenciaisInvalidasException();}
+        catch(RuntimeException unavailable) {throw falha(unavailable,EventoSessao.REVOGACAO_GLOBAL);}
     }
     public SessaoAutorizada validar(UUID pessoa,UUID sessao) {
         try {return transacao.validar(pessoa,sessao);}
         catch(CredenciaisInvalidasException invalid) {throw new CredenciaisInvalidasException();}
         catch(RuntimeException unavailable) {throw new AutenticacaoIndisponivelException();}
     }
-    private AutenticacaoIndisponivelException falha(RuntimeException failure) {
-        auditarFalha(failure instanceof JwtException?EventoSessao.CRIPTOGRAFIA:EventoSessao.AUTENTICACAO,
+    private AutenticacaoIndisponivelException falha(RuntimeException failure,EventoSessao operacao) {
+        auditarFalha(failure instanceof JwtException?EventoSessao.CRIPTOGRAFIA:operacao,
             failure instanceof JwtException?"FALHA_CRIPTOGRAFICA":"FALHA_INFRAESTRUTURA");return new AutenticacaoIndisponivelException();
     }
     private void auditarFalha(EventoSessao evento,String codigo) {

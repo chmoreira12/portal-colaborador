@@ -2180,3 +2180,7 @@ Reuse detection confirmado em nova conexão, inclusive token consumido além da 
 ### 2026-12-14 — Item 147: Revogação, consulta autoritativa e contenções de segurança
 
 Revogação, isolamento, indisponibilidade real e concorrências com criação, restrição e quarentena aprovados. Ordem: organização quando já exigida pelo chamador → pessoa → conta → credencial → sessão → refresh → auditoria; nunca adquirir organização depois de pessoa. M04.01 permanece EM ANDAMENTO.
+
+### 2026-12-14 — Item 148: Auditoria transacional e métricas pós-commit do ciclo de sessões
+
+Revisão do ciclo de sessões: correção da classificação de auditoria de falhas de renovação/revogação, testes de métrica pós-commit e rollback de revogação/fence por falha real de auditoria. A nova classificação revelou fixture que proibia inclusive rejeições já auditadas; CHECK de falha ajustado para atingir somente conclusão de renovação/revogação, preservando todas as asserções de rollback. Revalidação própria sessions-audit-fixed aprovada:68 unitários e24 integrações PostgreSQL, zero falhas/erros/ignorados, RAM disponível mínima1676MiB.

@@ -27,6 +27,7 @@ import static org.assertj.core.api.Assertions.*;
 class SessoesSegurancaIT {
     @Container @ServiceConnection static final PostgreSQLContainer postgres=new PostgreSQLContainer("postgres:18.7")
         .withDatabaseName("sessoes_seguranca").withUsername("teste").withPassword(UUID.randomUUID().toString());
+    @Autowired br.com.portalcolaborador.identidade.continuidade.ContinuidadeAdministrativa continuity;
     @Autowired FluxoSessoes fluxo;@Autowired AutenticacaoCredenciais autenticacao;@Autowired TransacaoSessoes transacao;
     @Autowired ProtecaoPessoa protecao;@Autowired ContaRepository contas;@Autowired Senhas senhas;
     @Autowired JdbcTemplate jdbc;@Autowired PlatformTransactionManager manager;@Autowired javax.sql.DataSource dataSource;
@@ -146,7 +147,7 @@ class SessoesSegurancaIT {
     @Test void shouldRollbackConsumedTokenSuccessorAndWindowOnPersistenceOrSignatureFailure() {
         var first=login();var original=clock.instant();clock.avancar(Duration.ofDays(1));
         for(String table:List.of("refresh_tokens","auditoria_sessoes")) {
-            var condition=table.equals("refresh_tokens")?"emitido_em=TIMESTAMPTZ '2026-12-14T12:00:00Z'":"operacao<>'RENOVACAO'";
+            var condition=table.equals("refresh_tokens")?"emitido_em=TIMESTAMPTZ '2026-12-14T12:00:00Z'":"NOT(operacao='RENOVACAO' AND resultado='CONCLUIDA')";
             jdbc.execute("ALTER TABLE "+table+" ADD CONSTRAINT ck_renovacao_falha CHECK("+condition+")");
             try{assertThatThrownBy(()->fluxo.renovar(first.refreshToken())).isInstanceOf(AutenticacaoIndisponivelException.class);}
             finally{jdbc.execute("ALTER TABLE "+table+" DROP CONSTRAINT ck_renovacao_falha");}
@@ -172,6 +173,31 @@ class SessoesSegurancaIT {
         assertThatThrownBy(()->fluxo.validar(pessoa,second.sessaoId())).isInstanceOf(CredenciaisInvalidasException.class);
         assertThat(fluxo.validar(otherPerson,other.sessaoId()).contaId()).isEqualTo(otherAccount);
         assertThat(login().sessaoId()).isNotEqualTo(first.sessaoId());
+    }
+    @Test void shouldRollbackRevocationAndFenceWhenAtomicAuditFails() {
+        var first=login();var proof=autenticacao.autenticar(email,senha());
+        jdbc.execute("ALTER TABLE auditoria_sessoes ADD CONSTRAINT ck_revogacao_auditoria CHECK(NOT(operacao IN ('REVOGACAO','REVOGACAO_GLOBAL') AND resultado='CONCLUIDA'))");
+        try {
+            assertThatThrownBy(()->fluxo.revogar(conta,first.sessaoId(),MotivoRevogacao.LOGOUT)).isInstanceOf(AutenticacaoIndisponivelException.class);
+            assertThatThrownBy(()->fluxo.revogarTodas(conta,MotivoRevogacao.LOGOUT_GLOBAL)).isInstanceOf(AutenticacaoIndisponivelException.class);
+        } finally {jdbc.execute("ALTER TABLE auditoria_sessoes DROP CONSTRAINT ck_revogacao_auditoria");}
+        assertThat(fluxo.validar(pessoa,first.sessaoId()).sessaoId()).isEqualTo(first.sessaoId());
+        assertThat(jdbc.queryForObject("SELECT revogado_em IS NULL FROM refresh_tokens",Boolean.class)).isTrue();
+        assertThat(proteger(transacao.criar(proof)).sessaoId()).isNotEqualTo(first.sessaoId());
+        fluxo.revogarTodas(conta,MotivoRevogacao.LOGOUT_GLOBAL);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM sessoes WHERE revogado_em IS NULL",Long.class)).isZero();
+    }
+    @Test void shouldPreserveAdministrativeContinuityWhileRevokingRestrictedManagerSessions() {
+        var first=login();var restriction=UUID.randomUUID();
+        assertThatThrownBy(()->continuity.restringirAdministrativamente(pessoa,restriction,TipoRestricao.SEGURANCA,1))
+            .isInstanceOf(br.com.portalcolaborador.identidade.continuidade.UltimoGerenteAptoException.class);
+        assertThat(fluxo.validar(pessoa,first.sessaoId()).sessaoId()).isEqualTo(first.sessaoId());
+        var otherPerson=UUID.randomUUID();criar(otherPerson,otherPerson+"@empresa.example.com",Papel.GERENTE);
+        continuity.restringirAdministrativamente(pessoa,restriction,TipoRestricao.SEGURANCA,1);
+        assertThatThrownBy(()->fluxo.validar(pessoa,first.sessaoId())).isInstanceOf(CredenciaisInvalidasException.class);
+        assertThat(jdbc.queryForObject("SELECT motivo_revogacao FROM sessoes WHERE id=?",String.class,first.sessaoId())).isEqualTo("RESTRICAO");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM auditoria_continuidade WHERE restricao_id=?",Long.class,restriction)).isEqualTo(1);
+        jdbc.update("DELETE FROM auditoria_continuidade WHERE restricao_id=?",restriction);
     }
     @Test void shouldRevokeSessionsAtomicallyWithTechnicalRestrictionsAndNotRestoreAfterRemoval() {
         var first=login();var restriction=UUID.randomUUID();protecao.restringir(pessoa,restriction,TipoRestricao.SEGURANCA,1);

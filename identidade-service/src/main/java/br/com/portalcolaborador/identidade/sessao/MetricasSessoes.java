@@ -11,8 +11,8 @@ public class MetricasSessoes {
             case CRIACAO -> registry.counter("portal.sessoes.criadas").increment();
             case RENOVACAO -> registry.counter("portal.sessoes.renovacoes","resultado",resultado).increment();
             case REUTILIZACAO -> registry.counter("portal.sessoes.reutilizacoes").increment();
-            case REVOGACAO -> registry.counter("portal.sessoes.revogacoes").increment();
-            case REVOGACAO_GLOBAL -> registry.counter("portal.sessoes.revogacoes.globais").increment();
+            case REVOGACAO -> registry.counter("portal.sessoes.revogacoes","resultado",resultado).increment();
+            case REVOGACAO_GLOBAL -> registry.counter("portal.sessoes.revogacoes.globais","resultado",resultado).increment();
             case CRIPTOGRAFIA -> registry.counter("portal.autenticacao.falhas.criptograficas").increment();
         }
     }
