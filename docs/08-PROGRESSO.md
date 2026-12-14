@@ -2131,3 +2131,7 @@ Bloco10C–F autorizado. Git inicial limpo/8595ff7; quatro commits anteriores pr
 ### 2026-12-14 — Item 140: Chaves RSA, kid e JWKS exclusivamente público
 
 Testes criptográficos reais aprovados: pública anterior+privada ativa, JWKS sem parâmetros privados, kid ausente/duplicado, RSA1024, algoritmo incompatível, par divergente, arquivo ausente ou permissões inseguras. Chaves de teste são descartáveis em disco, por contexto; sem chave real versionada. Itens139/140 compõem um único incremento coerente de configuração/chaves; startup e suíte final seguem pendentes por limite de recursos.
+
+### 2026-12-14 — Item 141: Emissão RS256 de Access Token com claims mínimas
+
+tokens-unit aprovado:10 testes criptográficos/estruturais (4 chaves,4 JWT,2 refresh), JDK21,18s, RAM mínima993MiB. RSA e NimbusJwtDecoder reais comprovaram claims/header/5min, limitação por inatividade/absoluta, jti distinto, assinatura adulterada/chave incorreta/HS256 rejeitados e coexistência de assinaturas antigas/novas na rotação. Não há validaçãoHTTP produtiva. Swap recuperou folga suficiente para teste unitário limitado; startup PostgreSQL ainda não revalidado.
