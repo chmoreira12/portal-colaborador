@@ -2063,3 +2063,7 @@ Mentor confirmou a350472/run49195227527 tentativa3 SUCCESS; primeiras tentativas
 ### 2026-12-14 — Item 127: Orquestração transacional do primeiro gerente
 
 219 unitários e6 integraçõesBootstrap aprovados. Criação, replay sem sobrescrever atualização posterior, divergência, operação diferente e gerente legado rejeitados; setor inexistente/inativo rejeitado e ativo aceito. Falhas reaisOutbox/auditoria desfazemPessoa/evento/controle. RegistroI imutável porUPDATE/DELETE. Extração bytes canônicos preserva hashHTTP anterior; unitários existentes preservados, somente injeção do novo lock foi acrescentada aos mocks. Sem consulta de aptidão remota nem credenciais no cadastro.
+
+### 2026-12-14 — Item 128: Idempotência operacional, concorrência e auditoria do bootstrap
+
+Execução própria bootstrap-concurrency:219 testes unitários e9 testes PostgreSQL aprovados, sem falhas/erros/ignorados. Memória disponível mínima1634MiB,45s. Controle preservado após limpeza real do Outbox publicado; replay mantém os identificadores originais. Duas operações concorrentes produziram somente um gerente/evento, com espera real de lock observada em pg_stat_activity.

@@ -15,6 +15,9 @@ class BootstrapIT {
     @Container @ServiceConnection static final PostgreSQLContainer postgres=new PostgreSQLContainer("postgres:18.7").withDatabaseName("colaborador_db").withUsername("colaborador_user").withPassword(java.util.UUID.randomUUID().toString());
     @Autowired ServicoBootstrap servico;@Autowired br.com.portalcolaborador.colaborador.pessoa.service.PessoaService pessoas;
     @Autowired br.com.portalcolaborador.colaborador.setor.service.SetorService setores;
+    @Autowired javax.sql.DataSource dataSource;
+    @Autowired br.com.portalcolaborador.colaborador.outbox.PollingOutbox polling;
+    @Autowired br.com.portalcolaborador.colaborador.idempotencia.LimpezaIdempotencia limpeza;
     @Autowired JdbcTemplate jdbc;@Autowired ControleBootstrap controle;@Autowired PlatformTransactionManager transactions;
     private final byte[] key=java.security.SecureRandom.getSeed(32);
     @BeforeEach @AfterEach void limpar(){
@@ -70,4 +73,34 @@ class BootstrapIT {
         assertThatThrownBy(()->controle.bloquear()).isInstanceOf(org.springframework.transaction.IllegalTransactionStateException.class);
         assertThatThrownBy(()->jdbc.update("INSERT INTO controle_bootstrap(id,estado) VALUES (2,'NAO_INICIALIZADO')")).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
     }
+    @Test void shouldSerializeTwoBootstrapTransactionsAndReplayOnlyEquivalentOperation()throws Exception{
+        for(boolean same:java.util.List.of(true,false)){
+            limpar();var p=pedido(java.util.UUID.randomUUID(),"Nome Sintético",null);var other=same?p:pedido(java.util.UUID.randomUUID(),"Nome Sintético",null);
+            var pool=java.util.concurrent.Executors.newFixedThreadPool(2);var start=new java.util.concurrent.CountDownLatch(1);
+            try(var connection=dataSource.getConnection();var statement=connection.createStatement()){
+                connection.setAutoCommit(false);statement.executeQuery("SELECT id FROM controle_bootstrap WHERE id=1 FOR UPDATE").close();
+                java.util.concurrent.Callable<String> first=()->{if(!start.await(10,java.util.concurrent.TimeUnit.SECONDS)){throw new IllegalStateException("BARREIRA_EXPIRADA");}return executarSeguro(p);};
+                var one=pool.submit(first);var two=pool.submit(()->{if(!start.await(10,java.util.concurrent.TimeUnit.SECONDS)){throw new IllegalStateException("BARREIRA_EXPIRADA");}return executarSeguro(other);});start.countDown();
+                org.awaitility.Awaitility.await().atMost(java.time.Duration.ofSeconds(10)).untilAsserted(()->assertThat(jdbc.queryForObject("SELECT count(*) FROM pg_stat_activity WHERE wait_event_type='Lock' AND query LIKE 'SELECT *,encode%FROM controle_bootstrap%'",Long.class)).isEqualTo(2));
+                connection.commit();assertThat(java.util.List.of(one.get(20,java.util.concurrent.TimeUnit.SECONDS),two.get(20,java.util.concurrent.TimeUnit.SECONDS))).containsExactlyInAnyOrder("CONCLUIDO",same?"REPLAY":"ORGANIZACAO_INICIALIZADA");
+                assertThat(total("pessoas")).isEqualTo(1);assertThat(total("eventos_outbox")).isEqualTo(1);
+            }finally{start.countDown();pool.shutdownNow();assertThat(pool.awaitTermination(10,java.util.concurrent.TimeUnit.SECONDS)).isTrue();}
+        }
+    }
+    private String executarSeguro(PedidoBootstrap p){try{return servico.executar(p).estado().name();}catch(BootstrapRejeitadoException ex){return ex.codigo().name();}}
+    @Test void shouldKeepPermanentControlAfterPublishedOutboxAndIdempotencyRetention(){
+        var p=pedido(java.util.UUID.randomUUID(),"Nome Sintético",null);var result=servico.executar(p);
+        jdbc.update("UPDATE eventos_outbox SET estado='PUBLICADO',publicado_em=CURRENT_TIMESTAMP-interval '8 days' WHERE event_id=?",result.evento());
+        polling.limpar();limpeza.limparLote(100);assertThat(total("eventos_outbox")).isZero();
+        var replay=servico.executar(p);assertThat(replay.estado()).isEqualTo(ResultadoBootstrap.Estado.REPLAY);assertThat(replay.evento()).isEqualTo(result.evento());assertThat(total("pessoas")).isEqualTo(1);
+    }
+    @Test void shouldRollbackControlFailureAndRejectInvalidDomainOrCpf(){
+        var p=pedido(java.util.UUID.randomUUID(),"Nome Sintético",null);jdbc.execute("ALTER TABLE controle_bootstrap ADD CONSTRAINT ck_it_init CHECK(estado<>'INICIALIZADO')");
+        try{assertThatThrownBy(()->servico.executar(p)).hasMessage("FALHA_INFRAESTRUTURA");}finally{jdbc.execute("ALTER TABLE controle_bootstrap DROP CONSTRAINT ck_it_init");}
+        assertThat(total("pessoas")).isZero();assertThat(total("eventos_outbox")).isZero();
+        var dto=p.dados();for(var request:java.util.List.of(new br.com.portalcolaborador.colaborador.pessoa.dto.GerenteCreateRequest(dto.nome(),"00000000000",dto.emailCorporativo(),dto.matricula(),dto.cargo(),null,dto.dataAdmissao(),null,dto.situacao()),new br.com.portalcolaborador.colaborador.pessoa.dto.GerenteCreateRequest(dto.nome(),dto.cpf(),"boot@outside.example.com",dto.matricula(),dto.cargo(),null,dto.dataAdmissao(),null,dto.situacao()))){
+            assertThatThrownBy(()->servico.executar(new PedidoBootstrap(java.util.UUID.randomUUID(),"iam:teste",request,key,"v1"))).hasMessage("CONFIGURACAO_INVALIDA");
+        }
+    }
+
 }

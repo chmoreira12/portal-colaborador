@@ -810,7 +810,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** CadastrosComOutbox compartilhado com ComandosCadastrais, validação antes da transação, READ_COMMITTED e controle→domínio/setor→Outbox→registro→auditoria; HMAC de bytes canônicos existentes.
 - **Por quê:** não fabricar ator HTTP, não duplicar regras nem depender da idempotência de7dias; toda criação deGERENTE serializa na linha, sem artificialmente bloquear componentes internos.
-- **Onde:** [CadastrosComOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/application/CadastrosComOutbox.java), [TransacaoBootstrap](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/bootstrap/TransacaoBootstrap.java), [ServicoBootstrap](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/bootstrap/ServicoBootstrap.java), [PessoaService](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/service/PessoaService.java), [BootstrapIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/bootstrap/BootstrapIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [CadastrosComOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/application/CadastrosComOutbox.java), [TransacaoBootstrap](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/bootstrap/TransacaoBootstrap.java), [ServicoBootstrap](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/bootstrap/ServicoBootstrap.java), [PessoaService](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/service/PessoaService.java), [BootstrapIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/bootstrap/BootstrapIT.java). Commit `9f0ca48`; CI integrado pendente.
+
+### 128. Idempotência operacional, concorrência e auditoria do bootstrap — 14/12/2026
+
+- **Revisar:** duas transações reais disputam o controle; replay permanente, assinatura divergente, rollback e retenção do Outbox.
+- **Por quê:** comprovar exclusividade no PostgreSQL e independência da retenção HTTP e de eventos.
+- **Onde:** [BootstrapIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/bootstrap/BootstrapIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 
