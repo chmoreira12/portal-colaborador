@@ -2007,3 +2007,7 @@ explícita do teste de contrato consultado na API pública. Validação local:41
 sem falhas/erros/ignorados, incluindo3 regressões novas e harness distribuído.
 O encerramento operacional admite até30s de limpeza nativa, leitura mantém15s.
 Reanálise Sonar e CI pendentes; M03.03 EM ANDAMENTO. Sem push/M03.04.
+
+### Encerramento M03.03 e início do Bloco08
+
+Mentor confirmou d7dcda0d9079d63aabbed1abc1a05ecb18ca64ab/run49183866657 tentativa1 SUCCESS:413 testes (349 cadastrais,63 identidade,1 distribuído), zero falhas/erros/ignorados, Docker Build, Trivy e Sonar Quality Gate aprovados. Aprovação integrada, sem atribuir execução individual aos commits. M03.03 CONCLUÍDA; M03.04 EM ANDAMENTO. Provisionamento pendente não equivale a ativação/autenticação/autorização. Bloco08 autorizado nos incrementos112–122, com validações locais sequenciais, sem push/M03.05/M04.

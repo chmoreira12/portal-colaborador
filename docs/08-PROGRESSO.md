@@ -1950,3 +1950,11 @@ Validação própria desta correção, JDK21 e execução sequencial:
 Revisão preventiva: Consumer operacional agora usa try-with-resources; poll mantém15s, offset/chave/schema/pessoaId/material e auditoria preservados, sem commit de offsets. close() nativo admite até30s de limpeza, em vez de5s anteriores, fora de transação de negócio; encerramento pode prolongar rejeição/finalização operacional, nunca autoriza liberar partição por falha de close. Nos três consumidores de teste correlatos, CloseOptions.timeout(5s) substitui a API depreciada mantendo o limite anterior. AdminClient.close(Duration) não é a API Consumer depreciada e permanece inalterada. Clientes geridos pelo Spring continuam sob seu ciclo de vida; registries de teste conservam finally explícito conforme API. Não identificados outros defeitos concretos de recursos/laços nesta revisão.
 
 Actionlint, bash -n dos scripts/workflow, sh -n dos wrappers, XML/YAML/JSON, equivalência dos schemas, links do roteiro e git diff --check aprovados. Nenhum Docker Build, Trivy ou Sonar executado localmente. Correção PRONTA PARA PUSH após commit/revisão final e Git limpo; M03.03 EM ANDAMENTO até CI, M03.04 não iniciada. Aprovação dos testes locais não comprova resolução remota dos achados.
+
+### Encerramento M03.03 e início do Bloco08
+
+Mentor confirmou d7dcda0d9079d63aabbed1abc1a05ecb18ca64ab/run49183866657 tentativa1 SUCCESS:413 testes (349 cadastrais,63 identidade,1 distribuído), zero falhas/erros/ignorados, Docker Build, Trivy e Sonar Quality Gate aprovados. Aprovação integrada, sem atribuir execução individual aos commits. M03.03 CONCLUÍDA; M03.04 EM ANDAMENTO. Provisionamento pendente não equivale a ativação/autenticação/autorização. Bloco08 autorizado nos incrementos112–122, com validações locais sequenciais, sem push/M03.05/M04.
+
+### 2026-12-13 — Item 112: Encerramento da M03.03
+
+Mentor confirmou d7dcda0/run49183866657 tentativa1 SUCCESS,413 testes e gates aprovados. Git inicial limpo emmain; memória disponível2874MiB/swap2609MiB, nenhum contêiner ativo. Planejados incrementos112–122 e validação final local completa com temporários em disco e monitoramento. Não executar Docker Build/Trivy/Sonar locais, push ou M03.05.

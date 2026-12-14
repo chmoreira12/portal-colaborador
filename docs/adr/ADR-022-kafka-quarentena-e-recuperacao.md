@@ -1,6 +1,6 @@
 # ADR-022 — Retry, quarentena durável, DLT e recuperação
 
-**Status:** Implementada e validada localmente no Bloco07; aprovação integrada do GitHub Actions pendente.
+**Status:** Aceita, implementada e validada no estado integrado d7dcda0/run49183866657, tentativa1 SUCCESS, conforme mentor.
 **Data:** 2026-12-13
 **Marco:** M03.03
 
