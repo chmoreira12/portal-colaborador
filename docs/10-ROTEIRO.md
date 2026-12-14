@@ -708,7 +708,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** compilação, unitários, integrações PostgreSQL/Kafka e harness entre aplicações/bancos independentes; relatórios Surefire/Failsafe/JaCoCo, schemas, XML/YAML, shell e workflow conferidos.
 - **Por quê:** liberar somente código executado e aprovado localmente, preservando gates remotos e histórico de falhas; retomar após limite de utilização sem reconstruir trabalho válido.
-- **Onde:** [testes Kafka](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/KafkaResilienciaIT.java), [recuperação](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/QuarentenaIT.java), [harness](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [ADR-022](adr/ADR-022-kafka-quarentena-e-recuperacao.md), [runbook](09-OPERACAO.md), [progresso](08-PROGRESSO.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [testes Kafka](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/KafkaResilienciaIT.java), [recuperação](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/QuarentenaIT.java), [harness](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [ADR-022](adr/ADR-022-kafka-quarentena-e-recuperacao.md), [runbook](09-OPERACAO.md), [progresso](08-PROGRESSO.md). Commit `ea5042e`; CI integrado pendente.
+
+### 111. AutoCloseable, try-with-resources e simplificação do fluxo de controle — 13/12/2026
+
+- **Revisar:** Consumer AutoCloseable, fechamento único nativo limitado a30s, Iterator sobre o primeiro registro do poll e remoção do laço/break redundantes; testes de sucesso, offset inválido e falha com auditoria. Revisão correlata migra consumidores de teste para CloseOptions e explicita asserções de contrato.
+- **Por quê:** corrigir S2095/S1751 sem avançar sobre registro inválido, confirmar offsets ou remover validações; corrigir também S2699 consultado na API pública, preservando o teste e o contrato.
+- **Onde:** [RecuperacaoOperacional.particao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/recuperacao/RecuperacaoOperacional.java), [RecuperacaoOperacionalTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/quarentena/RecuperacaoOperacionalTest.java), [ContratoCadastroTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/ContratoCadastroTest.java), [runbook](09-OPERACAO.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

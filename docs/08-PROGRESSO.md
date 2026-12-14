@@ -8,17 +8,19 @@
 
 **Histórico da execução parcial anterior, superado pela aprovação de16032bc acima:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
+**Última execução remota reportada pelo mentor:** `ea5042e`, run `49181561630`, tentativa1:410 testes aprovados, zero falhas/erros/ignorados; Docker Build dos dois serviços e Trivy aprovados; **SonarQube Quality Gate FAILED**. Não equivale à aprovação integrada da M03.03. Correção local documentada no item111; reanálise remota pendente.
+
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M03.02, estado integrado16032bc/run49150730669 aprovado pelo mentor |
-| Tarefa desta sessão | Bloco07/M03.03 implementado e validado localmente; aguardando aprovação integrada do CI |
-| Próxima ação | Revisão do mentor/push pelo usuário e GitHub Actions integrado; M03.04 não iniciada |
+| Tarefa desta sessão | Correção Sonar do item111 implementada e validada localmente; reanálise remota pendente |
+| Próxima ação | Push exclusivamente pelo usuário e reanálise Sonar/CI da correção do item111; M03.04 não iniciada |
 | Código e infraestrutura | Retry classificado, quarentena/pendências, DLT confirmada, isolamento, recuperação e métricas implementados no identidade-service; migrations aditivasV3–V5; sem mudar dependências, Dockerfiles, workflow ou infraestrutura |
 | Última evidência remota aprovada | 16032bc/run49150730669 tentativa1 SUCCESS, 371 testes e gates, origem mentor; anterior ao Bloco07 |
-| Última validação local própria | Bloco07:410 testes distintos (349 cadastrais,60 identidade,1 distribuído), zero falhas/erros/ignorados; relatórios conferidos |
+| Última validação local própria | Correção item111:413 testes distintos (349 cadastrais,63 identidade,1 distribuído), zero falhas/erros/ignorados; relatórios conferidos |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -1926,3 +1928,25 @@ pública implementada. Inbox mínimo90dias/fences/pendências sem limpeza autom�
 retenção terminal/LGPD, criptografia/backup, ACLs reais e logs PostgreSQL/infraestrutura
 seguem pendentes antes da publicação. Fonte remota aprovada permanece16032bc, não os
 novos commits locais. Push/deploy/provisionamento não realizados.
+
+### 2026-12-13 — Item 111: AutoCloseable, try-with-resources e simplificação do fluxo de controle
+
+Mentor confirmou ea5042e/run49181561630 tentativa1:410 testes sem falhas/erros/ignorados, Docker dos dois serviços e Trivy aprovados, Quality Gate FAILED. API pública confirmou revisão ea5042ead0b02db620b3e8191794d32884564e27 e três achados abertos: java:S2095 BLOCKER (Consumer), java:S1751 MAJOR (break), java:S2699 BLOCKER (asserção explícita ausente em teste). Correções implementadas sem supressões ou alteração de gates/dependências. Resolução remota somente poderá ser confirmada na próxima análise.
+
+Validação própria desta correção, JDK21 e execução sequencial:
+
+- Nos dois serviços: `./mvnw -B test-compile`, `./mvnw -B test`, `./mvnw -B clean verify`.
+- No colaborador: `./mvnw -B org.apache.maven.plugins:maven-dependency-plugin:3.10.0:build-classpath -DincludeScope=test -Dmdep.outputFile=target/integration-classpath.txt`.
+- Na raiz: `./colaborador-service/mvnw -B -f integration-tests/pom.xml clean verify`.
+- Colaborador:215 unitários/MVC +134 integrações =349; identidade:28 unitários +35 integrações =63; harness:1 integração. **413 testes distintos aprovados**, zero falhas/erros/ignorados. Preservados os410 anteriores e acrescentados3 testes de recuperação. Harness real com aplicações/bancos independentes aprovado.
+- Relatórios Surefire/Failsafe e JaCoCo conferidos nos targets dos serviços e harness. Memória disponível mínima nesta execução:1395MiB; nenhum abort por memória. Temporários/logs em `/var/tmp/portal-bloco07`, limites Maven192MiB/JVM384MiB e2 processadores; sem suítes pesadas simultâneas. Nenhum recurso de desenvolvimento removido.
+- Primeira compilação do novo teste detectou uso de OptionalLong onde Store retorna Optional<Long>; fixture corrigida para Optional.of(7L), compilação e toda suíte final aprovadas. Sem alteração de API produtiva.
+
+| Cobertura JaCoCo local | Linhas | Branches |
+|---|---:|---:|
+| colaborador-service | 900/940 (95.74%) | 332/420 (79.05%) |
+| identidade-service | 448/468 (95.73%) | 262/362 (72.38%) |
+
+Revisão preventiva: Consumer operacional agora usa try-with-resources; poll mantém15s, offset/chave/schema/pessoaId/material e auditoria preservados, sem commit de offsets. close() nativo admite até30s de limpeza, em vez de5s anteriores, fora de transação de negócio; encerramento pode prolongar rejeição/finalização operacional, nunca autoriza liberar partição por falha de close. Nos três consumidores de teste correlatos, CloseOptions.timeout(5s) substitui a API depreciada mantendo o limite anterior. AdminClient.close(Duration) não é a API Consumer depreciada e permanece inalterada. Clientes geridos pelo Spring continuam sob seu ciclo de vida; registries de teste conservam finally explícito conforme API. Não identificados outros defeitos concretos de recursos/laços nesta revisão.
+
+Actionlint, bash -n dos scripts/workflow, sh -n dos wrappers, XML/YAML/JSON, equivalência dos schemas, links do roteiro e git diff --check aprovados. Nenhum Docker Build, Trivy ou Sonar executado localmente. Correção PRONTA PARA PUSH após commit/revisão final e Git limpo; M03.03 EM ANDAMENTO até CI, M03.04 não iniciada. Aprovação dos testes locais não comprova resolução remota dos achados.

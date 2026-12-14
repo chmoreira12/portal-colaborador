@@ -7,7 +7,7 @@ em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 **M03.02 CONCLUÍDA (16032bc/run49150730669); M03.03 EM ANDAMENTO. Bloco07 implementado e validado localmente; aprovação integrada do CI pendente.**
 O mentor aprovou `16032bc`/run `49150730669`, primeira tentativa: 371 testes
 (349 cadastrais, 21 de identidade e 1 distribuído) e todos os gates.
-O Bloco 07 possui 410 testes aprovados localmente; os novos commits aguardam CI.
+Após a correção do item111, 413 testes aprovados localmente; reanálise Sonar/CI pendente.
 Controllers administrativos do colaborador-service permanecem fora do scan.
 
 **M01 — Fundação técnica e CI inicial e M01.05 CONCLUÍDAS.**
@@ -1998,3 +1998,12 @@ aplicações/bancos independentes aprovados. Relatórios em `<serviço>/target/s
 continuam exclusivos do GitHub Actions. Sem autenticação/ativação/convites produtivos;
 proteção dos logs PostgreSQL, controles IAM/infraestrutura e revisão de retenção
 permanecem requisitos antes da publicação. M03.04 não iniciada.
+
+### Correção Sonar da recuperação Kafka — item111
+
+Run49181561630/ea5042e:410 testes, Docker e Trivy aprovados; Quality Gate FAILED,
+conforme mentor. Corrigidos Consumer/try-with-resources, laço redundante e asserção
+explícita do teste de contrato consultado na API pública. Validação local:413 testes
+sem falhas/erros/ignorados, incluindo3 regressões novas e harness distribuído.
+O encerramento operacional admite até30s de limpeza nativa, leitura mantém15s.
+Reanálise Sonar e CI pendentes; M03.03 EM ANDAMENTO. Sem push/M03.04.

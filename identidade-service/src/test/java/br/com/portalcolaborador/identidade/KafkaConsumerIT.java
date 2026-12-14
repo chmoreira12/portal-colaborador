@@ -173,7 +173,7 @@ class KafkaConsumerIT {
                 assertThat(record.key()).isEqualTo(person.toString());
                 for(var header:record.headers()) { assertThat(header.key()).isIn("traceparent","tracestate"); }
             });
-        } finally { consumer.close(Duration.ofSeconds(5)); }
+        } finally { consumer.close(org.apache.kafka.clients.consumer.CloseOptions.timeout(Duration.ofSeconds(5))); }
         assertThat(count("contas")).isZero();assertThat(count("eventos_inbox")).isZero();
     }
     @TestConfiguration(proxyBeanMethods=false)

@@ -77,7 +77,7 @@ class KafkaMaterialInseguroIT {
             assertThat(logs.getAll()).doesNotContain("private-token","restricted@empresa.example.com","behind@empresa.example.com","healthy@empresa.example.com");
         } finally {
             jdbc.execute("ALTER TABLE contas DROP CONSTRAINT IF EXISTS ck_it_unsafe");
-            original.stop();if(restarted!=null) { restarted.stop(); }inspector.close(Duration.ofSeconds(5));
+            original.stop();if(restarted!=null) { restarted.stop(); }inspector.close(org.apache.kafka.clients.consumer.CloseOptions.timeout(Duration.ofSeconds(5)));
             for(var table:List.of("auditoria_recuperacao","recuperacoes_kafka","incidentes_particao","particoes_suspensas","ocorrencias_kafka","quarentenas_pessoa","eventos_inbox","contas","restricoes_pessoa","protecoes_pessoa")) { jdbc.update("DELETE FROM "+table); }
         }
     }

@@ -6,9 +6,9 @@ class ContratoCadastroTest {
     @Test void shouldReusePackagedSchemaAndAcceptOfficialExample() throws Exception {
         try (var input = getClass().getResourceAsStream("/contracts/kafka/pessoa-cadastrada-v1.example.json")) {
             var payload = new String(java.util.Objects.requireNonNull(input).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-            contrato.validar(payload); contrato.validar(payload);
+            assertThatCode(() -> { contrato.validar(payload); contrato.validar(payload); }).doesNotThrowAnyException();
         }
-        contrato.validarEmail("cadastro@empresa.example.com");
+        assertThatCode(() -> contrato.validarEmail("cadastro@empresa.example.com")).doesNotThrowAnyException();
     }
     @Test void shouldSanitizeInvalidEmailAndKeepStructuralFailuresInternal() {
         assertThatThrownBy(() -> contrato.validarEmail("cadastro@empresa.example")).isInstanceOf(EmailIncompativelException.class)

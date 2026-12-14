@@ -65,7 +65,7 @@ class KafkaResilienciaIT {
             var partitions=List.of(new TopicPartition(TOPIC,0),new TopicPartition(TOPIC,1),new TopicPartition(TOPIC,2));setup.assign(partitions);
             var initial=new HashMap<TopicPartition,OffsetAndMetadata>();setup.endOffsets(partitions,Duration.ofSeconds(10)).forEach((tp,offset)->initial.put(tp,new OffsetAndMetadata(offset)));
             setup.commitSync(initial,Duration.ofSeconds(10));
-        } finally { setup.close(Duration.ofSeconds(5)); }
+        } finally { setup.close(org.apache.kafka.clients.consumer.CloseOptions.timeout(Duration.ofSeconds(5))); }
         container().start();await().atMost(Duration.ofSeconds(30)).until(()->container().getAssignedPartitions()!=null && container().getAssignedPartitions().size()==3);
     }
     @AfterEach void cleanup(CapturedOutput logs) {

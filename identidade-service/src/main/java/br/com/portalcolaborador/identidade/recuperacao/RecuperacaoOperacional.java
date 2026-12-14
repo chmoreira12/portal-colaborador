@@ -26,20 +26,21 @@ public class RecuperacaoOperacional {
         try {
             var previous=auditoria.anterior(pedido,recurso);if(previous!=null) { metrics.recuperacao(previous);return normalizar(previous); }
             var offset=store.suspensao(QuarentenaStore.TOPIC,partition).orElseThrow(()->new RecuperacaoRejeitadaException(RecuperacaoRejeitadaException.Codigo.SEM_SUSPENSAO));
-            var consumer=consumers.createConsumer("identidade-recuperacao","recuperacao","",new Properties());
-            try {
+            try(var consumer=consumers.createConsumer("identidade-recuperacao","recuperacao","",new Properties())) {
                 var tp=new TopicPartition(QuarentenaStore.TOPIC,partition);consumer.assign(List.of(tp));consumer.seek(tp,offset);
                 long deadline=System.nanoTime()+Duration.ofSeconds(15).toNanos();boolean valid=false;
                 while(!valid && System.nanoTime()<deadline) {
-                    for(var record:consumer.poll(Duration.ofMillis(500))) {
+                    var records=consumer.poll(Duration.ofMillis(500)).iterator();
+                    if(records.hasNext()) {
+                        var record=records.next();
                         if(record.offset()!=offset) { throw new RecuperacaoRejeitadaException(RecuperacaoRejeitadaException.Codigo.REGISTRO_INDISPONIVEL); }
                         var person=MaterialEvento.pessoa(record.key(),record.value());var event=contrato.validar(record.value());
                         if(!person.equals(event.pessoaId())) { throw new RecuperacaoRejeitadaException(RecuperacaoRejeitadaException.Codigo.IDENTIDADE_AMBIGUA); }
-                        store.conferirRetomada(record);valid=true;break;
+                        store.conferirRetomada(record);valid=true;
                     }
                 }
                 if(!valid) { throw new RecuperacaoRejeitadaException(RecuperacaoRejeitadaException.Codigo.REGISTRO_INDISPONIVEL); }
-            } finally { consumer.close(Duration.ofSeconds(5)); }
+            }
             var result=transacao.particao(partition,offset,pedido);metrics.recuperacao(result);return normalizar(result);
         } catch(RuntimeException ex) { return rejeitar(pedido,recurso,ex); }
     }

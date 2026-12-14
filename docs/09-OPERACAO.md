@@ -469,3 +469,13 @@ PARCIAL/REJEITADA. Logs mostram apenas código/resultado fixo. Conservar auditor
 LGPD autorizada. Não há limpeza automática desses dados; revisão de retenção,
 criptografia/backup, ACLs operacionais e logs PostgreSQL são obrigações antes da
 publicação, não controles de infraestrutura já validados por este incremento.
+
+### Encerramento do Consumer de recuperação — correção do item111
+
+`RecuperacaoOperacional.particao` usa try-with-resources e `Consumer.close()` nativo.
+O prazo de leitura permanece15s; limpeza admite até30s (antes5s), sem transação de
+negócio aberta e sem auto-commit. Reservar essa margem ao timeout do processo operacional;
+falha no fechamento impede a liberação transacional e segue para auditoria sanitizada.
+Nos consumidores auxiliares de teste, CloseOptions.timeout(5s) mantém encerramento curto.
+[API oficial Kafka4.2](https://kafka.apache.org/42/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html#close())
+confirma o limite nativo e a depreciação de close(Duration) desde4.1.
