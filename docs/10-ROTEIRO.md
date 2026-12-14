@@ -774,7 +774,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** contadores pós-commit, gauges de pendência/idade, Observation nativa, alertas limitados30s, SMTP fora de transação, BCrypt com Propagation.NEVER e V8 de material/lease integrais.
 - **Por quê:** não contar rollback como sucesso nem expor dados pessoais; impedir SMTP segurando conexão/lock, revalidar destinatário, preservar quarentena parcial e integridade da fila.
-- **Onde:** [MetricasConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/MetricasConvites.java), [AuditoriaConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/AuditoriaConvites.java), [V8](../identidade-service/src/main/resources/db/migration/V8__reforcar_material_e_lease_das_notificacoes.sql), [ConvitesIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ConvitesIT.java), [QuarentenaIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/QuarentenaIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [MetricasConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/MetricasConvites.java), [AuditoriaConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/AuditoriaConvites.java), [V8](../identidade-service/src/main/resources/db/migration/V8__reforcar_material_e_lease_das_notificacoes.sql), [ConvitesIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ConvitesIT.java), [QuarentenaIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/QuarentenaIT.java). Commit `e711dc3`; CI integrado pendente.
+
+### 122. Revisão de falhas, offsets e auditoria segura de rejeições — 13/12/2026
+
+- **Revisar:** RegistroConviteException sem causaSQL, suspensão conservadora de partição por falha interna da fila, classificaçãoSMTP por tipos/endereço inválido, V9 de rejeições anônimas e material binário sem toString de conteúdo.
+- **Por quê:** não confirmar offset por convite não persistido, não confundir falha operacional com evento inválido, nem repetir SMTP para destinatário comprovadamente inválido; registrar rejeições sem token ou conta presumida.
+- **Onde:** [EmissorConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/EmissorConvites.java), [ClassificacaoFalhas](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/kafka/ClassificacaoFalhas.java), [EnvioConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/EnvioConvites.java), [V9](../identidade-service/src/main/resources/db/migration/V9__auditar_ativacoes_rejeitadas_sem_dados_sensiveis.sql), [KafkaResilienciaIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/KafkaResilienciaIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

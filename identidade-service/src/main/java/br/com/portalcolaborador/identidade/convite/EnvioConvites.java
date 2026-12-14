@@ -23,17 +23,26 @@ public class EnvioConvites {
             var next=fila.adquirir();if(next.isEmpty()) { return; }enviar(next.orElseThrow());
         }
     }
-    private boolean transitoria(Throwable exception) {
+    private enum TipoFalha { PERMANENTE, TRANSITORIO, DESCONHECIDO }
+    private TipoFalha classificar(Throwable exception) {
         var seen=java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<Throwable,Boolean>());
-        var pending=new java.util.ArrayDeque<Throwable>();pending.add(exception);
+        var pending=new java.util.ArrayDeque<Throwable>();pending.add(exception);boolean temporaria=false;
         while(!pending.isEmpty() && seen.size()<32) {
             var cause=pending.removeFirst();if(!seen.add(cause)) { continue; }
-            if(cause instanceof java.io.IOException || cause instanceof org.springframework.dao.TransientDataAccessException) { return true; }
-            if(cause.getCause()!=null) { pending.add(cause.getCause()); }
-            if(cause instanceof jakarta.mail.MessagingException message && message.getNextException()!=null) { pending.add(message.getNextException()); }
-            if(cause instanceof MailSendException mail) { java.util.Collections.addAll(pending,mail.getMessageExceptions()); }
+            if(permanente(cause)) { return TipoFalha.PERMANENTE; }
+            if(cause instanceof java.io.IOException || cause instanceof org.springframework.dao.TransientDataAccessException) { temporaria=true; }
+            adicionarCausas(cause,pending);
         }
-        return false;
+        return temporaria?TipoFalha.TRANSITORIO:TipoFalha.DESCONHECIDO;
+    }
+    private boolean permanente(Throwable cause) {
+        return cause instanceof MailAuthenticationException || cause instanceof MailParseException || cause instanceof ConviteInvalidoException || cause instanceof MaterialConviteInvalidoException
+            || cause instanceof jakarta.mail.SendFailedException failed && failed.getInvalidAddresses()!=null && failed.getInvalidAddresses().length>0;
+    }
+    private void adicionarCausas(Throwable cause,java.util.Deque<Throwable> pending) {
+        if(cause.getCause()!=null) { pending.add(cause.getCause()); }
+        if(cause instanceof jakarta.mail.MessagingException message && message.getNextException()!=null) { pending.add(message.getNextException()); }
+        if(cause instanceof MailSendException mail) { java.util.Collections.addAll(pending,mail.getMessageExceptions()); }
     }
     public void enviar(FilaConvites.Lease lease) {
         foraDeTransacao();
@@ -52,9 +61,7 @@ public class EnvioConvites {
                 config.getOrigem()+"/ativacao#token="+token+"\n\nSe não reconhece esta solicitação, ignore esta mensagem. Nenhuma senha inicial foi enviada.\n\nPortal do Colaborador");
             sender.send(message);fila.confirmar(lease);
         } catch(RuntimeException ex) {
-            boolean permanente=ex instanceof MailAuthenticationException || ex instanceof MailParseException
-                || ex instanceof ConviteInvalidoException || ex instanceof MaterialConviteInvalidoException;
-            String code=permanente?"ENVIO_PERMANENTE":transitoria(ex)?"ENVIO_TRANSITORIO":"ENVIO_DESCONHECIDO";
+            var tipo=classificar(ex);boolean permanente=tipo==TipoFalha.PERMANENTE;String code="ENVIO_"+tipo.name();
             try { fila.falhar(lease,permanente,code); }
             catch(RuntimeException unavailable) { code="CONFIRMACAO_ENVIO_INDISPONIVEL"; }
             long now=System.currentTimeMillis(),previous=ultimoAlerta.get();

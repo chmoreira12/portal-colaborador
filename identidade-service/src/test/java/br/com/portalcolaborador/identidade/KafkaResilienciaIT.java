@@ -263,4 +263,18 @@ class KafkaResilienciaIT {
             assertThat(metrics.get("portal.identidade.particoes.suspensas").gauge().value()).isEqualTo(3);
         } finally { second.stop(); }
     }
+    @Test void shouldKeepOffsetAndRollbackWholeProvisioningOnInvitationPersistenceFailure() throws Exception {
+        var person=UUID.randomUUID();long source;
+        jdbc.execute("ALTER TABLE notificacoes_convite ADD CONSTRAINT ck_it_invitation CHECK(tentativas<0)");
+        try {
+            source=send(person,payload(person),0);
+            await().atMost(Duration.ofSeconds(20)).until(()->store.suspensao(TOPIC,0).isPresent());
+            assertThat(offset(0)).isLessThanOrEqualTo(source);assertThat(accounts(person)).isZero();
+            for(var table:List.of("eventos_inbox","tokens_ativacao","notificacoes_convite","ocorrencias_kafka")) {assertThat(jdbc.queryForObject("SELECT count(*) FROM "+table,Long.class)).isZero();}
+        } finally {jdbc.execute("ALTER TABLE notificacoes_convite DROP CONSTRAINT ck_it_invitation");}
+        container().stop();assertThat(recovery.particao(0,pedido())).isEqualTo("CONCLUIDA");
+        container().resumePartition(new TopicPartition(TOPIC,0));container().start();committed(source,0);
+        assertThat(accounts(person)).isEqualTo(1);assertThat(jdbc.queryForObject("SELECT count(*) FROM tokens_ativacao",Long.class)).isEqualTo(1);
+    }
+
 }

@@ -42,9 +42,12 @@ public class CriptografiaConvites {
             return cipher.doFinal(bytes);
         } catch(GeneralSecurityException | IllegalArgumentException ex) { throw new MaterialConviteInvalidoException(); }
     }
-    public record Material(byte[] cifra,byte[] nonce,String versao) {
-        public Material { cifra=cifra.clone();nonce=nonce.clone(); }
-        @Override public byte[] cifra() { return cifra.clone(); }
-        @Override public byte[] nonce() { return nonce.clone(); }
+    public static final class Material {
+        private final byte[] cifra,nonce;private final String versao;
+        public Material(byte[] cifra,byte[] nonce,String versao) {this.cifra=cifra.clone();this.nonce=nonce.clone();this.versao=versao;}
+        public byte[] cifra() { return cifra.clone(); }
+        public byte[] nonce() { return nonce.clone(); }
+        public String versao() { return versao; }
+        @Override public String toString() {return "MATERIAL_PROTEGIDO";}
     }
 }

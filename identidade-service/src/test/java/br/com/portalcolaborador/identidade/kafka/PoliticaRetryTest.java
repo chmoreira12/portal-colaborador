@@ -29,4 +29,11 @@ class PoliticaRetryTest {
         assertThat(ClassificacaoFalhas.classificar(rollback).tipo()).isEqualTo(FalhaConsumo.Tipo.TRANSITORIA);
         assertThat(ClassificacaoFalhas.classificar(new IllegalStateException("wrapped",new DataIntegrityViolationException("private"))).tipo()).isEqualTo(FalhaConsumo.Tipo.PERMANENTE);
     }
+    @org.junit.jupiter.api.Test void shouldTreatInternalInvitationIntegrityFailureAsOperationalWithoutSqlCause() {
+        var failure=new br.com.portalcolaborador.identidade.convite.RegistroConviteException();var safe=ClassificacaoFalhas.classificar(failure);
+        org.assertj.core.api.Assertions.assertThat(safe.tipo()).isEqualTo(FalhaConsumo.Tipo.DESCONHECIDA);
+        org.assertj.core.api.Assertions.assertThat(safe.codigo()).isEqualTo("REGISTRO_CONVITE_INDISPONIVEL");
+        org.assertj.core.api.Assertions.assertThat(failure.getCause()).isNull();
+    }
+
 }

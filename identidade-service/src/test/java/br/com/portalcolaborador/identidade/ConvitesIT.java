@@ -102,7 +102,7 @@ class ConvitesIT {
         assertThat(jdbc.queryForObject("SELECT papel='GERENTE' AND situacao_cadastral='ATIVO' AND versao_observada=1 AND versao_seguranca_efetivada=0 FROM contas WHERE id=?",Boolean.class,conta)).isTrue();
         var hash=jdbc.queryForObject("SELECT senha_hash FROM credenciais WHERE conta_id=?",String.class,conta);assertThat(senhas.conferir(password,hash)).isTrue();
         assertThat(jdbc.queryForObject("SELECT estado FROM tokens_ativacao WHERE conta_id=?",String.class,conta)).isEqualTo("CONSUMIDO");
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM auditoria_ativacao WHERE conta_id=? AND operacao='ATIVACAO'",Long.class,conta)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM auditoria_ativacao WHERE conta_id=? AND operacao='ATIVACAO' AND resultado='CONCLUIDA'",Long.class,conta)).isEqualTo(1);
         assertThatThrownBy(()->ativacao.ativar(token,password)).isInstanceOf(ConviteInvalidoException.class);
     }
     @Test void shouldRollbackActivationIfCredentialPersistenceFails() throws Exception {
@@ -143,7 +143,7 @@ class ConvitesIT {
         var conta=cadastrar();envio.executar();String token=token(conta);var results=disputar(()->ativarConcorrente(token),()->ativarConcorrente(token));
         assertThat(results).containsExactlyInAnyOrder(true,false);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM credenciais WHERE conta_id=?",Long.class,conta)).isEqualTo(1);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM auditoria_ativacao WHERE conta_id=? AND operacao='ATIVACAO'",Long.class,conta)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM auditoria_ativacao WHERE conta_id=? AND operacao='ATIVACAO' AND resultado='CONCLUIDA'",Long.class,conta)).isEqualTo(1);
     }
     @Test void shouldSerializeConcurrentReissuesAndCancelOldMaterial() throws Exception {
         var conta=cadastrar();String email=jdbc.queryForObject("SELECT email_corporativo FROM contas WHERE id=?",String.class,conta);
@@ -235,6 +235,13 @@ class ConvitesIT {
         ativacao.ativar(token,"Minha frase válida antes de enviar".toCharArray());envio.enviar(lease);
         assertThat(jdbc.queryForObject("SELECT estado='CANCELADO' AND cifra IS NULL AND nonce IS NULL FROM notificacoes_convite WHERE conta_id=?",Boolean.class,conta)).isTrue();
         assertThatThrownBy(()->fila.confirmar(lease)).hasMessage("LEASE_NOTIFICACAO_PERDIDO");
+    }
+
+    @Test void shouldAuditGenericInvalidTokensWithoutPersistingTheirContent() {
+        var token=new Tokens().gerar().valor();
+        assertThatThrownBy(()->ativacao.ativar(token,"Outra frase longa de teste".toCharArray())).isInstanceOf(ConviteInvalidoException.class);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM auditoria_ativacao WHERE resultado='REJEITADA' AND conta_id IS NULL AND codigo='TOKEN_INVALIDO'",Long.class)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM credenciais",Long.class)).isZero();
     }
 
 }

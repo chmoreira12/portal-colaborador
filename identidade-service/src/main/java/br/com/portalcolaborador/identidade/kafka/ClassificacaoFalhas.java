@@ -12,6 +12,9 @@ public final class ClassificacaoFalhas {
         var pending=new ArrayDeque<Throwable>();pending.add(failure);boolean integrityFailure=false;
         while(!pending.isEmpty() && seen.size()<32) {
             var cause=pending.removeFirst();if(!seen.add(cause)) { continue; }
+            if(cause instanceof br.com.portalcolaborador.identidade.convite.RegistroConviteException) {
+                return new FalhaConsumo(FalhaConsumo.Tipo.DESCONHECIDA,"REGISTRO_CONVITE_INDISPONIVEL");
+            }
             if(cause instanceof DataIntegrityViolationException) { integrityFailure=true; }
             if(cause.getCause()!=null) { pending.addLast(cause.getCause()); }
             // Rollback pode falhar após perda de conexão; Spring preserva a falha original separadamente.

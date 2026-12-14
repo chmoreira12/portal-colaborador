@@ -33,4 +33,11 @@ class ConfiguracaoConvitesTest {
         assertThat(new ConfiguracaoConvites().configuracaoConvites(p,e)).isNotNull();
     }
 
+    @Test void shouldRejectInvalidSmtpOrFrontendPorts() {
+        var p=parametros();var env=ambiente().withProperty("spring.mail.port","0");
+        assertThatThrownBy(()->new ConfiguracaoConvites().configuracaoConvites(p,env)).hasMessage("CONFIGURACAO_CONVITES_INVALIDA");
+        env.withProperty("spring.mail.port","1025");p.setOrigem("https://portal.example.com:99999");
+        assertThatThrownBy(()->new ConfiguracaoConvites().configuracaoConvites(p,env)).hasMessage("CONFIGURACAO_CONVITES_INVALIDA");
+    }
+
 }

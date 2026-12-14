@@ -16,8 +16,9 @@ public class ConfiguracaoConvites {
     @Bean("parametrosConvitesValidados") ConfiguracaoValidada configuracaoConvites(Parametros p,Environment env) {
         try {
             var origin=URI.create(p.origem);var from=new jakarta.mail.internet.InternetAddress(p.remetente,true);from.validate();
+            int port=env.getProperty("spring.mail.port",Integer.class,587);
             boolean local=p.local && java.util.Arrays.stream(env.getActiveProfiles()).anyMatch(x->x.equals("dev")||x.equals("test"));
-            if(origin.getHost()==null || origin.getRawUserInfo()!=null || origin.getRawQuery()!=null || origin.getRawFragment()!=null
+            if(port<1 || port>65535 || origin.getPort()==0 || origin.getPort()>65535 || origin.getHost()==null || origin.getRawUserInfo()!=null || origin.getRawQuery()!=null || origin.getRawFragment()!=null
                     || !(origin.getRawPath()==null || origin.getRawPath().isEmpty())
                     || !("https".equals(origin.getScheme()) || local && "http".equals(origin.getScheme()) && java.util.Set.of("localhost","127.0.0.1","[::1]").contains(origin.getHost()))
                     || p.chave==null || Base64.getDecoder().decode(p.chave).length!=32 || p.versaoChave==null || !p.versaoChave.matches("[a-zA-Z0-9_-]{1,40}")

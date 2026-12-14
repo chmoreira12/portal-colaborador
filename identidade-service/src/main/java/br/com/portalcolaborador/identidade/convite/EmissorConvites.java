@@ -21,6 +21,10 @@ public class EmissorConvites {
         if(!pessoas.isEmpty()) { emitir(pessoas.getFirst(),true); }
     }
     private void emitir(UUID pessoa,boolean reemissao) {
+        try { persistirEmissao(pessoa,reemissao); }
+        catch(org.springframework.dao.DataIntegrityViolationException ex) { throw new RegistroConviteException(); }
+    }
+    private void persistirEmissao(UUID pessoa,boolean reemissao) {
         protecao.bloquear(pessoa);
         var contas=jdbc.queryForList("SELECT id FROM contas WHERE pessoa_id=? AND estado_ativacao='PENDENTE_ATIVACAO' AND situacao_cadastral='ATIVO'",UUID.class,pessoa);
         if(contas.isEmpty() || protecao.possuiRestricoes(pessoa)) { return; }
@@ -34,8 +38,7 @@ public class EmissorConvites {
             id,conta,convite,material.cifra(),material.nonce(),material.versao(),hashEmail(jdbc.queryForObject("SELECT email_corporativo FROM contas WHERE id=?",String.class,conta)),now,now,conta);
         auditoria.registrar(conta,reemissao?"REEMISSAO":"EMISSAO");
     }
-    @Transactional(propagation=Propagation.MANDATORY)
-    public void revogar(UUID conta,java.sql.Timestamp now) {
+    private void revogar(UUID conta,java.sql.Timestamp now) {
         int count=jdbc.update("UPDATE tokens_ativacao SET estado='REVOGADO',encerrado_em=? WHERE conta_id=? AND estado='ATIVO'",now,conta);
         jdbc.update("UPDATE notificacoes_convite SET estado='CANCELADO',cifra=NULL,nonce=NULL,lease_id=NULL,lease_ate=NULL WHERE conta_id=? AND estado IN ('PENDENTE','ENVIANDO')",conta);
         if(count>0) { auditoria.registrar(conta,"REVOGACAO"); }

@@ -14,4 +14,11 @@ public class AuditoriaConvites {
         jdbc.update("INSERT INTO auditoria_ativacao(id,conta_id,operacao,resultado,ocorrido_em) VALUES (?,?,?,'CONCLUIDA',?)",UUID.randomUUID(),conta,operacao,java.sql.Timestamp.from(clock.instant()));
         metrics.auditoria(operacao);
     }
+    public enum Falha { TOKEN_INVALIDO, SENHA_INVALIDA, FALHA_INTERNA }
+    /** Nova transação ordinária após a operação rejeitada ter terminado; nenhum token/identificador declarado. */
+    @Transactional(timeout=10)
+    public void rejeitar(Falha motivo) {
+        jdbc.update("INSERT INTO auditoria_ativacao(id,conta_id,operacao,resultado,codigo,ocorrido_em) VALUES (?,NULL,'ATIVACAO','REJEITADA',?,?)",UUID.randomUUID(),motivo.name(),java.sql.Timestamp.from(clock.instant()));
+    }
+
 }
