@@ -775,3 +775,7 @@ Falha de integridade interna ao convite é operacional, não evento inválido: r
 ### M03.05 — bootstrap e continuidade
 
 ADR-024 define controle persistente por organização em cada banco, sem FK entre serviços. Bootstrap cadastral usa profile exclusivo/sem web, arquivo protegido e HMAC externo/versionado para replay permanente; Pessoa/Outbox/controle/auditoria na mesma transação. CadastrosGERENTE serializam na mesma linha sem exigir bootstrap em componentes internos legítimos. Identidade conta aptidão real no primário e aplica restrições administrativas sob lock organização→pessoa. Ativação (após BCrypt) e recuperação que remove quarentena seguem essa ordem. Contenções técnicas mantêm fail-closed e podem excepcionalmente deixar zero aptos; isso não autoriza novo bootstrap. Autorização pública/sagas/Kubernetes permanecem futuros.
+
+### M04.01 — andamento do Bloco10
+
+10A/10B forneceram persistência e prova de credenciais. JOSE7.1.3/Nimbus10.9.1, configuração externaRSA/JWKS, emissãoRS256 e refresh opaco foram acrescentados com testes unitários reais. Criação, rotação/reuse, revogação, consulta autoritativa, auditoria e evolução do harness estão no diretório de trabalho, mas a integração ainda não foi aprovada por bloqueio de recursos locais. ADR-025 registra decisões; não considerar endpoints/HTTP ou emissão de sessão produtiva aceitos. A validação completa dos dois serviços/harness continua obrigatória antes de liberação para push.

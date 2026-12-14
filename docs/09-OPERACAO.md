@@ -526,3 +526,42 @@ Remover a cópia temporária protegida somente após garantir retenção operaci
 Métrica `identidade.gerentes.aptos` não é fonte de decisão: consulta indisponível produzNaN, não zero. Planejar alerta de zero aptos após inicialização/ativação inicial, correlacionando contexto operacional sem consulta cruzada direta aos bancos. Não há sessão como requisito de aptidão. Pendem autorizaçãoHTTP/M04, sagas/M07 e recuperação administrativa excepcional. Não usar atualizaçãoSQL de restrições/contas para contornar os fluxos.
 
 Alternativa local com JDK21 e dependências isoladas: depois de exportar caminhos/configuração protegidos e DataSource externo, executar `SPRING_PROFILES_ACTIVE=bootstrap java -jar colaborador-service/target/colaborador-service-0.0.1-SNAPSHOT.jar`. Não transportar dados pessoais em argumentos. Diretório protegido deve ter acesso restrito (por exemplo0700). A execução real desta forma foi validada nos testes de processo e no harness com bancos efêmeros; não equivale à validação de Compose/Kubernetes produtivo.
+
+### Chaves de assinatura da identidade — Bloco10 (integração ainda pendente)
+
+A identidade exige `portal.autenticacao.emissor`, `audiencia`, `kid-ativo` e `arquivo-chaves`. Valores de acesso/refresh/absoluta têm defaults5min/7dias/30dias e aceitam durações inteiras coerentes: acesso1s–15min, refresh até30dias e absoluta até90dias, sempre acesso≤refresh≤absoluta. Nenhuma chave é gerada pela aplicação produtiva. Emissor é identificadorHTTPS; seu carregamento não consulta DNS ou endpoint remoto. Falta de configuração, arquivo, permissão ou par válido impede inicialização. Recuperação operacional também precisa da configuração porque usa a aplicação da identidade.
+
+Para desenvolvimento **exclusivamente local**, o operador pode gerar manualmente chave descartável com JDK21/Nimbus já resolvido, sem imprimir material privado. Não executar isto para produção nem reutilizar chave local em ambiente publicado. Da raiz, preparar diretório0700; dentro de identidade-service, preparar classpath e executar o bloco JShell. CREATE_NEW impede sobrescrever uma chave já existente:
+
+```bash
+umask 077
+mkdir -p .segredos-locais
+chmod 700 .segredos-locais
+cd identidade-service
+./mvnw -B org.apache.maven.plugins:maven-dependency-plugin:3.10.0:build-classpath -Dmdep.outputFile=target/crypto-classpath.txt
+export PORTAL_CHAVES_JWT="$(pwd)/../.segredos-locais/jwks-dev.json"
+jshell --class-path "$(cat target/crypto-classpath.txt)" <<'JAVA'
+{
+    var generator = java.security.KeyPairGenerator.getInstance("RSA");
+    generator.initialize(3072);
+    var pair = generator.generateKeyPair();
+    var jwk = new com.nimbusds.jose.jwk.RSAKey.Builder((java.security.interfaces.RSAPublicKey) pair.getPublic())
+        .privateKey((java.security.interfaces.RSAPrivateKey) pair.getPrivate()).keyID("dev-1")
+        .keyUse(com.nimbusds.jose.jwk.KeyUse.SIGNATURE).algorithm(com.nimbusds.jose.JWSAlgorithm.RS256).build();
+    var file = java.nio.file.Path.of(System.getenv("PORTAL_CHAVES_JWT"));
+    java.nio.file.Files.writeString(file, new com.nimbusds.jose.jwk.JWKSet(jwk).toString(false), java.nio.file.StandardOpenOption.CREATE_NEW);
+    java.nio.file.Files.setPosixFilePermissions(file, java.nio.file.attribute.PosixFilePermissions.fromString("r--------"));
+}
+/exit
+JAVA
+export PORTAL_AUTENTICACAO_EMISSOR=https://identidade.example.com
+export PORTAL_AUTENTICACAO_AUDIENCIA=portal-api
+export PORTAL_AUTENTICACAO_KIDATIVO=dev-1
+export PORTAL_AUTENTICACAO_ARQUIVOCHAVES="$PORTAL_CHAVES_JWT"
+```
+
+O bloco é procedimento documentado, não foi executado para gerar chave produtiva pelo agente. O arquivo privado requer0400 ou0440, diretório confiável e montagemread-only **somente** na identidade, com UID/GID autorizado (imagem usa10001). Nunca transportar o conteúdo em CLI, log, secretversionado ou Dockerfile. Caminhos POSIX são exigidos; para Windows usar ambienteLinux/WSL adequado. Preservar material de produção externamente entre reinícios/réplicas. ConfiguraçãoSMTP/DB permanece externa e separada. Não há endpointJWKS neste marco.
+
+Rotação: provisionar nova chave fora da aplicação; primeiro distribuir arquivo com a privada atualmente ativa e a **nova pública** a todas réplicas; depois substituir por nova privada ativa e públicas nova/anterior, alterando kid-ativo. Confirmar distribuição pública antes de iniciar nova assinatura. Manter pública anterior pela maior validade dos tokens emitidos+tolerância30s, considerando réplicas/relógios e verificadores. Só então removê-la. Não apagar chaves ou regenerar a ativa silenciosamente na inicialização. A retirada por comprometimento é excepcional: interromper assinatura/confiança, invalidar sessões afetadas e atualizar todos os validadores; não aguardar apenas cacheJWKS ou expiração. IAM/RBAC/KMS/secrets e endpoints futuros não estão implementados aqui.
+
+Criação de sessão/renovação/revogação são serviços internos em desenvolvimento neste ponto. A futura camada pública deve usar `FluxoSessoes`, derivar conta/pessoa da identidade autenticada e aplicar os controlesHTTP dos marcos correspondentes; não aceitar snapshot/owner arbitrário do cliente. Repetição de refresh de resultado incerto não é segura: pode revogar a sessão por reutilização. Nenhum cookie ou endpointHTTP novo foi ativado. Revogação imediata nos recursos depende da consulta autoritativa futura da M04.02/M04.03, não apenas da assinaturaJWT. Não resetar revisão de credencial ou excluir histórico de tokens para contornar controles.

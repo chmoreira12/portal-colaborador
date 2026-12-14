@@ -6,7 +6,7 @@ em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 
 **M03 e M03.05 CONCLUÍDAS (c67d1b5/run49295505656, conforme mentor). M04.01 EM ANDAMENTO.**
 488 testes aprovados: 368 cadastrais, 118 de identidade e 2 distribuídos; zero falhas, erros ou ignorados. Docker Build, Trivy e SonarQube Quality Gate aprovados.
-Bloco10A concluído localmente; Bloco10B acrescenta autenticação interna de credenciais, sem sessão, JWT ou endpoints. M04.01 permanece em andamento.
+Blocos10A/10B concluídos localmente. Conclusão10C–F em execução: RSA/JWT/geração de refresh têm testes unitários aprovados; ciclo transacional de sessões e harness estão em desenvolvimento, com validação bloqueada por recursos locais. Sem endpoints ou liberação para push.
 Controllers administrativos do colaborador-service permanecem fora do scan.
 
 **M01 — Fundação técnica e CI inicial e M01.05 CONCLUÍDAS.**

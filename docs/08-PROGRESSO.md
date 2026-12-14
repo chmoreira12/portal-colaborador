@@ -4,7 +4,7 @@
 **Última atualização:** 2026-12-14\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Última aprovação integrada reportada pelo mentor:** `c67d1b5f311abb6e589909a5be0332457183dafb`, run `49295505656`, SUCCESS: 488 testes (368 cadastrais, 118 identidade, 2 distribuídos), zero falhas/erros/ignorados; Docker Build, Trivy e SonarQube Quality Gate aprovados. **M03.05 e M03 CONCLUÍDAS; M04.01 EM ANDAMENTO.** Blocos10A/10B concluídos localmente; conclusão10C–F autorizada e em execução. CI novo pendente; sem liberação para push.
+**Última aprovação integrada reportada pelo mentor:** `c67d1b5f311abb6e589909a5be0332457183dafb`, run `49295505656`, SUCCESS: 488 testes (368 cadastrais, 118 identidade, 2 distribuídos), zero falhas/erros/ignorados; Docker Build, Trivy e SonarQube Quality Gate aprovados. **M03.05 e M03 CONCLUÍDAS; M04.01 EM ANDAMENTO.** Blocos10A/10B locais e JOSE/RSA/JWT/geração de refresh commitados. Ciclo de sessões/harness em desenvolvimento; validação bloqueada por swap. CI novo pendente; sem liberação para push.
 
 **Histórico da execução parcial anterior, superado posteriormente por16032bc e pelo encerramento da M03.02:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
@@ -16,9 +16,9 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M03 e M03.05, c67d1b5/run49295505656 aprovados pelo mentor |
-| Tarefa desta sessão | Bloco10B CONCLUÍDO localmente; autenticação interna e revisão de credenciais V12, CI pendente |
+| Tarefa desta sessão | Bloco10C–F parcial: RSA/JWT/refresh com testes unitários; sessões e harness em desenvolvimento, integração bloqueada por swap |
 | Próxima ação | Concluir10C–F e validação completa; swap abaixo do limite interrompeu startup, aguardando recursos enquanto segue implementação leve |
-| Código e infraestrutura | V11 sessões, V12 revisão da credencial e Spring Security Core/UserDetails/AuthenticationManager internos. Sem sessão criada, JWT, refresh gerado ou endpoints |
+| Código e infraestrutura | JOSE/RSA/JWKS/JWT/refresh gerador commitados; ciclo transacional/auditoria/V13/harness em alterações não commitadas, sem validação de integração |
 | Última evidência remota aprovada | c67d1b5/run49295505656 SUCCESS, 488 testes e gates; origem mentor |
 | Última validação local própria | Bloco10B:56 unitários+31 integrações da identidade aprovados; validação parcial. Baseline integrado c67d1b5:488 testes, origem mentor |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
@@ -2139,3 +2139,24 @@ tokens-unit aprovado:10 testes criptográficos/estruturais (4 chaves,4 JWT,2 ref
 ### 2026-12-14 — Item 142: Refresh opaco, entropia e proteção de material
 
 Dois testes de geração/estrutura passaram na execução tokens-unit:32bytes/43caracteres, valores independentes, digest conferido por MessageDigest, entrada ausente/tamanho incorreto/caracteres inválidos e Base64 não canônico rejeitados. Material original não é logado/serializado por DTO HTTP, não é gravado no banco. Rotação e sessões serão integradas nos próximos itens do mesmo bloco autorizado.
+
+### 2026-12-14 — Ponto de continuidade do Bloco10: validação bloqueada por memória/swap
+
+**Não há liberação para push. M04.01 EM ANDAMENTO.** Quatro commits10A/10B preservados; incrementos novos commitados:0f53994 (JOSE/configuração/chaves),40847cf (emissãoRS256) e83b3032 (geração de refresh). Itens139–142 registrados. Validações próprias concluídas antes do bloqueio: compilaçãoJOSE,60 unitários na execução rsa-unit-fixed e10 testes focados em chaves/JWT/refresh em tokens-unit (sobrepostos; não somar como70 distintos). Nimbus10.9.1 transitivo confirmado no POM oficial de JOSE7.1.3; APIs conferidas por javap. Não há evidência de CI novo.
+
+O monitor encerrou preventivamente rsa-startup (3s), sessions-create (18s) e sessions-small (12s) por **swap livre abaixo450MiB**; RAM permaneceu acima do limiar650MiB (mínimo observado739MiB nessas execuções). Não afirmar OOM, falha funcional ou aprovação dos testes interrompidos. Nenhum cenário novo de integração de sessões foi concluído. Testcontainers chegou a iniciar PostgreSQL, mas não há prova de validaçãoV13 ou dos cenários. Os contêineres das execuções foram encerrados; processos/dados de outros projetos e infraestrutura de desenvolvimento foram preservados. A máquina tem processos de outros projetos consumindo memória. Solicitação assíncrona de liberação de recursos enviada ao usuário, sem autorização adicional necessária para o escopo já aprovado.
+
+Adaptação segura tentada sem alterar os limiares: Maven128MiB/Metaspace160MiB e teste256MiB/Metaspace192MiB/cache1, temporários em /var/tmp/portal-bloco10. A compilação cycle-compile com128MiB passou (9s, mínimo1058MiB). A execução reduzida de uma única classe PostgreSQL também foi interrompida por swap. Não repetir cargas até haver folga de recursos; não reduzir limiares ou encerrar aplicativos do usuário. Última observação:RAM disponível1413MiB/swap436MiB. Espaço em disco livre166GiB; temporários não estão emtmpfs.
+
+**Trabalho não commitado preservado, ainda sem aceite:**
+
+- V13 aditiva: revisão de credencial por sessão, refresh utilizável único, histórico legado revogado sem exclusão, auditoria e sequência monotônica para impedir reinício da revisão após exclusão/reinserção. V1–V12 intactas.
+- EstadoSessoes, TransacaoSessoes e FluxoSessoes: revalidação pós-BCrypt, criação, rotação, reuse por resultado pós-commit, revogação individual/global, fence da conta e consulta autoritativa.
+- RevogacaoPersistente e integração em ProtecaoPessoa.restringir/QuarentenaStore.registrar, sem revogar ao simples adquirir a âncora. Recuperação não restaura sessões.
+- AuditoriaSessoes/MetricasSessoes com callbacks pós-commit e proteção contra exceção de métrica após commit. Proteções adicionais de serialização e validação de key_ops RSA estão escritas, ainda precisam revalidação.
+- SessoesSegurancaIT e ConfiguracaoTesteSessoes: cenários escritos de transação, assinatura, rollback, clocks, histórico, reuse durável, recuperação, limites, credencial substituída, concorrência real por latches/pg_stat_activity e migraçãoV12→V13. **Não executados/aprovados.**
+- Harness: chave descartável fornecida somente à identidade, AtivacaoFixture amplia jornada real para duas inicializações da identidade, autenticação/sessão/JWT/refresh/reuse/revogação. Preparação e fonte alteradas; harness novo ainda não compilado/executado. Não substituir pelo resultado remoto anterior.
+
+Algumas revisões de fonte/testes foram feitas **depois** de cycle-compile (key_ops, callback de métrica e último teste de migração); repetir compilação do estado final. Revisão estática XML/YAML/JSON, actionlint, shell, schemas Kafka, links e git diff --check aprovados. ProcedimentoRSA local e limites operacionais documentados, mas não executado para gerar chave de uso produtivo. Nenhuma chave privada foi versionada.
+
+**Retomada exata:** verificar recursos e Git; compilar estado atual; executar primeiro SessoesSegurancaIT, corrigir autonomamente falhas reais e validar os cenários. Organizar commits lógicos restantes (143–148) somente com verificações pertinentes, preservando o código atual. Não restaurar cegamente backups auxiliares em /var/tmp: repositório/workingtree são fonte oficial. Depois executar test-compile/test/clean verify sequencialmente no colaborador-service e identidade-service, preparar classpath e executar harness completo; conferir relatórios/cobertura/estáticas/limpeza. Não executar Docker Build/Trivy/Sonar locais. Apenas então avaliar PRONTO PARA PUSH; não iniciarM04.02 e não realizar push. Autorização integral do usuário permanece válida; bloqueio é exclusivamente de recursos para validação, não de permissão.

@@ -888,7 +888,7 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** arquivo JWK0400/0440, RSA≥2048bits/RS256, kid único/ativo, desafio de assinatura para conferir o par e reconstrução de chaves públicas de rotação.
 - **Por quê:** impedir fallback inseguro, vazamento privado e seleção ambígua; preparar integração futura sem endpointJWKS.
-- **Onde:** [ChavesAssinatura](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ChavesAssinatura.java), [ConfiguracaoTokens](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ConfiguracaoTokens.java), [testes](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/ChavesAssinaturaTest.java). Commit `0f53994`; CI integrado pendente.
+- **Onde:** [ChavesAssinatura](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ChavesAssinatura.java), [ConfiguracaoTokens](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ConfiguracaoTokens.java), [testes](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/ChavesAssinaturaTest.java), [runbook de chaves](09-OPERACAO.md#chaves-de-assinatura-da-identidade--bloco10-integração-ainda-pendente). Commit `0f53994`; CI integrado pendente.
 
 ### 141. Emissão RS256 de Access Token com claims mínimas — 14/12/2026
 
@@ -900,7 +900,7 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** SecureRandom256bits, Base64URL canônico sem padding, SHA-256 e representação interna com toString protegido, finalidade separada da ativação.
 - **Por quê:** persistir somente hash e rejeitar entradas malformadas antes da consulta, sem cookies ou reutilização de convite.
-- **Onde:** [TokensRefresh](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/TokensRefresh.java), [testes](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/sessao/TokensRefreshTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [TokensRefresh](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/TokensRefresh.java), [testes](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/sessao/TokensRefreshTest.java). Commit `83b3032`; CI integrado pendente.
 
 ---
 

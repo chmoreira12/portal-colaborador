@@ -20,3 +20,6 @@ Thumbs.db
 !.env.example
 # Material operacional privado; nunca versionar entradas/chaves de bootstrap.
 .bootstrap-private/
+
+# Chaves e material criptográfico exclusivos de desenvolvimento local.
+.segredos-locais/
