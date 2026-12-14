@@ -1978,3 +1978,7 @@ Coordenadas confirmadas nas referências oficiais Spring Password Storage e Boot
 ### 2026-12-13 — Item 117: Outbox de notificações e integração atômica com provisionamento
 
 40 unitários +13 integrações da fundação aprovados; teste usa falha real de constraint na fila para demonstrar rollback integral e repetição posterior válida. Reentrega gera um token/notificação, validade24h, cifra59bytes para token43chars e nonce12bytes. Inativo/restrito sem convite. Recuperação chama emissão após estadoRESOLVIDA; RECUPERANDO continua restrição. SMTP ainda será composto no próximo incremento; nenhuma comunicação externa dentro da transação.
+
+### 2026-12-13 — Item 118: SMTP, Mailpit, polling e retentativas
+
+40 unitários e6 integrações SMTP/PostgreSQL aprovados. Mailpit efêmero1.34.1, API consultada sem imprimir mensagens/tokens; destinatários sintéticos. Testes: envio/remoção de cifra; pausa realSMTP+retry; falha real de confirmaçãoDB apósSMTP+mesmo token; recuperação/fencing de lease; expiração; adulteração criptográfica sem envio. Mensagem em português com fragmento/ativacao#token e validade24h. Limite20 itens/janela30s; sem transação aberta na rede. Falhas tipadas permanentes não repetem; rede recuperável/transientes por tipo; desconhecidas conservadoras com código distinto e limite de tentativas. Scheduler registra somente código fixo; retenção de metadados e controles externos detalhados no fechamento.

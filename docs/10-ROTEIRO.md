@@ -750,7 +750,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** V7, token e notificação cifrada/única por convite, EmissorConvites MANDATORY, auditoria e elegibilidade sob âncora; recuperação parcial sem convite e emissão só após reconciliação.
 - **Por quê:** não perder convite entre commit e envio nem liberar conta restrita; persistir Inbox/Conta/token/fila juntos e reutilizar o mesmo convite nas retentativas.
-- **Onde:** [EmissorConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/EmissorConvites.java), [ProvisionamentoContas](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/provisionamento/ProvisionamentoContas.java), [TransacaoRecuperacao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/recuperacao/TransacaoRecuperacao.java), [V7](../identidade-service/src/main/resources/db/migration/V7__criar_notificacoes_convite.sql). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [EmissorConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/EmissorConvites.java), [ProvisionamentoContas](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/provisionamento/ProvisionamentoContas.java), [TransacaoRecuperacao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/recuperacao/TransacaoRecuperacao.java), [V7](../identidade-service/src/main/resources/db/migration/V7__criar_notificacoes_convite.sql). Commit `bc9846c`; CI integrado pendente.
+
+### 118. SMTP, Mailpit, polling e retentativas — 13/12/2026
+
+- **Revisar:** JavaMailSender, filaSKIP LOCKED, lease/fencing, até4 tentativas, backoff5/10/20s com teto60s, cancelamento/expiração e descarte de cifra terminal; agendamento nativo fora de test/recuperacao.
+- **Por quê:** enviar fora de transação sem perder convite ou aceitar confirmação de worker antigo; tolerar duplicação física após ACK SMTP incerto.
+- **Onde:** [FilaConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/FilaConvites.java), [EnvioConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/EnvioConvites.java), [AgendaConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/AgendaConvites.java), [ConvitesIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ConvitesIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

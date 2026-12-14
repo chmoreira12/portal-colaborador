@@ -40,7 +40,7 @@ public class CriptografiaConvites {
             var cipher=Cipher.getInstance("AES/GCM/NoPadding");cipher.init(mode,chaves.get(version),new GCMParameterSpec(128,nonce));
             cipher.updateAAD(("ATIVACAO:v1:"+id+":"+conta+":"+convite+":"+version).getBytes(StandardCharsets.US_ASCII));
             return cipher.doFinal(bytes);
-        } catch(GeneralSecurityException | IllegalArgumentException ex) { throw new IllegalStateException("MATERIAL_CONVITE_INVALIDO"); }
+        } catch(GeneralSecurityException | IllegalArgumentException ex) { throw new MaterialConviteInvalidoException(); }
     }
     public record Material(byte[] cifra,byte[] nonce,String versao) {
         public Material { cifra=cifra.clone();nonce=nonce.clone(); }
