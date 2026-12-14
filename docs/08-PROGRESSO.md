@@ -4,7 +4,7 @@
 **Última atualização:** 2026-12-14\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Última aprovação integrada reportada pelo mentor:** `a350472f66093ab578cb92c8fc86b47dc934d1b0`, run `49195227527`, tentativa3 SUCCESS:457 testes (349 cadastrais,107 identidade,1 distribuído), zero falhas/erros/ignorados; Docker dos dois serviços, Trivy, Sonar Quality Gate e cache Maven aprovados. Tentativas1/2 interrompidas exclusivamente por HTTP429 do Maven Central; terceira sem alteração de código. **M03.04 CONCLUÍDA; M03.05 EM ANDAMENTO**, Bloco09 autorizado, validação local em curso; CI dos novos commits pendente.
+**Última aprovação integrada reportada pelo mentor:** `a350472f66093ab578cb92c8fc86b47dc934d1b0`, run `49195227527`, tentativa3 SUCCESS:457 testes (349 cadastrais,107 identidade,1 distribuído), zero falhas/erros/ignorados; Docker dos dois serviços, Trivy, Sonar Quality Gate e cache Maven aprovados. Tentativas1/2 interrompidas exclusivamente por HTTP429 do Maven Central; terceira sem alteração de código. **M03.04 CONCLUÍDA; M03.05 EM ANDAMENTO**, Bloco09 implementado e validado localmente;488 testes aprovados, CI dos novos commits pendente.
 
 **Histórico da execução parcial anterior, superado posteriormente por16032bc e pelo encerramento da M03.02:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
@@ -16,11 +16,11 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M03.04, a350472/run49195227527 aprovado pelo mentor |
-| Tarefa desta sessão | Bloco09/M03.05: bootstrap seguro e continuidade administrativa |
-| Próxima ação | Concluir validação local integrada do Bloco09; push exclusivamente pelo usuário e CI da M03.05. Não iniciar M04 |
-| Código e infraestrutura | Credenciais BCrypt, tokens por hash, AES-GCM, fila SMTP, ativação/reenvio e auditoria; migrations V6–V9; sem endpoints, login/JWT ou provisionamento externo |
+| Tarefa desta sessão | Bloco09/M03.05 implementado/validado localmente, aguardando CI |
+| Próxima ação | Revisão/push exclusivamente pelo usuário e CI integrado da M03.05. Não iniciar M04 |
+| Código e infraestrutura | Bootstrap protegido/controle V6 no cadastro; continuidade/controle V10 na identidade, preservando credenciais/convites e quarentena; sem endpoints, login/JWT ou provisionamento externo |
 | Última evidência remota aprovada | a350472/run49195227527 tentativa3 SUCCESS,457 testes e gates, origem mentor; anterior ao Bloco09 |
-| Última validação local própria | 457 testes distintos (349 cadastrais,107 identidade,1 distribuído), zero falhas/erros/ignorados; relatórios conferidos |
+| Última validação local própria | 488 testes distintos (368 cadastrais,118 identidade,2 distribuídos), zero falhas/erros/ignorados; relatórios conferidos |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -2087,3 +2087,13 @@ Validado junto ao item131 no estado integrado local; alterações de locks insep
 ### 2026-12-14 — Item 133: Concorrência de continuidade, restrições e observabilidade segura
 
 continuity-extra:46 unitários e7 testes PostgreSQL aprovados;48s, RAM mínima1524MiB. continuity-unit:49 unitários aprovados, incluindo ordem de interação, proteção do último apto e gaugeNaN. Execuções próprias, sem aprovação remota dos novos commits. Validação completa final e evolução das migrations ainda em execução. Documentação normativa/estado atual atualizados; M03.05 EM ANDAMENTO e M04 não iniciada.
+
+### 2026-12-14 — Item 134: Bootstrap distribuído, evolução de schema e validação integrada
+
+Validação própria final:488 testes distintos aprovados, zero falhas/erros/ignorados: cadastro223 unitários+145 integração=368; identidade49+69=118; harness2. Executados test-compile, test e clean verify sequencialmente nos dois serviços, dependency:build-classpath3.10.0 e clean verify do harness. Complementos após novas asserções/testes: cadastro test+jacoco:report e identidade verify limitado aContinuidadeIT (8 integrações), preservando evidência da suíte completa no mesmo código produtivo. Relatórios Surefire/Failsafe eHTML/XML JaCoCo conferidos. Contagem usa testcases/summary: XML do teste cadastral aninhado declara115 na raiz, mas contém116 casos e summary/log confirma145 integrações, sem perda de cenário. Cobertura cadastro95,49% linhas/76,32% branches; identidade95,00%/72,84%.
+
+Primeira suíte completa encontrou teste históricoV4→V5 aplicando tambémV6 e esperando cinco versões. Corrigido alvo paraV5 sem remover asserções; novo teste isolado cobreV5→V6. Inventário da identidade incluiV10 e testeV9→V10 preserva conta. Revisão corrigiu classificação de EmailIncompativelException comoCONFIGURACAO_INVALIDA, com teste unitário, sem alterar o schema. Testes adicionais do runner comprovam saída0 somente após retorno do serviço, erro sanitizado e rejeição de argumentos posicionais.
+
+Harness executou bootstrap real antes do Kafka, confirmou eventoPENDENTE e encerramento sem Tomcat; worker normal publicou, identidade criou conta pendente sem credencial, Mailpit entregou e ativação interna confirmou gerente apto. Replay original após ativação manteve pessoa/evento/conta/Inbox/convite únicos; operação divergente saída2. Jornada anterior mantém replay Kafka, offsets, reinício e privacidade. Dois bancos independentes; somente launchers no classpath de teste, sem endpoint ou dependência produtiva cruzada.
+
+Execuções comJDK21, Maven192MiB, testes384MiB, filhos256MiB, paralelismo deCPU2, temporários/logs em /var/tmp/portal-bloco09, monitor a cada3s e limites de interrupção. Memória disponível mínima1121MiB; nenhuma interrupção por memória. Nenhum contêiner/processo de teste remanescente ao fim. Sem Docker Build, Trivy, Sonar local, push ou M04. XML4/YAML15/JSON7, bash -n scripts/workflow, sh -n wrappers, actionlint1.7.12, schemas Kafka equivalentes, links do roteiro, Compose estático sem .env e git diff --check aprovados. Compose ponta a ponta não executado. M03.05 EM ANDAMENTO, aguardando aprovação integrada remota; M03 não encerrada.

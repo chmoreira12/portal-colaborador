@@ -42,6 +42,11 @@ class ContinuidadeIT {
         assertThat(aptos.quantidade()).isZero();var apto=cadastrar("GERENTE","ATIVO",true);
         assertThat(aptos.quantidade()).isEqualTo(1);assertThat(aptos.pessoa(apto)).isTrue();
         assertThat(jdbc.queryForObject("SELECT versao_seguranca_efetivada=0 AND versao_observada=1 FROM contas WHERE pessoa_id=?",Boolean.class,apto)).isTrue();
+        // Snapshot cadastral inativo deve excluir mesmo com ativação e credencial válidas.
+        jdbc.update("UPDATE contas SET situacao_cadastral='INATIVO' WHERE pessoa_id=?",apto);
+        assertThat(aptos.pessoa(apto)).isFalse();assertThat(aptos.quantidade()).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM credenciais cr JOIN contas c ON c.id=cr.conta_id WHERE c.pessoa_id=?",Long.class,apto)).isEqualTo(1);
+
     }
     @Test void shouldGuardLastManagerAndAllowRestrictionWithAnotherEligibleManager() {
         var first=cadastrar("GERENTE","ATIVO",true);
@@ -106,5 +111,21 @@ class ContinuidadeIT {
         assertThat(aptos.pessoa(pending)).isTrue();assertThat(aptos.quantidade()).isBetween(1L,2L);
     }
 
+    @Test void shouldMigrateV9ToV10PreservingExistingAccount() throws Exception {
+        var url=postgres.getJdbcUrl().replace("/continuidade","/continuity_evolution");
+        try(var admin=dataSource.getConnection();var statement=admin.createStatement()){statement.execute("CREATE DATABASE continuity_evolution");}
+        try {
+            org.flywaydb.core.Flyway.configure().dataSource(url,postgres.getUsername(),postgres.getPassword()).target("9").load().migrate();
+            var person=UUID.randomUUID();var account=UUID.randomUUID();
+            try(var connection=java.sql.DriverManager.getConnection(url,postgres.getUsername(),postgres.getPassword())) {
+                try(var anchor=connection.prepareStatement("INSERT INTO protecoes_pessoa(pessoa_id) VALUES (?)")){anchor.setObject(1,person);anchor.executeUpdate();}
+                try(var statement=connection.prepareStatement("INSERT INTO contas(id,pessoa_id,email_corporativo,papel,situacao_cadastral,estado_ativacao,versao_observada,versao,criado_em,alterado_em) VALUES (?,?,'legacy@empresa.example.com','GERENTE','ATIVO','PENDENTE_ATIVACAO',1,0,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)")){statement.setObject(1,account);statement.setObject(2,person);assertThat(statement.executeUpdate()).isEqualTo(1);}
+            }
+            org.flywaydb.core.Flyway.configure().dataSource(url,postgres.getUsername(),postgres.getPassword()).load().migrate();
+            try(var connection=java.sql.DriverManager.getConnection(url,postgres.getUsername(),postgres.getPassword());var statement=connection.prepareStatement("SELECT (SELECT count(*) FROM contas WHERE id=?)=1 AND (SELECT count(*) FROM controle_administrativo)=1")) {
+                statement.setObject(1,account);try(var rows=statement.executeQuery()){assertThat(rows.next()).isTrue();assertThat(rows.getBoolean(1)).isTrue();}
+            }
+        } finally {try(var admin=dataSource.getConnection();var statement=admin.createStatement()){statement.execute("DROP DATABASE continuity_evolution");}}
+    }
 
 }

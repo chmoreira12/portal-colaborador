@@ -20,7 +20,7 @@ public class ServicoBootstrap {
     }
     private BootstrapRejeitadoException.Codigo codigo(RuntimeException ex){
         if(ex instanceof BootstrapRejeitadoException rejected){return rejected.codigo();}
-        if(ex instanceof DadosPessoaDuplicadosException || ex instanceof DominioCorporativoInvalidoException || ex instanceof SetorInativoException || ex instanceof br.com.portalcolaborador.colaborador.setor.exception.SetorNaoEncontradoException || ex instanceof jakarta.validation.ConstraintViolationException){return BootstrapRejeitadoException.Codigo.CONFIGURACAO_INVALIDA;}
+        if(ex instanceof br.com.portalcolaborador.colaborador.outbox.EmailIncompativelException || ex instanceof DadosPessoaDuplicadosException || ex instanceof DominioCorporativoInvalidoException || ex instanceof SetorInativoException || ex instanceof br.com.portalcolaborador.colaborador.setor.exception.SetorNaoEncontradoException || ex instanceof jakarta.validation.ConstraintViolationException){return BootstrapRejeitadoException.Codigo.CONFIGURACAO_INVALIDA;}
         return BootstrapRejeitadoException.Codigo.FALHA_INFRAESTRUTURA;
     }
 }

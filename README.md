@@ -6,7 +6,7 @@ em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 
 **M03.04 CONCLUÍDA (a350472/run49195227527 tentativa3); M03.05 EM ANDAMENTO.**
 O mentor confirmou457 testes e todos os gates remotos; as duas primeiras tentativas falharam por HTTP429 externo, sem alteração de código.
-Bloco09 implementa bootstrap operacional protegido e guarda transacional de continuidade administrativa; validação local integrada em execução e CI dos novos commits pendente.
+Bloco09 implementa bootstrap operacional protegido e guarda transacional de continuidade administrativa; 488 testes locais aprovados e CI dos novos commits pendente.
 Controllers administrativos do colaborador-service permanecem fora do scan.
 
 **M01 — Fundação técnica e CI inicial e M01.05 CONCLUÍDAS.**
@@ -2024,3 +2024,11 @@ Configuração externa obrigatória: PORTAL_CONVITES_CHAVE (Base64 de32bytes), P
 ### Encerramento M03.04 — evidência do mentor
 
 a350472f66093ab578cb92c8fc86b47dc934d1b0/run49195227527 tentativa3 SUCCESS:457 testes (349 cadastrais,107 identidade,1 distribuído), zero falhas/erros/ignorados; Docker dos dois serviços, Trivy, Sonar Quality Gate e cacheMaven aprovados. Tentativas1/2 falharam exclusivamente por HTTP429 na resolução Maven Central; terceira passou sem mudança de código. M03.04 CONCLUÍDA; M03.05 EM ANDAMENTO, Bloco09 autorizado. M03/M04 não encerrados/iniciados por inferência.
+
+### M03.05 — Bootstrap seguro e continuidade administrativa
+
+Bootstrap exclusivo/sem web por ApplicationRunner; configuração pessoal em arquivo protegido, HMAC externo/versionado, controle único V6 e replay permanente. Cadastro de gerente, Outbox, controle e auditoria são atômicos. Não há senha inicial ou recuperação de acesso por novo bootstrap. [Runbook](docs/09-OPERACAO.md) e [ADR-024](docs/adr/ADR-024-bootstrap-e-continuidade-administrativa.md).
+
+Identidade V10 serializa operações administrativas por organização→pessoa e preserva pelo menos um gerente apto nas restrições controladas; contenções técnicas mantêm fail-closed. Ativação e recuperação seguem ordem compatível. Nenhum endpoint novo.
+
+Validação própria:488 testes (cadastro223+145, identidade49+69, harness2), zero falhas/erros/ignorados. JaCoCo:cadastro95,49% linhas/76,32% branches; identidade95,00%/72,84%. Harness comprova bootstrap real→worker normal→Kafka→Conta/Inbox→Mailpit→ativação/gerente apto e replay sem duplicação. RAM disponível mínima1121MiB, sem interrupção. Compose somente estático; execução containerizada/IAM/RBAC/Kubernetes e logsPostgreSQL produtivos pendentes. Docker Build/Trivy/Sonar serão validados noCI. M03.05 eM03 permanecem EM ANDAMENTO até aprovação remota; sem push ouM04 pelo agente.

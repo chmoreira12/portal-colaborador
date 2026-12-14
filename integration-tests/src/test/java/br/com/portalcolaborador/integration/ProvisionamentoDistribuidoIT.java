@@ -24,6 +24,7 @@ import static org.awaitility.Awaitility.await;
 
 /** Nenhuma dependência Maven de aplicação: dois processos Java e dois bancos reais. */
 @Testcontainers
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ProvisionamentoDistribuidoIT {
     static final Path ROOT=Path.of("..").toAbsolutePath().normalize();
     static final String TOPIC="portal.pessoas.cadastro.v1";
@@ -38,6 +39,7 @@ class ProvisionamentoDistribuidoIT {
             .withCopyFileToContainer(MountableFile.forHostPath(ROOT.resolve("infrastructure/docker/kafka/init/01-create-topics.sh")),"/tmp/topics.sh");
     @Container static final org.testcontainers.containers.GenericContainer<?> mailpit=new org.testcontainers.containers.GenericContainer<>("axllent/mailpit:v1.34.1").withExposedPorts(1025,8025);
     static final String MAIL_KEY=java.util.Base64.getEncoder().encodeToString(java.security.SecureRandom.getSeed(32));
+    private Map<String,String> overrides=Map.of();
     private String activationToken;
     private final String activationPassword="frase de teste "+UUID.randomUUID();
     @BeforeAll static void provisionTopics() throws Exception { assertThat(kafka.execInContainer("/bin/bash","/tmp/topics.sh").getExitCode()).isZero(); }
@@ -59,6 +61,7 @@ class ProvisionamentoDistribuidoIT {
         env.put("PORTAL_CONVITES_ORIGEM","http://127.0.0.1:4200");env.put("PORTAL_CONVITES_REMETENTE","portal@example.com");env.put("PORTAL_CONVITES_LOCAL","true");
         if(activationToken!=null) {env.put("PORTAL_TEST_TOKEN",activationToken);env.put("PORTAL_TEST_PASSWORD",activationPassword);}
         env.put("SERVER_ADDRESS","127.0.0.1");env.put("SERVER_PORT","0");env.put("SPRING_PROFILES_ACTIVE","dev");
+        env.putAll(overrides);
         return builder.start();
     }
     private long count(String table) throws Exception {
@@ -69,7 +72,7 @@ class ProvisionamentoDistribuidoIT {
     private void stop(Process process) throws Exception {
         if(process==null) { return; }process.destroy();if(!process.waitFor(15,TimeUnit.SECONDS)) { process.destroyForcibly();assertThat(process.waitFor(10,TimeUnit.SECONDS)).isTrue(); }
     }
-    @Test void shouldRegisterPublishProvisionAndReplayAcrossIndependentApplications() throws Exception {
+    @Test @Order(1) void shouldRegisterPublishProvisionAndReplayAcrossIndependentApplications() throws Exception {
         var temp=Files.createTempDirectory("portal-cross-service-");var identityLog=temp.resolve("identity.log");var producerLog=temp.resolve("producer.log");
         Process identityProcess=null,producerProcess=null,activationProcess=null;boolean smtpPaused=false;
         var activationLog=temp.resolve("activation.log");
@@ -177,4 +180,94 @@ class ProvisionamentoDistribuidoIT {
             }
         }
     }
+    private long scalar(PostgreSQLContainer db,String url,String query) throws Exception {
+        try(var connection=DriverManager.getConnection(url,db.getUsername(),db.getPassword());var statement=connection.createStatement();var rows=statement.executeQuery(query)) {
+            assertThat(rows.next()).isTrue();return rows.getLong(1);
+        }
+    }
+    @Test @Order(2) void shouldBootstrapThroughRealRunnerPublishNormallyActivateAndCountEligibleManager() throws Exception {
+        var temp=Files.createTempDirectory("portal-bootstrap-cross-");
+        var cadUrl=cadastro.getJdbcUrl().replace("/colaborador_db","/bootstrap_cadastro");
+        var idUrl=identidade.getJdbcUrl().replace("/identidade_db","/bootstrap_identidade");
+        for(var db:List.of(cadastro,identidade)) {
+            try(var connection=DriverManager.getConnection(db.getJdbcUrl(),db.getUsername(),db.getPassword());var statement=connection.createStatement()) {
+                statement.execute("CREATE DATABASE "+(db==cadastro?"bootstrap_cadastro":"bootstrap_identidade"));
+            }
+        }
+        Process runner=null,worker=null,identityProcess=null,activation=null;
+        var cadJar=ROOT.resolve("colaborador-service/target/colaborador-service-0.0.1-SNAPSHOT.jar");
+        var idJar=ROOT.resolve("identidade-service/target/identidade-service-0.0.1-SNAPSHOT.jar");
+        var config=temp.resolve("entrada.json");var key=temp.resolve("chave");var runnerLog=temp.resolve("runner.log");
+        var identityLog=temp.resolve("identity.log");var workerLog=temp.resolve("worker.log");var activationLog=temp.resolve("activation.log");
+        try {
+            Files.writeString(config,"""
+                {"operacaoId":"%s","responsavel":"operador:e2e","nome":"Gerente Bootstrap","cpf":"52998224725","emailCorporativo":"bootstrap@empresa.example.com",
+                 "matricula":"BOOT_E2E","cargo":"Gerente","dataAdmissao":"2026-01-15"}
+                """.formatted(UUID.randomUUID()));
+            Files.writeString(key,Base64.getEncoder().encodeToString(java.security.SecureRandom.getSeed(32)));
+            for(var path:List.of(config,key)){Files.setPosixFilePermissions(path,java.nio.file.attribute.PosixFilePermissions.fromString("r--------"));}
+            var bootstrapEnvironment=Map.of("SPRING_DATASOURCE_URL",cadUrl,"SPRING_PROFILES_ACTIVE","bootstrap","SPRING_MAIN_WEB_APPLICATION_TYPE","none",
+                "SPRING_FLYWAY_ENABLED","true","BOOTSTRAP_CONFIG_FILE",config.toString(),"BOOTSTRAP_KEY_FILE",key.toString(),"BOOTSTRAP_KEY_VERSION","e2e-v1",
+                "KAFKA_BOOTSTRAP_SERVERS","127.0.0.1:1","SPRING_APPLICATION_JSON","{\"portal\":{\"pessoas\":{\"dominios-permitidos\":[\"empresa.example.com\"]}}}");
+            overrides=bootstrapEnvironment;
+            for(int replay=0;replay<2;replay++) {
+                runner=start(List.of(java(),"-jar",cadJar.toString()),cadastro,runnerLog);
+                assertThat(runner.waitFor(75,TimeUnit.SECONDS)).isTrue();assertThat(runner.exitValue()).isZero();
+                assertThat(Files.readString(runnerLog).contains("Tomcat started")).isFalse();
+            }
+            assertThat(scalar(cadastro,cadUrl,"SELECT count(*) FROM pessoas WHERE papel='GERENTE' AND situacao='ATIVO'")).isEqualTo(1);
+            assertThat(scalar(cadastro,cadUrl,"SELECT count(*) FROM eventos_outbox WHERE estado='PENDENTE'")).isEqualTo(1);
+            var divergent=temp.resolve("divergente.json");Files.writeString(divergent,Files.readString(config).replace("BOOT_E2E","BOOT_OTHER"));Files.setPosixFilePermissions(divergent,java.nio.file.attribute.PosixFilePermissions.fromString("r--------"));
+            var changed=new HashMap<>(bootstrapEnvironment);changed.put("BOOTSTRAP_CONFIG_FILE",divergent.toString());overrides=changed;
+            runner=start(List.of(java(),"-jar",cadJar.toString()),cadastro,runnerLog);assertThat(runner.waitFor(75,TimeUnit.SECONDS)).isTrue();assertThat(runner.exitValue()).isEqualTo(2);
+            overrides=Map.of("SPRING_DATASOURCE_URL",idUrl);
+            identityProcess=start(List.of(java(),"-jar",idJar.toString()),identidade,identityLog);
+            var runningIdentity=identityProcess;
+            await().atMost(Duration.ofSeconds(75)).untilAsserted(()->{assertThat(runningIdentity.isAlive()).isTrue();assertThat(Files.readString(identityLog)).contains("Started IdentidadeServiceApplication");});
+            overrides=Map.of("SPRING_DATASOURCE_URL",cadUrl);
+            worker=start(List.of(java(),"-jar",cadJar.toString()),cadastro,workerLog);
+            await().atMost(Duration.ofSeconds(75)).untilAsserted(()->assertThat(scalar(cadastro,cadUrl,"SELECT count(*) FROM eventos_outbox WHERE estado='PUBLICADO'")).isEqualTo(1));
+            stop(worker);worker=null;
+            await().atMost(Duration.ofSeconds(60)).untilAsserted(()->assertThat(scalar(identidade,idUrl,"SELECT count(*) FROM notificacoes_convite WHERE estado='ENVIADO' AND cifra IS NULL")).isEqualTo(1));
+            assertThat(scalar(identidade,idUrl,"SELECT count(*) FROM contas WHERE papel='GERENTE' AND estado_ativacao='PENDENTE_ATIVACAO'")).isEqualTo(1);
+            assertThat(scalar(identidade,idUrl,"SELECT count(*) FROM credenciais")).isZero();
+            try(var http=java.net.http.HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build()) {
+                String base="http://"+mailpit.getHost()+":"+mailpit.getMappedPort(8025)+"/api/v1/";
+                var json=new tools.jackson.databind.json.JsonMapper();
+                var response=http.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create(base+"messages")).timeout(Duration.ofSeconds(5)).build(),java.net.http.HttpResponse.BodyHandlers.ofString());
+                assertThat(response.statusCode()).isEqualTo(200);String messageId=null;
+                for(var message:json.readTree(response.body()).path("messages")) {
+                    for(var recipient:message.path("To")){if("bootstrap@empresa.example.com".equals(recipient.path("Address").asString())){messageId=message.path("ID").asString();}}
+                }
+                assertThat(messageId!=null).isTrue();var body=http.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create(base+"message/"+messageId)).timeout(Duration.ofSeconds(5)).build(),java.net.http.HttpResponse.BodyHandlers.ofString());
+                assertThat(body.statusCode()).isEqualTo(200);var match=Pattern.compile("#token=([A-Za-z0-9_-]{43})").matcher(json.readTree(body.body()).path("Text").asString());assertThat(match.find()).isTrue();activationToken=match.group(1);
+            }
+            var fixture="br/com/portalcolaborador/identidade/integration/AtivacaoFixture.class";var fixtureDir=temp.resolve("activation-fixture");var fixtureClass=fixtureDir.resolve(fixture);Files.createDirectories(fixtureClass.getParent());Files.copy(ROOT.resolve("identidade-service/target/test-classes").resolve(fixture),fixtureClass);
+            overrides=Map.of("SPRING_DATASOURCE_URL",idUrl);
+            activation=start(List.of(java(),"-Dloader.main=br.com.portalcolaborador.identidade.integration.AtivacaoFixture","-Dloader.path="+fixtureDir.toUri(),"-cp",idJar.toString(),"org.springframework.boot.loader.launch.PropertiesLauncher"),identidade,activationLog);
+            assertThat(activation.waitFor(75,TimeUnit.SECONDS)).isTrue();assertThat(activation.exitValue()).isZero();assertThat(Files.readString(activationLog)).contains("GERENTE_APTO_TESTE=true");
+            overrides=bootstrapEnvironment;
+            runner=start(List.of(java(),"-jar",cadJar.toString()),cadastro,runnerLog);
+            assertThat(runner.waitFor(75,TimeUnit.SECONDS)).isTrue();assertThat(runner.exitValue()).isZero();
+            assertThat(scalar(cadastro,cadUrl,"SELECT count(*) FROM pessoas")).isEqualTo(1);
+            assertThat(scalar(cadastro,cadUrl,"SELECT count(*) FROM eventos_outbox")).isEqualTo(1);
+            assertThat(scalar(identidade,idUrl,"SELECT count(*) FROM contas WHERE estado_ativacao='ATIVA'")).isEqualTo(1);
+            assertThat(scalar(identidade,idUrl,"SELECT count(*) FROM eventos_inbox")).isEqualTo(1);
+            assertThat(scalar(identidade,idUrl,"SELECT count(*) FROM tokens_ativacao")).isEqualTo(1);
+            for(var log:List.of(runnerLog,workerLog,identityLog,activationLog)) {
+                var output=Files.readString(log);assertThat(output.contains(activationToken)).isFalse();assertThat(output.contains(activationPassword)).isFalse();
+                assertThat(output).doesNotContain("52998224725","bootstrap@empresa.example.com","BOOT_E2E",MAIL_KEY,cadastro.getPassword(),identidade.getPassword());
+            }
+        } finally {
+            overrides=Map.of();activationToken=null;
+            try {stop(activation);}finally{try{stop(worker);}finally{try{stop(identityProcess);}finally{stop(runner);}}}
+            for(var db:List.of(cadastro,identidade)) {
+                try(var connection=DriverManager.getConnection(db.getJdbcUrl(),db.getUsername(),db.getPassword());var statement=connection.createStatement()) {
+                    statement.execute("DROP DATABASE "+(db==cadastro?"bootstrap_cadastro":"bootstrap_identidade"));
+                }
+            }
+            try(var paths=Files.walk(temp)){for(var path:paths.sorted(Comparator.reverseOrder()).toList()){Files.deleteIfExists(path);}}
+        }
+    }
+
 }

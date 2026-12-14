@@ -55,4 +55,4 @@ Mentor confirmou d7dcda0d9079d63aabbed1abc1a05ecb18ca64ab/run49183866657 tentati
 
 - [ADR-023 — Credenciais e convites](ADR-023-credenciais-convites-e-notificacoes.md): validado no estado integrado a350472/run49195227527 tentativa3, conforme mentor.
 
-- [ADR-024 — Bootstrap e continuidade](ADR-024-bootstrap-e-continuidade-administrativa.md): decisão do Bloco09, implementação/CI em andamento.
+- [ADR-024 — Bootstrap e continuidade](ADR-024-bootstrap-e-continuidade-administrativa.md): implementado/validado localmente no Bloco09 (488 testes); CI integrado pendente.

@@ -786,7 +786,7 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** harness PostgreSQL/Kafka/SMTP reais, reinício da identidade com fila pendente, MailpitAPI e ativação interna por launcher exclusivo de teste; compilação, suítes completas e relatórios conferidos.
 - **Por quê:** comprovar cadastro→Outbox→Kafka→Conta/Inbox/convite→SMTP→ativação sem endpoint de bypass, dependência produtiva entre serviços ou perda de evidência após interrupção.
-- **Onde:** [harness](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [AtivacaoFixture](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/integration/AtivacaoFixture.java), [ConvitesIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ConvitesIT.java), [ADR-023](adr/ADR-023-credenciais-convites-e-notificacoes.md), [operação](09-OPERACAO.md). Commit `a350472`; CI integrado pendente.
+- **Onde:** [harness](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [AtivacaoFixture](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/integration/AtivacaoFixture.java), [ConvitesIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ConvitesIT.java), [ADR-023](adr/ADR-023-credenciais-convites-e-notificacoes.md), [operação](09-OPERACAO.md). Commit `a350472`; CI integrado posteriormente aprovado conforme item124 (origem mentor).
 
 ### 124. Encerramento da M03.04 — 14/12/2026
 
@@ -846,7 +846,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** corrida real de ativação/restrição, exclusão de quarentena ABERTA/RECUPERANDO e preservação de restrições; gauge de aptos sem identificadores, indisponibilidade comoNaN.
 - **Por quê:** comprovar ordem de locks sem deadlock nos cenários testados e não representar falha de infraestrutura como zero gerentes.
-- **Onde:** [ContinuidadeIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ContinuidadeIT.java), [ContinuidadeTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/continuidade/ContinuidadeTest.java), [MetricasContinuidade](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/continuidade/MetricasContinuidade.java), [ADR-024](adr/ADR-024-bootstrap-e-continuidade-administrativa.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [ContinuidadeIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ContinuidadeIT.java), [ContinuidadeTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/continuidade/ContinuidadeTest.java), [MetricasContinuidade](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/continuidade/MetricasContinuidade.java), [ADR-024](adr/ADR-024-bootstrap-e-continuidade-administrativa.md). Commit `f9c7bc8`; CI integrado pendente.
+
+### 134. Bootstrap distribuído, evolução de schema e validação integrada — 14/12/2026
+
+- **Revisar:** JAR/ApplicationRunner real com arquivos protegidos, publicação por worker normal, Kafka, Conta/Inbox, Mailpit, ativação e gerente apto; replay após ativação sem duplicação. Compilação e suítes locais sequenciais.
+- **Por quê:** comprovar fluxo operacional sem endpoint de bypass, reaproveitando contas/convites e preservando a jornada anterior, com recursos limitados.
+- **Onde:** [harness](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [AtivacaoFixture](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/integration/AtivacaoFixture.java), [BootstrapIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/bootstrap/BootstrapIT.java), [BootstrapRunnerTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/bootstrap/BootstrapRunnerTest.java), [ContinuidadeIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ContinuidadeIT.java), [ADR-024](adr/ADR-024-bootstrap-e-continuidade-administrativa.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

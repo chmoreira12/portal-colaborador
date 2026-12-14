@@ -103,4 +103,18 @@ class BootstrapIT {
         }
     }
 
+    @Test void shouldMigrateV5ToV6PreservingExistingRegistration() throws Exception {
+        var url=postgres.getJdbcUrl().replace("/colaborador_db","/bootstrap_evolution");
+        try(var admin=dataSource.getConnection();var statement=admin.createStatement()) {statement.execute("CREATE DATABASE bootstrap_evolution");}
+        try {
+            org.flywaydb.core.Flyway.configure().dataSource(url,postgres.getUsername(),postgres.getPassword()).target("5").load().migrate();
+            var person=java.util.UUID.randomUUID();
+            try(var connection=java.sql.DriverManager.getConnection(url,postgres.getUsername(),postgres.getPassword());var statement=connection.prepareStatement("INSERT INTO pessoas(id,nome,cpf,email_corporativo,matricula,cargo,data_admissao,situacao,papel,criado_em,versao) VALUES (?,'Legado Sintetico','52998224725','legacy@empresa.example.com','LEGACY','Gerente','2026-01-15','ATIVO','GERENTE',CURRENT_TIMESTAMP,0)")) {statement.setObject(1,person);assertThat(statement.executeUpdate()).isEqualTo(1);}
+            org.flywaydb.core.Flyway.configure().dataSource(url,postgres.getUsername(),postgres.getPassword()).load().migrate();
+            try(var connection=java.sql.DriverManager.getConnection(url,postgres.getUsername(),postgres.getPassword());var statement=connection.prepareStatement("SELECT (SELECT count(*) FROM pessoas WHERE id=?)=1 AND (SELECT estado='NAO_INICIALIZADO' FROM controle_bootstrap)")) {
+                statement.setObject(1,person);try(var rows=statement.executeQuery()){assertThat(rows.next()).isTrue();assertThat(rows.getBoolean(1)).isTrue();}
+            }
+        } finally {try(var admin=dataSource.getConnection();var statement=admin.createStatement()){statement.execute("DROP DATABASE bootstrap_evolution");}}
+    }
+
 }

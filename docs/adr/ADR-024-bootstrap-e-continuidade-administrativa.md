@@ -1,6 +1,6 @@
 # ADR-024 — Bootstrap seguro e guarda de continuidade administrativa
 
-**Status:** Aceita para implementação no Bloco09; validação integrada pendente.
+**Status:** Aceita, implementada e validada localmente no Bloco09 (488 testes no estado integrado); aprovação do GitHub Actions pendente.
 **Data:** 2026-12-14
 **Marco:** M03.05
 
@@ -19,3 +19,7 @@ Contenção técnica/quarentena não pode ser impedida para preservar quantidade
 ## Alternativas e consequências
 
 Rejeitados COUNT isolado, trava em memória, senha padrão, endpointBootstrap, elevação de pessoa existente, bootstrap automático e registro com FK impeditiva da retençãoOutbox. ChaveHMAC deve ser preservada para replay perpétuo; perda/rotação incompatível impede replay, sem autorizar outro gerente. Contagem observacional/métrica não é autorização transacional. Infraestrutura produtiva e recuperação administrativa excepcional permanecem pendentes.
+
+## Evidências e limites operacionais
+
+V6 eV10 preservam dados anteriores em testes isolados. Bootstrap concorrente produz somente um gerente/evento; replay sobrevive à retençãoOutbox. ApplicationRunner real fecha processo sem servidor, saída0 em sucesso/replay e não zero em rejeição. Duas restrições administrativas concorrentes preservam um apto; ativação/restrição sem deadlock nos cenários testados. Harness executa a jornada completa até gerente apto, sem sessão/login. Relatórios locais e falhas corrigidas no progresso, itens124–134 do roteiro. Compose foi validado estaticamente, sem Docker Build/execuçãoComposeE2E. Autorização externa produtiva, sagasM07, recuperação excepcional, IAM/RBAC/secrets/Kubernetes e proteção dos logsPostgreSQL permanecem pendentes.

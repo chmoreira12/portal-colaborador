@@ -287,7 +287,7 @@ class KafkaOutboxIT {
             jdbc.update("INSERT INTO "+schema+".pessoas SELECT * FROM public.pessoas WHERE id=?",person.id());
             jdbc.update("INSERT INTO "+schema+".eventos_outbox(event_id,pessoa_id,versao_integracao,ocorrido_em,registrado_em,payload,estado) "
                     +"SELECT event_id,pessoa_id,versao_integracao,ocorrido_em,registrado_em,payload,'PENDENTE' FROM public.eventos_outbox WHERE event_id=?",claim.eventId());
-            var upgraded=Flyway.configure().dataSource(dataSource).schemas(schema).defaultSchema(schema).locations("classpath:db/migration").load();upgraded.migrate();
+            var upgraded=Flyway.configure().dataSource(dataSource).schemas(schema).defaultSchema(schema).locations("classpath:db/migration").target("5").load();upgraded.migrate();
             assertThat(Arrays.stream(upgraded.info().applied()).filter(i->i.getVersion()!=null).map(i->i.getVersion().getVersion()).toList()).containsExactly("1","2","3","4","5");
             assertThat(jdbc.queryForObject("SELECT payload::text FROM "+schema+".eventos_outbox WHERE event_id=?",String.class,claim.eventId())).isEqualTo(claim.payload());
             assertThat(jdbc.queryForObject("SELECT estado FROM "+schema+".eventos_outbox",String.class)).isEqualTo("PENDENTE");

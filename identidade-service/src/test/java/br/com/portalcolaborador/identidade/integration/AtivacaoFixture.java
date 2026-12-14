@@ -12,6 +12,7 @@ public final class AtivacaoFixture {
                 .run("--spring.kafka.listener.auto-startup=false")) {
             context.getBean(AtivacaoContas.class).ativar(System.getenv("PORTAL_TEST_TOKEN"),senha);
             System.out.println("ATIVACAO_TESTE_CONCLUIDA");
+            System.out.println("GERENTE_APTO_TESTE="+(context.getBean(br.com.portalcolaborador.identidade.continuidade.GerentesAptos.class).quantidade()>0));
         } catch(RuntimeException ex) { System.err.println("ATIVACAO_TESTE_FALHOU");resultado=2; }
         finally { java.util.Arrays.fill(senha,'\0'); }
         if(resultado!=0) {System.exit(resultado);}
