@@ -792,7 +792,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** credenciais, convites cifrados, SMTP, ativação/reenvio e harness aprovados no estado integrado;457 testes e gates.
 - **Por quê:** encerrar o incremento sem confundir ativação com login/JWT ou aprovação de produção.
-- **Onde:** [ADR-023](adr/ADR-023-credenciais-convites-e-notificacoes.md), [progresso](08-PROGRESSO.md), [roadmap](07-ROADMAP.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [ADR-023](adr/ADR-023-credenciais-convites-e-notificacoes.md), [progresso](08-PROGRESSO.md), [roadmap](07-ROADMAP.md). Commit `6b42797`; CI integrado pendente.
+
+### 125. Controle persistente e migration do bootstrap — 14/12/2026
+
+- **Revisar:** V6 no cadastro, linha única sem gerente prévio, SELECT FOR UPDATE, estados integrais/imutáveis após conclusão e auditoria por metadados.
+- **Por quê:** serializar início em PostgreSQL sem depender deCOUNT/memória e sobreviver à retenção deOutbox, sem FKparaevento.
+- **Onde:** [V6](../colaborador-service/src/main/resources/db/migration/V6__criar_controle_bootstrap.sql), [ControleBootstrap](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/bootstrap/ControleBootstrap.java), [BootstrapIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/bootstrap/BootstrapIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

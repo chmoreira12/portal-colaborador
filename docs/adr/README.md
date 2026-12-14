@@ -54,3 +54,5 @@ ADRs 001–013 consolidados em M00.04; ADR-014 acrescentado na M02.01 antes da i
 Mentor confirmou d7dcda0d9079d63aabbed1abc1a05ecb18ca64ab/run49183866657 tentativa1 SUCCESS:413 testes (349 cadastrais,63 identidade,1 distribuído), zero falhas/erros/ignorados, Docker Build, Trivy e Sonar Quality Gate aprovados. Aprovação integrada, sem atribuir execução individual aos commits. M03.03 CONCLUÍDA; M03.04 EM ANDAMENTO. Provisionamento pendente não equivale a ativação/autenticação/autorização. Bloco08 autorizado nos incrementos112–122, com validações locais sequenciais, sem push/M03.05/M04.
 
 - [ADR-023 — Credenciais e convites](ADR-023-credenciais-convites-e-notificacoes.md): implementado/validado localmente no Bloco08; CI integrado pendente.
+
+- [ADR-024 — Bootstrap e continuidade](ADR-024-bootstrap-e-continuidade-administrativa.md): decisão do Bloco09, implementação/CI em andamento.

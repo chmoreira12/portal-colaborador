@@ -2051,3 +2051,7 @@ a350472f66093ab578cb92c8fc86b47dc934d1b0/run49195227527 tentativa3 SUCCESS:457 t
 ### 2026-12-14 — Item 124: Encerramento da M03.04
 
 Mentor confirmou a350472/run49195227527 tentativa3 SUCCESS; primeiras tentativas somenteHTTP429. Git inicial limpo emmain/HEADa350472, sem contêineres ativos; memória disponível2497MiB/swap2108MiB. Planejados incrementos124–134, conforme dependências, com commits lógicos e validação local sequencial; temporários em disco e limitesJDK21/Maven/JVM. Sem push/M04/DockerBuild/Trivy/Sonar locais.
+
+### 2026-12-14 — Item 125: Controle persistente e migration do bootstrap
+
+215 unitários cadastrais e1 integração nova aprovados no verify direcionado. V6 cria linha1/NAO_INICIALIZADO, rejeita segundaorganização e exige transação para bloquear. Corrigida inferência ambígua AssertJ/TransactionTemplate no teste usando variávelString explícita. Fingerprint persistida será HMAC, não hash simples deCPF; estados parcialmente preenchidos e reset porUPDATE/DELETE impedidos. Sem FKdoeventoOutbox. Decisão antecipada noADR024.
