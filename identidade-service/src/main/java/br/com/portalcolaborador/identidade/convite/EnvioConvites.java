@@ -5,12 +5,18 @@ import org.springframework.mail.*;
 import org.springframework.mail.javamail.JavaMailSender;
 @Service
 public class EnvioConvites {
+    private final java.util.concurrent.atomic.AtomicLong ultimoAlerta=new java.util.concurrent.atomic.AtomicLong();
+    private final io.micrometer.observation.ObservationRegistry observations;
     private final FilaConvites fila;private final CriptografiaConvites crypto;private final Tokens tokens;private final JavaMailSender sender;
     private final ConfiguracaoConvites.Parametros config;
-    public EnvioConvites(FilaConvites fila,CriptografiaConvites crypto,Tokens tokens,JavaMailSender sender,ConfiguracaoConvites.ConfiguracaoValidada config) {
-        this.fila=fila;this.crypto=crypto;this.tokens=tokens;this.sender=sender;this.config=config.parametros();
+    public EnvioConvites(FilaConvites fila,CriptografiaConvites crypto,Tokens tokens,JavaMailSender sender,ConfiguracaoConvites.ConfiguracaoValidada config,io.micrometer.observation.ObservationRegistry observations) {
+        this.observations=observations;this.fila=fila;this.crypto=crypto;this.tokens=tokens;this.sender=sender;this.config=config.parametros();
+    }
+    private void foraDeTransacao() {
+        if(org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()) { throw new IllegalStateException("SMTP_FORA_DA_TRANSACAO"); }
     }
     public void executar() {
+        foraDeTransacao();
         for(int n=0;n<config.getLote();n++) { if(!fila.expirarUma()) { break; } }
         long limite=System.nanoTime()+Duration.ofSeconds(30).toNanos();
         for(int n=0;n<config.getLote() && !Thread.currentThread().isInterrupted() && System.nanoTime()<limite;n++) {
@@ -30,6 +36,10 @@ public class EnvioConvites {
         return false;
     }
     public void enviar(FilaConvites.Lease lease) {
+        foraDeTransacao();
+        io.micrometer.observation.Observation.createNotStarted("portal.convites.envio",observations).observe(()->processar(lease));
+    }
+    private void processar(FilaConvites.Lease lease) {
         var optional=fila.preparar(lease);if(optional.isEmpty()) { return; }var envio=optional.orElseThrow();
         try {
             String token=crypto.decifrar(envio.material,envio.id,envio.conta,envio.convite);
@@ -47,7 +57,8 @@ public class EnvioConvites {
             String code=permanente?"ENVIO_PERMANENTE":transitoria(ex)?"ENVIO_TRANSITORIO":"ENVIO_DESCONHECIDO";
             try { fila.falhar(lease,permanente,code); }
             catch(RuntimeException unavailable) { code="CONFIRMACAO_ENVIO_INDISPONIVEL"; }
-            org.slf4j.LoggerFactory.getLogger(EnvioConvites.class).warn("NOTIFICACAO_FALHOU codigo={}",code);
+            long now=System.currentTimeMillis(),previous=ultimoAlerta.get();
+            if(now-previous>=30000 && ultimoAlerta.compareAndSet(previous,now)) { org.slf4j.LoggerFactory.getLogger(EnvioConvites.class).warn("NOTIFICACAO_FALHOU codigo={}",code); }
         }
     }
 }

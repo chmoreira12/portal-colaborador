@@ -7,8 +7,7 @@ import org.testcontainers.utility.DockerImageName;
 public class ConfiguracaoTesteConvites implements ContextCustomizerFactory {
     public static final String CHAVE;
     static { byte[] value=new byte[32];new java.security.SecureRandom().nextBytes(value);CHAVE=Base64.getEncoder().encodeToString(value); }
-    @Override public ContextCustomizer createContextCustomizer(Class<?> testClass,List<ContextConfigurationAttributes> attributes) {
-        return (context,merged)->{
+    private static final ContextCustomizer CUSTOMIZER=(context,merged)->{
             var mailpit=new GenericContainer<>(DockerImageName.parse("axllent/mailpit:v1.34.1")).withExposedPorts(1025,8025);
             mailpit.start();
             var factory=(org.springframework.beans.factory.support.DefaultListableBeanFactory)context.getBeanFactory();
@@ -18,5 +17,5 @@ public class ConfiguracaoTesteConvites implements ContextCustomizerFactory {
                 "portal.convites.chave",CHAVE,"portal.convites.versao-chave","teste","portal.convites.origem","http://127.0.0.1:4200",
                 "portal.convites.remetente","portal@example.com","portal.convites.local",true)));
         };
-    }
+    @Override public ContextCustomizer createContextCustomizer(Class<?> testClass,List<ContextConfigurationAttributes> attributes) { return CUSTOMIZER; }
 }

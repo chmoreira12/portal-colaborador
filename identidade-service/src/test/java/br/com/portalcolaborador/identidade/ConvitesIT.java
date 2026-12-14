@@ -24,15 +24,17 @@ class ConvitesIT {
     @Autowired org.springframework.transaction.PlatformTransactionManager transactionManager;
     @Autowired br.com.portalcolaborador.identidade.conta.ProtecaoPessoa protecao;
     @Autowired br.com.portalcolaborador.identidade.quarentena.QuarentenaStore store;
+    @Autowired io.micrometer.core.instrument.MeterRegistry registry;
     @Autowired JdbcTemplate jdbc;@Autowired ProvisionamentoContas provisionamento;
+    @Autowired CriptografiaConvites crypto;
     @Autowired AtivacaoContas ativacao;@Autowired Senhas senhas;
     @Autowired EnvioConvites envio;@Autowired FilaConvites fila;@Autowired EmissorConvites emissor;
     @Autowired @Qualifier("mailpitTeste") GenericContainer<?> mailpit;
     private final HttpClient http=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
     private final tools.jackson.databind.json.JsonMapper json=new tools.jackson.databind.json.JsonMapper();
     @AfterEach void limpar(CapturedOutput logs) {
-        jdbc.update("DELETE FROM ocorrencias_kafka");jdbc.update("DELETE FROM quarentenas_pessoa");jdbc.update("DELETE FROM eventos_inbox");jdbc.update("DELETE FROM contas");jdbc.update("DELETE FROM restricoes_pessoa");jdbc.update("DELETE FROM protecoes_pessoa");jdbc.update("DELETE FROM auditoria_ativacao");
-        http.close();assertThat(logs.getAll().contains("#token=")).isFalse();
+        try { jdbc.update("DELETE FROM ocorrencias_kafka");jdbc.update("DELETE FROM quarentenas_pessoa");jdbc.update("DELETE FROM eventos_inbox");jdbc.update("DELETE FROM contas");jdbc.update("DELETE FROM restricoes_pessoa");jdbc.update("DELETE FROM protecoes_pessoa");jdbc.update("DELETE FROM auditoria_ativacao");
+        } finally { http.close(); }assertThat(logs.getAll().contains("#token=")).isFalse();
     }
     private UUID cadastrar() {
         var pessoa=UUID.randomUUID();provisionamento.processar(EventosTeste.evento(UUID.randomUUID(),pessoa,"GERENTE",pessoa+"@empresa.example.com","ATIVO"));
@@ -97,6 +99,7 @@ class ConvitesIT {
     @Test void shouldAtomicallyActivateUsingTokenReceivedBySmtp() throws Exception {
         var conta=cadastrar();envio.executar();String token=token(conta);char[] password="Minha frase segura de ativação".toCharArray();ativacao.ativar(token,password);
         assertThat(jdbc.queryForObject("SELECT estado_ativacao FROM contas WHERE id=?",String.class,conta)).isEqualTo("ATIVA");
+        assertThat(jdbc.queryForObject("SELECT papel='GERENTE' AND situacao_cadastral='ATIVO' AND versao_observada=1 AND versao_seguranca_efetivada=0 FROM contas WHERE id=?",Boolean.class,conta)).isTrue();
         var hash=jdbc.queryForObject("SELECT senha_hash FROM credenciais WHERE conta_id=?",String.class,conta);assertThat(senhas.conferir(password,hash)).isTrue();
         assertThat(jdbc.queryForObject("SELECT estado FROM tokens_ativacao WHERE conta_id=?",String.class,conta)).isEqualTo("CONSUMIDO");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM auditoria_ativacao WHERE conta_id=? AND operacao='ATIVACAO'",Long.class,conta)).isEqualTo(1);
@@ -162,7 +165,9 @@ class ConvitesIT {
         var ready=new java.util.concurrent.CountDownLatch(1);var release=new java.util.concurrent.CountDownLatch(1);var pool=java.util.concurrent.Executors.newFixedThreadPool(2);
         try {
             var fence=pool.submit(()->tx.executeWithoutResult(status->{protecao.restringir(pessoa,UUID.randomUUID(),br.com.portalcolaborador.identidade.conta.TipoRestricao.SEGURANCA,9);ready.countDown();try { if(!release.await(10,java.util.concurrent.TimeUnit.SECONDS)) { throw new IllegalStateException("BARREIRA_EXPIRADA"); } }catch(InterruptedException ex){Thread.currentThread().interrupt();throw new IllegalStateException("INTERROMPIDO");}}));
-            assertThat(ready.await(10,java.util.concurrent.TimeUnit.SECONDS)).isTrue();var activation=pool.submit(()->ativarConcorrente(token));release.countDown();fence.get(15,java.util.concurrent.TimeUnit.SECONDS);
+            assertThat(ready.await(10,java.util.concurrent.TimeUnit.SECONDS)).isTrue();var activation=pool.submit(()->ativarConcorrente(token));
+            org.awaitility.Awaitility.await().atMost(Duration.ofSeconds(10)).untilAsserted(()->assertThat(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE wait_event_type='Lock' AND query LIKE 'SELECT pessoa_id FROM protecoes_pessoa%')",Boolean.class)).isTrue());
+            release.countDown();fence.get(15,java.util.concurrent.TimeUnit.SECONDS);
             assertThat(activation.get(15,java.util.concurrent.TimeUnit.SECONDS)).isFalse();
         } finally {release.countDown();pool.shutdownNow();assertThat(pool.awaitTermination(10,java.util.concurrent.TimeUnit.SECONDS)).isTrue();}
         assertThat(jdbc.queryForObject("SELECT count(*) FROM credenciais WHERE conta_id=?",Long.class,conta)).isZero();
@@ -186,6 +191,50 @@ class ConvitesIT {
         String email=jdbc.queryForObject("SELECT email_corporativo FROM contas WHERE id=?",String.class,conta);emissor.reenviar(email);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM tokens_ativacao WHERE conta_id=?",Long.class,conta)).isEqualTo(1);
         jdbc.update("UPDATE contas SET situacao_cadastral='INATIVO' WHERE id=?",conta);assertThatCode(()->emissor.reenviar(email)).doesNotThrowAnyException();
+    }
+
+    @Test void shouldRollbackCredentialTokenAndAccountIfAuditFails() throws Exception {
+        var conta=cadastrar();envio.executar();String token=token(conta);double before=registry.get("portal.ativacoes.concluidas").counter().count();
+        jdbc.execute("ALTER TABLE auditoria_ativacao ADD CONSTRAINT ck_it_auditoria CHECK(operacao<>'ATIVACAO')");
+        try { assertThatThrownBy(()->ativacao.ativar(token,"Uma frase segura para auditar".toCharArray())).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class); }
+        finally { jdbc.execute("ALTER TABLE auditoria_ativacao DROP CONSTRAINT ck_it_auditoria"); }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM credenciais WHERE conta_id=?",Long.class,conta)).isZero();
+        assertThat(jdbc.queryForObject("SELECT estado_ativacao FROM contas WHERE id=?",String.class,conta)).isEqualTo("PENDENTE_ATIVACAO");
+        assertThat(jdbc.queryForObject("SELECT estado FROM tokens_ativacao WHERE conta_id=?",String.class,conta)).isEqualTo("ATIVO");
+        assertThat(registry.get("portal.ativacoes.concluidas").counter().count()).isEqualTo(before);
+    }
+    @Test void shouldCancelRecipientMismatchAndKeepMetricsFreeOfPersonalTags() throws Exception {
+        var conta=cadastrar();jdbc.update("UPDATE contas SET email_corporativo='changed@empresa.example.com' WHERE id=?",conta);envio.executar();
+        assertThat(mensagens(conta).size()).isZero();assertThat(jdbc.queryForObject("SELECT estado FROM notificacoes_convite WHERE conta_id=?",String.class,conta)).isEqualTo("CANCELADO");
+        for(var meter:registry.getMeters()) { if(meter.getId().getName().startsWith("portal.notificacoes") || meter.getId().getName().startsWith("portal.convites") || meter.getId().getName().startsWith("portal.ativacoes")) { for(var tag:meter.getId().getTags()) { assertThat(tag.getKey()).isEqualTo("error");assertThat(tag.getValue()).isEqualTo("none"); } } }
+    }
+
+    @Test void shouldRejectSmtpInsideAnExistingTransaction() {
+        var conta=cadastrar();var tx=new org.springframework.transaction.support.TransactionTemplate(transactionManager);
+        assertThatThrownBy(()->tx.executeWithoutResult(status->envio.executar())).hasMessage("SMTP_FORA_DA_TRANSACAO");
+        assertThat(jdbc.queryForObject("SELECT tentativas FROM notificacoes_convite WHERE conta_id=?",Integer.class,conta)).isZero();
+    }
+
+    @Test void shouldSerializeActivationAgainstConcurrentQuarantine() throws Exception {
+        var conta=cadastrar();envio.executar();String token=token(conta);var pessoa=jdbc.queryForObject("SELECT pessoa_id FROM contas WHERE id=?",UUID.class,conta);
+        var tx=new org.springframework.transaction.support.TransactionTemplate(transactionManager);var ready=new java.util.concurrent.CountDownLatch(1);var release=new java.util.concurrent.CountDownLatch(1);var pool=java.util.concurrent.Executors.newFixedThreadPool(2);
+        try {
+            var quarantine=pool.submit(()->tx.executeWithoutResult(status->{
+                store.registrar(new org.apache.kafka.clients.consumer.ConsumerRecord<>(br.com.portalcolaborador.identidade.quarentena.QuarentenaStore.TOPIC,0,99,pessoa.toString(),EventosTeste.evento(UUID.randomUUID(),pessoa,"GERENTE","quarantine-race@empresa.example.com","ATIVO")),"CONTRATO_INVALIDO");ready.countDown();
+                try {if(!release.await(15,java.util.concurrent.TimeUnit.SECONDS)) {throw new IllegalStateException("BARREIRA_EXPIRADA");}}catch(InterruptedException ex){Thread.currentThread().interrupt();throw new IllegalStateException("INTERROMPIDO");}
+            }));
+            assertThat(ready.await(10,java.util.concurrent.TimeUnit.SECONDS)).isTrue();var activation=pool.submit(()->ativarConcorrente(token));
+            org.awaitility.Awaitility.await().atMost(Duration.ofSeconds(10)).untilAsserted(()->assertThat(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE wait_event_type='Lock' AND query LIKE 'SELECT pessoa_id FROM protecoes_pessoa%')",Boolean.class)).isTrue());
+            release.countDown();quarantine.get(15,java.util.concurrent.TimeUnit.SECONDS);assertThat(activation.get(15,java.util.concurrent.TimeUnit.SECONDS)).isFalse();
+        } finally {release.countDown();pool.shutdownNow();assertThat(pool.awaitTermination(10,java.util.concurrent.TimeUnit.SECONDS)).isTrue();}
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM credenciais WHERE conta_id=?",Long.class,conta)).isZero();
+    }
+    @Test void shouldCancelUnsentMaterialOnConsumptionAndRejectOldLease() {
+        var conta=cadastrar();var lease=fila.adquirir().orElseThrow();
+        var token=jdbc.queryForObject("SELECT * FROM notificacoes_convite WHERE conta_id=?",(rs,row)->crypto.decifrar(new CriptografiaConvites.Material(rs.getBytes("cifra"),rs.getBytes("nonce"),rs.getString("versao_chave")),rs.getObject("id",UUID.class),conta,rs.getObject("token_id",UUID.class)),conta);
+        ativacao.ativar(token,"Minha frase válida antes de enviar".toCharArray());envio.enviar(lease);
+        assertThat(jdbc.queryForObject("SELECT estado='CANCELADO' AND cifra IS NULL AND nonce IS NULL FROM notificacoes_convite WHERE conta_id=?",Boolean.class,conta)).isTrue();
+        assertThatThrownBy(()->fila.confirmar(lease)).hasMessage("LEASE_NOTIFICACAO_PERDIDO");
     }
 
 }

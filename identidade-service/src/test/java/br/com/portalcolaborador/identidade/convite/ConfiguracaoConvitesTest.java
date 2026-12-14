@@ -25,4 +25,12 @@ class ConfiguracaoConvitesTest {
         p.setCusto(12);p.setOrigem("http://external.example.com");
         assertThatThrownBy(()->new ConfiguracaoConvites().configuracaoConvites(p,ambiente())).hasMessage("CONFIGURACAO_CONVITES_INVALIDA");
     }
+    @Test void shouldAcceptProductionOnlyWithExplicitHttpsAuthenticatedTlsAndCredentials() {
+        var p=parametros();p.setLocal(false);p.setOrigem("https://portal.example.com");var e=ambiente();e.setActiveProfiles("prod");
+        e.withProperty("spring.mail.properties.mail.smtp.auth","true").withProperty("spring.mail.properties.mail.smtp.starttls.required","true");
+        assertThatThrownBy(()->new ConfiguracaoConvites().configuracaoConvites(p,e)).hasMessage("CONFIGURACAO_CONVITES_INVALIDA");
+        e.withProperty("spring.mail.username","teste-descartavel").withProperty("spring.mail.password",java.util.UUID.randomUUID().toString());
+        assertThat(new ConfiguracaoConvites().configuracaoConvites(p,e)).isNotNull();
+    }
+
 }

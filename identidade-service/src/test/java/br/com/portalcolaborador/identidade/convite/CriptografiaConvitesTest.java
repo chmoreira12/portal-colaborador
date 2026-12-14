@@ -16,6 +16,8 @@ class CriptografiaConvitesTest {
         byte[] nonce=first.nonce();nonce[0]^=1;
         assertThatThrownBy(()->crypto.decifrar(new CriptografiaConvites.Material(first.cifra(),nonce,first.versao()),id,conta,convite)).hasMessage("MATERIAL_CONVITE_INVALIDO");
         assertThatThrownBy(()->crypto.decifrar(first,UUID.randomUUID(),conta,convite)).hasMessage("MATERIAL_CONVITE_INVALIDO");
+        assertThatThrownBy(()->crypto.decifrar(first,id,UUID.randomUUID(),convite)).hasMessage("MATERIAL_CONVITE_INVALIDO");
+        assertThatThrownBy(()->crypto.decifrar(first,id,conta,UUID.randomUUID())).hasMessage("MATERIAL_CONVITE_INVALIDO");
     }
     @Test void shouldReadPreviousVersionOnlyWithExplicitOldKey() {
         var p=parametros();var id=UUID.randomUUID();var a=UUID.randomUUID();var t=UUID.randomUUID();

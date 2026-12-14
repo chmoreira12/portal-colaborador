@@ -111,6 +111,9 @@ class QuarentenaIT {
             "--operacao-id="+operation,"--responsavel=iam:operador","--motivo=INFRAESTRUTURA_RESTAURADA")
             .redirectErrorStream(true).redirectOutput(log.toFile());
         var env=command.environment();env.clear();env.put("LANG","C.UTF-8");env.put("TZ","UTC");env.put("SPRING_DATASOURCE_URL",postgres.getJdbcUrl());env.put("SPRING_DATASOURCE_USERNAME",postgres.getUsername());
+        env.put("PORTAL_CONVITES_CHAVE",br.com.portalcolaborador.identidade.convite.ConfiguracaoTesteConvites.CHAVE);
+        env.put("PORTAL_CONVITES_VERSAOCHAVE","teste");env.put("PORTAL_CONVITES_ORIGEM","https://portal.example.com");env.put("PORTAL_CONVITES_REMETENTE","portal@example.com");
+        env.put("SMTP_HOST","127.0.0.1");env.put("SMTP_USERNAME","operacional-teste");env.put("SMTP_PASSWORD",UUID.randomUUID().toString());
         env.put("SPRING_DATASOURCE_PASSWORD",postgres.getPassword());env.put("KAFKA_BOOTSTRAP_SERVERS","127.0.0.1:1");
         return command.start();
     }
@@ -186,11 +189,13 @@ class QuarentenaIT {
             try(var connection=java.sql.DriverManager.getConnection(url,postgres.getUsername(),postgres.getPassword());var statement=connection.createStatement()) {
                 statement.executeUpdate("INSERT INTO particoes_suspensas(topico,particao,offset_bloqueado,codigo) VALUES ('portal.pessoas.cadastro.v1',2,7,'CHAVE_INVALIDA')");
             }
+            org.flywaydb.core.Flyway.configure().dataSource(url,postgres.getUsername(),postgres.getPassword()).target("5").load().migrate();
             org.flywaydb.core.Flyway.configure().dataSource(url,postgres.getUsername(),postgres.getPassword()).load().migrate();
             try(var connection=java.sql.DriverManager.getConnection(url,postgres.getUsername(),postgres.getPassword());var statement=connection.createStatement()) {
                 try(var rows=statement.executeQuery("SELECT id,versao_seguranca_efetivada FROM contas")) { assertThat(rows.next()).isTrue();assertThat(rows.getObject(1)).isEqualTo(account);assertThat(rows.getLong(2)).isEqualTo(8); }
                 try(var rows=statement.executeQuery("SELECT event_id FROM eventos_inbox")) { assertThat(rows.next()).isTrue();assertThat(rows.getObject(1)).isEqualTo(event); }
                 try(var rows=statement.executeQuery("SELECT offset_origem FROM incidentes_particao")) { assertThat(rows.next()).isTrue();assertThat(rows.getLong(1)).isEqualTo(7); }
+                try(var rows=statement.executeQuery("SELECT (SELECT count(*) FROM credenciais)+(SELECT count(*) FROM tokens_ativacao)+(SELECT count(*) FROM notificacoes_convite)")) { assertThat(rows.next()).isTrue();assertThat(rows.getLong(1)).isZero(); }
             }
         } finally { jdbc.execute("DROP DATABASE \""+database+"\" WITH (FORCE)"); }
     }
@@ -232,4 +237,18 @@ class QuarentenaIT {
             jdbc.execute("DROP TRIGGER IF EXISTS trg_it_recovery_wait ON auditoria_recuperacao");jdbc.execute("DROP FUNCTION IF EXISTS it_recovery_wait()");java.nio.file.Files.deleteIfExists(log);
         }
     }
+    @Test void shouldInviteOnlyAfterCompleteRecoveryAndNeverDuringPartialReconciliation() {
+        var person=UUID.randomUUID();var original=record(person,0);var first=store.registrar(original,"CONTRATO_INVALIDO");store.confirmarDlt(first.id());
+        new TransactionTemplate(transactions).executeWithoutResult(status->{
+            for(int offset=1;offset<=100;offset++) { assertThat(store.reterSeAberta(new ConsumerRecord<>(original.topic(),0,offset,original.key(),original.value()))).isTrue(); }
+        });
+        var firstOperation=new br.com.portalcolaborador.identidade.recuperacao.PedidoRecuperacao(UUID.randomUUID(),"iam:operador",br.com.portalcolaborador.identidade.recuperacao.PedidoRecuperacao.Motivo.ANALISE_CONCLUIDA);
+        assertThat(recovery.pessoa(person,firstOperation)).isEqualTo("PARCIAL");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM contas WHERE pessoa_id=?",Long.class,person)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM tokens_ativacao t JOIN contas c ON c.id=t.conta_id WHERE c.pessoa_id=?",Long.class,person)).isZero();
+        var next=new br.com.portalcolaborador.identidade.recuperacao.PedidoRecuperacao(UUID.randomUUID(),"iam:operador",br.com.portalcolaborador.identidade.recuperacao.PedidoRecuperacao.Motivo.ANALISE_CONCLUIDA);
+        assertThat(recovery.pessoa(person,next)).isEqualTo("CONCLUIDA");assertThat(recovery.pessoa(person,next)).isEqualTo("CONCLUIDA");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM tokens_ativacao t JOIN contas c ON c.id=t.conta_id WHERE c.pessoa_id=?",Long.class,person)).isEqualTo(1);
+    }
+
 }

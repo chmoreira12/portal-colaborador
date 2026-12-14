@@ -7,21 +7,24 @@ import org.springframework.transaction.annotation.*;
 import br.com.portalcolaborador.identidade.conta.ProtecaoPessoa;
 @Service
 public class FilaConvites {
+    private final MetricasConvites metrics;
     private final JdbcTemplate jdbc;private final Clock clock;private final ProtecaoPessoa protecao;
     private final ConfiguracaoConvites.Parametros config;
-    public FilaConvites(JdbcTemplate jdbc,Clock clock,ProtecaoPessoa protecao,ConfiguracaoConvites.ConfiguracaoValidada config) {
-        this.jdbc=jdbc;this.clock=clock;this.protecao=protecao;this.config=config.parametros();
+    public FilaConvites(JdbcTemplate jdbc,Clock clock,ProtecaoPessoa protecao,ConfiguracaoConvites.ConfiguracaoValidada config,MetricasConvites metrics) {
+        this.metrics=metrics;this.jdbc=jdbc;this.clock=clock;this.protecao=protecao;this.config=config.parametros();
     }
     private java.sql.Timestamp agora() { return java.sql.Timestamp.from(clock.instant()); }
     @Transactional(timeout=10)
     public Optional<Lease> adquirir() {
         var now=agora();
-        jdbc.update("UPDATE notificacoes_convite SET estado='FALHA',cifra=NULL,nonce=NULL,lease_id=NULL,lease_ate=NULL,ultimo_codigo='TENTATIVAS_ESGOTADAS' WHERE estado='ENVIANDO' AND lease_ate<=? AND tentativas>=4",now);
+        int esgotadas=jdbc.update("UPDATE notificacoes_convite SET estado='FALHA',cifra=NULL,nonce=NULL,lease_id=NULL,lease_ate=NULL,ultimo_codigo='TENTATIVAS_ESGOTADAS' WHERE id IN (SELECT id FROM notificacoes_convite WHERE estado='ENVIANDO' AND lease_ate<=? AND tentativas>=4 ORDER BY lease_ate,id LIMIT ? FOR UPDATE SKIP LOCKED)",now,config.getLote());
+        if(esgotadas>0) { metrics.falhasDefinitivas(esgotadas); }
         var ids=jdbc.queryForList("SELECT id FROM notificacoes_convite WHERE tentativas<4 AND ((estado='PENDENTE' AND proxima_em<=?) OR (estado='ENVIANDO' AND lease_ate<=?)) ORDER BY criada_em,id LIMIT 1 FOR UPDATE SKIP LOCKED",UUID.class,now,now);
         if(ids.isEmpty()) { return Optional.empty(); }
         var id=ids.getFirst();var token=UUID.randomUUID();
         jdbc.update("UPDATE notificacoes_convite SET estado='ENVIANDO',lease_id=?,lease_ate=?,tentativas=tentativas+1 WHERE id=?",token,java.sql.Timestamp.from(clock.instant().plusSeconds(config.getLease())),id);
         int attempts=Objects.requireNonNull(jdbc.queryForObject("SELECT tentativas FROM notificacoes_convite WHERE id=?",Integer.class,id));
+        if(attempts>1) { metrics.retentativa(); }
         return Optional.of(new Lease(id,token,attempts));
     }
     @Transactional(timeout=10)
@@ -49,13 +52,15 @@ public class FilaConvites {
     public void confirmar(Lease lease) {
         int count=jdbc.update("UPDATE notificacoes_convite SET estado='ENVIADO',enviada_em=?,cifra=NULL,nonce=NULL,lease_id=NULL,lease_ate=NULL,ultimo_codigo=NULL WHERE id=? AND lease_id=? AND estado='ENVIANDO' AND lease_ate>?",agora(),lease.id(),lease.token(),agora());
         if(count!=1) { throw new IllegalStateException("LEASE_NOTIFICACAO_PERDIDO"); }
+        metrics.enviado();
     }
     @Transactional(timeout=10)
     public void falhar(Lease lease,boolean permanente,String codigo) {
         boolean terminal=permanente || lease.tentativa()>=4;
         long delay=Math.min(60,config.getBackoff()*(1L<<(lease.tentativa()-1)));
-        jdbc.update("UPDATE notificacoes_convite SET estado=?,cifra=CASE WHEN ? THEN NULL ELSE cifra END,nonce=CASE WHEN ? THEN NULL ELSE nonce END,lease_id=NULL,lease_ate=NULL,proxima_em=?,ultimo_codigo=? WHERE id=? AND lease_id=? AND estado='ENVIANDO' AND lease_ate>?",
+        int changed=jdbc.update("UPDATE notificacoes_convite SET estado=?,cifra=CASE WHEN ? THEN NULL ELSE cifra END,nonce=CASE WHEN ? THEN NULL ELSE nonce END,lease_id=NULL,lease_ate=NULL,proxima_em=?,ultimo_codigo=? WHERE id=? AND lease_id=? AND estado='ENVIANDO' AND lease_ate>?",
             terminal?"FALHA":"PENDENTE",terminal,terminal,java.sql.Timestamp.from(clock.instant().plusSeconds(delay)),codigo,lease.id(),lease.token(),agora());
+        if(changed>0 && terminal) { metrics.falhaDefinitiva(); }
     }
     @Transactional(timeout=10)
     public boolean expirarUma() {

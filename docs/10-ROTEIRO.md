@@ -768,7 +768,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** reemissão normaliza e-mail, revoga/cancela sob a mesma âncora e retorna resultado genérico; testes com executores, latches, transações independentes e timeouts finitos.
 - **Por quê:** impedir duas ativações ou múltiplos convites válidos, preservar fences e inutilizar tokens antigos sem expor existência da conta.
-- **Onde:** [EmissorConvites.reenviar](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/EmissorConvites.java), [TransacaoAtivacao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/TransacaoAtivacao.java), [ConvitesIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ConvitesIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [EmissorConvites.reenviar](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/EmissorConvites.java), [TransacaoAtivacao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/TransacaoAtivacao.java), [ConvitesIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ConvitesIT.java). Commit `01465a2`; CI integrado pendente.
+
+### 121. Auditoria, observabilidade e revisão de segurança transacional — 13/12/2026
+
+- **Revisar:** contadores pós-commit, gauges de pendência/idade, Observation nativa, alertas limitados30s, SMTP fora de transação, BCrypt com Propagation.NEVER e V8 de material/lease integrais.
+- **Por quê:** não contar rollback como sucesso nem expor dados pessoais; impedir SMTP segurando conexão/lock, revalidar destinatário, preservar quarentena parcial e integridade da fila.
+- **Onde:** [MetricasConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/MetricasConvites.java), [AuditoriaConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/AuditoriaConvites.java), [V8](../identidade-service/src/main/resources/db/migration/V8__reforcar_material_e_lease_das_notificacoes.sql), [ConvitesIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ConvitesIT.java), [QuarentenaIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/QuarentenaIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

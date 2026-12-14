@@ -24,6 +24,8 @@ public class ConfiguracaoConvites {
                     || p.custo<10 || p.custo>14 || p.lote<1 || p.lote>100 || p.polling<1000 || p.lease<30 || p.lease>300 || p.backoff<1 || p.backoff>60
                     || p.timeoutSmtp<100 || p.timeoutSmtp>5000 || p.lease*1000<=p.timeoutSmtp*3+10000
                     || env.getProperty("spring.mail.host","").isBlank()
+                    || env.getProperty("spring.mail.properties.mail.debug",Boolean.class,false)
+                    || !local && (env.getProperty("spring.mail.username","").isBlank() || env.getProperty("spring.mail.password","").isBlank())
                     || !local && !(env.getProperty("spring.mail.properties.mail.smtp.auth",Boolean.class,false)
                         && (env.getProperty("spring.mail.properties.mail.smtp.starttls.required",Boolean.class,false)
                         || env.getProperty("spring.mail.properties.mail.smtp.ssl.enable",Boolean.class,false)))) {
