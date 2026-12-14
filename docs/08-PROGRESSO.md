@@ -1962,3 +1962,7 @@ Mentor confirmou d7dcda0/run49183866657 tentativa1 SUCCESS,413 testes e gates ap
 ### 2026-12-13 — Item 113: Dependências e configuração segura de convites
 
 Coordenadas confirmadas nas referências oficiais Spring Password Storage e Boot Email; árvore Maven confirmou Crypto7.1.3/Starter Mail4.1.3/Angus2.0.5. Compilação e32 unitários aprovados, configuração sem segredo versionado; integração completa após composição do fluxo. Configuração exige chaveBase64 de32bytes/versão, remetente, origem e hostSMTP. Fora de dev/test explícitos exige HTTPS e SMTP autenticado/TLS; HTTP local sóloopback. Defaults operacionais: custo12, lote20, lease60s, polling1s, backoff5s, timeoutsSMTP3s. Não confundir configuração de envio com autenticação pública.
+
+### 2026-12-13 — Item 114: Política de senhas e BCrypt
+
+35 unitários aprovados após corrigir fixture para uma entrada real da lista pública (a primeira não pertencia ao conjunto). Duas codificações com custo12 medidas localmente; tempo exato nos logs do incremento, sem tratar comoSLA. Fonte SecLists/MIT commit5a98e2e46bb1d30269853325e3c10e3b9f37b785,100mil entradas, somente hashes SHA-256 empacotados. Checksum/origem/licença preservados no recurso README. Nenhuma senha real ou consulta remota de senhas. Memória monitorada e temporários em disco.

@@ -726,7 +726,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** Spring Security Crypto7.1.3, Starter Mail4.1.3/Angus2.0.5 gerenciados pelo BOM; propriedades externas, validação fail-closed de origem/chave/SMTP e relógioUTC.
 - **Por quê:** usar BCrypt sem filtros HTTP, SMTP nativo com timeouts e nenhuma chave padrão; teste usa chave aleatória descartável.
-- **Onde:** [pom](../identidade-service/pom.xml), [ConfiguracaoConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/ConfiguracaoConvites.java), [teste](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/convite/ConfiguracaoConvitesTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [pom](../identidade-service/pom.xml), [ConfiguracaoConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/ConfiguracaoConvites.java), [teste](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/convite/ConfiguracaoConvitesTest.java). Commit `dd4d931`; CI integrado pendente.
+
+### 114. Política de senhas e BCrypt — 13/12/2026
+
+- **Revisar:** DelegatingPasswordEncoder/{bcrypt}, salt aleatório, custo12, mínimo15 pontos de código e máximo72bytes UTF-8, lista local100mil hashes públicos; char[] de entrada sem toString pessoal.
+- **Por quê:** rejeitar senhas fracas sem serviços externos, normalização, truncamento ou composição artificial; BCrypt é maduro, Argon2id permanece alternativa documentada.
+- **Onde:** [Senhas](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/Senhas.java), [SenhasTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/convite/SenhasTest.java), [proveniência da lista](../identidade-service/src/main/resources/security/README.md), [ADR-023](adr/ADR-023-credenciais-convites-e-notificacoes.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 
