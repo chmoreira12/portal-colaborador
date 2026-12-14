@@ -30,7 +30,7 @@ public final class ChavesAssinatura {
             for(var jwk:set.getKeys()) {
                 var rsa=validar(jwk,ids);
                 if(rsa.isPrivate()) {
-                    if(!politica.kidAtivo().equals(rsa.getKeyID()) || active!=null) { throw new IllegalArgumentException(); }
+                    if(!politica.kidAtivo().equals(rsa.getKeyID()) || active!=null || (rsa.getKeyOperations()!=null && !rsa.getKeyOperations().contains(KeyOperation.SIGN))) { throw new IllegalArgumentException(); }
                     active=rsa;
                 }
                 publicKeys.add(new RSAKey.Builder(rsa.toRSAPublicKey()).keyID(rsa.getKeyID()).keyUse(KeyUse.SIGNATURE).algorithm(JWSAlgorithm.RS256).build());
@@ -43,7 +43,7 @@ public final class ChavesAssinatura {
     }
     private RSAKey validar(JWK jwk,Set<String> ids) throws java.security.GeneralSecurityException,com.nimbusds.jose.JOSEException {
         if(!(jwk instanceof RSAKey rsa) || rsa.getKeyID()==null || !rsa.getKeyID().matches("[A-Za-z0-9_-]{1,64}")
-            || !ids.add(rsa.getKeyID()) || !JWSAlgorithm.RS256.equals(rsa.getAlgorithm()) || !KeyUse.SIGNATURE.equals(rsa.getKeyUse())
+            || !ids.add(rsa.getKeyID()) || (rsa.getKeyOperations()!=null && !Set.of(KeyOperation.SIGN,KeyOperation.VERIFY).containsAll(rsa.getKeyOperations())) || !JWSAlgorithm.RS256.equals(rsa.getAlgorithm()) || !KeyUse.SIGNATURE.equals(rsa.getKeyUse())
             || rsa.toRSAPublicKey().getModulus().bitLength()<2048 || rsa.toRSAPublicKey().getModulus().bitLength()>8192) { throw new IllegalArgumentException(); }
         return rsa;
     }

@@ -19,6 +19,7 @@ public final class IdentidadeUserDetails implements UserDetails, CredentialsCont
     private final SituacaoCadastral situacao;
     private final boolean restrita, quarentena;
     private final long versaoConta, versaoCredencial;
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private transient String hash;
     public IdentidadeUserDetails(UUID contaId, UUID pessoaId, Papel papel, EstadoAtivacao ativacao,
             SituacaoCadastral situacao, boolean restrita, boolean quarentena, long versaoConta, long versaoCredencial, String hash) {

@@ -902,6 +902,12 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 - **Por quê:** persistir somente hash e rejeitar entradas malformadas antes da consulta, sem cookies ou reutilização de convite.
 - **Onde:** [TokensRefresh](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/TokensRefresh.java), [testes](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/sessao/TokensRefreshTest.java). Commit `83b3032`; CI integrado pendente.
 
+### 143. Revisão de key_ops e proteção da serialização de segredos — 14/12/2026
+
+- **Revisar:** operações RSA restritas a assinatura/verificação e SIGN obrigatório na chave ativa; campos secretos explicitamente ignorados também no acesso direto por Jackson.
+- **Por quê:** rejeitar configuração incompatível e proteger representações internas durante a revisão integral da M04.01.
+- **Onde:** [ChavesAssinatura](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ChavesAssinatura.java), [principal](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/autenticacao/IdentidadeUserDetails.java), [testes RSA](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/ChavesAssinaturaTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
 ---
 
 **Manutenção:** registrar cada implementação individualmente, mesmo em blocos/sessões com várias atividades, seguindo numeração, data e ordem cronológica reais. Preservar Revisar/Por quê/Onde: o que e como foi implementado, conceitos/tecnologias, justificativa e arquivos/classes/métodos reais; confirmar o commit quando disponível e distinguir validação pendente de CI aprovado. Manter registros enxutos para estudo posterior à publicação, sem apostila, código, logs ou resultados detalhados de testes. Não registrar planejamento como entrega nem reescrever registros históricos; novas decisões que substituam anteriores recebem novo item com referência ao histórico.

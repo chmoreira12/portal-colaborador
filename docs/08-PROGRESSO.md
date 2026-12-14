@@ -4,7 +4,7 @@
 **Última atualização:** 2026-12-14\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Última aprovação integrada reportada pelo mentor:** `c67d1b5f311abb6e589909a5be0332457183dafb`, run `49295505656`, SUCCESS: 488 testes (368 cadastrais, 118 identidade, 2 distribuídos), zero falhas/erros/ignorados; Docker Build, Trivy e SonarQube Quality Gate aprovados. **M03.05 e M03 CONCLUÍDAS; M04.01 EM ANDAMENTO.** Blocos10A/10B locais e JOSE/RSA/JWT/geração de refresh commitados. Ciclo de sessões/harness em desenvolvimento; validação bloqueada por swap. CI novo pendente; sem liberação para push.
+**Última aprovação integrada reportada pelo mentor:** `c67d1b5f311abb6e589909a5be0332457183dafb`, run `49295505656`, SUCCESS: 488 testes (368 cadastrais, 118 identidade, 2 distribuídos), zero falhas/erros/ignorados; Docker Build, Trivy e SonarQube Quality Gate aprovados. **M03.05 e M03 CONCLUÍDAS; M04.01 EM ANDAMENTO.** Blocos10A/10B locais e JOSE/RSA/JWT/geração de refresh commitados. Ciclo de sessões/harness em desenvolvimento; bloqueio de swap resolvido pelo usuário; validação retomada. CI novo pendente; sem liberação para push.
 
 **Histórico da execução parcial anterior, superado posteriormente por16032bc e pelo encerramento da M03.02:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
@@ -16,8 +16,8 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M03 e M03.05, c67d1b5/run49295505656 aprovados pelo mentor |
-| Tarefa desta sessão | Bloco10C–F parcial: RSA/JWT/refresh com testes unitários; sessões e harness em desenvolvimento, integração bloqueada por swap |
-| Próxima ação | Concluir10C–F e validação completa; swap abaixo do limite interrompeu startup, aguardando recursos enquanto segue implementação leve |
+| Tarefa desta sessão | Bloco10C–F retomado;66 unitários/22 integrações de sessões aprovados, organização de commits e validação final em curso |
+| Próxima ação | Concluir commits e revisão; executar suites completas sequenciais e harness antes de avaliar liberação local |
 | Código e infraestrutura | JOSE/RSA/JWKS/JWT/refresh gerador commitados; ciclo transacional/auditoria/V13/harness em alterações não commitadas, sem validação de integração |
 | Última evidência remota aprovada | c67d1b5/run49295505656 SUCCESS, 488 testes e gates; origem mentor |
 | Última validação local própria | Bloco10B:56 unitários+31 integrações da identidade aprovados; validação parcial. Baseline integrado c67d1b5:488 testes, origem mentor |
@@ -2160,3 +2160,7 @@ Adaptação segura tentada sem alterar os limiares: Maven128MiB/Metaspace160MiB 
 Algumas revisões de fonte/testes foram feitas **depois** de cycle-compile (key_ops, callback de métrica e último teste de migração); repetir compilação do estado final. Revisão estática XML/YAML/JSON, actionlint, shell, schemas Kafka, links e git diff --check aprovados. ProcedimentoRSA local e limites operacionais documentados, mas não executado para gerar chave de uso produtivo. Nenhuma chave privada foi versionada.
 
 **Retomada exata:** verificar recursos e Git; compilar estado atual; executar primeiro SessoesSegurancaIT, corrigir autonomamente falhas reais e validar os cenários. Organizar commits lógicos restantes (143–148) somente com verificações pertinentes, preservando o código atual. Não restaurar cegamente backups auxiliares em /var/tmp: repositório/workingtree são fonte oficial. Depois executar test-compile/test/clean verify sequencialmente no colaborador-service e identidade-service, preparar classpath e executar harness completo; conferir relatórios/cobertura/estáticas/limpeza. Não executar Docker Build/Trivy/Sonar locais. Apenas então avaliar PRONTO PARA PUSH; não iniciarM04.02 e não realizar push. Autorização integral do usuário permanece válida; bloqueio é exclusivamente de recursos para validação, não de permissão.
+
+### 2026-12-14 — Item 143: Revisão de key_ops e proteção da serialização de segredos
+
+Retomada autorizada após o usuário adicionar segunda swap4GiB, preservando a anterior. Conferência própria inicial:RAM disponível2947MiB, swap livre5301MiB/total8191MiB; nenhum contêiner ativo. Limiares650MiB RAM/450MiB swap preservados. Primeiro teste revelou que Nimbus rejeitava key_ops incompatível já no builder do dado sintético; cenário corrigido para JSON externo inválido, sem remover a validação. sessions-resumed-fixed aprovou66 unitários e22 integrações PostgreSQL, zero falhas/erros/ignorados,66s, RAM mínima1716MiB. Esses resultados superam o bloqueio anterior, preservado no histórico. Código transacional e harness permanecem preservados para separação em commits; suíte final completa e CI pendentes.

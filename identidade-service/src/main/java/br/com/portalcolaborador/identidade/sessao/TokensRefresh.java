@@ -24,6 +24,7 @@ public class TokensRefresh {
         finally { Arrays.fill(bytes,(byte)0); }
     }
     public static final class Gerado {
+        @com.fasterxml.jackson.annotation.JsonIgnore
         private final String valor,hash;
         private Gerado(String valor,String hash) { this.valor=valor;this.hash=hash; }
         @com.fasterxml.jackson.annotation.JsonIgnore public String valor() { return valor; }
