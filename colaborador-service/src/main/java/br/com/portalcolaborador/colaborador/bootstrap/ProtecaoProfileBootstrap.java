@@ -10,7 +10,7 @@ public class ProtecaoProfileBootstrap implements EnvironmentPostProcessor,Ordere
     @Override public void postProcessEnvironment(ConfigurableEnvironment env,SpringApplication application) {
         if(!Arrays.asList(env.getActiveProfiles()).contains("bootstrap")) {return;}
         if(env.getActiveProfiles().length!=1 || !"none".equalsIgnoreCase(env.getProperty("spring.main.web-application-type",""))
-                || env.getProperty("portal.outbox.scheduling-enabled",Boolean.class,true)) { throw new IllegalStateException("BOOTSTRAP_PROFILE_INVALIDO"); }
+                || !"false".equalsIgnoreCase(env.getProperty("portal.outbox.scheduling-enabled",""))) { throw new IllegalStateException("BOOTSTRAP_PROFILE_INVALIDO"); }
         var cli=env.getPropertySources().get("commandLineArgs");
         if(cli instanceof EnumerablePropertySource<?> names) {
             for(var name:names.getPropertyNames()) { if(!Set.of("spring.profiles.active","spring.main.web-application-type").contains(name)) { throw new IllegalStateException("BOOTSTRAP_ARGUMENTO_INVALIDO"); } }

@@ -7,7 +7,10 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class ColaboradorServiceApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(ColaboradorServiceApplication.class, args);
+        var context = SpringApplication.run(ColaboradorServiceApplication.class, args);
+        if (java.util.Arrays.asList(context.getEnvironment().getActiveProfiles()).contains("bootstrap")) {
+            System.exit(SpringApplication.exit(context));
+        }
     }
 
 }

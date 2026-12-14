@@ -2067,3 +2067,7 @@ Mentor confirmou a350472/run49195227527 tentativa3 SUCCESS; primeiras tentativas
 ### 2026-12-14 — Item 128: Idempotência operacional, concorrência e auditoria do bootstrap
 
 Execução própria bootstrap-concurrency:219 testes unitários e9 testes PostgreSQL aprovados, sem falhas/erros/ignorados. Memória disponível mínima1634MiB,45s. Controle preservado após limpeza real do Outbox publicado; replay mantém os identificadores originais. Duas operações concorrentes produziram somente um gerente/evento, com espera real de lock observada em pg_stat_activity.
+
+### 2026-12-14 — Item 129: ApplicationRunner, códigos de saída e ciclo de vida não web
+
+runner-verify aprovado:219 unitários e1 teste de processos reais (seis invocações),69s, RAM mínima1396MiB. Sucesso/replay saída0, divergência/arquivo ausente saída2; combinação de profiles e modo servlet rejeitados sem Tomcat. Kafka indisponível não impediu conclusão e evento permaneceu PENDENTE. Primeira compilação intermediária detectou accessor incorreto do record, corrigido antes desta validação.

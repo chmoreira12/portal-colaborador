@@ -816,7 +816,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** duas transações reais disputam o controle; replay permanente, assinatura divergente, rollback e retenção do Outbox.
 - **Por quê:** comprovar exclusividade no PostgreSQL e independência da retenção HTTP e de eventos.
-- **Onde:** [BootstrapIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/bootstrap/BootstrapIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [BootstrapIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/bootstrap/BootstrapIT.java). Commit `447e192`; CI integrado pendente.
+
+### 129. ApplicationRunner, códigos de saída e ciclo de vida não web — 14/12/2026
+
+- **Revisar:** runner exclusivo lê arquivos protegidos, registra somente código sanitizado e encerra contexto pelo ponto de entrada; JVM real valida replay e rejeições.
+- **Por quê:** fechar conexões e processo sem servidor ou publicação periódica no Job; sem System.exit no domínio.
+- **Onde:** [BootstrapRunner](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/bootstrap/BootstrapRunner.java), [main](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplication.java), [BootstrapProcessIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/bootstrap/BootstrapProcessIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 
