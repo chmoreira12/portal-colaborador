@@ -59,6 +59,14 @@ Manter histórico de tokens consumidos pelo menos até o fim da validade absolut
 
 Logout atual revoga exclusivamente a sessão identificada pelo `sid`; logout global revoga todas as sessões da conta. Alteração e recuperação de senha revogam todas as sessões. Nenhuma operação de revogação retorna sucesso antes do commit. Logout e alterações de conta não podem restaurar tokens revogados.
 
+### Base de persistência — Bloco 10A (notas para o futuro ADR de autenticação)
+
+A migration V11 do identidade-service armazena sessões e histórico de refresh tokens, sem implementar autenticação ou emissão. Datas são `TIMESTAMPTZ`/`Instant`, e o hash é SHA-256 hexadecimal canônico com unicidade global. A escrita JDBC exige transação existente, como nos componentes de identidade já adotados. O estado persistido não concede acesso nem substitui a futura verificação de conta, credencial, restrições e sessão.
+
+Os valores iniciais de 7/30 dias continuam configuráveis e serão aplicados pela futura orquestração: a migration não os fixa. Ela exige criação ≤ última renovação < expiração por inatividade ≤ expiração absoluta e limita cada refresh à janela da sessão. Triggers locais preservam o prazo absoluto original, a progressão temporal e marcas já persistidas de consumo/revogação, sem implementar rotação, reutilização ou serviços de revogação. Campos de consumo e revogação podem coexistir para preservar o histórico. Motivos são códigos internos sanitizados de até 64 caracteres; seu catálogo operacional será definido junto aos fluxos correspondentes.
+
+FKs sem exclusão em cascata evitam apagar o histórico incidentalmente. Não há limpeza neste incremento; tokens consumidos devem permanecer pelo menos até o prazo absoluto da sessão. Futuras decisões de retenção, locks de autenticação, auditoria e fluxos de segurança serão formalizadas no ADR próprio quando implementadas. Não há token em texto puro, geração de refresh, endpoint ou configuração de Spring Security produtiva nesta fundação.
+
 ## 5. Validação de sessão e autorização
 
 A cada requisição protegida de usuário, o serviço de destino valida o JWT e consulta o estado atual da sessão e conta. O `identidade-service` realiza a consulta localmente; o `colaborador-service` usa endpoint interno autenticado do `identidade-service`. Confirmar associação entre `sub`, `sid` e conta, situação funcional, ativação, bloqueios, papel vigente e prazos da sessão. Consultar a base primária, não réplica de leitura sujeita a atraso.

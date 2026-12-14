@@ -858,7 +858,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** aprovação integrada de c67d1b5/run49295505656, 488 testes e gates; fechamento M03.05/M03 e início limitado da M04.01.
 - **Por quê:** distinguir a conclusão do provisionamento seguro de autenticação e autorização ainda não implementadas.
-- **Onde:** [roadmap](07-ROADMAP.md), [ADR-024](adr/ADR-024-bootstrap-e-continuidade-administrativa.md), [progresso](08-PROGRESSO.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [roadmap](07-ROADMAP.md), [ADR-024](adr/ADR-024-bootstrap-e-continuidade-administrativa.md), [progresso](08-PROGRESSO.md). Commit `ea81011`; CI integrado pendente.
+
+### 136. Fundação da persistência de sessões e histórico de refresh tokens — 14/12/2026
+
+- **Revisar:** V11 aditiva, UUID/FKs, TIMESTAMPTZ/Instant, hash SHA-256 único, constraints temporais e preservação de estados/histórico; records internos e repository JDBC com escrita MANDATORY.
+- **Por quê:** preparar armazenamento autoritativo e testável sem implementar login, geração, rotação, reuse detection ou revogação por serviço. Limites configuráveis continuam na futura orquestração.
+- **Onde:** [V11](../identidade-service/src/main/resources/db/migration/V11__criar_sessoes_e_refresh_tokens.sql), [SessoesRepository](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/SessoesRepository.java) (`inserir`, `buscar`, `historico`), [SessaoPersistida](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/SessaoPersistida.java), [RefreshTokenPersistido](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/RefreshTokenPersistido.java), [SessoesPersistenciaIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/SessoesPersistenciaIT.java), [notas para futuro ADR](04-SEGURANCA.md#base-de-persistência--bloco-10a-notas-para-o-futuro-adr-de-autenticação). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

@@ -16,11 +16,11 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M03 e M03.05, c67d1b5/run49295505656 aprovados pelo mentor |
-| Tarefa desta sessão | Bloco10A: encerramento M03 e fundação da persistência de sessões |
-| Próxima ação | Concluir somente Bloco10A e interromper; suíte integrada obrigatória ao final da M04.01 |
-| Código e infraestrutura | Bootstrap protegido/controle V6 no cadastro; continuidade/controle V10 na identidade, preservando credenciais/convites e quarentena; sem endpoints, login/JWT ou provisionamento externo |
+| Tarefa desta sessão | Bloco10A CONCLUÍDO localmente: encerramento M03 e persistência de sessões V11; CI do novo código pendente |
+| Próxima ação | Aguardar orientação posterior; não iniciar10B. Suíte completa dos dois serviços/harness obrigatória ao final da M04.01 |
+| Código e infraestrutura | V11 na identidade: sessões e histórico de refresh por hash; bootstrap/continuidade preservados. Sem login/JWT, geração de refresh ou novos endpoints |
 | Última evidência remota aprovada | c67d1b5/run49295505656 SUCCESS, 488 testes e gates; origem mentor |
-| Última validação local própria | 488 testes distintos (368 cadastrais,118 identidade,2 distribuídos), zero falhas/erros/ignorados; relatórios conferidos |
+| Última validação local própria | Bloco10A:49 unitários+22 integrações da identidade aprovados; validação parcial do incremento. Baseline integrado c67d1b5:488 testes aprovados pelo mentor |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -2101,3 +2101,11 @@ Execuções comJDK21, Maven192MiB, testes384MiB, filhos256MiB, paralelismo deCPU
 ### 2026-12-14 — Item 135: Encerramento da M03 — provisionamento, convite e bootstrap
 
 Mentor confirmou c67d1b5f311abb6e589909a5be0332457183dafb/run49295505656 SUCCESS:488 testes (368 cadastro,118 identidade,2 harness), sem falhas/erros/ignorados; Docker dos serviços, Trivy e Sonar aprovados. Aprovação integrada, sem atribuir execução individual aos commits. M03/M03.05 concluídas. Limitações IAM/RBAC/Kubernetes, Compose ponta a ponta, logs PostgreSQL produtivos e recuperação administrativa excepcional preservadas. Bloco10A autorizado em dois commits: fechamento documental e persistência/testes de sessões. Git inicial limpo emmain/c67d1b5, RAM disponível2078MiB, swap livre1916MiB, nenhum contêiner ativo. Sem login, JWT, rotação, endpoints ou Bloco10B; validação integrada completa reservada ao final da M04.01.
+
+### 2026-12-14 — Item 136: Fundação da persistência de sessões e histórico de refresh tokens
+
+Bloco10A implementado e validado localmente. Execução própria no identidade-service: ./mvnw -B -Dit.test=SessoesPersistenciaIT,IdentidadeServiceApplicationIT verify, JDK21, compilação produtiva/de testes, 49 testes unitários e22 de integração aprovados (9 novos e13 existentes), sem falhas/erros/ignorados. PostgreSQL18.7 real via Testcontainers: banco vazio/V11, evoluçãoV10→V11 preservando conta/controle, FKs sem cascata, unicidade/formato de hash, múltiplas sessões por conta, limites de tempo, janela deslizante limitada pelo prazo absoluto, estados consumido/revogado, histórico e rollback atômico. Inventário existente de migrations atualizado paraV11 sem alterarV1–V10. Relatórios Surefire/Failsafe/JaCoCo gerados; cobertura desta execução é parcial, não substitui a suíte integrada final.
+
+Persistência JDBC segue o padrão de credenciais/tokens já adotado. Não gera tokens nem calcula prazos de login; recebe somente hash canônico e datas. Índices de FKs não duplicam PK/UNIQUE. Prazo absoluto e metadados emitidos não são prorrogáveis; marcas terminais não são apagadas por atualização. Nenhuma limpeza implementada: histórico permanece pelo menos até a duração absoluta, conforme contrato. Notas de desenho registradas na seção4 de segurança para o futuro ADR, sem decidir antecipadamente fluxos de autenticação.
+
+Validação sequencial com Maven192MiB/testes384MiB/CPU2, temporários/logs em /var/tmp/portal-bloco10a, monitor RAM/swap a cada3s;51s, mínimo disponível1157MiB e nenhuma interrupção por memória. Nenhum contêiner de teste remanescente. Revisão de SQL/Java/documentação e git diff --check aprovados. Nenhuma dependência, migration anterior, pipeline ou gate alterado. Não executados Docker Build/Trivy/Sonar nem suíte completa dos dois serviços/harness; estes testes integrados são obrigatórios no fechamento da M04.01. M04.01 EM ANDAMENTO. Bloco10A encerrado aqui, sem autorização de avanço10B nesta execução e sem liberação para push.

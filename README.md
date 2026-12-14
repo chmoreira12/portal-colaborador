@@ -2032,3 +2032,7 @@ Bootstrap exclusivo/sem web por ApplicationRunner; configuração pessoal em arq
 Identidade V10 serializa operações administrativas por organização→pessoa e preserva pelo menos um gerente apto nas restrições controladas; contenções técnicas mantêm fail-closed. Ativação e recuperação seguem ordem compatível. Nenhum endpoint novo.
 
 Validação própria:488 testes (cadastro223+145, identidade49+69, harness2), zero falhas/erros/ignorados. JaCoCo:cadastro95,49% linhas/76,32% branches; identidade95,00%/72,84%. Harness comprova bootstrap real→worker normal→Kafka→Conta/Inbox→Mailpit→ativação/gerente apto e replay sem duplicação. RAM disponível mínima1121MiB, sem interrupção. Compose somente estático; execução containerizada/IAM/RBAC/Kubernetes e logsPostgreSQL produtivos pendentes. Docker Build/Trivy/Sonar serão validados noCI. M03.05 eM03 permanecem EM ANDAMENTO até aprovação remota; sem push ouM04 pelo agente.
+
+### Bloco 10A — Fundação da persistência de sessões
+
+Identidade-service: V11 adiciona sessões por conta e histórico de refresh tokens por hash SHA-256 único, com limites temporais e integridade referencial. Records internos e repository JDBC transacional seguem os padrões existentes. Não há geração/rotação de tokens, login, JWT, revogação por serviço ou endpoints. M04.01 permanece EM ANDAMENTO; validação completa dos dois serviços e harness obrigatória ao final desse incremento. Este sub-bloco não libera push nem autoriza o Bloco 10B.
