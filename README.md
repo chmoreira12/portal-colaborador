@@ -4,10 +4,9 @@ Plataforma corporativa educacional e de portfólio. A documentação normativa e
 em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 [08-PROGRESSO.md](docs/08-PROGRESSO.md).
 
-**M03.03 CONCLUÍDA (d7dcda0/run49183866657); M03.04 EM ANDAMENTO. Bloco08 implementado e validado localmente; CI integrado pendente.**
-O mentor aprovou `d7dcda0`/run `49183866657`, primeira tentativa: 413 testes
-(349 cadastrais, 63 de identidade e 1 distribuído) e todos os gates.
-Bloco08: 457 testes aprovados localmente; aprovação integrada dos novos commits pendente.
+**M03.04 CONCLUÍDA (a350472/run49195227527 tentativa3); M03.05 EM ANDAMENTO.**
+O mentor confirmou457 testes e todos os gates remotos; as duas primeiras tentativas falharam por HTTP429 externo, sem alteração de código.
+Bloco09 implementa bootstrap operacional protegido e guarda transacional de continuidade administrativa; validação local integrada em execução e CI dos novos commits pendente.
 Controllers administrativos do colaborador-service permanecem fora do scan.
 
 **M01 — Fundação técnica e CI inicial e M01.05 CONCLUÍDAS.**

@@ -81,5 +81,30 @@ class ContinuidadeIT {
         } finally {pool.shutdownNow();assertThat(pool.awaitTermination(10,java.util.concurrent.TimeUnit.SECONDS)).isTrue();}
         assertThat(aptos.quantidade()).isEqualTo(1);assertThat(jdbc.queryForObject("SELECT count(*) FROM restricoes_pessoa",Long.class)).isEqualTo(1);
     }
+    @Test void shouldExcludeUnresolvedQuarantineAndNotRemoveIndependentRestrictions() {
+        var pessoa=cadastrar("GERENTE","ATIVO",true);
+        jdbc.update("INSERT INTO quarentenas_pessoa(pessoa_id,estado) VALUES (?,'ABERTA')",pessoa);
+        assertThat(aptos.pessoa(pessoa)).isFalse();
+        jdbc.update("UPDATE quarentenas_pessoa SET estado='RECUPERANDO' WHERE pessoa_id=?",pessoa);
+        assertThat(aptos.quantidade()).isZero();
+        protecao.restringir(pessoa,UUID.randomUUID(),TipoRestricao.SEGURANCA,2);
+        jdbc.update("UPDATE quarentenas_pessoa SET estado='RESOLVIDA',encerrada_em=statement_timestamp() WHERE pessoa_id=?",pessoa);
+        assertThat(aptos.pessoa(pessoa)).isFalse();
+    }
+    @Test void shouldSerializeActivationWithControlledRestrictionWithoutLockInversion() throws Exception {
+        var first=cadastrar("GERENTE","ATIVO",true);var pending=cadastrar("GERENTE","ATIVO",false);
+        var pool=java.util.concurrent.Executors.newFixedThreadPool(2);var start=new java.util.concurrent.CountDownLatch(1);
+        try(var owner=dataSource.getConnection()) {
+            owner.setAutoCommit(false);try(var lock=owner.prepareStatement("SELECT id FROM controle_administrativo WHERE id=1 FOR UPDATE")){try(var rows=lock.executeQuery()){assertThat(rows.next()).isTrue();}}
+            var activation=pool.submit(()->{if(!start.await(5,java.util.concurrent.TimeUnit.SECONDS)){throw new IllegalStateException("LATCH_TIMEOUT");}ativar(pending);return "ATIVA";});
+            var restriction=pool.submit(()->{if(!start.await(5,java.util.concurrent.TimeUnit.SECONDS)){throw new IllegalStateException("LATCH_TIMEOUT");}try{continuidade.restringirAdministrativamente(first,UUID.randomUUID(),TipoRestricao.CADASTRAL,1);return "APLICADA";}catch(UltimoGerenteAptoException ex){return ex.getMessage();}});
+            start.countDown();
+            org.awaitility.Awaitility.await().atMost(java.time.Duration.ofSeconds(10)).until(()->jdbc.queryForObject("SELECT count(*) FROM pg_stat_activity WHERE wait_event_type='Lock' AND query LIKE 'SELECT id FROM controle_administrativo%'",Long.class)==2);
+            owner.commit();assertThat(activation.get(15,java.util.concurrent.TimeUnit.SECONDS)).isEqualTo("ATIVA");
+            assertThat(restriction.get(15,java.util.concurrent.TimeUnit.SECONDS)).isIn("APLICADA","ULTIMO_GERENTE_APTO");
+        } finally {pool.shutdownNow();assertThat(pool.awaitTermination(10,java.util.concurrent.TimeUnit.SECONDS)).isTrue();}
+        assertThat(aptos.pessoa(pending)).isTrue();assertThat(aptos.quantidade()).isBetween(1L,2L);
+    }
+
 
 }

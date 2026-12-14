@@ -1,10 +1,10 @@
 # Portal do Colaborador — Progresso e continuidade
 
 **Versão-alvo:** 1.0  
-**Última atualização:** 2026-12-13\
+**Última atualização:** 2026-12-14\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Última aprovação integrada reportada pelo mentor:** `d7dcda0d9079d63aabbed1abc1a05ecb18ca64ab`, run `49183866657`, tentativa1 SUCCESS:413 testes (349 cadastrais,63 identidade,1 distribuído), zero falhas/erros/ignorados; Docker dos dois serviços, Trivy e Sonar Quality Gate aprovados. **M03.03 CONCLUÍDA; M03.04 EM ANDAMENTO**, Bloco08 implementado/validado localmente, aguardando CI.
+**Última aprovação integrada reportada pelo mentor:** `a350472f66093ab578cb92c8fc86b47dc934d1b0`, run `49195227527`, tentativa3 SUCCESS:457 testes (349 cadastrais,107 identidade,1 distribuído), zero falhas/erros/ignorados; Docker dos dois serviços, Trivy, Sonar Quality Gate e cache Maven aprovados. Tentativas1/2 interrompidas exclusivamente por HTTP429 do Maven Central; terceira sem alteração de código. **M03.04 CONCLUÍDA; M03.05 EM ANDAMENTO**, Bloco09 autorizado, validação local em curso; CI dos novos commits pendente.
 
 **Histórico da execução parcial anterior, superado posteriormente por16032bc e pelo encerramento da M03.02:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
@@ -15,11 +15,11 @@
 | Item | Estado |
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
-| Última tarefa concluída | M03.03, d7dcda0/run49183866657 aprovado pelo mentor |
-| Tarefa desta sessão | Bloco08/M03.04 implementado e validado localmente; CI integrado pendente |
-| Próxima ação | Push exclusivamente pelo usuário e GitHub Actions integrado da M03.04; não iniciar M03.05 |
+| Última tarefa concluída | M03.04, a350472/run49195227527 aprovado pelo mentor |
+| Tarefa desta sessão | Bloco09/M03.05: bootstrap seguro e continuidade administrativa |
+| Próxima ação | Concluir validação local integrada do Bloco09; push exclusivamente pelo usuário e CI da M03.05. Não iniciar M04 |
 | Código e infraestrutura | Credenciais BCrypt, tokens por hash, AES-GCM, fila SMTP, ativação/reenvio e auditoria; migrations V6–V9; sem endpoints, login/JWT ou provisionamento externo |
-| Última evidência remota aprovada | d7dcda0/run49183866657 tentativa1 SUCCESS,413 testes e gates, origem mentor; anterior ao Bloco08 |
+| Última evidência remota aprovada | a350472/run49195227527 tentativa3 SUCCESS,457 testes e gates, origem mentor; anterior ao Bloco09 |
 | Última validação local própria | 457 testes distintos (349 cadastrais,107 identidade,1 distribuído), zero falhas/erros/ignorados; relatórios conferidos |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
@@ -2083,3 +2083,7 @@ continuity-verify aprovado:46 testes unitários e5 integrações PostgreSQL. RAM
 ### 2026-12-14 — Item 132: Ordem de locks, ativação e contenções técnicas
 
 Validado junto ao item131 no estado integrado local; alterações de locks inseparáveis da guarda. Nenhuma API pública, sessão ou saga implementada; futura autorização deve utilizar a entrada administrativa controlada. Contenção técnica pode excepcionalmente deixar zero aptos, sem autorizar novo bootstrap.
+
+### 2026-12-14 — Item 133: Concorrência de continuidade, restrições e observabilidade segura
+
+continuity-extra:46 unitários e7 testes PostgreSQL aprovados;48s, RAM mínima1524MiB. continuity-unit:49 unitários aprovados, incluindo ordem de interação, proteção do último apto e gaugeNaN. Execuções próprias, sem aprovação remota dos novos commits. Validação completa final e evolução das migrations ainda em execução. Documentação normativa/estado atual atualizados; M03.05 EM ANDAMENTO e M04 não iniciada.

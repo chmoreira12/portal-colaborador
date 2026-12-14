@@ -834,13 +834,19 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** V10 cria singleton e auditoria; consulta de aptidão no primário; restrição administrativa adquire organização→pessoa e aplica efeito/auditoria na mesma transação.
 - **Por quê:** evitar TOCTOU e duas restrições concorrentes eliminando todos os aptos; não usar sessão, cache ou igualdade artificial entre fences.
-- **Onde:** [V10](../identidade-service/src/main/resources/db/migration/V10__criar_controle_administrativo.sql), [GerentesAptos](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/continuidade/GerentesAptos.java), [ContinuidadeAdministrativa](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/continuidade/ContinuidadeAdministrativa.java), [ContinuidadeIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ContinuidadeIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [V10](../identidade-service/src/main/resources/db/migration/V10__criar_controle_administrativo.sql), [GerentesAptos](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/continuidade/GerentesAptos.java), [ContinuidadeAdministrativa](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/continuidade/ContinuidadeAdministrativa.java), [ContinuidadeIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ContinuidadeIT.java). Commit `ce591e5`; CI integrado pendente.
 
 ### 132. Ordem de locks, ativação e contenções técnicas — 14/12/2026
 
 - **Revisar:** ativação adquire organização antes de pessoa após BCrypt; recuperação que remove quarentena segue a mesma ordem. Contenção técnica mantém caminho fail-closed independente.
 - **Por quê:** evitar inversão de locks e não impedir isolamento de incidente para manter contagem administrativa.
-- **Onde:** [TransacaoAtivacao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/TransacaoAtivacao.java), [TransacaoRecuperacao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/recuperacao/TransacaoRecuperacao.java), [ProtecaoPessoa](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/conta/ProtecaoPessoa.java), [ADR-024](adr/ADR-024-bootstrap-e-continuidade-administrativa.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [TransacaoAtivacao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/TransacaoAtivacao.java), [TransacaoRecuperacao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/recuperacao/TransacaoRecuperacao.java), [ProtecaoPessoa](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/conta/ProtecaoPessoa.java), [ADR-024](adr/ADR-024-bootstrap-e-continuidade-administrativa.md). Commit `ce591e5`; CI integrado pendente.
+
+### 133. Concorrência de continuidade, restrições e observabilidade segura — 14/12/2026
+
+- **Revisar:** corrida real de ativação/restrição, exclusão de quarentena ABERTA/RECUPERANDO e preservação de restrições; gauge de aptos sem identificadores, indisponibilidade comoNaN.
+- **Por quê:** comprovar ordem de locks sem deadlock nos cenários testados e não representar falha de infraestrutura como zero gerentes.
+- **Onde:** [ContinuidadeIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ContinuidadeIT.java), [ContinuidadeTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/continuidade/ContinuidadeTest.java), [MetricasContinuidade](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/continuidade/MetricasContinuidade.java), [ADR-024](adr/ADR-024-bootstrap-e-continuidade-administrativa.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

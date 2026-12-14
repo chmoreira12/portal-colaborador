@@ -508,3 +508,9 @@ propriedade,asc|desc; preservar ordem e aplicar allowlist/desempate do domínio.
 Parâmetros desconhecidos e filtros repetidos são rejeitados, sem clamping ou
 fallback silencioso. JSON desconhecido/não editável é rejeitado nativamente.
 Esses componentes não ativam controllers nem implementam autenticação produtiva.
+
+### M03.05 — resultados operacionais internos
+
+Bootstrap retorna CONCLUIDO ouREPLAY com os IDs originais e saída0. CONFIGURACAO_INVALIDA, OPERACAO_DIVERGENTE, ORGANIZACAO_INICIALIZADA, GERENTE_PREEXISTENTE e FALHA_INFRAESTRUTURA são códigos sanitizados de rejeição (saída2 no runner; falha precoce de startup também não zero). Não há contratoHTTP novo. PapelGERENTE/situaçãoATIVO são fixos e cadastro reusa GerenteCreateRequest. Replay permanente compara mesma operação/responsável/entrada normalizada/chave, sem depender da retençãoHTTP de7dias ou Outbox de7dias. Operações divergentes não criam novos efeitos.
+
+Restrição administrativa que eliminaria o último gerente apto é rejeitada com ULTIMO_GERENTE_APTO. A associaçãoHTTP e autorização de futuras entradas permanecem nos marcos correspondentes. Contenção técnica não utiliza essa regra de continuidade para impedir resposta a incidente.
