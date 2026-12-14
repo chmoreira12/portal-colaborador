@@ -2055,3 +2055,7 @@ Mentor confirmou a350472/run49195227527 tentativa3 SUCCESS; primeiras tentativas
 ### 2026-12-14 — Item 125: Controle persistente e migration do bootstrap
 
 215 unitários cadastrais e1 integração nova aprovados no verify direcionado. V6 cria linha1/NAO_INICIALIZADO, rejeita segundaorganização e exige transação para bloquear. Corrigida inferência ambígua AssertJ/TransactionTemplate no teste usando variávelString explícita. Fingerprint persistida será HMAC, não hash simples deCPF; estados parcialmente preenchidos e reset porUPDATE/DELETE impedidos. Sem FKdoeventoOutbox. Decisão antecipada noADR024.
+
+### 2026-12-14 — Item 126: Configuração protegida e profile exclusivo do bootstrap
+
+219 unitários aprovados. Assinaturas verificadas no SpringBoot4.1.3 efetivo: EnvironmentPostProcessor emorg.springframework.boot e WebServerApplicationContext emweb.server.context (import corrigido após compilador detectar namespaceantigo). JSONmáximo16KiB, chave128bytesBase64/256bits, sem symlink/escrita/permissão pública; erros fixos sem causa. Somente argumentosSpring de profile/web são aceitos; dados/operação vêm do arquivo, responsabilidade é metadado não autenticação. Modo operacional completo ainda depende dos próximos incrementos.

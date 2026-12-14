@@ -1,0 +1,2 @@
+org.springframework.boot.EnvironmentPostProcessor=br.com.portalcolaborador.colaborador.bootstrap.ProtecaoProfileBootstrap
+org.springframework.context.ApplicationListener=br.com.portalcolaborador.colaborador.bootstrap.ProtecaoProfileBootstrap$Contexto

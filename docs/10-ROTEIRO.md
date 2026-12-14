@@ -798,7 +798,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** V6 no cadastro, linha única sem gerente prévio, SELECT FOR UPDATE, estados integrais/imutáveis após conclusão e auditoria por metadados.
 - **Por quê:** serializar início em PostgreSQL sem depender deCOUNT/memória e sobreviver à retenção deOutbox, sem FKparaevento.
-- **Onde:** [V6](../colaborador-service/src/main/resources/db/migration/V6__criar_controle_bootstrap.sql), [ControleBootstrap](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/bootstrap/ControleBootstrap.java), [BootstrapIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/bootstrap/BootstrapIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [V6](../colaborador-service/src/main/resources/db/migration/V6__criar_controle_bootstrap.sql), [ControleBootstrap](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/bootstrap/ControleBootstrap.java), [BootstrapIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/bootstrap/BootstrapIT.java). Commit `d540bd5`; CI integrado pendente.
+
+### 126. Configuração protegida e profile exclusivo do bootstrap — 14/12/2026
+
+- **Revisar:** leitura limitada de JSON/arquivo de chave com permissões0400/0440, DTO normalizado/validado, campos desconhecidos rejeitados e HMAC externo; EnvironmentPostProcessor/guarda de contexto antes do servidor.
+- **Por quê:** impedir dados pessoais em argumentos/erros e rejeitar bootstrap combinado ou web antes de efeitos, sem chave fixa ou papel/situação arbitrários.
+- **Onde:** [LeitorBootstrap](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/bootstrap/LeitorBootstrap.java), [ProtecaoProfileBootstrap](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/bootstrap/ProtecaoProfileBootstrap.java), [profile](../colaborador-service/src/main/resources/application-bootstrap.yml), [testes](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/bootstrap/ConfiguracaoBootstrapTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 
