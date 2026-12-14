@@ -2184,3 +2184,7 @@ Revogação, isolamento, indisponibilidade real e concorrências com criação, 
 ### 2026-12-14 — Item 148: Auditoria transacional e métricas pós-commit do ciclo de sessões
 
 Revisão do ciclo de sessões: correção da classificação de auditoria de falhas de renovação/revogação, testes de métrica pós-commit e rollback de revogação/fence por falha real de auditoria. A nova classificação revelou fixture que proibia inclusive rejeições já auditadas; CHECK de falha ajustado para atingir somente conclusão de renovação/revogação, preservando todas as asserções de rollback. Revalidação própria sessions-audit-fixed aprovada:68 unitários e24 integrações PostgreSQL, zero falhas/erros/ignorados, RAM disponível mínima1676MiB.
+
+### 2026-12-14 — Item 149: Configuração criptográfica nos processos operacionais de teste
+
+Primeiro clean verify final: colaborador aprovado223 unitários+145 integrações; identidade68 unitários aprovados,111 integrações com1 falha e1 erro em QuarentenaIT. Os processos de recuperação não recebiam a configuração RSA externa obrigatória; adicionadas somente variáveis sintéticas do contexto aos processos filhos. Revisadas as outras inicializações de JVM: harness recebe chave própria descartável. Sem alteração de segurança produtiva ou remoção de asserções. Revalidação própria recovery-rsa-fixed aprovada:68 unitários+12 integrações QuarentenaIT, sem falhas/erros/ignorados; mínimo disponível1797MiB. Execução completa da identidade e harness serão repetidas/continuadas.

@@ -936,7 +936,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** Auditoria por operação/código sem dados pessoais; métricas só após commit e falhas do sink sem alterar resultado já confirmado. Rejeições de revogação e falhas operacionais mantêm o tipo da operação.
 - **Por quê:** Distinguir falha e sucesso sem contabilizar revogação rejeitada como concluída; provar rollback da segurança quando a persistência da auditoria falha.
-- **Onde:** [AuditoriaSessoes](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/AuditoriaSessoes.java), [FluxoSessoes](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/FluxoSessoes.java), [MetricasSessoes](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/MetricasSessoes.java), [testes unitários](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/sessao/AuditoriaSessoesTest.java), [PostgreSQL](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/SessoesSegurancaIT.java). Commit a confirmar; CI pendente. Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [AuditoriaSessoes](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/AuditoriaSessoes.java), [FluxoSessoes](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/FluxoSessoes.java), [MetricasSessoes](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/MetricasSessoes.java), [testes unitários](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/sessao/AuditoriaSessoesTest.java), [PostgreSQL](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/SessoesSegurancaIT.java). Commit a confirmar; CI pendente. Commit `378e3cf`; CI integrado pendente.
+
+### 149. Configuração criptográfica nos processos operacionais de teste — 14/12/2026
+
+- **Revisar:** Processos JVM de recuperação recebem emissor, audiência, kid e caminho da mesma chave RSA descartável do contexto de teste; nenhuma chave é gerada silenciosamente pela aplicação.
+- **Por quê:** A validação completa revelou que as duas JVMs da regressão M03.03 não herdavam a nova configuração obrigatória; preservar inicialização fail-closed e asserções de rollback/encerramento.
+- **Onde:** [QuarentenaIT.iniciarCli](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/QuarentenaIT.java), [configuração descartável](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/convite/ConfiguracaoTesteConvites.java). Commit a confirmar; revalidação/CI pendentes. Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

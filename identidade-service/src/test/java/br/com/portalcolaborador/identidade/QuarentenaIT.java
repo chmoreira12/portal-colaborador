@@ -18,6 +18,7 @@ import static org.assertj.core.api.Assertions.*;
 
 @SpringBootTest @ActiveProfiles("test") @Testcontainers
 class QuarentenaIT {
+    @Autowired br.com.portalcolaborador.identidade.jwt.PoliticaTokens politicaTokens;
     @Container @ServiceConnection static final PostgreSQLContainer postgres=new PostgreSQLContainer("postgres:18.7").withDatabaseName("identidade_db").withUsername("identidade_user").withPassword(UUID.randomUUID().toString());
     @Autowired QuarentenaStore store;@Autowired JdbcTemplate jdbc;@Autowired ProtecaoPessoa protecao;
     @Autowired PlatformTransactionManager transactions;
@@ -115,6 +116,10 @@ class QuarentenaIT {
         env.put("PORTAL_CONVITES_VERSAOCHAVE","teste");env.put("PORTAL_CONVITES_ORIGEM","https://portal.example.com");env.put("PORTAL_CONVITES_REMETENTE","portal@example.com");
         env.put("SMTP_HOST","127.0.0.1");env.put("SMTP_USERNAME","operacional-teste");env.put("SMTP_PASSWORD",UUID.randomUUID().toString());
         env.put("SPRING_DATASOURCE_PASSWORD",postgres.getPassword());env.put("KAFKA_BOOTSTRAP_SERVERS","127.0.0.1:1");
+        env.put("PORTAL_AUTENTICACAO_EMISSOR",politicaTokens.emissor());
+        env.put("PORTAL_AUTENTICACAO_AUDIENCIA",politicaTokens.audiencia());
+        env.put("PORTAL_AUTENTICACAO_KIDATIVO",politicaTokens.kidAtivo());
+        env.put("PORTAL_AUTENTICACAO_ARQUIVOCHAVES",politicaTokens.arquivoChaves().toString());
         return command.start();
     }
 
