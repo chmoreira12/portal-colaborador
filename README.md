@@ -6,7 +6,7 @@ em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 
 **M03 e M03.05 CONCLUÍDAS (c67d1b5/run49295505656, conforme mentor). M04.01 EM ANDAMENTO.**
 488 testes aprovados: 368 cadastrais, 118 de identidade e 2 distribuídos; zero falhas, erros ou ignorados. Docker Build, Trivy e SonarQube Quality Gate aprovados.
-Blocos10A/10B concluídos localmente. Conclusão10C–F em execução: RSA/JWT/geração de refresh têm testes unitários aprovados; ciclo transacional de sessões e harness estão em desenvolvimento, com validação bloqueada por recursos locais. Sem endpoints ou liberação para push.
+M04.01 implementada internamente: autenticação nativa, RSA/RS256/JWKS público interno, sessões persistentes, rotação de refresh, reuse detection, revogação e validação autoritativa. Validação local aprovada:549 testes (368 cadastro,179 identidade,2 distribuídos), zero falhas/erros/ignorados; CI novo pendente. Sem endpoints de autenticação ou autorização HTTP produtiva.
 Controllers administrativos do colaborador-service permanecem fora do scan.
 
 **M01 — Fundação técnica e CI inicial e M01.05 CONCLUÍDAS.**
@@ -2040,3 +2040,10 @@ Identidade-service: V11 adiciona sessões por conta e histórico de refresh toke
 ### Bloco 10B — Autenticação interna de credenciais
 
 Spring Security Core7.1.3 gerenciado pelo Boot, UserDetailsService no primário, authorities do papel persistido e AuthenticationManager/DaoAuthenticationProvider usando o encoder existente. V12 adiciona revisão de credencial para futura revalidação sem retornar hash. Falhas de credenciais são genéricas; indisponibilidade nega acesso e permanece distinguível internamente. Nenhuma segurança HTTP, sessão ou emissão de tokens implementada. Validação integrada completa dos dois serviços/harness continua obrigatória ao final da M04.01; não há liberação para push neste sub-bloco.
+
+
+### M04.01 — Núcleo interno de autenticação e sessões
+
+Core/JOSE7.1.3 e Nimbus10.9.1, RSA externo protegido e JWKS público interno, Access JWT RS256 e refresh opaco256bits. Sessões PostgreSQL revalidam conta/credencial sob locks; rotação atômica, reuse detection com revogação commitada, revogação individual/global, integração com restrições/quarentena e auditoria sem credenciais. Prazos iniciais5min/7dias/30dias. V13 preserva histórico e invalida sessões legadas sem prova; revisão global impede reutilizar snapshots após substituição da credencial.
+
+Validação local:549 testes, sem falhas/erros/ignorados; harness real inclui autenticação→JWT→refresh→revogação e persistência após reinício. JaCoCo cadastro95,49% linhas/76,32% branches; identidade96,04%/73,88%. [ADR-025](docs/adr/ADR-025-autenticacao-jwt-sessoes-e-refresh.md), [progresso](docs/08-PROGRESSO.md) e [configuração/rotação de chaves](docs/09-OPERACAO.md). M04.01 permanece EM ANDAMENTO até CI. Não há endpoints de autenticação/JWKS, autorização HTTP produtiva ou M04.02 implementada. Access token revogado ainda exige a futura consulta autoritativa nos serviços protegidos.

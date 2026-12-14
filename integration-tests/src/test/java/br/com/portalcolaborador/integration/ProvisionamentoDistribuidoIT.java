@@ -39,11 +39,16 @@ class ProvisionamentoDistribuidoIT {
             .withCopyFileToContainer(MountableFile.forHostPath(ROOT.resolve("infrastructure/docker/kafka/init/01-create-topics.sh")),"/tmp/topics.sh");
     @Container static final org.testcontainers.containers.GenericContainer<?> mailpit=new org.testcontainers.containers.GenericContainer<>("axllent/mailpit:v1.34.1").withExposedPorts(1025,8025);
     static final String MAIL_KEY=java.util.Base64.getEncoder().encodeToString(java.security.SecureRandom.getSeed(32));
+    private static Path jwtKeys;
     private Map<String,String> overrides=Map.of();
     private String activationToken;
     private final String activationPassword="frase de teste "+UUID.randomUUID();
-    @BeforeAll static void provisionTopics() throws Exception { assertThat(kafka.execInContainer("/bin/bash","/tmp/topics.sh").getExitCode()).isZero(); }
-    @AfterAll static void releaseNetwork() { kafka.stop();NETWORK.close(); }
+    @BeforeAll static void provisionTopics() throws Exception { assertThat(kafka.execInContainer("/bin/bash","/tmp/topics.sh").getExitCode()).isZero();jwtKeys=ChavesHarness.criar(); }
+    @AfterAll static void releaseNetwork() throws Exception { try {kafka.stop();NETWORK.close();} finally {if(jwtKeys!=null){Files.deleteIfExists(jwtKeys);}} }
+    private String diagnostico(Path log) throws java.io.IOException {
+        var matcher=Pattern.compile("ATIVACAO_SESSAO_TESTE_FALHOU etapa=([A-Z_]+) tipo=([A-Za-z]+)").matcher(Files.readString(log));
+        return matcher.find()?matcher.group(1)+":"+matcher.group(2):"SEM_CODIGO";
+    }
     private static String java() { return Path.of(System.getProperty("java.home"),"bin","java").toString(); }
     private Process start(List<String> command,PostgreSQLContainer db,Path log) throws Exception {
         // Filhos não herdam o ambiente do runner: limitar cada JVM explicitamente,
@@ -60,6 +65,10 @@ class ProvisionamentoDistribuidoIT {
         env.put("PORTAL_CONVITES_CHAVE",MAIL_KEY);env.put("PORTAL_CONVITES_VERSAOCHAVE","e2e");
         env.put("PORTAL_CONVITES_ORIGEM","http://127.0.0.1:4200");env.put("PORTAL_CONVITES_REMETENTE","portal@example.com");env.put("PORTAL_CONVITES_LOCAL","true");
         if(activationToken!=null) {env.put("PORTAL_TEST_TOKEN",activationToken);env.put("PORTAL_TEST_PASSWORD",activationPassword);}
+        if(db==identidade) {
+            env.put("PORTAL_AUTENTICACAO_EMISSOR","https://identity.example.com");env.put("PORTAL_AUTENTICACAO_AUDIENCIA","portal-api");
+            env.put("PORTAL_AUTENTICACAO_KIDATIVO","e2e");env.put("PORTAL_AUTENTICACAO_ARQUIVOCHAVES",jwtKeys.toString());
+        }
         env.put("SERVER_ADDRESS","127.0.0.1");env.put("SERVER_PORT","0");env.put("SPRING_PROFILES_ACTIVE","dev");
         env.putAll(overrides);
         return builder.start();
@@ -125,8 +134,8 @@ class ProvisionamentoDistribuidoIT {
             var activationDir=temp.resolve("activation-fixture");var activationClass=activationDir.resolve(activationName);Files.createDirectories(activationClass.getParent());
             Files.copy(ROOT.resolve("identidade-service/target/test-classes").resolve(activationName),activationClass);
             activationProcess=start(List.of(java(),"-Dloader.main=br.com.portalcolaborador.identidade.integration.AtivacaoFixture","-Dloader.path="+activationDir.toUri(),"-cp",identityJar.toString(),"org.springframework.boot.loader.launch.PropertiesLauncher"),identidade,activationLog);
-            assertThat(activationProcess.waitFor(75,TimeUnit.SECONDS)).isTrue();assertThat(activationProcess.exitValue()).isZero();
-            assertThat(Files.readString(activationLog)).contains("ATIVACAO_TESTE_CONCLUIDA");
+            assertThat(activationProcess.waitFor(75,TimeUnit.SECONDS)).isTrue();assertThat(activationProcess.exitValue()).as("etapa sanitizada: %s",diagnostico(activationLog)).isZero();
+            assertThat(Files.readString(activationLog)).contains("ATIVACAO_TESTE_CONCLUIDA","AUTENTICACAO_SESSAO_REFRESH_TESTE=true");
             try(var c=DriverManager.getConnection(identidade.getJdbcUrl(),identidade.getUsername(),identidade.getPassword());var query=c.prepareStatement("SELECT estado_ativacao,(SELECT count(*) FROM credenciais cr WHERE cr.conta_id=c.id),(SELECT count(*) FROM tokens_ativacao t WHERE t.conta_id=c.id AND estado='CONSUMIDO') FROM contas c WHERE pessoa_id=?")) {
                 query.setObject(1,pessoa);try(var rs=query.executeQuery()) {assertThat(rs.next()).isTrue();assertThat(rs.getString(1)).isEqualTo("ATIVA");assertThat(rs.getInt(2)).isEqualTo(1);assertThat(rs.getInt(3)).isEqualTo(1);}
             }
@@ -245,13 +254,15 @@ class ProvisionamentoDistribuidoIT {
             var fixture="br/com/portalcolaborador/identidade/integration/AtivacaoFixture.class";var fixtureDir=temp.resolve("activation-fixture");var fixtureClass=fixtureDir.resolve(fixture);Files.createDirectories(fixtureClass.getParent());Files.copy(ROOT.resolve("identidade-service/target/test-classes").resolve(fixture),fixtureClass);
             overrides=Map.of("SPRING_DATASOURCE_URL",idUrl);
             activation=start(List.of(java(),"-Dloader.main=br.com.portalcolaborador.identidade.integration.AtivacaoFixture","-Dloader.path="+fixtureDir.toUri(),"-cp",idJar.toString(),"org.springframework.boot.loader.launch.PropertiesLauncher"),identidade,activationLog);
-            assertThat(activation.waitFor(75,TimeUnit.SECONDS)).isTrue();assertThat(activation.exitValue()).isZero();assertThat(Files.readString(activationLog)).contains("GERENTE_APTO_TESTE=true");
+            assertThat(activation.waitFor(75,TimeUnit.SECONDS)).isTrue();assertThat(activation.exitValue()).as("etapa sanitizada: %s",diagnostico(activationLog)).isZero();assertThat(Files.readString(activationLog)).contains("GERENTE_APTO_TESTE=true","AUTENTICACAO_SESSAO_REFRESH_TESTE=true");
             overrides=bootstrapEnvironment;
             runner=start(List.of(java(),"-jar",cadJar.toString()),cadastro,runnerLog);
             assertThat(runner.waitFor(75,TimeUnit.SECONDS)).isTrue();assertThat(runner.exitValue()).isZero();
             assertThat(scalar(cadastro,cadUrl,"SELECT count(*) FROM pessoas")).isEqualTo(1);
             assertThat(scalar(cadastro,cadUrl,"SELECT count(*) FROM eventos_outbox")).isEqualTo(1);
             assertThat(scalar(identidade,idUrl,"SELECT count(*) FROM contas WHERE estado_ativacao='ATIVA'")).isEqualTo(1);
+            assertThat(scalar(identidade,idUrl,"SELECT count(*) FROM sessoes WHERE revogado_em IS NOT NULL")).isEqualTo(3);
+            assertThat(scalar(identidade,idUrl,"SELECT count(*) FROM refresh_tokens WHERE revogado_em IS NULL")).isZero();
             assertThat(scalar(identidade,idUrl,"SELECT count(*) FROM eventos_inbox")).isEqualTo(1);
             assertThat(scalar(identidade,idUrl,"SELECT count(*) FROM tokens_ativacao")).isEqualTo(1);
             for(var log:List.of(runnerLog,workerLog,identityLog,activationLog)) {

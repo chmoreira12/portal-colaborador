@@ -942,7 +942,25 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** Processos JVM de recuperação recebem emissor, audiência, kid e caminho da mesma chave RSA descartável do contexto de teste; nenhuma chave é gerada silenciosamente pela aplicação.
 - **Por quê:** A validação completa revelou que as duas JVMs da regressão M03.03 não herdavam a nova configuração obrigatória; preservar inicialização fail-closed e asserções de rollback/encerramento.
-- **Onde:** [QuarentenaIT.iniciarCli](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/QuarentenaIT.java), [configuração descartável](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/convite/ConfiguracaoTesteConvites.java). Commit a confirmar; revalidação/CI pendentes. Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [QuarentenaIT.iniciarCli](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/QuarentenaIT.java), [configuração descartável](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/convite/ConfiguracaoTesteConvites.java). Commit a confirmar; revalidação/CI pendentes. Commit `c39d872`; CI integrado pendente.
+
+### 150. Jornada distribuída com autenticação, JWT e sessões duráveis — 14/12/2026
+
+- **Revisar:** Harness mantém bootstrap/cadastro→Outbox→Kafka→Conta/Inbox→Mailpit→ativação; fixture interna usa autenticação real, verifica RS256, reinicia contexto, renova, detecta reuse e revoga. Chaves descartáveis externas são compartilhadas somente pelos processos autorizados da identidade.
+- **Por quê:** Comprovar continuidade da jornada sem endpoint de bypass, dependência produtiva entre serviços ou autoridade em memória; preservar bancos e aplicações independentes.
+- **Onde:** [AtivacaoFixture](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/integration/AtivacaoFixture.java), [ProvisionamentoDistribuidoIT](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [ChavesHarness](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ChavesHarness.java). Commit a confirmar; validação final em curso, CI pendente. Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 151. Validação explícita do tipo de Access Token nas fixtures — 14/12/2026
+
+- **Revisar:** JwtTypeValidator exige at+jwt junto de timestamp, emissor e audiência; tokens assinados com tipo JWT ou ausente são rejeitados. Diagnóstico do launcher informa só etapa/categoria sanitizadas.
+- **Por quê:** O primeiro harness completo falhou nas duas jornadas; execução diagnóstica localizou JWT:JwtValidationException. O validador genérico default aceitava JWT, incompatível com o perfil de access token adotado; nenhuma alteração do token produtivo ou supressão de validação.
+- **Onde:** [AtivacaoFixture.verificarJwt](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/integration/AtivacaoFixture.java), [EmissorAccessTokenTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/EmissorAccessTokenTest.java), [API7.1.3](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/jwt/JwtTypeValidator.html). Commit a confirmar; revalidação em curso. Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 152. Validação integrada da autenticação e segurança de sessões — 14/12/2026
+
+- **Revisar:** Revisão dos Blocos10A–F, suítes sequenciais dos dois serviços, harness real com reinício e validações de configuração/contratos. Relatórios Surefire/Failsafe/JaCoCo conferidos sem flags de exclusão.
+- **Por quê:** Liberar somente estado local validado, preservando limites de memória, histórico das correções e distinção da aprovação remota futura.
+- **Onde:** [SessoesSegurancaIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/SessoesSegurancaIT.java), [harness](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [ADR-025](adr/ADR-025-autenticacao-jwt-sessoes-e-refresh.md), [operação](09-OPERACAO.md), [progresso](08-PROGRESSO.md). Commit deste incremento a confirmar posteriormente; CI novo pendente. Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

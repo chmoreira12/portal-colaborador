@@ -4,7 +4,7 @@
 **Última atualização:** 2026-12-14\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Última aprovação integrada reportada pelo mentor:** `c67d1b5f311abb6e589909a5be0332457183dafb`, run `49295505656`, SUCCESS: 488 testes (368 cadastrais, 118 identidade, 2 distribuídos), zero falhas/erros/ignorados; Docker Build, Trivy e SonarQube Quality Gate aprovados. **M03.05 e M03 CONCLUÍDAS; M04.01 EM ANDAMENTO.** Blocos10A/10B locais e JOSE/RSA/JWT/geração de refresh commitados. Ciclo de sessões/harness em desenvolvimento; bloqueio de swap resolvido pelo usuário; validação retomada. CI novo pendente; sem liberação para push.
+**Última aprovação integrada reportada pelo mentor:** `c67d1b5f311abb6e589909a5be0332457183dafb`, run `49295505656`, SUCCESS: 488 testes (368 cadastrais, 118 identidade, 2 distribuídos), zero falhas/erros/ignorados; Docker Build, Trivy e SonarQube Quality Gate aprovados. **M03.05 e M03 CONCLUÍDAS; M04.01 EM ANDAMENTO.** Blocos10A–F implementados e validados localmente:549 testes aprovados, sem falhas/erros/ignorados. Bloqueio anterior de swap resolvido pelo usuário. PRONTO PARA PUSH após commit final/Git limpo, exclusivamente pelo usuário; CI novo pendente.
 
 **Histórico da execução parcial anterior, superado posteriormente por16032bc e pelo encerramento da M03.02:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
@@ -16,11 +16,11 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M03 e M03.05, c67d1b5/run49295505656 aprovados pelo mentor |
-| Tarefa desta sessão | Bloco10C–F retomado;66 unitários/22 integrações de sessões aprovados, organização de commits e validação final em curso |
-| Próxima ação | Concluir commits e revisão; executar suites completas sequenciais e harness antes de avaliar liberação local |
-| Código e infraestrutura | JOSE/RSA/JWKS/JWT/refresh gerador commitados; ciclo transacional/auditoria/V13 validado em PostgreSQL; harness ainda em validação |
+| Tarefa desta sessão | Bloco10A–F concluído localmente;549 testes aprovados, CI integrado pendente |
+| Próxima ação | Usuário realiza push quando decidir; aguardar aprovação integrada do CI. Não iniciar M04.02 |
+| Código e infraestrutura | Núcleo interno de autenticação/sessões/JWT/refresh/revogação e harness implementados; V11/V12/V13 aditivas |
 | Última evidência remota aprovada | c67d1b5/run49295505656 SUCCESS, 488 testes e gates; origem mentor |
-| Última validação local própria | Retomada10C–F:66 unitários+22 integrações de sessões aprovados; suítes completas e harness pendentes. Baseline integrado c67d1b5:488 testes, origem mentor |
+| Última validação local própria | 549 casos:368 cadastro,179 identidade,2 harness, zero falhas/erros/ignorados. Baseline remoto c67d1b5:488, origem mentor |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -2188,3 +2188,41 @@ Revisão do ciclo de sessões: correção da classificação de auditoria de fal
 ### 2026-12-14 — Item 149: Configuração criptográfica nos processos operacionais de teste
 
 Primeiro clean verify final: colaborador aprovado223 unitários+145 integrações; identidade68 unitários aprovados,111 integrações com1 falha e1 erro em QuarentenaIT. Os processos de recuperação não recebiam a configuração RSA externa obrigatória; adicionadas somente variáveis sintéticas do contexto aos processos filhos. Revisadas as outras inicializações de JVM: harness recebe chave própria descartável. Sem alteração de segurança produtiva ou remoção de asserções. Revalidação própria recovery-rsa-fixed aprovada:68 unitários+12 integrações QuarentenaIT, sem falhas/erros/ignorados; mínimo disponível1797MiB. Execução completa da identidade e harness serão repetidas/continuadas.
+
+### 2026-12-14 — Item 150: Jornada distribuída com autenticação, JWT e sessões duráveis
+
+Fixture distribuída ampliada com serviços reais da identidade, assinatura/verificação criptográfica, persistência após reinício, rotação/reuse, revogação individual/global e manutenção de gerente apto. Não cria endpoint e usa JARs/processos/bancos independentes. Execução final ainda em curso; não declarar harness aprovado antes de conferir seu relatório.
+
+### 2026-12-14 — Item 151: Validação explícita do tipo de Access Token nas fixtures
+
+Suítes completas aprovadas: cadastro223 unitários+145 integrações, identidade68 unitários+111 integrações; primeiro harness apresentou2 falhas na verificação JWT da fixture. Diagnóstico restrito à etapa/categoria identificou JWT:JwtValidationException. Configurado validador nativo explícito para at+jwt e preservados prazo/emissor/audiência; adicionadas rejeições criptográficas reais para tipo JWT/ausente. APIs confirmadas por javap e Javadoc oficial7.1.3. Código produtivo não mudou; harness será reexecutado integralmente.
+
+### 2026-12-14 — Item 152: Validação integrada da autenticação e segurança de sessões
+
+Validação final própria aprovada:368 testes cadastrais (223 unitários/slices+145 integrações),179 identidade (68 unitários+111 integrações),2 distribuídos; total549, zero falhas/erros/ignorados. Baseline remoto488 preservado e61 novos casos. Colaborador: ./mvnw -B test-compile, test, clean verify; identidade: mesmos comandos, repetição após correção das JVMs de recuperação; dependency-plugin3.10.0:build-classpath e harness ./colaborador-service/mvnw -B -f integration-tests/pom.xml clean verify. Último harness final2-distributed aprovado177s; chave opaca/JWT não impressos. A correção posterior foi exclusivamente de validação nas fixtures; quatro testes criptográficos reexecutados, sem alteração produtiva depois do clean verify aprovado. Unidade/JaCoCo da identidade novamente executados no estado final.
+
+
+### Resultado consolidado do Bloco10 — validação local da M04.01
+
+**Implementado e aprovado localmente; M04.01 EM ANDAMENTO até CI. PRONTO PARA PUSH pelo usuário após o commit final e Git limpo. Nenhum push executado.** Baseline remoto continua c67d1b5/run49295505656, origem mentor; não atribuir ao CI os testes próprios abaixo.
+
+| Suíte final | Unitários/slices | Integrações reais | Falhas/erros/ignorados |
+|---|---:|---:|---|
+| colaborador-service |223|145|0/0/0|
+| identidade-service |68|111|0/0/0|
+| harness independente |—|2|0/0/0|
+| Total |291|258|549 aprovados|
+
+Contagem pelo Failsafe summary e casos efetivos de XML; a soma do atributo tests de suites aninhadas do cadastro é144, mas há145 casos executados, confirmados pelo summary. Não somar execuções repetidas como novos cenários. JaCoCo: cadastro995/1042 linhas (95,49%),406/532 branches (76,32%); identidade1067/1111 linhas (96,04%),659/892 branches (73,88%). HTML/XML em cada target/site/jacoco. Relatórios Surefire/Failsafe em cada target, logs/monitoramento em /var/tmp/portal-bloco10; não versionados.
+
+Evidências próprias: final-colaborador-service-{compile,unit,verify}, final2-identidade-service-{compile,unit,verify}, final-classpath, final2-distributed e final-identity-unit-report. JDBC/PostgreSQL18.7, Kafka4.2.2 e Mailpit1.34.1 reais, JDK21; Maven192MiB, testes320MiB e processos filhos256MiB, com limites de metaspace/CPU e temporários em disco. Mínimo disponível no ciclo final aprovado1038MiB RAM e4820MiB swap livre; nenhuma interrupção por recursos nesta rodada. Limiares650MiB RAM e450MiB swap mantidos. Segunda swap foi configurada pelo usuário, não pelo agente. Processos externos/desenvolvimento preservados. Conferência final:zero processos Java do projeto e zero contêineres em execução; nenhuma chave descartável remanescente no temporário dedicado.
+
+A jornada distribuída verifica serviços/bancos independentes, bootstrap real, Outbox/Inbox e offsets, entrega SMTP e ativação reais, assinatura RS256 com chaves descartáveis externas, persistência da sessão após reinício do contexto, rotação/reuse e revogação individual/global; gerente permanece apto sem sessão aberta. Somente fixtures de teste, sem endpoint de bypass ou dependência Maven produtiva entre serviços.
+
+Revisão corretiva: dependência efetiva Core no10B; builder Nimbus rejeitando dado inválido antes da aplicação (JSON sintético corrigido); validação key_ops e campos ignorados na serialização; sequência global de revisão para evitar reinício após substituição de credencial; classificação de auditoria e fixture de falha limitada a sucesso; RSA ausente nas JVMs de recuperação; tipo JWT genérico incompatível com at+jwt na verificação do harness. Falhas e tentativas anteriores permanecem no histórico e foram superadas por execuções aprovadas; nenhum teste removido ou gate alterado.
+
+Validações leves: actionlint1.7.12;4 XML,15 YAML sem chaves duplicadas,7 JSON; scripts bash/sh, passos shell do workflow e3 blocos shell do runbook; schemas Kafka idênticos; links/numeração do roteiro; Compose com --no-interpolate e git diff --check. Migrations V1–V10 preservadas; V11/V12/V13 aditivas somente na identidade. Nenhuma chave privada ou configuração protegida foi versionada.
+
+Commits locais anteriores preservados: ea81011, c3edcbf,6ff4d55,8595ff7,0f53994,40847cf,83b3032,5e910d7; novos bf6a11c,dad4e23,378e3cf,c39d872. Commit integrado de testes/documentação deste incremento será identificado pelo Git, sem commit artificial de autorreferência. Roteiro135–152, ADR-025 e documentos normativos atualizados. Dependências novas da M04.01: Core7.1.3 e OAuth2 JOSE7.1.3, com Crypto7.1.3 e Nimbus10.9.1 efetivos via BOM. Nenhuma biblioteca JWT paralela ou segurança Web adicionada.
+
+**Limites preservados:** sem filtros/Controllers de autenticação, endpoints JWKS/sessão, Authorization Server, Resource Server, OAuth2 interno, cookies, Gateway ou M04.02. Validação autoritativa HTTP e rejeição imediata de access token revogado nos recursos dependem dos próximos marcos. Não há limpeza de histórico de refresh; retenção até o absoluto deve ser preservada. Gestão produtiva de chaves/rotação autorizada, IAM/secrets, proteção de logs PostgreSQL, publicação e demais pendências anteriores continuam externas a esta entrega. Procedimento local de geração de chaves foi documentado e validado estaticamente; não foi executado com material real. Docker Build, Trivy e SonarQube não executados localmente: aguardam GitHub Actions. Não iniciar M04.02 neste bloco.

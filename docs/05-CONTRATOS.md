@@ -514,3 +514,13 @@ Esses componentes não ativam controllers nem implementam autenticação produti
 Bootstrap retorna CONCLUIDO ouREPLAY com os IDs originais e saída0. CONFIGURACAO_INVALIDA, OPERACAO_DIVERGENTE, ORGANIZACAO_INICIALIZADA, GERENTE_PREEXISTENTE e FALHA_INFRAESTRUTURA são códigos sanitizados de rejeição (saída2 no runner; falha precoce de startup também não zero). Não há contratoHTTP novo. PapelGERENTE/situaçãoATIVO são fixos e cadastro reusa GerenteCreateRequest. Replay permanente compara mesma operação/responsável/entrada normalizada/chave, sem depender da retençãoHTTP de7dias ou Outbox de7dias. Operações divergentes não criam novos efeitos.
 
 Restrição administrativa que eliminaria o último gerente apto é rejeitada com ULTIMO_GERENTE_APTO. A associaçãoHTTP e autorização de futuras entradas permanecem nos marcos correspondentes. Contenção técnica não utiliza essa regra de continuidade para impedir resposta a incidente.
+
+
+### M04.01 — fronteira interna de sessões implementada
+
+`FluxoSessoes` autentica e entrega a emissão apenas após commit de `TransacaoSessoes`; renova com refresh opaco canônico, revoga por conta/sessão e consulta o estado autoritativo. Identidade, papel e revisão são relidos no primário, nunca aceitos como claims do cliente. Rejeição de credenciais usa código genérico; indisponibilidade é distinta e fail-closed. Reuse detection confirma a revogação antes de retornar rejeição. Um resultado de refresh incerto não deve ser repetido automaticamente: novo login é necessário.
+
+Access JWT RS256: sub/iss/aud/iat/exp/jti/sid/roles, kid ativo e tipo at+jwt; validade inicial5min limitada à sessão. Refresh opaco256bits tem somente SHA-256 persistido; renovação7dias limitada ao absoluto30dias. Esses componentes não publicam contratos HTTP, cookies, JWKS ou Authorization Server; headers/respostas públicas e autorização continuam nos marcos correspondentes.
+
+
+`TransacaoSessoes` e seus snapshots são colaboradores internos, não contratos de entrada. Futuros controllers devem usar a fachada e derivar conta/pessoa da identidade autenticada, nunca desserializar uma prova autenticada ou aceitar conta/role arbitrárias para emissão/revogação. O presente incremento não substitui autenticação e autorização das futuras entradas HTTP.

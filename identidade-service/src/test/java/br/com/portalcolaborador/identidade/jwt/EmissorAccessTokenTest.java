@@ -22,7 +22,7 @@ class EmissorAccessTokenTest {
     private NimbusJwtDecoder decoder(JWKSet keys) {
         var decoder=NimbusJwtDecoder.withJwkSource(new ImmutableJWKSet<com.nimbusds.jose.proc.SecurityContext>(keys)).jwsAlgorithm(SignatureAlgorithm.RS256).build();
         var time=new JwtTimestampValidator(Duration.ZERO);time.setClock(Clock.fixed(now,ZoneOffset.UTC));
-        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(time,new JwtIssuerValidator("https://identity.example.com"),
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(time,new JwtTypeValidator("at+jwt"),new JwtIssuerValidator("https://identity.example.com"),
             new JwtClaimValidator<List<String>>("aud",aud->List.of("portal-api").equals(aud))));return decoder;
     }
     private EmissorAccessToken emissor(ChavesAssinatura keys,PoliticaTokens politica) {return new EmissorAccessToken(keys.encoder(),keys,politica,Clock.fixed(now,ZoneOffset.UTC));}
@@ -52,6 +52,13 @@ class EmissorAccessTokenTest {
         var verifier=decoder(new JWKSet(key.toPublicJWK()));assertThatThrownBy(()->verifier.decode(tampered)).isInstanceOf(JwtException.class);
         var hmac=new SignedJWT(new JWSHeader(JWSAlgorithm.HS256),new JWTClaimsSet.Builder().subject("invalido").build());hmac.sign(new MACSigner(new byte[32]));
         assertThatThrownBy(()->verifier.decode(hmac.serialize())).isInstanceOf(JwtException.class);
+        var claims=JwtClaimsSet.builder().issuer("https://identity.example.com").audience(List.of("portal-api"))
+            .subject(UUID.randomUUID().toString()).issuedAt(now).expiresAt(now.plusSeconds(300)).build();
+        for(var header:List.of(JwsHeader.with(SignatureAlgorithm.RS256).keyId("ativa").type("JWT").build(),
+                JwsHeader.with(SignatureAlgorithm.RS256).keyId("ativa").build())) {
+            var wrongType=keys.encoder().encode(JwtEncoderParameters.from(header,claims));
+            assertThatThrownBy(()->verifier.decode(wrongType.getTokenValue())).isInstanceOf(JwtException.class);
+        }
     }
     @Test void shouldVerifyOldAndNewSignaturesWhileRotationPublicKeysCoexist() throws Exception {
         var first=ChavesTeste.rsa("primeira",2048);var second=ChavesTeste.rsa("segunda",2048);
