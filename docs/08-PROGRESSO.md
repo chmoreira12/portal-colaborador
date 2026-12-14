@@ -1982,3 +1982,7 @@ Coordenadas confirmadas nas referências oficiais Spring Password Storage e Boot
 ### 2026-12-13 — Item 118: SMTP, Mailpit, polling e retentativas
 
 40 unitários e6 integrações SMTP/PostgreSQL aprovados. Mailpit efêmero1.34.1, API consultada sem imprimir mensagens/tokens; destinatários sintéticos. Testes: envio/remoção de cifra; pausa realSMTP+retry; falha real de confirmaçãoDB apósSMTP+mesmo token; recuperação/fencing de lease; expiração; adulteração criptográfica sem envio. Mensagem em português com fragmento/ativacao#token e validade24h. Limite20 itens/janela30s; sem transação aberta na rede. Falhas tipadas permanentes não repetem; rede recuperável/transientes por tipo; desconhecidas conservadoras com código distinto e limite de tentativas. Scheduler registra somente código fixo; retenção de metadados e controles externos detalhados no fechamento.
+
+### 2026-12-13 — Item 119: Ativação transacional de contas
+
+40 unitários +9 integrações de convite aprovados. Ativação usa token extraído de SMTP/Mailpit real, verifica BCrypt e credencial única, consumo/auditoria e rejeição de reutilização. Falha real de persistência da credencial provoca rollback e nova tentativa válida. Expirado/revogado/conta inativa rejeitados genericamente. Nenhuma sessão, JWT, papel, fence ou situação cadastral alterada pela ativação; nenhum endpoint criado.

@@ -756,7 +756,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** JavaMailSender, filaSKIP LOCKED, lease/fencing, até4 tentativas, backoff5/10/20s com teto60s, cancelamento/expiração e descarte de cifra terminal; agendamento nativo fora de test/recuperacao.
 - **Por quê:** enviar fora de transação sem perder convite ou aceitar confirmação de worker antigo; tolerar duplicação física após ACK SMTP incerto.
-- **Onde:** [FilaConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/FilaConvites.java), [EnvioConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/EnvioConvites.java), [AgendaConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/AgendaConvites.java), [ConvitesIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ConvitesIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [FilaConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/FilaConvites.java), [EnvioConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/EnvioConvites.java), [AgendaConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/AgendaConvites.java), [ConvitesIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ConvitesIT.java). Commit `9010a66`; CI integrado pendente.
+
+### 119. Ativação transacional de contas — 13/12/2026
+
+- **Revisar:** AtivacaoContas valida token/senha e calcula BCrypt fora do lock; TransacaoAtivacao relê sob âncora, grava credencial/ATIVA/consumo/cancelamento/auditoria atomicamente.
+- **Por quê:** não ativar por token expirado/revogado/reutilizado nem remover restrições; falha de credencial não pode consumir convite parcialmente.
+- **Onde:** [AtivacaoContas](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/AtivacaoContas.java), [TransacaoAtivacao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/TransacaoAtivacao.java), [ConvitesIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ConvitesIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

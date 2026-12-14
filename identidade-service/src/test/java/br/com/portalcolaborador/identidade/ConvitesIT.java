@@ -22,6 +22,7 @@ class ConvitesIT {
     @Container @ServiceConnection static final PostgreSQLContainer postgres=new PostgreSQLContainer("postgres:18.7")
         .withDatabaseName("identidade_db").withUsername("identidade_user").withPassword(UUID.randomUUID().toString());
     @Autowired JdbcTemplate jdbc;@Autowired ProvisionamentoContas provisionamento;
+    @Autowired AtivacaoContas ativacao;@Autowired Senhas senhas;
     @Autowired EnvioConvites envio;@Autowired FilaConvites fila;@Autowired EmissorConvites emissor;
     @Autowired @Qualifier("mailpitTeste") GenericContainer<?> mailpit;
     private final HttpClient http=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
@@ -90,4 +91,33 @@ class ConvitesIT {
         assertThat(mensagens(conta).size()).isZero();assertThat(jdbc.queryForObject("SELECT estado FROM notificacoes_convite WHERE conta_id=?",String.class,conta)).isEqualTo("FALHA");
         assertThat(jdbc.queryForObject("SELECT cifra IS NULL FROM notificacoes_convite WHERE conta_id=?",Boolean.class,conta)).isTrue();
     }
+    @Test void shouldAtomicallyActivateUsingTokenReceivedBySmtp() throws Exception {
+        var conta=cadastrar();envio.executar();String token=token(conta);char[] password="Minha frase segura de ativação".toCharArray();ativacao.ativar(token,password);
+        assertThat(jdbc.queryForObject("SELECT estado_ativacao FROM contas WHERE id=?",String.class,conta)).isEqualTo("ATIVA");
+        var hash=jdbc.queryForObject("SELECT senha_hash FROM credenciais WHERE conta_id=?",String.class,conta);assertThat(senhas.conferir(password,hash)).isTrue();
+        assertThat(jdbc.queryForObject("SELECT estado FROM tokens_ativacao WHERE conta_id=?",String.class,conta)).isEqualTo("CONSUMIDO");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM auditoria_ativacao WHERE conta_id=? AND operacao='ATIVACAO'",Long.class,conta)).isEqualTo(1);
+        assertThatThrownBy(()->ativacao.ativar(token,password)).isInstanceOf(ConviteInvalidoException.class);
+    }
+    @Test void shouldRollbackActivationIfCredentialPersistenceFails() throws Exception {
+        var conta=cadastrar();envio.executar();String token=token(conta);
+        jdbc.execute("ALTER TABLE credenciais ADD CONSTRAINT ck_it_credencial CHECK(false)");
+        try { assertThatThrownBy(()->ativacao.ativar(token,"Outra frase longa de teste".toCharArray())).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class); }
+        finally { jdbc.execute("ALTER TABLE credenciais DROP CONSTRAINT ck_it_credencial"); }
+        assertThat(jdbc.queryForObject("SELECT estado_ativacao FROM contas WHERE id=?",String.class,conta)).isEqualTo("PENDENTE_ATIVACAO");
+        assertThat(jdbc.queryForObject("SELECT estado FROM tokens_ativacao WHERE conta_id=?",String.class,conta)).isEqualTo("ATIVO");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM credenciais WHERE conta_id=?",Long.class,conta)).isZero();
+        ativacao.ativar(token,"Outra frase longa de teste".toCharArray());assertThat(jdbc.queryForObject("SELECT count(*) FROM credenciais WHERE conta_id=?",Long.class,conta)).isEqualTo(1);
+    }
+    @Test void shouldRejectExpiredRevokedOrInelegibleTokens() throws Exception {
+        var conta=cadastrar();envio.executar();String token=token(conta);
+        jdbc.update("UPDATE tokens_ativacao SET criado_em=CURRENT_TIMESTAMP-interval '48 hours',expira_em=CURRENT_TIMESTAMP-interval '1 hour' WHERE conta_id=?",conta);
+        assertThatThrownBy(()->ativacao.ativar(token,"Outra frase longa de teste".toCharArray())).isInstanceOf(ConviteInvalidoException.class);
+        emissor.reenviar(jdbc.queryForObject("SELECT email_corporativo FROM contas WHERE id=?",String.class,conta));
+        assertThatThrownBy(()->ativacao.ativar(token,"Outra frase longa de teste".toCharArray())).isInstanceOf(ConviteInvalidoException.class);
+        envio.executar();String fresh=token(conta);jdbc.update("UPDATE contas SET situacao_cadastral='INATIVO' WHERE id=?",conta);
+        assertThatThrownBy(()->ativacao.ativar(fresh,"Outra frase longa de teste".toCharArray())).isInstanceOf(ConviteInvalidoException.class);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM credenciais WHERE conta_id=?",Long.class,conta)).isZero();
+    }
+
 }
