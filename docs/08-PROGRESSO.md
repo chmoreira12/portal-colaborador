@@ -2075,3 +2075,11 @@ runner-verify aprovado:219 unitários e1 teste de processos reais (seis invocaç
 ### 2026-12-14 — Item 130: Execução operacional local e complemento Compose
 
 docker compose --env-file /dev/null -f compose.yml -f compose.bootstrap.yml config --no-interpolate aprovado sem ler .env real. Não executado Compose ponta a ponta nem Docker Build. Imagem aprovada e V6 previamente aplicada são pré-condições; IAM/RBAC/Kubernetes produtivos pendentes. .bootstrap-private ignorado pelo Git.
+
+### 2026-12-14 — Item 131: Controle persistente e guarda transacional de continuidade administrativa
+
+continuity-verify aprovado:46 testes unitários e5 integrações PostgreSQL. RAM mínima1413MiB. Duas restrições realmente bloqueadas no PostgreSQL: exatamente uma aplicada e outra ULTIMO_GERENTE_APTO; um apto preservado. Falha real de auditoria reverte restrição. Contenção técnica e restrições pré-provisionamento preservadas. Migration, guarda e ordem de locks compõem um único incremento coerente.
+
+### 2026-12-14 — Item 132: Ordem de locks, ativação e contenções técnicas
+
+Validado junto ao item131 no estado integrado local; alterações de locks inseparáveis da guarda. Nenhuma API pública, sessão ou saga implementada; futura autorização deve utilizar a entrada administrativa controlada. Contenção técnica pode excepcionalmente deixar zero aptos, sem autorizar novo bootstrap.

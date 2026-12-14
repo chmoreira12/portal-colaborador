@@ -828,7 +828,19 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** serviço opcional bootstrap sem build/portas, usuário10001, arquivos read-only e runbook de pré-condições, replay e falhas.
 - **Por quê:** evitar inicialização automática e manter autorização externa e material privado fora do Git.
-- **Onde:** [compose.bootstrap.yml](../compose.bootstrap.yml), [operação](09-OPERACAO.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [compose.bootstrap.yml](../compose.bootstrap.yml), [operação](09-OPERACAO.md). Commit `b09ec72`; CI integrado pendente.
+
+### 131. Controle persistente e guarda transacional de continuidade administrativa — 14/12/2026
+
+- **Revisar:** V10 cria singleton e auditoria; consulta de aptidão no primário; restrição administrativa adquire organização→pessoa e aplica efeito/auditoria na mesma transação.
+- **Por quê:** evitar TOCTOU e duas restrições concorrentes eliminando todos os aptos; não usar sessão, cache ou igualdade artificial entre fences.
+- **Onde:** [V10](../identidade-service/src/main/resources/db/migration/V10__criar_controle_administrativo.sql), [GerentesAptos](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/continuidade/GerentesAptos.java), [ContinuidadeAdministrativa](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/continuidade/ContinuidadeAdministrativa.java), [ContinuidadeIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ContinuidadeIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 132. Ordem de locks, ativação e contenções técnicas — 14/12/2026
+
+- **Revisar:** ativação adquire organização antes de pessoa após BCrypt; recuperação que remove quarentena segue a mesma ordem. Contenção técnica mantém caminho fail-closed independente.
+- **Por quê:** evitar inversão de locks e não impedir isolamento de incidente para manter contagem administrativa.
+- **Onde:** [TransacaoAtivacao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/TransacaoAtivacao.java), [TransacaoRecuperacao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/recuperacao/TransacaoRecuperacao.java), [ProtecaoPessoa](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/conta/ProtecaoPessoa.java), [ADR-024](adr/ADR-024-bootstrap-e-continuidade-administrativa.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

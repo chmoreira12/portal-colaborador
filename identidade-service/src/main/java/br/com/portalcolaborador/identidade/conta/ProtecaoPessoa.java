@@ -12,6 +12,7 @@ public class ProtecaoPessoa {
         jdbc.update("INSERT INTO protecoes_pessoa(pessoa_id) VALUES (?) ON CONFLICT DO NOTHING",pessoaId);
         jdbc.queryForObject("SELECT pessoa_id FROM protecoes_pessoa WHERE pessoa_id=? FOR UPDATE",UUID.class,pessoaId);
     }
+    /** Contenção técnica fail-closed. Operações administrativas devem usar ContinuidadeAdministrativa. */
     @Transactional(isolation=Isolation.READ_COMMITTED,timeout=10)
     public void restringir(UUID pessoaId,UUID restricaoId,TipoRestricao tipo,long fence) {
         if(pessoaId==null || restricaoId==null || tipo==null || fence<0) { throw new IllegalArgumentException("Restrição inválida."); }

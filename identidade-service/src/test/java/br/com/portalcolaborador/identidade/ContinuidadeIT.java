@@ -1,0 +1,85 @@
+package br.com.portalcolaborador.identidade;
+
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.testcontainers.junit.jupiter.*;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+import br.com.portalcolaborador.identidade.continuidade.*;
+import br.com.portalcolaborador.identidade.conta.*;
+import br.com.portalcolaborador.identidade.convite.*;
+import br.com.portalcolaborador.identidade.provisionamento.ProvisionamentoContas;
+import static org.assertj.core.api.Assertions.*;
+
+@SpringBootTest @ActiveProfiles("test") @Testcontainers
+class ContinuidadeIT {
+    @Container @ServiceConnection static final PostgreSQLContainer postgres=new PostgreSQLContainer("postgres:18.7")
+        .withDatabaseName("continuidade").withUsername("teste").withPassword(UUID.randomUUID().toString());
+    @Autowired JdbcTemplate jdbc; @Autowired GerentesAptos aptos; @Autowired ControleAdministrativo controle;
+    @Autowired ContinuidadeAdministrativa continuidade; @Autowired ProtecaoPessoa protecao;
+    @Autowired ProvisionamentoContas provisionamento; @Autowired AtivacaoContas ativacao;
+    @Autowired CriptografiaConvites crypto; @Autowired javax.sql.DataSource dataSource;
+    @AfterEach void limpar() {
+        jdbc.update("DELETE FROM auditoria_continuidade");jdbc.update("DELETE FROM ocorrencias_kafka");jdbc.update("DELETE FROM quarentenas_pessoa");
+        jdbc.update("DELETE FROM eventos_inbox");jdbc.update("DELETE FROM contas");jdbc.update("DELETE FROM restricoes_pessoa");jdbc.update("DELETE FROM protecoes_pessoa");jdbc.update("DELETE FROM auditoria_ativacao");
+    }
+    private UUID cadastrar(String papel,String situacao,boolean ativar) {
+        var pessoa=UUID.randomUUID();provisionamento.processar(EventosTeste.evento(UUID.randomUUID(),pessoa,papel,pessoa+"@empresa.example.com",situacao));
+        if(ativar) { ativar(pessoa); } return pessoa;
+    }
+    private void ativar(UUID pessoa) {
+        var token=jdbc.queryForObject("SELECT n.* FROM notificacoes_convite n JOIN contas c ON c.id=n.conta_id WHERE c.pessoa_id=?",(rs,row)->crypto.decifrar(new CriptografiaConvites.Material(rs.getBytes("cifra"),rs.getBytes("nonce"),rs.getString("versao_chave")),rs.getObject("id",UUID.class),rs.getObject("conta_id",UUID.class),rs.getObject("token_id",UUID.class)),pessoa);
+        ativacao.ativar(token,"Uma frase sintética muito segura 974!".toCharArray());
+    }
+    @Test void shouldRequireOrganizationTransactionAndCountOnlyActuallyEligibleManagers() {
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM controle_administrativo WHERE id=1",Long.class)).isEqualTo(1);
+        assertThatThrownBy(controle::bloquear).isInstanceOf(org.springframework.transaction.IllegalTransactionStateException.class);
+        cadastrar("GERENTE","ATIVO",false);cadastrar("GERENTE","INATIVO",false);cadastrar("COLABORADOR","ATIVO",true);
+        assertThat(aptos.quantidade()).isZero();var apto=cadastrar("GERENTE","ATIVO",true);
+        assertThat(aptos.quantidade()).isEqualTo(1);assertThat(aptos.pessoa(apto)).isTrue();
+        assertThat(jdbc.queryForObject("SELECT versao_seguranca_efetivada=0 AND versao_observada=1 FROM contas WHERE pessoa_id=?",Boolean.class,apto)).isTrue();
+    }
+    @Test void shouldGuardLastManagerAndAllowRestrictionWithAnotherEligibleManager() {
+        var first=cadastrar("GERENTE","ATIVO",true);
+        assertThatThrownBy(()->continuidade.restringirAdministrativamente(first,UUID.randomUUID(),TipoRestricao.CADASTRAL,1)).isInstanceOf(UltimoGerenteAptoException.class);
+        assertThat(aptos.pessoa(first)).isTrue();assertThat(jdbc.queryForObject("SELECT count(*) FROM restricoes_pessoa",Long.class)).isZero();
+        var second=cadastrar("GERENTE","ATIVO",true);var restriction=UUID.randomUUID();
+        continuidade.restringirAdministrativamente(first,restriction,TipoRestricao.CADASTRAL,1);
+        continuidade.restringirAdministrativamente(first,restriction,TipoRestricao.CADASTRAL,1);
+        assertThat(aptos.quantidade()).isEqualTo(1);assertThat(aptos.pessoa(second)).isTrue();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM auditoria_continuidade",Long.class)).isEqualTo(1);
+    }
+    @Test void shouldPermitTechnicalContainmentAndPreservePreProvisioningRestrictions() {
+        var first=cadastrar("GERENTE","ATIVO",true);protecao.restringir(first,UUID.randomUUID(),TipoRestricao.SEGURANCA,1);
+        assertThat(aptos.quantidade()).isZero();
+        var pessoa=UUID.randomUUID();protecao.restringir(pessoa,UUID.randomUUID(),TipoRestricao.SEGURANCA,2);
+        provisionamento.processar(EventosTeste.evento(UUID.randomUUID(),pessoa,"GERENTE",pessoa+"@empresa.example.com","ATIVO"));
+        assertThat(protecao.possuiRestricoes(pessoa)).isTrue();assertThat(aptos.pessoa(pessoa)).isFalse();
+    }
+    @Test void shouldRollbackAdministrativeRestrictionIfAuditFails() {
+        var first=cadastrar("GERENTE","ATIVO",true);cadastrar("GERENTE","ATIVO",true);
+        jdbc.execute("ALTER TABLE auditoria_continuidade ADD CONSTRAINT ck_it_audit CHECK(resultado<>'RESTRICAO_APLICADA')");
+        try { assertThatThrownBy(()->continuidade.restringirAdministrativamente(first,UUID.randomUUID(),TipoRestricao.CADASTRAL,1)).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class); }
+        finally {jdbc.execute("ALTER TABLE auditoria_continuidade DROP CONSTRAINT ck_it_audit");}
+        assertThat(aptos.quantidade()).isEqualTo(2);assertThat(protecao.possuiRestricoes(first)).isFalse();
+    }
+    @Test void shouldSerializeConcurrentRestrictionsAndPreserveOneManager() throws Exception {
+        var first=cadastrar("GERENTE","ATIVO",true);var second=cadastrar("GERENTE","ATIVO",true);
+        var pool=java.util.concurrent.Executors.newFixedThreadPool(2);var start=new java.util.concurrent.CountDownLatch(1);
+        try(var owner=dataSource.getConnection()) {
+            owner.setAutoCommit(false);try(var lock=owner.prepareStatement("SELECT id FROM controle_administrativo WHERE id=1 FOR UPDATE")){try(var rows=lock.executeQuery()){assertThat(rows.next()).isTrue();}}
+            var futures=new ArrayList<java.util.concurrent.Future<String>>();
+            for(var pessoa:List.of(first,second)) {futures.add(pool.submit(()->{if(!start.await(5,java.util.concurrent.TimeUnit.SECONDS)){throw new IllegalStateException("LATCH_TIMEOUT");}try{continuidade.restringirAdministrativamente(pessoa,UUID.randomUUID(),TipoRestricao.CADASTRAL,1);return "APLICADA";}catch(UltimoGerenteAptoException ex){return ex.getMessage();}}));}
+            start.countDown();
+            org.awaitility.Awaitility.await().atMost(java.time.Duration.ofSeconds(7)).until(()->jdbc.queryForObject("SELECT count(*) FROM pg_stat_activity WHERE wait_event_type='Lock' AND query LIKE 'SELECT id FROM controle_administrativo%'",Long.class)==2);
+            owner.commit();var results=new ArrayList<String>();for(var f:futures){results.add(f.get(15,java.util.concurrent.TimeUnit.SECONDS));}
+            assertThat(results).containsExactlyInAnyOrder("APLICADA","ULTIMO_GERENTE_APTO");
+        } finally {pool.shutdownNow();assertThat(pool.awaitTermination(10,java.util.concurrent.TimeUnit.SECONDS)).isTrue();}
+        assertThat(aptos.quantidade()).isEqualTo(1);assertThat(jdbc.queryForObject("SELECT count(*) FROM restricoes_pessoa",Long.class)).isEqualTo(1);
+    }
+
+}

@@ -9,14 +9,15 @@ import br.com.portalcolaborador.identidade.quarentena.*;
 @Service
 public class TransacaoRecuperacao {
     private final br.com.portalcolaborador.identidade.convite.EmissorConvites convites;
+    private final br.com.portalcolaborador.identidade.continuidade.ControleAdministrativo controle;
     private final JdbcTemplate jdbc;private final ProtecaoPessoa protecao;private final ProvisionamentoContas provisionamento;
     private final QuarentenaStore store;private final AuditoriaRecuperacao auditoria;
-    public TransacaoRecuperacao(JdbcTemplate jdbc,ProtecaoPessoa protecao,ProvisionamentoContas provisionamento,QuarentenaStore store,AuditoriaRecuperacao auditoria,br.com.portalcolaborador.identidade.convite.EmissorConvites convites) {
-        this.convites=convites;this.jdbc=jdbc;this.protecao=protecao;this.provisionamento=provisionamento;this.store=store;this.auditoria=auditoria;
+    public TransacaoRecuperacao(JdbcTemplate jdbc,ProtecaoPessoa protecao,ProvisionamentoContas provisionamento,QuarentenaStore store,AuditoriaRecuperacao auditoria,br.com.portalcolaborador.identidade.convite.EmissorConvites convites,br.com.portalcolaborador.identidade.continuidade.ControleAdministrativo controle) {
+        this.controle=controle;this.convites=convites;this.jdbc=jdbc;this.protecao=protecao;this.provisionamento=provisionamento;this.store=store;this.auditoria=auditoria;
     }
     @Transactional(isolation=Isolation.READ_COMMITTED,timeout=30)
     public String pessoa(UUID pessoa,PedidoRecuperacao pedido) {
-        protecao.bloquear(pessoa);String recurso="pessoas/"+pessoa;
+        controle.bloquear();protecao.bloquear(pessoa);String recurso="pessoas/"+pessoa;
         var previous=auditoria.iniciar(pedido,recurso);if(previous!=null) { return previous; }
         var states=jdbc.queryForList("SELECT estado FROM quarentenas_pessoa WHERE pessoa_id=?",String.class,pessoa);
         if(states.isEmpty()) { throw new RecuperacaoRejeitadaException(RecuperacaoRejeitadaException.Codigo.QUARENTENA_INEXISTENTE); }
