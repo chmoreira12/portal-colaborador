@@ -822,7 +822,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** runner exclusivo lê arquivos protegidos, registra somente código sanitizado e encerra contexto pelo ponto de entrada; JVM real valida replay e rejeições.
 - **Por quê:** fechar conexões e processo sem servidor ou publicação periódica no Job; sem System.exit no domínio.
-- **Onde:** [BootstrapRunner](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/bootstrap/BootstrapRunner.java), [main](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplication.java), [BootstrapProcessIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/bootstrap/BootstrapProcessIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [BootstrapRunner](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/bootstrap/BootstrapRunner.java), [main](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplication.java), [BootstrapProcessIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/bootstrap/BootstrapProcessIT.java). Commit `93988dd`; CI integrado pendente.
+
+### 130. Execução operacional local e complemento Compose — 14/12/2026
+
+- **Revisar:** serviço opcional bootstrap sem build/portas, usuário10001, arquivos read-only e runbook de pré-condições, replay e falhas.
+- **Por quê:** evitar inicialização automática e manter autorização externa e material privado fora do Git.
+- **Onde:** [compose.bootstrap.yml](../compose.bootstrap.yml), [operação](09-OPERACAO.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

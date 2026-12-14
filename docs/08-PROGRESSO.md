@@ -2071,3 +2071,7 @@ Execução própria bootstrap-concurrency:219 testes unitários e9 testes Postgr
 ### 2026-12-14 — Item 129: ApplicationRunner, códigos de saída e ciclo de vida não web
 
 runner-verify aprovado:219 unitários e1 teste de processos reais (seis invocações),69s, RAM mínima1396MiB. Sucesso/replay saída0, divergência/arquivo ausente saída2; combinação de profiles e modo servlet rejeitados sem Tomcat. Kafka indisponível não impediu conclusão e evento permaneceu PENDENTE. Primeira compilação intermediária detectou accessor incorreto do record, corrigido antes desta validação.
+
+### 2026-12-14 — Item 130: Execução operacional local e complemento Compose
+
+docker compose --env-file /dev/null -f compose.yml -f compose.bootstrap.yml config --no-interpolate aprovado sem ler .env real. Não executado Compose ponta a ponta nem Docker Build. Imagem aprovada e V6 previamente aplicada são pré-condições; IAM/RBAC/Kubernetes produtivos pendentes. .bootstrap-private ignorado pelo Git.

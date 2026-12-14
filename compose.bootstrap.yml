@@ -1,0 +1,33 @@
+# Complemento operacional explícito; não inclui build nem publica portas.
+services:
+  bootstrap:
+    profiles: [bootstrap]
+    image: ${COLABORADOR_BOOTSTRAP_IMAGE:?Defina a imagem aprovada do colaborador-service}
+    user: "10001:10001"
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: bootstrap
+      SPRING_MAIN_WEB_APPLICATION_TYPE: none
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/colaborador_db
+      SPRING_DATASOURCE_USERNAME: colaborador_user
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_COLABORADOR_PASSWORD:?Defina POSTGRES_COLABORADOR_PASSWORD}
+      BOOTSTRAP_CONFIG_FILE: /run/bootstrap/entrada.json
+      BOOTSTRAP_KEY_FILE: /run/bootstrap/chave
+      BOOTSTRAP_KEY_VERSION: ${BOOTSTRAP_KEY_VERSION:?Defina BOOTSTRAP_KEY_VERSION}
+      SPRING_APPLICATION_JSON: ${BOOTSTRAP_APPLICATION_JSON:?Defina somente a allowlist corporativa e configuração não pessoal}
+    volumes:
+      - type: bind
+        source: ${BOOTSTRAP_CONFIG_FILE:?Defina o arquivo protegido}
+        target: /run/bootstrap/entrada.json
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${BOOTSTRAP_KEY_FILE:?Defina o arquivo de chave protegido}
+        target: /run/bootstrap/chave
+        read_only: true
+        bind:
+          create_host_path: false
