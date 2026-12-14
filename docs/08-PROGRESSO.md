@@ -1970,3 +1970,7 @@ Coordenadas confirmadas nas referências oficiais Spring Password Storage e Boot
 ### 2026-12-13 — Item 115: Persistência e ciclo de vida dos tokens
 
 37 unitários +11 integrações PostgreSQL aprovados em verify direcionado à fundação. V6 aplicada, teste confirma unicidade de tokenativo, revogação liberando nova emissão e rejeição de contaATIVA sem credencial. Corrigida colisão entre nome da configuração Spring e método@Bean (nome explícito); fixture passou a usar Mailpit efêmero por contexto com encerramentoSpring, preservando health sem ignorar SMTP. Atualizada asserção de migrations paraV6; não removida validação. Primeiras tentativas reprovadas por esses defeitos; última execução aprovada. Custo12:duas codificações820ms na medição do incremento114, semSLA.
+
+### 2026-12-13 — Item 116: Criptografia autenticada do material temporário
+
+40 unitários aprovados, incluindo round-trip, nonces diferentes, adulteração, AAD incompatível, chave inválida e rotação explícita. Nenhuma chave versionada; testes geram chaves descartáveis por JVM. Chaves anteriores só para decifrar filas ainda pendentes; chave atual para novas emissões. Falhas não refletem material nem causas criptográficas brutas.

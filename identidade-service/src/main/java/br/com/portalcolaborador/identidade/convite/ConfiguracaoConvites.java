@@ -41,6 +41,9 @@ public class ConfiguracaoConvites {
     @ConfigurationProperties("portal.convites")
     public static class Parametros {
         private String chave,versaoChave,origem,remetente;
+        private java.util.Map<String,String> chavesAnteriores=new java.util.HashMap<>();
+        public java.util.Map<String,String> getChavesAnteriores(){return chavesAnteriores;}
+        public void setChavesAnteriores(java.util.Map<String,String> value){chavesAnteriores=value;}
         private boolean local;
         private int custo=12,lote=20,lease=60,backoff=5,timeoutSmtp=3000;
         private long polling=1000;

@@ -738,7 +738,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** V6, credencial única por conta, constraint diferida de estado, tokens256bits/Base64URL canônico, SHA-256, finalidade/expiração/estados explícitos e índice parcial semNOW().
 - **Por quê:** garantir uma credencial por conta ativa e nenhum acesso pendente; impedir tokens ativos concorrentes sem índices temporais inválidos.
-- **Onde:** [V6](../identidade-service/src/main/resources/db/migration/V6__criar_credenciais_e_tokens.sql), [Tokens](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/Tokens.java), [TokensTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/convite/TokensTest.java), [integração](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/IdentidadeServiceApplicationIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [V6](../identidade-service/src/main/resources/db/migration/V6__criar_credenciais_e_tokens.sql), [Tokens](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/Tokens.java), [TokensTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/convite/TokensTest.java), [integração](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/IdentidadeServiceApplicationIT.java). Commit `337e3d6`; CI integrado pendente.
+
+### 116. Criptografia autenticada do material temporário — 13/12/2026
+
+- **Revisar:** AES-256-GCM Java21, nonce96bits/tag128bits, AAD por notificação/conta/token/finalidade/versão e chaves externas versionadas; leitura de versões anteriores explícitas.
+- **Por quê:** permitir SMTP assíncrono sem token em claro no banco; adulteração de cifra/nonce/AAD interrompe uso com erro sanitizado.
+- **Onde:** [CriptografiaConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/CriptografiaConvites.java), [teste](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/convite/CriptografiaConvitesTest.java), [ADR-023](adr/ADR-023-credenciais-convites-e-notificacoes.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 
