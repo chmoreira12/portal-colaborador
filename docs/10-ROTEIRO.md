@@ -762,7 +762,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** AtivacaoContas valida token/senha e calcula BCrypt fora do lock; TransacaoAtivacao relê sob âncora, grava credencial/ATIVA/consumo/cancelamento/auditoria atomicamente.
 - **Por quê:** não ativar por token expirado/revogado/reutilizado nem remover restrições; falha de credencial não pode consumir convite parcialmente.
-- **Onde:** [AtivacaoContas](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/AtivacaoContas.java), [TransacaoAtivacao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/TransacaoAtivacao.java), [ConvitesIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ConvitesIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [AtivacaoContas](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/AtivacaoContas.java), [TransacaoAtivacao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/TransacaoAtivacao.java), [ConvitesIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ConvitesIT.java). Commit `bfa5979`; CI integrado pendente.
+
+### 120. Reenvio, revogação e concorrência de ativação — 13/12/2026
+
+- **Revisar:** reemissão normaliza e-mail, revoga/cancela sob a mesma âncora e retorna resultado genérico; testes com executores, latches, transações independentes e timeouts finitos.
+- **Por quê:** impedir duas ativações ou múltiplos convites válidos, preservar fences e inutilizar tokens antigos sem expor existência da conta.
+- **Onde:** [EmissorConvites.reenviar](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/EmissorConvites.java), [TransacaoAtivacao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/TransacaoAtivacao.java), [ConvitesIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ConvitesIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

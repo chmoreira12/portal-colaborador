@@ -1986,3 +1986,7 @@ Coordenadas confirmadas nas referências oficiais Spring Password Storage e Boot
 ### 2026-12-13 — Item 119: Ativação transacional de contas
 
 40 unitários +9 integrações de convite aprovados. Ativação usa token extraído de SMTP/Mailpit real, verifica BCrypt e credencial única, consumo/auditoria e rejeição de reutilização. Falha real de persistência da credencial provoca rollback e nova tentativa válida. Expirado/revogado/conta inativa rejeitados genericamente. Nenhuma sessão, JWT, papel, fence ou situação cadastral alterada pela ativação; nenhum endpoint criado.
+
+### 2026-12-13 — Item 120: Reenvio, revogação e concorrência de ativação
+
+40 unitários +15 integrações de convite aprovados. Concorrência real: um consumo bem-sucedido e uma rejeição, duas reemissões deixando um tokenativo, ativação versus reemissão com estado final coerente; restrição segurada por transação independente impede ativação, quarentena aberta também. Quatro falhasSMTP reais encerram fila e removem cifra, sem multiplicar tokens. Memória disponível mínima1122MiB, sem abort/OOM. Sem Thread.sleep ou endpoints; futura resposta202/rate limiting/autorização continuamM04.
