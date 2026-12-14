@@ -5,9 +5,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 @Service
 public class ProvisionamentoContas {
+    private final br.com.portalcolaborador.identidade.convite.EmissorConvites convites;
     private final ContratoCadastro contrato;private final ProtecaoPessoa protecao;private final Inbox inbox;private final ContaRepository contas;
-    public ProvisionamentoContas(ContratoCadastro contrato,ProtecaoPessoa protecao,Inbox inbox,ContaRepository contas) {
-        this.contrato=contrato;this.protecao=protecao;this.inbox=inbox;this.contas=contas;
+    public ProvisionamentoContas(ContratoCadastro contrato,ProtecaoPessoa protecao,Inbox inbox,ContaRepository contas,br.com.portalcolaborador.identidade.convite.EmissorConvites convites) {
+        this.convites=convites;this.contrato=contrato;this.protecao=protecao;this.inbox=inbox;this.contas=contas;
     }
     @Transactional(isolation=Isolation.READ_COMMITTED,timeout=10)
     public ResultadoProvisionamento processar(String payload) {
@@ -39,6 +40,7 @@ public class ProvisionamentoContas {
         }
         if(existing.isPresent()) { throw new IntegridadeEventoException(IntegridadeEventoException.Motivo.VERSAO_NAO_APLICAVEL); }
         var account=contas.saveAndFlush(new Conta(event.pessoaId(),event.data().emailCorporativo(),event.data().papel(),event.data().situacao(),event.aggregateVersion()));
+        convites.iniciar(event.pessoaId());
         return new ResultadoProvisionamento(false,account.elegivelParaIniciarAtivacao(possuiRestricoes));
     }
 }

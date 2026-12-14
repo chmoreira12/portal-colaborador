@@ -1974,3 +1974,7 @@ Coordenadas confirmadas nas referências oficiais Spring Password Storage e Boot
 ### 2026-12-13 — Item 116: Criptografia autenticada do material temporário
 
 40 unitários aprovados, incluindo round-trip, nonces diferentes, adulteração, AAD incompatível, chave inválida e rotação explícita. Nenhuma chave versionada; testes geram chaves descartáveis por JVM. Chaves anteriores só para decifrar filas ainda pendentes; chave atual para novas emissões. Falhas não refletem material nem causas criptográficas brutas.
+
+### 2026-12-13 — Item 117: Outbox de notificações e integração atômica com provisionamento
+
+40 unitários +13 integrações da fundação aprovados; teste usa falha real de constraint na fila para demonstrar rollback integral e repetição posterior válida. Reentrega gera um token/notificação, validade24h, cifra59bytes para token43chars e nonce12bytes. Inativo/restrito sem convite. Recuperação chama emissão após estadoRESOLVIDA; RECUPERANDO continua restrição. SMTP ainda será composto no próximo incremento; nenhuma comunicação externa dentro da transação.

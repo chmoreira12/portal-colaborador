@@ -744,7 +744,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** AES-256-GCM Java21, nonce96bits/tag128bits, AAD por notificação/conta/token/finalidade/versão e chaves externas versionadas; leitura de versões anteriores explícitas.
 - **Por quê:** permitir SMTP assíncrono sem token em claro no banco; adulteração de cifra/nonce/AAD interrompe uso com erro sanitizado.
-- **Onde:** [CriptografiaConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/CriptografiaConvites.java), [teste](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/convite/CriptografiaConvitesTest.java), [ADR-023](adr/ADR-023-credenciais-convites-e-notificacoes.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [CriptografiaConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/CriptografiaConvites.java), [teste](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/convite/CriptografiaConvitesTest.java), [ADR-023](adr/ADR-023-credenciais-convites-e-notificacoes.md). Commit `e74a750`; CI integrado pendente.
+
+### 117. Outbox de notificações e integração atômica com provisionamento — 13/12/2026
+
+- **Revisar:** V7, token e notificação cifrada/única por convite, EmissorConvites MANDATORY, auditoria e elegibilidade sob âncora; recuperação parcial sem convite e emissão só após reconciliação.
+- **Por quê:** não perder convite entre commit e envio nem liberar conta restrita; persistir Inbox/Conta/token/fila juntos e reutilizar o mesmo convite nas retentativas.
+- **Onde:** [EmissorConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/EmissorConvites.java), [ProvisionamentoContas](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/provisionamento/ProvisionamentoContas.java), [TransacaoRecuperacao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/recuperacao/TransacaoRecuperacao.java), [V7](../identidade-service/src/main/resources/db/migration/V7__criar_notificacoes_convite.sql). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

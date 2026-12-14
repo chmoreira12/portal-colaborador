@@ -31,7 +31,7 @@ class IdentidadeServiceApplicationIT {
         }
         assertThat(flyway.getConfiguration().isCleanDisabled()).isTrue();
         assertThat(java.util.Arrays.stream(flyway.info().applied()).filter(info->info.getVersion()!=null)
-                .map(info->info.getVersion().getVersion()).toList()).containsExactly("1","2","3","4","5","6");
+                .map(info->info.getVersion().getVersion()).toList()).containsExactly("1","2","3","4","5","6","7");
         assertThat(flyway.getConfiguration().isBaselineOnMigrate()).isFalse();
         var pool=(com.zaxxer.hikari.HikariDataSource)dataSource;
         assertThat(pool.getPoolName()).isEqualTo("identidade-pool");assertThat(pool.getMaximumPoolSize()).isEqualTo(5);
@@ -65,9 +65,27 @@ class IdentidadeServiceApplicationIT {
             jdbc.update("DELETE FROM eventos_inbox");jdbc.update("DELETE FROM restricoes_pessoa");
             jdbc.update("DELETE FROM contas");jdbc.update("DELETE FROM protecoes_pessoa");
         }
+        @Test void shouldPersistOneInvitationAtomicallyAndRollbackRealQueueFailure() {
+            var person=java.util.UUID.randomUUID();var payload=EventosTeste.evento(java.util.UUID.randomUUID(),person,"GERENTE","atomic-invite@empresa.example.com","ATIVO");
+            jdbc.execute("ALTER TABLE notificacoes_convite ADD CONSTRAINT ck_it_convite CHECK (tentativas<0)");
+            try { assertThatThrownBy(()->service.processar(payload)).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class); }
+            finally { jdbc.execute("ALTER TABLE notificacoes_convite DROP CONSTRAINT ck_it_convite"); }
+            assertThat(contas.findByPessoaId(person)).isEmpty();assertThat(jdbc.queryForObject("SELECT count(*) FROM eventos_inbox WHERE pessoa_id=?",Long.class,person)).isZero();
+            service.processar(payload);service.processar(payload);var account=contas.findByPessoaId(person).orElseThrow();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM tokens_ativacao WHERE conta_id=?",Long.class,account.getId())).isEqualTo(1);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM notificacoes_convite WHERE conta_id=? AND octet_length(cifra)=59 AND octet_length(nonce)=12",Long.class,account.getId())).isEqualTo(1);
+            assertThat(jdbc.queryForObject("SELECT EXTRACT(EPOCH FROM expira_em-criado_em)::bigint FROM tokens_ativacao WHERE conta_id=?",Long.class,account.getId())).isEqualTo(86400);
+        }
+        @Test void shouldNotInviteInactiveOrIndependentlyRestrictedAccounts() {
+            var inactive=java.util.UUID.randomUUID();service.processar(EventosTeste.evento(java.util.UUID.randomUUID(),inactive,"GERENTE","inactive-invite@empresa.example.com","INATIVO"));
+            var restricted=java.util.UUID.randomUUID();protecao.restringir(restricted,java.util.UUID.randomUUID(),br.com.portalcolaborador.identidade.conta.TipoRestricao.SEGURANCA,8);
+            service.processar(EventosTeste.evento(java.util.UUID.randomUUID(),restricted,"GERENTE","restricted-invite@empresa.example.com","ATIVO"));
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM notificacoes_convite",Long.class)).isZero();
+        }
         @Test void shouldEnforceSingleActiveTokenAndCredentialStateAtCommit() {
             var person=java.util.UUID.randomUUID();service.processar(EventosTeste.evento(java.util.UUID.randomUUID(),person,"GERENTE","tokens@empresa.example.com","ATIVO"));
             var account=contas.findByPessoaId(person).orElseThrow();var tokens=new br.com.portalcolaborador.identidade.convite.Tokens();
+            jdbc.update("UPDATE tokens_ativacao SET estado='REVOGADO',encerrado_em=CURRENT_TIMESTAMP WHERE conta_id=?",account.getId());
             String sql="INSERT INTO tokens_ativacao(id,conta_id,finalidade,token_hash,estado,criado_em,expira_em) VALUES (?,?,'ATIVACAO',?,'ATIVO',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP+interval '24 hours')";
             jdbc.update(sql,java.util.UUID.randomUUID(),account.getId(),tokens.gerar().hash());
             assertThatThrownBy(()->jdbc.update(sql,java.util.UUID.randomUUID(),account.getId(),tokens.gerar().hash())).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);

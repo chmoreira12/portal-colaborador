@@ -8,10 +8,11 @@ import br.com.portalcolaborador.identidade.provisionamento.ProvisionamentoContas
 import br.com.portalcolaborador.identidade.quarentena.*;
 @Service
 public class TransacaoRecuperacao {
+    private final br.com.portalcolaborador.identidade.convite.EmissorConvites convites;
     private final JdbcTemplate jdbc;private final ProtecaoPessoa protecao;private final ProvisionamentoContas provisionamento;
     private final QuarentenaStore store;private final AuditoriaRecuperacao auditoria;
-    public TransacaoRecuperacao(JdbcTemplate jdbc,ProtecaoPessoa protecao,ProvisionamentoContas provisionamento,QuarentenaStore store,AuditoriaRecuperacao auditoria) {
-        this.jdbc=jdbc;this.protecao=protecao;this.provisionamento=provisionamento;this.store=store;this.auditoria=auditoria;
+    public TransacaoRecuperacao(JdbcTemplate jdbc,ProtecaoPessoa protecao,ProvisionamentoContas provisionamento,QuarentenaStore store,AuditoriaRecuperacao auditoria,br.com.portalcolaborador.identidade.convite.EmissorConvites convites) {
+        this.convites=convites;this.jdbc=jdbc;this.protecao=protecao;this.provisionamento=provisionamento;this.store=store;this.auditoria=auditoria;
     }
     @Transactional(isolation=Isolation.READ_COMMITTED,timeout=30)
     public String pessoa(UUID pessoa,PedidoRecuperacao pedido) {
@@ -35,6 +36,7 @@ public class TransacaoRecuperacao {
         boolean pending=Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM ocorrencias_kafka WHERE pessoa_id=? AND estado='PENDENTE')",Boolean.class,pessoa));
         jdbc.update("UPDATE quarentenas_pessoa SET estado=?,encerrada_em=CASE WHEN ? THEN NULL ELSE statement_timestamp() END WHERE pessoa_id=?",
             pending?"ABERTA":"RESOLVIDA",pending,pessoa);
+        if(!pending) { convites.iniciar(pessoa); }
         return auditoria.finalizar(pedido,recurso,pending?"PARCIAL":"CONCLUIDA");
     }
     @Transactional(isolation=Isolation.READ_COMMITTED,timeout=10)
