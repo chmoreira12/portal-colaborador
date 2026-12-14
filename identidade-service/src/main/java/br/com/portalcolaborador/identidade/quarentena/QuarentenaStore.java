@@ -13,8 +13,9 @@ import br.com.portalcolaborador.identidade.kafka.FalhaConsumo;
 @Service
 public class QuarentenaStore {
     public static final String TOPIC="portal.pessoas.cadastro.v1";
+    private final br.com.portalcolaborador.identidade.sessao.RevogacaoPersistente revogacao;
     private final JdbcTemplate jdbc;private final ProtecaoPessoa protecao;
-    public QuarentenaStore(JdbcTemplate jdbc,ProtecaoPessoa protecao) { this.jdbc=jdbc;this.protecao=protecao; }
+    public QuarentenaStore(JdbcTemplate jdbc,ProtecaoPessoa protecao,br.com.portalcolaborador.identidade.sessao.RevogacaoPersistente revogacao) { this.jdbc=jdbc;this.protecao=protecao;this.revogacao=revogacao; }
     private static final RowMapper<Ocorrencia> MAPPER=(rs,row)->new Ocorrencia(rs.getObject("id",UUID.class),rs.getString("topico"),rs.getInt("particao"),rs.getLong("offset_origem"),
             rs.getObject("pessoa_id",UUID.class),rs.getObject("event_id",UUID.class),rs.getObject("aggregate_version",Long.class),rs.getString("payload"),rs.getString("codigo"),
             rs.getString("origem"),rs.getString("estado_dlt"),rs.getString("estado"),rs.getTimestamp("criada_em").toInstant());
@@ -32,6 +33,7 @@ public class QuarentenaStore {
                 INSERT INTO quarentenas_pessoa(pessoa_id,estado) VALUES (?,'ABERTA')
                 ON CONFLICT(pessoa_id) DO UPDATE SET estado='ABERTA',aberta_em=statement_timestamp(),encerrada_em=NULL
                 """,pessoa);
+        revogacao.revogarPessoa(pessoa,br.com.portalcolaborador.identidade.sessao.MotivoRevogacao.QUARENTENA);
         return inserir(record,pessoa,codigo,"ORIGEM","PENDENTE");
     }
     @Transactional(propagation=Propagation.MANDATORY)

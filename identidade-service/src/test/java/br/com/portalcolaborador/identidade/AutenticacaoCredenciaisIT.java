@@ -44,11 +44,11 @@ jdbc.update("DELETE FROM quarentenas_pessoa");jdbc.update("DELETE FROM contas");
         var user=users.loadUserByUsername(" "+email.toUpperCase(java.util.Locale.ROOT)+" ");
         assertThat(user.contaId()).isEqualTo(conta);assertThat(user.pessoaId()).isEqualTo(pessoa);
         assertThat(user.getAuthorities()).extracting(a->a.getAuthority()).containsExactly("ROLE_GERENTE");
-        assertThat(user.versaoCredencial()).isZero();assertThat(user.versaoConta()).isEqualTo(1);
+        assertThat(user.versaoCredencial()).isPositive();assertThat(user.versaoConta()).isEqualTo(1);
         assertThat(user.getPassword().equals(hash)).isTrue();assertThat(user.getUsername()).isEqualTo(pessoa.toString());
         var novoHash=senhas.codificar(senha());jdbc.update("UPDATE credenciais SET senha_hash=? WHERE conta_id=?",novoHash,conta);
-        assertThat(users.loadUserByUsername(email).versaoCredencial()).isEqualTo(1);
-        assertThat(user.versaoCredencial()).isZero();
+        assertThat(users.loadUserByUsername(email).versaoCredencial()).isGreaterThan(user.versaoCredencial());
+        assertThat(user.versaoCredencial()).isPositive();
     }
     @Test void shouldRejectUnknownAndMissingCredentialWithoutExposingIdentity(){
         criar(UUID.randomUUID(),"pending@empresa.example.com",Papel.COLABORADOR,false);
@@ -72,7 +72,7 @@ jdbc.update("DELETE FROM quarentenas_pessoa");jdbc.update("DELETE FROM contas");
     @Test void shouldAuthenticateBothRolesUsingRealBcryptWithoutCreatingSessionOrContext(){
         var manager=autenticacao.autenticar(" "+email.toUpperCase(java.util.Locale.ROOT)+" ",senha());
         assertThat(manager.contaId()).isEqualTo(conta);assertThat(manager.pessoaId()).isEqualTo(pessoa);assertThat(manager.authorities()).containsExactly("ROLE_GERENTE");
-        assertThat(manager.versaoCredencial()).isZero();
+        assertThat(manager.versaoCredencial()).isPositive();
         var colaborador=UUID.randomUUID();var emailColaborador=colaborador+"@empresa.example.com";criar(colaborador,emailColaborador,Papel.COLABORADOR,true);
         assertThat(autenticacao.autenticar(emailColaborador,senha()).authorities()).containsExactly("ROLE_COLABORADOR");
         assertThatThrownBy(()->autenticacao.autenticar(email,new String(senha()).trim().toCharArray())).isInstanceOf(CredenciaisInvalidasException.class);
@@ -103,7 +103,7 @@ jdbc.update("DELETE FROM quarentenas_pessoa");jdbc.update("DELETE FROM contas");
         var before=autenticacao.autenticar(email,senha());var changed=senhas.codificar("Outra frase segura de teste 94!".toCharArray());
         jdbc.update("UPDATE credenciais SET senha_hash=? WHERE conta_id=?",changed,conta);
         rejeitar(email,senha());var after=autenticacao.autenticar(email,"Outra frase segura de teste 94!".toCharArray());
-        assertThat(after.versaoCredencial()).isGreaterThan(before.versaoCredencial());assertThat(before.versaoCredencial()).isZero();
+        assertThat(after.versaoCredencial()).isGreaterThan(before.versaoCredencial());assertThat(before.versaoCredencial()).isPositive();
         assertThat(new tools.jackson.databind.json.JsonMapper().writeValueAsString(after).contains(changed)).isFalse();
     }
 

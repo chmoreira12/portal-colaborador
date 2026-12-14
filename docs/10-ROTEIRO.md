@@ -906,7 +906,31 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** operações RSA restritas a assinatura/verificação e SIGN obrigatório na chave ativa; campos secretos explicitamente ignorados também no acesso direto por Jackson.
 - **Por quê:** rejeitar configuração incompatível e proteger representações internas durante a revisão integral da M04.01.
-- **Onde:** [ChavesAssinatura](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ChavesAssinatura.java), [principal](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/autenticacao/IdentidadeUserDetails.java), [testes RSA](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/ChavesAssinaturaTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [ChavesAssinatura](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ChavesAssinatura.java), [principal](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/autenticacao/IdentidadeUserDetails.java), [testes RSA](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/ChavesAssinaturaTest.java). Commit `bf6a11c`; CI integrado pendente.
+
+### 144. Criação transacional de sessões e revalidação da credencial — 14/12/2026
+
+- **Revisar:** READ_COMMITTED, âncora da pessoa, releitura e locks da conta/credencial; sessão e hash do refresh persistidos antes da assinatura local e do commit. V13 associa a revisão global da credencial e invalida sessões legadas sem prova.
+- **Por quê:** Impedir emissão baseada em snapshot antigo, reaproveitamento de revisão após substituição da credencial e resultados disponibilizados antes do commit.
+- **Onde:** [TransacaoSessoes.criar](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/TransacaoSessoes.java), [EstadoSessoes](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/EstadoSessoes.java), [V13](../identidade-service/src/main/resources/db/migration/V13__proteger_ciclo_de_sessoes.sql), [SessoesSegurancaIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/SessoesSegurancaIT.java). Commit a confirmar; CI pendente. Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 145. Rotação atômica e expiração deslizante dos refresh tokens — 14/12/2026
+
+- **Revisar:** Consumo do hash anterior, sucessor único por sessão, renovação limitada ao prazo absoluto e Clock testável; rollback integral em falha de persistência ou assinatura.
+- **Por quê:** Evitar dois refresh utilizáveis e preservar o token anterior quando a renovação não conclui.
+- **Onde:** [TransacaoSessoes.renovar](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/TransacaoSessoes.java), [FluxoSessoes.renovar](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/FluxoSessoes.java), [SessoesRepository](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/SessoesRepository.java), [SessoesSegurancaIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/SessoesSegurancaIT.java). Commit a confirmar; CI pendente. Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 146. Reuse detection e revogação confirmada antes da rejeição — 14/12/2026
+
+- **Revisar:** Token consumido de sessão ainda válida revoga a família; resultado interno rejeitado atravessa o commit antes de virar CredenciaisInvalidasException.
+- **Por quê:** Evitar rollback acidental da contenção e garantir que concorrência com o mesmo refresh não mantenha o sucessor válido.
+- **Onde:** [ResultadoRenovacao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/ResultadoRenovacao.java), [RevogacaoPersistente](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/RevogacaoPersistente.java), [FluxoSessoes](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/FluxoSessoes.java), [SessoesSegurancaIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/SessoesSegurancaIT.java). Commit a confirmar; CI pendente. Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 147. Revogação, consulta autoritativa e contenções de segurança — 14/12/2026
+
+- **Revisar:** Revogação individual/global idempotente, fence da conta contra prova autenticada anterior, consulta primária sem cache positivo e integração atômica com restrições e quarentena.
+- **Por quê:** Impedir restauração de sessão após bloqueio/recuperação e manter isolamento entre contas; autorização HTTP permanece futura.
+- **Onde:** [RevogacaoPersistente](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/RevogacaoPersistente.java), [EstadoSessoes.consultar](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/EstadoSessoes.java), [ProtecaoPessoa](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/conta/ProtecaoPessoa.java), [QuarentenaStore](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/quarentena/QuarentenaStore.java), [SessoesSegurancaIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/SessoesSegurancaIT.java). Commit a confirmar; CI pendente. Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

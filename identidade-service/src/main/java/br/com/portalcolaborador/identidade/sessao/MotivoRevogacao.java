@@ -1,0 +1,2 @@
+package br.com.portalcolaborador.identidade.sessao;
+public enum MotivoRevogacao { LOGOUT,LOGOUT_GLOBAL,REFRESH_REUTILIZADO,RESTRICAO,QUARENTENA,CREDENCIAL_ALTERADA,CONTA_INELEGIVEL,SEGURANCA }

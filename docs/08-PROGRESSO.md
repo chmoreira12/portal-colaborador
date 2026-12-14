@@ -18,9 +18,9 @@
 | Última tarefa concluída | M03 e M03.05, c67d1b5/run49295505656 aprovados pelo mentor |
 | Tarefa desta sessão | Bloco10C–F retomado;66 unitários/22 integrações de sessões aprovados, organização de commits e validação final em curso |
 | Próxima ação | Concluir commits e revisão; executar suites completas sequenciais e harness antes de avaliar liberação local |
-| Código e infraestrutura | JOSE/RSA/JWKS/JWT/refresh gerador commitados; ciclo transacional/auditoria/V13/harness em alterações não commitadas, sem validação de integração |
+| Código e infraestrutura | JOSE/RSA/JWKS/JWT/refresh gerador commitados; ciclo transacional/auditoria/V13 validado em PostgreSQL; harness ainda em validação |
 | Última evidência remota aprovada | c67d1b5/run49295505656 SUCCESS, 488 testes e gates; origem mentor |
-| Última validação local própria | Bloco10B:56 unitários+31 integrações da identidade aprovados; validação parcial. Baseline integrado c67d1b5:488 testes, origem mentor |
+| Última validação local própria | Retomada10C–F:66 unitários+22 integrações de sessões aprovados; suítes completas e harness pendentes. Baseline integrado c67d1b5:488 testes, origem mentor |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -2164,3 +2164,19 @@ Algumas revisões de fonte/testes foram feitas **depois** de cycle-compile (key_
 ### 2026-12-14 — Item 143: Revisão de key_ops e proteção da serialização de segredos
 
 Retomada autorizada após o usuário adicionar segunda swap4GiB, preservando a anterior. Conferência própria inicial:RAM disponível2947MiB, swap livre5301MiB/total8191MiB; nenhum contêiner ativo. Limiares650MiB RAM/450MiB swap preservados. Primeiro teste revelou que Nimbus rejeitava key_ops incompatível já no builder do dado sintético; cenário corrigido para JSON externo inválido, sem remover a validação. sessions-resumed-fixed aprovou66 unitários e22 integrações PostgreSQL, zero falhas/erros/ignorados,66s, RAM mínima1716MiB. Esses resultados superam o bloqueio anterior, preservado no histórico. Código transacional e harness permanecem preservados para separação em commits; suíte final completa e CI pendentes.
+
+### 2026-12-14 — Item 144: Criação transacional de sessões e revalidação da credencial
+
+M04.01: criação e assinatura dentro da mesma transação; fachada NEVER entrega o resultado somente depois do commit do colaborador transacional. V13 preserva histórico e desautoriza sessões legadas. Validação própria:66 unitários e22 integrações PostgreSQL aprovados em sessions-resumed-fixed, RAM disponível mínima1716MiB.
+
+### 2026-12-14 — Item 145: Rotação atômica e expiração deslizante dos refresh tokens
+
+Rotação, expiração5min/7dias/30dias, histórico e rollback aprovados nos22 testes PostgreSQL do ciclo de sessões; não há tolerância silenciosa ou retry automático de refresh.
+
+### 2026-12-14 — Item 146: Reuse detection e revogação confirmada antes da rejeição
+
+Reuse detection confirmado em nova conexão, inclusive token consumido além da própria expiração com sessão ainda válida; disputa real resulta em uma rotação original e uma rejeição com revogação durável.
+
+### 2026-12-14 — Item 147: Revogação, consulta autoritativa e contenções de segurança
+
+Revogação, isolamento, indisponibilidade real e concorrências com criação, restrição e quarentena aprovados. Ordem: organização quando já exigida pelo chamador → pessoa → conta → credencial → sessão → refresh → auditoria; nunca adquirir organização depois de pessoa. M04.01 permanece EM ANDAMENTO.

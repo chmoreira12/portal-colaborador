@@ -5,8 +5,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 @Service
 public class ProtecaoPessoa {
+    private final br.com.portalcolaborador.identidade.sessao.RevogacaoPersistente revogacao;
     private final JdbcTemplate jdbc;
-    public ProtecaoPessoa(JdbcTemplate jdbc) { this.jdbc=jdbc; }
+    public ProtecaoPessoa(JdbcTemplate jdbc,br.com.portalcolaborador.identidade.sessao.RevogacaoPersistente revogacao) { this.jdbc=jdbc;this.revogacao=revogacao; }
     @Transactional(propagation=Propagation.MANDATORY)
     public void bloquear(UUID pessoaId) {
         jdbc.update("INSERT INTO protecoes_pessoa(pessoa_id) VALUES (?) ON CONFLICT DO NOTHING",pessoaId);
@@ -20,6 +21,7 @@ public class ProtecaoPessoa {
         jdbc.update("INSERT INTO restricoes_pessoa(id,pessoa_id,tipo,versao_fence) VALUES (?,?,?,?) ON CONFLICT(id) DO NOTHING",restricaoId,pessoaId,tipo.name(),fence);
         boolean same=Boolean.TRUE.equals(jdbc.queryForObject("SELECT pessoa_id=? AND tipo=? AND versao_fence=? FROM restricoes_pessoa WHERE id=?",Boolean.class,pessoaId,tipo.name(),fence,restricaoId));
         if(!same) { throw new IllegalStateException("Identidade de restrição divergente."); }
+        revogacao.revogarPessoa(pessoaId,br.com.portalcolaborador.identidade.sessao.MotivoRevogacao.RESTRICAO);
     }
     public boolean quarentenaAberta(UUID pessoaId) {
         return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM quarentenas_pessoa WHERE pessoa_id=? AND estado='ABERTA')",Boolean.class,pessoaId));
