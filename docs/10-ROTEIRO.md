@@ -714,7 +714,7 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** Consumer AutoCloseable, fechamento único nativo limitado a30s, Iterator sobre o primeiro registro do poll e remoção do laço/break redundantes; testes de sucesso, offset inválido e falha com auditoria. Revisão correlata migra consumidores de teste para CloseOptions e explicita asserções de contrato.
 - **Por quê:** corrigir S2095/S1751 sem avançar sobre registro inválido, confirmar offsets ou remover validações; corrigir também S2699 consultado na API pública, preservando o teste e o contrato.
-- **Onde:** [RecuperacaoOperacional.particao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/recuperacao/RecuperacaoOperacional.java), [RecuperacaoOperacionalTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/quarentena/RecuperacaoOperacionalTest.java), [ContratoCadastroTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/ContratoCadastroTest.java), [runbook](09-OPERACAO.md). Commit `d7dcda0`; CI integrado pendente.
+- **Onde:** [RecuperacaoOperacional.particao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/recuperacao/RecuperacaoOperacional.java), [RecuperacaoOperacionalTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/quarentena/RecuperacaoOperacionalTest.java), [ContratoCadastroTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/outbox/ContratoCadastroTest.java), [runbook](09-OPERACAO.md). Commit `d7dcda0`; Aprovação integrada confirmada no item112 (d7dcda0/run49183866657).
 
 ### 112. Encerramento da M03.03 — 13/12/2026
 
@@ -780,7 +780,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** RegistroConviteException sem causaSQL, suspensão conservadora de partição por falha interna da fila, classificaçãoSMTP por tipos/endereço inválido, V9 de rejeições anônimas e material binário sem toString de conteúdo.
 - **Por quê:** não confirmar offset por convite não persistido, não confundir falha operacional com evento inválido, nem repetir SMTP para destinatário comprovadamente inválido; registrar rejeições sem token ou conta presumida.
-- **Onde:** [EmissorConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/EmissorConvites.java), [ClassificacaoFalhas](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/kafka/ClassificacaoFalhas.java), [EnvioConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/EnvioConvites.java), [V9](../identidade-service/src/main/resources/db/migration/V9__auditar_ativacoes_rejeitadas_sem_dados_sensiveis.sql), [KafkaResilienciaIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/KafkaResilienciaIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [EmissorConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/EmissorConvites.java), [ClassificacaoFalhas](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/kafka/ClassificacaoFalhas.java), [EnvioConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/EnvioConvites.java), [V9](../identidade-service/src/main/resources/db/migration/V9__auditar_ativacoes_rejeitadas_sem_dados_sensiveis.sql), [KafkaResilienciaIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/KafkaResilienciaIT.java). Commit `549c3ae`; CI integrado pendente.
+
+### 123. Validação integrada de convites e ativação entre microsserviços — 13/12/2026
+
+- **Revisar:** harness PostgreSQL/Kafka/SMTP reais, reinício da identidade com fila pendente, MailpitAPI e ativação interna por launcher exclusivo de teste; compilação, suítes completas e relatórios conferidos.
+- **Por quê:** comprovar cadastro→Outbox→Kafka→Conta/Inbox/convite→SMTP→ativação sem endpoint de bypass, dependência produtiva entre serviços ou perda de evidência após interrupção.
+- **Onde:** [harness](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [AtivacaoFixture](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/integration/AtivacaoFixture.java), [ConvitesIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ConvitesIT.java), [ADR-023](adr/ADR-023-credenciais-convites-e-notificacoes.md), [operação](09-OPERACAO.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

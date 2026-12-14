@@ -36,6 +36,10 @@ class ProvisionamentoDistribuidoIT {
             .withNetwork(NETWORK).withNetworkAliases("kafka").withListener("kafka:29092")
             .withEnv("KAFKA_HEAP_OPTS","-Xms256m -Xmx512m")
             .withCopyFileToContainer(MountableFile.forHostPath(ROOT.resolve("infrastructure/docker/kafka/init/01-create-topics.sh")),"/tmp/topics.sh");
+    @Container static final org.testcontainers.containers.GenericContainer<?> mailpit=new org.testcontainers.containers.GenericContainer<>("axllent/mailpit:v1.34.1").withExposedPorts(1025,8025);
+    static final String MAIL_KEY=java.util.Base64.getEncoder().encodeToString(java.security.SecureRandom.getSeed(32));
+    private String activationToken;
+    private final String activationPassword="frase de teste "+UUID.randomUUID();
     @BeforeAll static void provisionTopics() throws Exception { assertThat(kafka.execInContainer("/bin/bash","/tmp/topics.sh").getExitCode()).isZero(); }
     @AfterAll static void releaseNetwork() { kafka.stop();NETWORK.close(); }
     private static String java() { return Path.of(System.getProperty("java.home"),"bin","java").toString(); }
@@ -48,7 +52,13 @@ class ProvisionamentoDistribuidoIT {
         var builder=new ProcessBuilder(boundedCommand).directory(ROOT.toFile()).redirectErrorStream(true).redirectOutput(log.toFile());
         var env=builder.environment();env.clear();env.put("LANG","C.UTF-8");env.put("TZ","UTC");env.put("SPRING_DATASOURCE_URL",db.getJdbcUrl());env.put("SPRING_DATASOURCE_USERNAME",db.getUsername());
         env.put("SPRING_DATASOURCE_PASSWORD",db.getPassword());env.put("KAFKA_BOOTSTRAP_SERVERS",kafka.getBootstrapServers());
-        env.put("SERVER_ADDRESS","127.0.0.1");env.put("SERVER_PORT","0");env.remove("SPRING_PROFILES_ACTIVE");
+        env.put("SMTP_HOST",mailpit.getHost());env.put("SMTP_PORT",mailpit.getMappedPort(1025).toString());
+        env.put("SPRING_MAIL_HOST",mailpit.getHost());env.put("SPRING_MAIL_PORT",mailpit.getMappedPort(1025).toString());
+        env.put("SMTP_AUTH","false");env.put("SMTP_STARTTLS","false");env.put("SMTP_STARTTLS_REQUIRED","false");
+        env.put("PORTAL_CONVITES_CHAVE",MAIL_KEY);env.put("PORTAL_CONVITES_VERSAOCHAVE","e2e");
+        env.put("PORTAL_CONVITES_ORIGEM","http://127.0.0.1:4200");env.put("PORTAL_CONVITES_REMETENTE","portal@example.com");env.put("PORTAL_CONVITES_LOCAL","true");
+        if(activationToken!=null) {env.put("PORTAL_TEST_TOKEN",activationToken);env.put("PORTAL_TEST_PASSWORD",activationPassword);}
+        env.put("SERVER_ADDRESS","127.0.0.1");env.put("SERVER_PORT","0");env.put("SPRING_PROFILES_ACTIVE","dev");
         return builder.start();
     }
     private long count(String table) throws Exception {
@@ -61,9 +71,11 @@ class ProvisionamentoDistribuidoIT {
     }
     @Test void shouldRegisterPublishProvisionAndReplayAcrossIndependentApplications() throws Exception {
         var temp=Files.createTempDirectory("portal-cross-service-");var identityLog=temp.resolve("identity.log");var producerLog=temp.resolve("producer.log");
-        Process identityProcess=null,producerProcess=null;
+        Process identityProcess=null,producerProcess=null,activationProcess=null;boolean smtpPaused=false;
+        var activationLog=temp.resolve("activation.log");
         try {
             var identityJar=ROOT.resolve("identidade-service/target/identidade-service-0.0.1-SNAPSHOT.jar");assertThat(identityJar).exists();
+            mailpit.getDockerClient().pauseContainerCmd(mailpit.getContainerId()).exec();smtpPaused=true;
             identityProcess=start(List.of(java(),"-jar",identityJar.toString()),identidade,identityLog);
             var runningIdentity=identityProcess;
             await().atMost(Duration.ofSeconds(75)).untilAsserted(()->{
@@ -87,6 +99,34 @@ class ProvisionamentoDistribuidoIT {
                 statement.setObject(1,pessoa);try(var rs=statement.executeQuery()) { assertThat(rs.next()).isTrue();assertThat(rs.getString(1)).isEqualTo("GERENTE");
                     assertThat(rs.getString(2)).isEqualTo("ATIVO");assertThat(rs.getString(3)).isEqualTo("PENDENTE_ATIVACAO");assertThat(rs.getString(4)).isEqualTo("cross@empresa.example.com"); }
             }
+            // Reinício real preserva fila cifrada e convite; nada foi aceito pelo SMTP pausado.
+            await().atMost(Duration.ofSeconds(35)).untilAsserted(()->{
+                try(var c=DriverManager.getConnection(identidade.getJdbcUrl(),identidade.getUsername(),identidade.getPassword());var query=c.prepareStatement("SELECT count(*) FROM notificacoes_convite WHERE estado='PENDENTE' AND tentativas>=1 AND cifra IS NOT NULL");var rs=query.executeQuery()) {rs.next();assertThat(rs.getLong(1)).isEqualTo(1);}
+            });
+            stop(identityProcess);mailpit.getDockerClient().unpauseContainerCmd(mailpit.getContainerId()).exec();smtpPaused=false;
+            identityProcess=start(List.of(java(),"-jar",identityJar.toString()),identidade,identityLog);
+            await().atMost(Duration.ofSeconds(75)).untilAsserted(()->{
+                try(var c=DriverManager.getConnection(identidade.getJdbcUrl(),identidade.getUsername(),identidade.getPassword());var query=c.prepareStatement("SELECT count(*) FROM notificacoes_convite WHERE estado='ENVIADO' AND cifra IS NULL AND nonce IS NULL");var rs=query.executeQuery()) {rs.next();assertThat(rs.getLong(1)).isEqualTo(1);}
+            });
+            try(var http=java.net.http.HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build()) {
+                String base="http://"+mailpit.getHost()+":"+mailpit.getMappedPort(8025)+"/api/v1/";
+                var listing=http.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create(base+"messages")).timeout(Duration.ofSeconds(5)).build(),java.net.http.HttpResponse.BodyHandlers.ofString());
+                assertThat(listing.statusCode()).isEqualTo(200);var json=new tools.jackson.databind.json.JsonMapper();var messages=json.readTree(listing.body()).path("messages");assertThat(messages.size()).isEqualTo(1);
+                assertThat(messages.get(0).path("To").get(0).path("Address").asString().equals("cross@empresa.example.com")).isTrue();
+                String id=messages.get(0).path("ID").asString();
+                var body=http.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create(base+"message/"+id)).timeout(Duration.ofSeconds(5)).build(),java.net.http.HttpResponse.BodyHandlers.ofString());
+                assertThat(body.statusCode()).isEqualTo(200);String content=json.readTree(body.body()).path("Text").asString();assertThat(content.contains("24 horas")).isTrue();
+                var match=Pattern.compile("http://127\\.0\\.0\\.1:4200/ativacao#token=([A-Za-z0-9_-]{43})").matcher(content);assertThat(match.find()).isTrue();activationToken=match.group(1);
+            }
+            var activationName="br/com/portalcolaborador/identidade/integration/AtivacaoFixture.class";
+            var activationDir=temp.resolve("activation-fixture");var activationClass=activationDir.resolve(activationName);Files.createDirectories(activationClass.getParent());
+            Files.copy(ROOT.resolve("identidade-service/target/test-classes").resolve(activationName),activationClass);
+            activationProcess=start(List.of(java(),"-Dloader.main=br.com.portalcolaborador.identidade.integration.AtivacaoFixture","-Dloader.path="+activationDir.toUri(),"-cp",identityJar.toString(),"org.springframework.boot.loader.launch.PropertiesLauncher"),identidade,activationLog);
+            assertThat(activationProcess.waitFor(75,TimeUnit.SECONDS)).isTrue();assertThat(activationProcess.exitValue()).isZero();
+            assertThat(Files.readString(activationLog)).contains("ATIVACAO_TESTE_CONCLUIDA");
+            try(var c=DriverManager.getConnection(identidade.getJdbcUrl(),identidade.getUsername(),identidade.getPassword());var query=c.prepareStatement("SELECT estado_ativacao,(SELECT count(*) FROM credenciais cr WHERE cr.conta_id=c.id),(SELECT count(*) FROM tokens_ativacao t WHERE t.conta_id=c.id AND estado='CONSUMIDO') FROM contas c WHERE pessoa_id=?")) {
+                query.setObject(1,pessoa);try(var rs=query.executeQuery()) {assertThat(rs.next()).isTrue();assertThat(rs.getString(1)).isEqualTo("ATIVA");assertThat(rs.getInt(2)).isEqualTo(1);assertThat(rs.getInt(3)).isEqualTo(1);}
+            }
             ConsumerRecord<String,String> original=null;
             var consumer=new KafkaConsumer<String,String>(Map.of(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG,kafka.getBootstrapServers(),
                     ConsumerConfig.GROUP_ID_CONFIG,"cross-inspection-"+UUID.randomUUID(),ConsumerConfig.AUTO_OFFSET_RESET_CONFIG,"earliest",
@@ -97,7 +137,7 @@ class ProvisionamentoDistribuidoIT {
                 while(original==null && System.nanoTime()<deadline) {
                     for(var record:consumer.poll(Duration.ofMillis(500))) { if(pessoa.toString().equals(record.key())) { original=record;break; } }
                 }
-            } finally { consumer.close(Duration.ofSeconds(5)); }
+            } finally { consumer.close(org.apache.kafka.clients.consumer.CloseOptions.timeout(Duration.ofSeconds(5))); }
             assertThat(original).isNotNull();assertThat(original.key()).isEqualTo(pessoa.toString());
             RecordMetadata resent;
             var producer=new KafkaProducer<String,String>(Map.of(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG,kafka.getBootstrapServers(),
@@ -120,8 +160,10 @@ class ProvisionamentoDistribuidoIT {
             assertThatThrownBy(()->{try(var forbidden=DriverManager.getConnection(identidade.getJdbcUrl(),cadastro.getUsername(),cadastro.getPassword())) {
                 assertThat(forbidden.isValid(1)).isTrue();
             }}).isInstanceOf(java.sql.SQLException.class);
-            for(var log:List.of(identityLog,producerLog)) { assertThat(Files.readString(log)).doesNotContain("cross@empresa.example.com","52998224725","CROSS_001",cadastro.getPassword(),identidade.getPassword()); }
+            for(var log:List.of(identityLog,producerLog,activationLog)) { assertThat(Files.readString(log).contains(MAIL_KEY)).isFalse(); assertThat(Files.readString(log).contains(activationToken)).isFalse();assertThat(Files.readString(log).contains(activationPassword)).isFalse(); assertThat(Files.readString(log)).doesNotContain("cross@empresa.example.com","52998224725","CROSS_001",cadastro.getPassword(),identidade.getPassword()); }
         } finally {
+            if(smtpPaused) {mailpit.getDockerClient().unpauseContainerCmd(mailpit.getContainerId()).exec();}
+            stop(activationProcess);
             try {
                 stop(producerProcess);
             } finally {

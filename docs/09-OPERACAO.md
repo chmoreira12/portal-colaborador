@@ -479,3 +479,28 @@ falha no fechamento impede a liberação transacional e segue para auditoria san
 Nos consumidores auxiliares de teste, CloseOptions.timeout(5s) mantém encerramento curto.
 [API oficial Kafka4.2](https://kafka.apache.org/42/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html#close())
 confirma o limite nativo e a depreciação de close(Duration) desde4.1.
+
+## M03.04 — Operação de convites e SMTP
+
+Runtime exige chave externaBase64 de32bytes e versão (PORTAL_CONVITES_CHAVE/PORTAL_CONVITES_VERSAOCHAVE), remetente válido e origem do frontend sem path/query/fragmento/usuário. HTTPS é obrigatório fora de dev/test locais explícitos. Chave nunca no banco ou Git; gerar com CSPRNG em local protegido/gestor de segredos. Exemplo de geração local, sem imprimir o segredo: `umask 077; openssl rand -base64 32 > /caminho/protegido/convites.key`. Não executar em diretório versionado. GestãoAWS/SecretsManager/KMS permanece futura, sem provisionamento neste marco.
+
+SMTP_HOST/PORT/USERNAME/PASSWORD e SMTP_AUTH/SMTP_STARTTLS/SMTP_STARTTLS_REQUIRED/SMTP_SSL configuram o transporte nativo. Defaults seguros:587, autenticação eSTARTTLS obrigatórios. Produção exige credenciais eTLS; nenhuma senha padrão. Mailpit local: profiledev, hostloopback/serviçoDocker controlado, porta1025, flagsAUTH/STARTTLS/STARTTLS_REQUIRED=false, PORTAL_CONVITES_LOCAL=true e origemHTTP sóloopback. Não usar destinatários reais nos ensaios. Defaultdebug=false é validado; não habilitar protocolo/headers/corpos em logs. Mailpit de desenvolvimento não é usado pelas suítes, que criam instância efêmera1.34.1.
+
+Parâmetros portal.convites: custo12 (10–14), polling1000ms (mínimo1000), lote20 (máximo100), lease60s (30–300, validado em relação ao timeout), timeout-smtp3000ms (100–5000 por operaçãoI/O), backoff5s (1–60, progressão exponencial/teto60s). Ajustar lease com margem para SMTP e confirmaçãoDB; timeoutsI/O não são garantia de duração total exata do protocolo. Cada item é adquirido imediatamente antes de preparar/enviar; lote/janela30s limita novos inícios, não corta envio iniciado. Scheduler nativo sem sobreposição local, encerramento aguarda até60s; entre réplicas, SKIP LOCKED/fencing.
+
+### Rotação e recuperação
+
+1. Inventariar notificaçõesPENDENTE/ENVIANDO por versao_chave, sem selecionar cifra/token em saídas. Disponibilizar chave atual e anteriores necessárias via portal.convites.chaves-anteriores no secret/config externo; só atual escreve. Preferir IDs de versão simples em minúsculas.
+2. Reiniciar de modo controlado após configuração verificada; não remover chave antiga enquanto existir material pendente correspondente. Nonces96bits aleatórios, chave exclusiva desta finalidade; rotação e volume devem manter margem aos limitesGCM (não se aproximar de2^32 criptografias por chave). Não implementar rotação própria automática.
+3. Se chave se perder/for comprometida ou GCM falhar, não editar ciphertext/AAD/token/hash nem armazenar em claro. Falha terminal limpa material. Após correção autorizada, solicitar reenvio pelo serviço interno, que revoga anteriores e emite novo convite; nenhuma API pública está liberada. Contas legadas sem convite também dependem de reenvio interno autorizado.
+4. Transientes repetem até4 tentativas totais; backoff inicial5/10/20s, teto60s. Destinatário comprovadamente inválido/autenticação/material são permanentes; desconhecidos conservadores têm código distinto e limite. FALHA exige diagnóstico/configuração/reemissão, não edição de estado para contornar expiração/consumo. Lease expirado é recuperável, worker antigo não confirma.
+5. Se houve aceitaçãoSMTP antes de falhaDB, repetição física do mesmo convite é possível; não gerar token em cada tentativa. Um e-mail pode chegar após revogação concorrente, mas seu token é rejeitado. ENVIADO significa aceitaçãoSMTP persistida, não leitura/entrega final.
+6. Falha interna de integridade ao registrar convite desfaz provisionamento e suspende partição sem offset. Corrigir a causa e usar o runbookADR022 de retomada do registro original, sem reset/purge. Recuperação parcial não emite convite; só reconciliação completa e elegibilidade permitem uma emissão idempotente. Não remover restrições independentes.
+
+Credencial/token/Conta/auditoria de sucesso atômicos; hashBCrypt fora dos locks. Rejeições de ativação são auditadas separadamente após rollback, sem conta presumida/dados de entrada. Se banco impedir registrar rejeição, estado continua rejeitado e alerta seguro é emitido. Contadores de sucesso só após commit. Métricas portal.convites.gerados, portal.ativacoes.concluidas/rejeitadas, portal.notificacoes.pendentes/idade.segundos/confirmadas/retentativas/falhas.definitivas; nenhum ID pessoal em labels. Alertas de envio/agenda limitados a30s.
+
+### Retenção e publicação futura
+
+Material cifrado/nonce é limpo logicamente no envio, cancelamento, expiração, consumo e falha terminal. Após parada prolongada, limpeza de expirados retoma em lotes; não há limpeza sem processo ativo. WAL, MVCC e backups exigem política externa de retenção/criptografia e acesso, não promessa de apagamento físico instantâneo. Política inicial de metadados terminais/tokens encerrados:90dias; auditoria180dias, revisáveis por finalidade/LGPD antes de produção. Automação de purge desses metadados não implementada; não apagar pendências, Inbox(min90dias) ou fences.
+
+Antes da publicação: proteger chaves/SMTP/DB/logsPostgreSQL, definir backup/retenção e gestão externa de segredos, concluir HTTPS/frontend/ReferrerPolicy e controlesM04 de autenticação/abuso. SES e envio a destinatários reais não foram implementados ou executados. Login/JWT/sessões/recuperação de senha/bootstrap não pertencem a esta entrega.

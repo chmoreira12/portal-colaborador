@@ -763,3 +763,11 @@ sem web sob autorização externa, auditoria durável e revalidação; origem in
 identidade/versão/papel divergentes não são corrigidos editando evento. Não há Saga,
 provisionamento de credencial ou ativação por simples status ATIVO. Implementado e
 validado localmente; aprovação integrada M03.03 permanece pendente.
+
+### M03.04 — Credenciais e notificações da identidade
+
+Implementados no identidade-service, sem módulo compartilhado: V6 credenciais/tokens/auditoria; V7 notificações; V8 integridade de material/lease; V9 rejeições sanitizadas. JDBC participa do mesmo DataSource/JpaTransactionManager usado por Conta/Inbox. Credencial é única porConta, estadoATIVA exige uma credencial e pendente nenhuma, por constraint diferida. BCrypt calculado fora da transação; consumo/estado/credencial/auditoria atômicos.
+
+Locks: âncora pessoa → quarentena/restrições → Conta/Inbox → credencial/token → notificação → auditoria. Claim só bloqueia fila numa transação curta já encerrada antes de adquirir âncora/preparar; envioSMTP sem transação, confirmação por lease/token. Nenhum lock PostgreSQL durante rede. QuarentenaRECUPERANDO continua inelegível; emissão após reconciliação completa e sem retirar bloqueios independentes.
+
+Falha de integridade interna ao convite é operacional, não evento inválido: rollback e partição suspensa sem offset até recuperação. Falhas transitórias preservam retry existente. DLT/quarentenaM03.03 não viram meio de confirmar provisionamento incompleto. Sem exactly-once SMTP/PostgreSQL e sem login, sessões ou endpoints públicos. [ADR-023](adr/ADR-023-credenciais-convites-e-notificacoes.md).

@@ -4,23 +4,23 @@
 **Última atualização:** 2026-12-13\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Última aprovação integrada reportada pelo mentor:** `16032bc19373d792e64fdcc8ae3f2621ffa7b982`, run `49150730669`, tentativa1 SUCCESS:371 testes (349 cadastrais,21 identidade,1 distribuído), zero falhas/erros/ignorados. Docker Build dos dois serviços, Trivy e SonarQube Quality Gate aprovados. **M03.02 CONCLUÍDA; M03.03 EM ANDAMENTO**, Bloco07 autorizado. Aprovação integrada, sem atribuir validação individual aos commits.
+**Última aprovação integrada reportada pelo mentor:** `d7dcda0d9079d63aabbed1abc1a05ecb18ca64ab`, run `49183866657`, tentativa1 SUCCESS:413 testes (349 cadastrais,63 identidade,1 distribuído), zero falhas/erros/ignorados; Docker dos dois serviços, Trivy e Sonar Quality Gate aprovados. **M03.03 CONCLUÍDA; M03.04 EM ANDAMENTO**, Bloco08 implementado/validado localmente, aguardando CI.
 
-**Histórico da execução parcial anterior, superado pela aprovação de16032bc acima:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
+**Histórico da execução parcial anterior, superado posteriormente por16032bc e pelo encerramento da M03.02:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
-**Última execução remota reportada pelo mentor:** `ea5042e`, run `49181561630`, tentativa1:410 testes aprovados, zero falhas/erros/ignorados; Docker Build dos dois serviços e Trivy aprovados; **SonarQube Quality Gate FAILED**. Não equivale à aprovação integrada da M03.03. Correção local documentada no item111; reanálise remota pendente.
+**Histórico remoto superado pela aprovação de d7dcda0:** `ea5042e`, run `49181561630`, tentativa1:410 testes aprovados, zero falhas/erros/ignorados; Docker Build dos dois serviços e Trivy aprovados; **SonarQube Quality Gate FAILED**. Não equivale à aprovação integrada da M03.03. Correção documentada no item111; reanálise posteriormente aprovada emd7dcda0/run49183866657.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
-| Última tarefa concluída | M03.02, estado integrado16032bc/run49150730669 aprovado pelo mentor |
-| Tarefa desta sessão | Correção Sonar do item111 implementada e validada localmente; reanálise remota pendente |
-| Próxima ação | Push exclusivamente pelo usuário e reanálise Sonar/CI da correção do item111; M03.04 não iniciada |
-| Código e infraestrutura | Retry classificado, quarentena/pendências, DLT confirmada, isolamento, recuperação e métricas implementados no identidade-service; migrations aditivasV3–V5; sem mudar dependências, Dockerfiles, workflow ou infraestrutura |
-| Última evidência remota aprovada | 16032bc/run49150730669 tentativa1 SUCCESS, 371 testes e gates, origem mentor; anterior ao Bloco07 |
-| Última validação local própria | Correção item111:413 testes distintos (349 cadastrais,63 identidade,1 distribuído), zero falhas/erros/ignorados; relatórios conferidos |
+| Última tarefa concluída | M03.03, d7dcda0/run49183866657 aprovado pelo mentor |
+| Tarefa desta sessão | Bloco08/M03.04 implementado e validado localmente; CI integrado pendente |
+| Próxima ação | Push exclusivamente pelo usuário e GitHub Actions integrado da M03.04; não iniciar M03.05 |
+| Código e infraestrutura | Credenciais BCrypt, tokens por hash, AES-GCM, fila SMTP, ativação/reenvio e auditoria; migrations V6–V9; sem endpoints, login/JWT ou provisionamento externo |
+| Última evidência remota aprovada | d7dcda0/run49183866657 tentativa1 SUCCESS,413 testes e gates, origem mentor; anterior ao Bloco08 |
+| Última validação local própria | 457 testes distintos (349 cadastrais,107 identidade,1 distribuído), zero falhas/erros/ignorados; relatórios conferidos |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -1998,3 +1998,48 @@ Compilação,44 unitários e59 integrações completos da identidade aprovados;3
 ### 2026-12-13 — Item 122: Revisão de falhas, offsets e auditoria segura de rejeições
 
 Revisão detectou que DataIntegrityViolation interna ao convite poderia seguir caminhoDLT de evento inválido. Agora somente essa falha de infraestrutura é sanitizada/tipada para isolamento sem offset; erros transitórios preservam classificação anterior. Regressão com Kafka real comprova rollback de Conta/Inbox/token/fila, offset bloqueado e retomada após correção sem reset. Destinatário inválido conhecido viaSendFailedException é permanente; desconhecidas têm código distinto/retry limitado. V9 audita rejeição sem senha/hash/token/conta presumida, após rollback; falha dessa auditoria não concede efeito e emite código seguro. Auditoria de sucesso continua obrigatória/atômica. Material binário passou de record para classe com cópias defensivas e toString protegido; portas inválidas rejeitadas. Compilação,46 unitários e61 integrações da identidade aprovados no estado final; harness também aprovado. Sem alterar critérios/gates/dependências por conveniência.
+
+### 2026-12-13 — Item 123: Validação integrada de convites e ativação entre microsserviços
+
+457 testes distintos aprovados localmente:349 cadastrais,107 identidade e1 distribuído; zero falhas/erros/ignorados. Preservados os413 anteriores. Harness reinicia aplicação antes de restabelecerSMTP, usa mesmo convite/chave, verifica envio, ativação real, deduplicação e offsets. Launcher copiado isoladamente, ausente do JAR/imagem e sem HTTP; segredo só em ambiente efêmero de teste, não argumentos/logs. Nenhum Docker Build/Trivy/Sonar local; CI pendente. M03.04 EM ANDAMENTO; M03.05 não iniciada; sem push.
+
+### Consolidação do Bloco08 e retomada
+
+Interrupção reportada pelo usuário ao abrir outro projeto no IntelliJ. Retomada confirmou diretório portal-colaborador/main, HEADdd4d931, Git limpo, commits676cf95/dd4d931 preservados, sem Java/contêineres de teste remanescentes;32 unitários já aprovados não foram repetidos sem alteração. Memória disponível2833MiB/swap2669MiB. Mantidos temporários em disco e executor de memória; validações repetidas somente por código novo/falhas/revisão.
+
+Comandos próprios finais, JDK21:
+
+```text
+# Ambos os serviços, sequencialmente
+./mvnw -B test-compile
+./mvnw -B test
+./mvnw -B clean verify
+# colaborador-service
+./mvnw -B org.apache.maven.plugins:maven-dependency-plugin:3.10.0:build-classpath -DincludeScope=test -Dmdep.outputFile=target/integration-classpath.txt
+# raiz
+./colaborador-service/mvnw -B -f integration-tests/pom.xml clean verify
+```
+
+Evidência cadastral preservada após a primeira suíte final aprovada, pois seu código não mudou. Identidade/harness revalidados após as correções de classificação, auditoria e revisão. Execuções finais correspondem ao manifesto SHA-256 de224 arquivos de fonte/build, conferido sem mudanças posteriores.
+
+| Alvo | Unitários/slices | Integração | Falhas/erros/ignorados |
+|---|---:|---:|---|
+| colaborador-service |215|134|0/0/0|
+| identidade-service |46|61|0/0/0|
+| harness |—|1|0/0/0|
+| Total distinto |261|196|0/0/0|
+
+| JaCoCo local | Linhas | Branches |
+|---|---:|---:|
+| colaborador-service | 900/940 (95.74%) | 332/420 (79.05%) |
+| identidade-service | 721/760 (94.87%) | 464/636 (72.96%) |
+
+HTML/XML: cada serviço/target/site/jacoco/; Surefire/Failsafe nos respectivos targets; harness em integration-tests/target/failsafe-reports. Totais contados por testcases e resumoFailsafe, não somando reexecuções. Diferença histórica do atributo tests de suíte cadastral aninhada não altera134 casos e resumo concordantes.
+
+BCrypt12: duas codificações medidas em875ms na última execução unitária, sem tratar notebook isolado comoSLA. Mínimo de RAM disponível amostrado no bloco:1122MiB; nas validações finais selecionadas:1263MiB. MavenXmx192MiB/Metaspace192MiB; JVMtestesXmx384MiB/Metaspace256MiB/2CPUs; filhos limitados a256MiB. TMPDIR/java.io.tmpdir em /var/tmp/portal-bloco08/tmp (disco), execuções sequenciais, monitor a cada3s e parada segura se RAM<650MiB ou swaplivre<450MiB por duas amostras. Nenhum abort/OOM. Recursos temporários próprios encerrados, sem tocar desenvolvimento.
+
+Falhas corrigidas durante o bloco: fixture de senha inexistente na lista pública; colisão de nome@Bean; atualização da asserção de migrations para novas versões; asserção de labels ajustada ao label nativo error=none, preservando proibição de dados pessoais. Revisão identificou classificação inadequada de falha interna ao convite/offset e destinatárioSMTP inválido, corrigidas/testadas. Melhoria de segurança: auditoria durável de rejeições, material binário sem semântica problemática de record com arrays e portas inválidas rejeitadas.
+
+Credenciais e notificações testadas exclusivamente com dados sintéticos, chaves descartáveis e Mailpit efêmero. Nenhuma senha, token, chave ou mensagem completa impressa nos testes; launcher de ativação comprovadamente ausente do JAR produtivo. Dependências novas runtime: Crypto7.1.3 e Mail4.1.3/Angus2.0.5 viaBOM; JacksonDatabind3.1.8 somente no harness de teste, gerenciado peloBOM. Nenhum SpringSecurityWeb.
+
+Actionlint, XML/YAML/JSON, bash-n scripts/workflow, sh-n wrappers, schemas idênticos, links e gitdiff-check aprovados. Docker Build, Trivy e Sonar permanecem pendentes do GitHub Actions para estes commits. Sem push/deploy/provisionamento/M03.05. M03.04 EM ANDAMENTO até aprovação integrada.

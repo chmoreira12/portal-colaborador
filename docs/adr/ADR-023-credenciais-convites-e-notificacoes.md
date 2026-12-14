@@ -1,6 +1,6 @@
 # ADR-023 — Credenciais, convites e notificações persistentes
 
-**Status:** Aceita para implementação no Bloco08; validação integrada pendente.
+**Status:** Implementada e validada localmente no Bloco08; aprovação integrada do GitHub Actions pendente.
 **Marco:** M03.04
 **Data:** 2026-12-13
 
@@ -19,3 +19,15 @@ Nenhum endpoint público, JWT/sessão, recuperação de senha ou controles M04 s
 - https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html
 - https://docs.spring.io/spring-boot/reference/io/email.html
 - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/javax/crypto/Cipher.html
+
+## Consequências e implementação
+
+V6–V9 preservam schema anterior; constraint diferida exige exatamente uma credencial emATIVA e nenhuma emPENDENTE. Versionamento local de Conta avança na ativação, sem mudar versão de integração/fences. Constraint do hash admite BCrypt10–14 atualmente; futura troca de algoritmo requer migration e decoder compatíveis, nunca truncamento ou hash sem identificador.
+
+Token original só transita em memória e SMTP; banco contém hash ou cifraGCM temporária. AAD inclui notificação/conta/token/finalidade/versão, impede troca entre registros. Mapa externo de versões anteriores permite drenar pendências; perda de chave exige revogação/reemissão autorizada. ClasseMaterial usa cópias defensivas e toString protegido, sem semântica de record com arrays. Limpeza online não elimina imediatamente WAL/backups; retenção/gestão externa antes de produção.
+
+Fila tem claim isolado, lease/fencing,4 tentativas e backoff; SMTP sem transação, confirmação condicional. Falha interna de persistência do convite suspende partição/offset em vez de culpar contrato válido. Reentrega não reemite, recuperaçãoRECUPERANDO não convida e somente reconciliação completa permite emissão.
+
+Auditoria de mudanças é parte da transação. Rejeições são registradas após rollback em transação ordinária separada, sem entrada pessoal/conta presumida; falha dessa auditoria mantém rejeição e alerta. Métricas confirmadas após commit e sem dados pessoais. Não usar REQUIRES_NEW para criação de convite, @Async ou evento em memória como garantia.
+
+Alternativas rejeitadas: senha inicial por e-mail; token em claro; SHA de senha em vez de função adaptativa; chave fixa; envioSMTP dentro da transação; nova geração de token a cada retry; pressupor exactly-once; desconsiderar quarentena parcial. Autenticação pública, autorização, abuso distribuído e implantação são posteriores. [Runbook](../09-OPERACAO.md), [testes](../06-TESTES.md).

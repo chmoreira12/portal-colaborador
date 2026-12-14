@@ -304,3 +304,13 @@ revisão LGPD/retencão terminal antes de produção. Criptografia/backup, IAM/A
 e proteção dos logs do servidor PostgreSQL/infraestrutura continuam pendentes;
 validação de logs da aplicação não comprova esses controles. Não há autenticação,
 autorização pública, convite ou ativação implementados por este incremento.
+
+### Implementação M03.04 — credenciais e material de convite
+
+BCrypt12 (configurável10–14 nesta fase), prefixo{bcrypt}, salt nativo;15 pontos de códigoUnicode/72bytesUTF-8, sem normalização. Lista local100mil hashes SecLists/MIT, commit/checksums em src/main/resources/security/README.md; não equivale a cobertura universal de senhas comprometidas. Nunca consultar senha externamente. Argon2id permanece alternativa documentada; futura mudança exige encoder/constraint compatíveis, não atualização automática no login agora.
+
+Token32bytes CSPRNG/Base64URL43chars canônicos, SHA-256, finalidadeATIVACAO/24h/estados explícitos; índice único ativo semNOW(). AES-256-GCM nativo protege somente o token temporário (cifra59bytes, nonce12bytes, tag128bits). AAD vincula notificação/conta/token/finalidade/versão. Chave externa, versões antigas somente para leitura. Material limpo logicamente após envio/expiração/revogação/consumo/falha terminal; WAL/backups podem conter versões antigas cifradas e exigem retenção/criptografia/controlos externos antes da publicação.
+
+Auditoria de alterações é atômica com efeitos; rejeições após rollback têm auditoria separada ordinária com conta nula e código seguro, sem token/hash/senha ou identidade presumida. Falha nessa auditoria não concede acesso e gera alerta sanitizado. Métricas sem IDs/dados pessoais, logs estruturados e Observation real; SMTPdebug proibido, Angus/SpringMail emWARN e categorias JDBC/Hibernate sensíveis preservadas. Não registrar MailSendException ou SimpleMailMessage brutos, pois podem conter corpo/destinatário.
+
+Serviços internos apenas. Ativação não remove restrições/fences, não muda cadastro/papel, não emite sessão/JWT. Reenvio não retorna token e não revela elegibilidade. Rate limiting, autenticação/autorização pública, frontend, SES e proteção de logs do servidorPostgreSQL continuam pendentes nos marcos próprios.

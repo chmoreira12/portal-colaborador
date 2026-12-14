@@ -47,10 +47,10 @@ ADRs 001–013 consolidados em M00.04; ADR-014 acrescentado na M02.01 antes da i
 
 - [ADR-021 — Identidade, proteção por pessoa e Inbox](ADR-021-identidade-inbox-e-provisionamento.md): estados independentes e locks; aprovado no estado integrado16032bc/run49150730669.
 
-- [ADR-022 — Retry, quarentena e recuperação](ADR-022-kafka-quarentena-e-recuperacao.md): fronteiras transacionais, material restrito, DLT confirmada e isolamento; implementação/validação local concluídas, aprovação integrada do CI pendente.
+- [ADR-022 — Retry, quarentena e recuperação](ADR-022-kafka-quarentena-e-recuperacao.md): fronteiras transacionais, material restrito, DLT confirmada e isolamento; aprovado no estado integrado d7dcda0/run49183866657, conforme mentor.
 
 ### Encerramento M03.03 e início do Bloco08
 
 Mentor confirmou d7dcda0d9079d63aabbed1abc1a05ecb18ca64ab/run49183866657 tentativa1 SUCCESS:413 testes (349 cadastrais,63 identidade,1 distribuído), zero falhas/erros/ignorados, Docker Build, Trivy e Sonar Quality Gate aprovados. Aprovação integrada, sem atribuir execução individual aos commits. M03.03 CONCLUÍDA; M03.04 EM ANDAMENTO. Provisionamento pendente não equivale a ativação/autenticação/autorização. Bloco08 autorizado nos incrementos112–122, com validações locais sequenciais, sem push/M03.05/M04.
 
-- [ADR-023 — Credenciais e convites](ADR-023-credenciais-convites-e-notificacoes.md): decisão do Bloco08, implementação/CI em andamento.
+- [ADR-023 — Credenciais e convites](ADR-023-credenciais-convites-e-notificacoes.md): implementado/validado localmente no Bloco08; CI integrado pendente.

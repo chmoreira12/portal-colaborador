@@ -263,6 +263,14 @@ Recuperação e reenvio retornam sempre 202 com a mesma representação `{"mensa
 
 Ativação/recuperação não iniciam sessão. Enviar tokens exclusivamente no corpo POST, nunca em query strings. Não registrar corpos desses endpoints. Alteração e recuperação de senha confirmam revogação global antes de 204.
 
+### Estado da implementação M03.04
+
+As rotas acima permanecem contratos planejados, sem controllers públicos registrados. Núcleo interno: AtivacaoContas.ativar(token,char[]novaSenha) conclui sem sessão; EmissorConvites.reenviar(email) conclui genericamente sem retornar token, inclusive para conta ausente/inelegível. Futura adaptaçãoHTTP mantém204/202 e erro400/TOKEN_INVALIDO uniforme para expirado, consumido, desconhecido, revogado ou inelegível; código internoCONVITE_INVALIDO não é novo contratoHTTP. Senha inválida será400/VALIDACAO_INVALIDA.
+
+Token256bits/43charsBase64URL,24h, finalidadeATIVACAO, hashSHA256 e estadosATIVO/CONSUMIDO/REVOGADO/EXPIRADO. NotificaçãoPENDENTE/ENVIANDO/ENVIADO/FALHA/CANCELADO; uma tentativa inicial +3 retries, backoff5/10/20s (máximo configurável de atraso60s). Envio usa mesmo token; aceitaçãoSMTP não prova entrega final/leitura. Falha após aceitação pode duplicar entrega física, sem criar outro convite.
+
+Convite é emitido atomicamente com Conta/Inbox somente se elegível; RECUPERANDO não é resolvida. Falha de integridade interna à gravação do convite mantém offset Kafka, sem classificá-la como contrato inválido. Dados sensíveis de envio são cifrados, limitados ao token; nenhum convite/senha/hash entra em eventos Kafka ou respostas cadastrais.
+
 ## 7. Reautenticação para alterações sensíveis
 
 Para alterações de CPF, matrícula ou e-mail corporativo, gerente obtém prova de reautenticação no `identidade-service` antes do PUT cadastral. `ReautenticacaoRequest`: `senhaAtual`, `operacao` (`ALTERAR_DADOS_SENSIVEIS`), `pessoaAlvoId` (UUID), `campos` (conjunto não vazio de `cpf`, `matricula`, `emailCorporativo`). A identidade valida senha, sessão, papel e situação, sem aceitar credenciais de outra pessoa. `ProvaReautenticacaoResponse`: `prova` (token opaco aleatório de 256 bits), `expiresIn` (inicialmente 300 segundos, configurável).

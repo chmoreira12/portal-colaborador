@@ -1,6 +1,6 @@
 # ADR-021 — Estados independentes, proteção por pessoa e Inbox
 
-**Status:** Aceita e validada no estado integrado `16032bc`, run `49150730669`, tentativa1 (evidência do mentor). O tratamento intermediário de falhas foi substituído pelo ADR-022 na M03.03, cuja aprovação integrada de CI permanece pendente.
+**Status:** Aceita e validada no estado integrado `16032bc`, run `49150730669`, tentativa1 (evidência do mentor). O tratamento intermediário de falhas foi substituído pelo ADR-022 na M03.03, aprovado no estado integrado d7dcda0/run49183866657 conforme mentor.
 **Data:** 2026-12-12
 **Marco:** M03.02
 

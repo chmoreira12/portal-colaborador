@@ -4,10 +4,10 @@ Plataforma corporativa educacional e de portfólio. A documentação normativa e
 em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 [08-PROGRESSO.md](docs/08-PROGRESSO.md).
 
-**M03.02 CONCLUÍDA (16032bc/run49150730669); M03.03 EM ANDAMENTO. Bloco07 implementado e validado localmente; aprovação integrada do CI pendente.**
-O mentor aprovou `16032bc`/run `49150730669`, primeira tentativa: 371 testes
-(349 cadastrais, 21 de identidade e 1 distribuído) e todos os gates.
-Após a correção do item111, 413 testes aprovados localmente; reanálise Sonar/CI pendente.
+**M03.03 CONCLUÍDA (d7dcda0/run49183866657); M03.04 EM ANDAMENTO. Bloco08 implementado e validado localmente; CI integrado pendente.**
+O mentor aprovou `d7dcda0`/run `49183866657`, primeira tentativa: 413 testes
+(349 cadastrais, 63 de identidade e 1 distribuído) e todos os gates.
+Bloco08: 457 testes aprovados localmente; aprovação integrada dos novos commits pendente.
 Controllers administrativos do colaborador-service permanecem fora do scan.
 
 **M01 — Fundação técnica e CI inicial e M01.05 CONCLUÍDAS.**
@@ -2011,3 +2011,13 @@ Reanálise Sonar e CI pendentes; M03.03 EM ANDAMENTO. Sem push/M03.04.
 ### Encerramento M03.03 e início do Bloco08
 
 Mentor confirmou d7dcda0d9079d63aabbed1abc1a05ecb18ca64ab/run49183866657 tentativa1 SUCCESS:413 testes (349 cadastrais,63 identidade,1 distribuído), zero falhas/erros/ignorados, Docker Build, Trivy e Sonar Quality Gate aprovados. Aprovação integrada, sem atribuir execução individual aos commits. M03.03 CONCLUÍDA; M03.04 EM ANDAMENTO. Provisionamento pendente não equivale a ativação/autenticação/autorização. Bloco08 autorizado nos incrementos112–122, com validações locais sequenciais, sem push/M03.05/M04.
+
+### M03.04 — Credenciais, convite SMTP e ativação interna
+
+Identidade grava Inbox/Conta/token/fila/auditoria na mesma transação. Elegibilidade exige conta pendente, cadastroATIVO e ausência de restrições/quarentena, inclusive RECUPERANDO. Só recuperação concluída emite convite. Reentrega não duplica. BCrypt{bcrypt}/custo12, mínimo15 pontos de códigoUnicode e máximo72bytes UTF-8 sem trim/truncamento; lista local100mil SecLists/MIT. Token256bits, SHA-256,24h, uso único e revogação atômica. Material temporário AES-256-GCM com chave externa versionada/AAD; nunca token em claro no banco.
+
+Fila persistente com SKIP LOCKED/lease/fencing e4 tentativas máximas; JavaMailSender fora da transação, confirmaçãoSMTP antes do estadoENVIADO e limpeza lógica de cifra. Janela pós-aceitação pode duplicar o mesmo convite. Ativação não cria sessão/JWT, não remove fences/restrições nem muda papel/situação. Reenvio interno genérico revoga convites anteriores. APIs públicas continuam indisponíveis; controlesM04 permanecem pendentes.
+
+Configuração externa obrigatória: PORTAL_CONVITES_CHAVE (Base64 de32bytes), PORTAL_CONVITES_VERSAOCHAVE, PORTAL_CONVITES_ORIGEM e PORTAL_CONVITES_REMETENTE; SMTP_HOST/PORT/USERNAME/PASSWORD e flagsTLS/autenticação. Produção exige HTTPS e SMTP autenticado/TLS. Para Mailpit local, profiledev, origemloopback e PORTAL_CONVITES_LOCAL=true são explícitos; SMTP_PORT=1025, SMTP_AUTH/SMTP_STARTTLS/SMTP_STARTTLS_REQUIRED=false somente nesse ambiente. Não versionar chaves/credenciais. [Runbook e rotação](docs/09-OPERACAO.md), [ADR-023](docs/adr/ADR-023-credenciais-convites-e-notificacoes.md).
+
+457 testes aprovados localmente, zero falhas/erros/ignorados:349 cadastrais,107 identidade,1 distribuído. Harness comprova reinício/fila durável e fluxo completo até SMTP/Mailpit e ativação interna, sem endpoint de bypass. [Evidências/cobertura](docs/08-PROGRESSO.md). Inbox/fences preservados; proteção dos logsPostgreSQL, IAM/gestão de chaves, backups e retenção antes de produção continuam pendentes. Sem envio real externo, login, JWT, SES ou frontend.

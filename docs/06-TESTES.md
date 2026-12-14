@@ -340,3 +340,11 @@ Testes anteriores de parada foram adaptados sem remover atomicidade, privacidade
 reentrega ou offsets. Harness mantém aplicações/bancos independentes e fluxo real
 cadastro→Outbox→Kafka→Conta/Inbox. Novos testes não usam H2/Embedded Kafka nem sleeps
 para provocar concorrência. Relatórios finais/contagens estão no progresso.
+
+### M03.04 — Credenciais, SMTP e ativação
+
+SenhasTest verifica BCrypt12 real/salt/matches/Unicode/limites/lista e mede tempo semSLA; TokensTest formato canônico/CSPRNG/hash; CriptografiaConvitesTest round-trip/adulteração/AAD/rotação; configuração fail-closed e métricas pós-commit com Mockito/registry fechado.
+
+ConvitesIT usa PostgreSQL/Mailpit reais: envio/API/token, ativação, rollback de credencial e auditoria, restrição/quarentena concorrentes, reemissão, consumo único, backoff/limite4, lease/fencing, destinatário alterado, expiração, rejeições auditadas e remoção de material. Sem imprimir corpos/tokens nem usar Thread.sleep. QuarentenaIT verifica recuperação parcial/concluída e evoluçãoV2→V4→V5→V9 preservando dados. KafkaResilienciaIT verifica falha real de fila sem avanço de offset.
+
+Harness continua com aplicações/bancos independentes, agora inclui Mailpit e reinício com fila pendente. Launcher exclusivamente de teste chama ativação interna viaPropertiesLauncher, isolado num diretório com uma classe; JAR produtivo não contém launcher/testconfig. Nenhum endpoint de bypass. Perfiltest desliga apenas agenda concorrente, núcleo/fila/envio reais são invocados explicitamente; não é um perfil para expor APIs. Código cadastral e seus349 cenários preservados.
