@@ -2043,3 +2043,11 @@ Falhas corrigidas durante o bloco: fixture de senha inexistente na lista públic
 Credenciais e notificações testadas exclusivamente com dados sintéticos, chaves descartáveis e Mailpit efêmero. Nenhuma senha, token, chave ou mensagem completa impressa nos testes; launcher de ativação comprovadamente ausente do JAR produtivo. Dependências novas runtime: Crypto7.1.3 e Mail4.1.3/Angus2.0.5 viaBOM; JacksonDatabind3.1.8 somente no harness de teste, gerenciado peloBOM. Nenhum SpringSecurityWeb.
 
 Actionlint, XML/YAML/JSON, bash-n scripts/workflow, sh-n wrappers, schemas idênticos, links e gitdiff-check aprovados. Docker Build, Trivy e Sonar permanecem pendentes do GitHub Actions para estes commits. Sem push/deploy/provisionamento/M03.05. M03.04 EM ANDAMENTO até aprovação integrada.
+
+### Encerramento M03.04 — evidência do mentor
+
+a350472f66093ab578cb92c8fc86b47dc934d1b0/run49195227527 tentativa3 SUCCESS:457 testes (349 cadastrais,107 identidade,1 distribuído), zero falhas/erros/ignorados; Docker dos dois serviços, Trivy, Sonar Quality Gate e cacheMaven aprovados. Tentativas1/2 falharam exclusivamente por HTTP429 na resolução Maven Central; terceira passou sem mudança de código. M03.04 CONCLUÍDA; M03.05 EM ANDAMENTO, Bloco09 autorizado. M03/M04 não encerrados/iniciados por inferência.
+
+### 2026-12-14 — Item 124: Encerramento da M03.04
+
+Mentor confirmou a350472/run49195227527 tentativa3 SUCCESS; primeiras tentativas somenteHTTP429. Git inicial limpo emmain/HEADa350472, sem contêineres ativos; memória disponível2497MiB/swap2108MiB. Planejados incrementos124–134, conforme dependências, com commits lógicos e validação local sequencial; temporários em disco e limitesJDK21/Maven/JVM. Sem push/M04/DockerBuild/Trivy/Sonar locais.

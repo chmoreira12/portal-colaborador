@@ -1,6 +1,6 @@
 # ADR-023 — Credenciais, convites e notificações persistentes
 
-**Status:** Implementada e validada localmente no Bloco08; aprovação integrada do GitHub Actions pendente.
+**Status:** Aceita e validada no estado integrado a350472/run49195227527, tentativa3, conforme mentor. Tentativas1/2 tiveram HTTP429 externo, sem mudança de código.
 **Marco:** M03.04
 **Data:** 2026-12-13
 

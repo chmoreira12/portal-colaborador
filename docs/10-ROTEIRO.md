@@ -786,7 +786,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** harness PostgreSQL/Kafka/SMTP reais, reinício da identidade com fila pendente, MailpitAPI e ativação interna por launcher exclusivo de teste; compilação, suítes completas e relatórios conferidos.
 - **Por quê:** comprovar cadastro→Outbox→Kafka→Conta/Inbox/convite→SMTP→ativação sem endpoint de bypass, dependência produtiva entre serviços ou perda de evidência após interrupção.
-- **Onde:** [harness](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [AtivacaoFixture](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/integration/AtivacaoFixture.java), [ConvitesIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ConvitesIT.java), [ADR-023](adr/ADR-023-credenciais-convites-e-notificacoes.md), [operação](09-OPERACAO.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [harness](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [AtivacaoFixture](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/integration/AtivacaoFixture.java), [ConvitesIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ConvitesIT.java), [ADR-023](adr/ADR-023-credenciais-convites-e-notificacoes.md), [operação](09-OPERACAO.md). Commit `a350472`; CI integrado pendente.
+
+### 124. Encerramento da M03.04 — 14/12/2026
+
+- **Revisar:** credenciais, convites cifrados, SMTP, ativação/reenvio e harness aprovados no estado integrado;457 testes e gates.
+- **Por quê:** encerrar o incremento sem confundir ativação com login/JWT ou aprovação de produção.
+- **Onde:** [ADR-023](adr/ADR-023-credenciais-convites-e-notificacoes.md), [progresso](08-PROGRESSO.md), [roadmap](07-ROADMAP.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 
