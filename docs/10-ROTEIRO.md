@@ -720,7 +720,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** retry, quarentena durável, DLT sanitizada, recuperação e observabilidade aprovados no CI integrado.
 - **Por quê:** encerrar resiliência sem confundir conta pendente com acesso concedido.
-- **Onde:** [ADR-022](adr/ADR-022-kafka-quarentena-e-recuperacao.md), [roadmap](07-ROADMAP.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [ADR-022](adr/ADR-022-kafka-quarentena-e-recuperacao.md), [roadmap](07-ROADMAP.md). Commit `676cf95`; CI integrado pendente.
+
+### 113. Dependências e configuração segura de convites — 13/12/2026
+
+- **Revisar:** Spring Security Crypto7.1.3, Starter Mail4.1.3/Angus2.0.5 gerenciados pelo BOM; propriedades externas, validação fail-closed de origem/chave/SMTP e relógioUTC.
+- **Por quê:** usar BCrypt sem filtros HTTP, SMTP nativo com timeouts e nenhuma chave padrão; teste usa chave aleatória descartável.
+- **Onde:** [pom](../identidade-service/pom.xml), [ConfiguracaoConvites](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/convite/ConfiguracaoConvites.java), [teste](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/convite/ConfiguracaoConvitesTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

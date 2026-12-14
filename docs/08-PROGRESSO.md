@@ -1958,3 +1958,7 @@ Mentor confirmou d7dcda0d9079d63aabbed1abc1a05ecb18ca64ab/run49183866657 tentati
 ### 2026-12-13 — Item 112: Encerramento da M03.03
 
 Mentor confirmou d7dcda0/run49183866657 tentativa1 SUCCESS,413 testes e gates aprovados. Git inicial limpo emmain; memória disponível2874MiB/swap2609MiB, nenhum contêiner ativo. Planejados incrementos112–122 e validação final local completa com temporários em disco e monitoramento. Não executar Docker Build/Trivy/Sonar locais, push ou M03.05.
+
+### 2026-12-13 — Item 113: Dependências e configuração segura de convites
+
+Coordenadas confirmadas nas referências oficiais Spring Password Storage e Boot Email; árvore Maven confirmou Crypto7.1.3/Starter Mail4.1.3/Angus2.0.5. Compilação e32 unitários aprovados, configuração sem segredo versionado; integração completa após composição do fluxo. Configuração exige chaveBase64 de32bytes/versão, remetente, origem e hostSMTP. Fora de dev/test explícitos exige HTTPS e SMTP autenticado/TLS; HTTP local sóloopback. Defaults operacionais: custo12, lote20, lease60s, polling1s, backoff5s, timeoutsSMTP3s. Não confundir configuração de envio com autenticação pública.
