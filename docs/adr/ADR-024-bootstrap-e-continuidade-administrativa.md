@@ -1,6 +1,6 @@
 # ADR-024 — Bootstrap seguro e guarda de continuidade administrativa
 
-**Status:** Aceita, implementada e validada localmente no Bloco09 (488 testes no estado integrado); aprovação do GitHub Actions pendente.
+**Status:** Aceita e validada no estado integrado c67d1b5/run49295505656 SUCCESS, conforme mentor; 488 testes e gates aprovados.
 **Data:** 2026-12-14
 **Marco:** M03.05
 

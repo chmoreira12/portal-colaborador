@@ -4,9 +4,9 @@ Plataforma corporativa educacional e de portfólio. A documentação normativa e
 em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 [08-PROGRESSO.md](docs/08-PROGRESSO.md).
 
-**M03.04 CONCLUÍDA (a350472/run49195227527 tentativa3); M03.05 EM ANDAMENTO.**
-O mentor confirmou457 testes e todos os gates remotos; as duas primeiras tentativas falharam por HTTP429 externo, sem alteração de código.
-Bloco09 implementa bootstrap operacional protegido e guarda transacional de continuidade administrativa; 488 testes locais aprovados e CI dos novos commits pendente.
+**M03 e M03.05 CONCLUÍDAS (c67d1b5/run49295505656, conforme mentor). M04.01 EM ANDAMENTO.**
+488 testes aprovados: 368 cadastrais, 118 de identidade e 2 distribuídos; zero falhas, erros ou ignorados. Docker Build, Trivy e SonarQube Quality Gate aprovados.
+Bloco10A autorizado exclusivamente para encerramento documental e fundação da persistência de sessões/refresh tokens, sem login ou endpoints.
 Controllers administrativos do colaborador-service permanecem fora do scan.
 
 **M01 — Fundação técnica e CI inicial e M01.05 CONCLUÍDAS.**

@@ -85,7 +85,7 @@ A implementação pode antecipar pré-requisitos técnicos de marcos posteriores
 
 **Conclusão:** domínio cadastral validado com testes de integração reais e concorrência; registro Outbox atômico; nenhum acesso administrativo sem segurança. Fluxos dependentes de identidade continuam pendentes.
 
-## 6. M03 — Kafka, identidade, convite e primeiro gerente
+## 6. M03 — Kafka, identidade, convite e primeiro gerente — CONCLUÍDA
 
 ### Tarefas
 
@@ -93,7 +93,7 @@ A implementação pode antecipar pré-requisitos técnicos de marcos posteriores
 - M03.02 (**CONCLUÍDA**, 16032bc/run49150730669): implementar persistência de conta única no identidade-service, estados de ativação, snapshot cadastral, restrições pré-provisionamento, versões/fences e Inbox. Consumir evento de cadastro, deduplicar, validar schema e persistir efeitos com inbox na mesma transação; offset somente após sucesso. Não compartilhar tabelas, entidades ou credenciais entre serviços.
 - M03.03 (**CONCLUÍDA**, d7dcda0/run49183866657): implementar tratamento de falhas Kafka, retry bloqueante, DLT, quarentena durável, recuperação ordenada e alertas mínimos conforme contrato. Testar eventos inválidos, fora de ordem e falhas de persistência/publicação antes de liberar offsets. Não remover restrições de segurança via evento isolado.
 - M03.04 (**CONCLUÍDA**, a350472/run49195227527 tentativa3): implementar BCrypt, política de senhas, token opaco de convite por hash, envio persistente de e-mail com conteúdo temporário protegido, SMTP/Mailpit e ativação/reenvio de uso único. Testar token expirado/usado, concorrência, conta inelegível e falha do e-mail. A disponibilização pública depende dos controles de entrada de M04. Usar link configurado e dados fictícios.
-- M03.05 (**EM ANDAMENTO**, Bloco09 autorizado): implementar bootstrap autorizado por `ApplicationRunner`, profile exclusivo sem servidor web, trava/registro único e criação via mesmo fluxo cadastral/Outbox. Implementar a guarda transacional inicial de elegibilidade administrativa na identidade. Rodar bootstrap local com configuração protegida e validar repetição idempotente, provisionamento e convite; não disponibilizar endpoint público nem senha inicial fixa. A ativação poderá ser testada por integração antes de liberar acesso público.
+- M03.05 (**CONCLUÍDA**, c67d1b5/run49295505656): implementar bootstrap autorizado por `ApplicationRunner`, profile exclusivo sem servidor web, trava/registro único e criação via mesmo fluxo cadastral/Outbox. Implementar a guarda transacional inicial de elegibilidade administrativa na identidade. Rodar bootstrap local com configuração protegida e validar repetição idempotente, provisionamento e convite; não disponibilizar endpoint público nem senha inicial fixa. A ativação poderá ser testada por integração antes de liberar acesso público.
 
 **RFs:** RF-009 (bootstrap), RF-010 (base de proteção), RF-014, RF-015 e RF-020 (provisionamento inicial). Aceite externo depende de M04.
 
@@ -105,7 +105,7 @@ A implementação pode antecipar pré-requisitos técnicos de marcos posteriores
 
 ### Tarefas
 
-- M04.01: implementar autenticação do usuário e emissão RS256/JWKS, claims, validação de credenciais e estado da conta, sessões PostgreSQL e refresh token opaco com rotação/reuse detection. Fixar regras de expiração, locks e revogação conforme segurança. Persistir auditoria e testar commit da revogação em reuse. Chaves de teste/local protegidas e não reutilizadas em produção.
+- M04.01 (**EM ANDAMENTO**, Bloco10A limitado à persistência): implementar autenticação do usuário e emissão RS256/JWKS, claims, validação de credenciais e estado da conta, sessões PostgreSQL e refresh token opaco com rotação/reuse detection. Fixar regras de expiração, locks e revogação conforme segurança. Persistir auditoria e testar commit da revogação em reuse. Chaves de teste/local protegidas e não reutilizadas em produção.
 - M04.02: implementar Spring Authorization Server no identidade-service (suporte integrado ao Spring Security compatível com Boot 4), OAuth2 Client Credentials e scopes internos, clientes distintos, audiência interna, endpoint de validação de sessão e fail closed. HTTP Service Clients com RestClient e timeouts. Implementar tratamento de falha, Circuit Breaker, Bulkhead e Retry restrito a chamadas seguras, sem fallback permissivo.
 - M04.03: configurar Resource Server e SecurityFilterChain dos serviços MVC, method security, RBAC, autorização por titularidade, validação local JWT e consulta síncrona à sessão autoritativa em cada requisição protegida. Verificar que role, sub e sid não são aceitos arbitrariamente de entrada e token de serviço não equivale a usuário.
 - M04.04: iniciar `api-gateway` com Spring Cloud Gateway reativo, SecurityWebFilterChain, rotas públicas explícitas, CORS, rate limiting Redis, propagação de trace e Problem Details. Bloquear roteamento de `/internal/v1`, emissão de token de serviço e Actuator administrativo. Implementar proteção distribuída por IP/identificador nos endpoints de identidade habilitados, inclusive refresh e ativação/reenvio. Falha de limitador crítico deve negar temporariamente acesso sensível; Redis não armazena autorização positiva. Proteger login, refresh e demais rotas aplicáveis com CSRF/origem, cookies e `no-store` conforme contratos. Não implementar autenticação provisória para facilitar testes.

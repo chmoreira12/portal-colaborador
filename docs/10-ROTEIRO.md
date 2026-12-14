@@ -852,7 +852,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** JAR/ApplicationRunner real com arquivos protegidos, publicação por worker normal, Kafka, Conta/Inbox, Mailpit, ativação e gerente apto; replay após ativação sem duplicação. Compilação e suítes locais sequenciais.
 - **Por quê:** comprovar fluxo operacional sem endpoint de bypass, reaproveitando contas/convites e preservando a jornada anterior, com recursos limitados.
-- **Onde:** [harness](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [AtivacaoFixture](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/integration/AtivacaoFixture.java), [BootstrapIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/bootstrap/BootstrapIT.java), [BootstrapRunnerTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/bootstrap/BootstrapRunnerTest.java), [ContinuidadeIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ContinuidadeIT.java), [ADR-024](adr/ADR-024-bootstrap-e-continuidade-administrativa.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [harness](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [AtivacaoFixture](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/integration/AtivacaoFixture.java), [BootstrapIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/bootstrap/BootstrapIT.java), [BootstrapRunnerTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/bootstrap/BootstrapRunnerTest.java), [ContinuidadeIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/ContinuidadeIT.java), [ADR-024](adr/ADR-024-bootstrap-e-continuidade-administrativa.md). Commit `c67d1b5`; CI integrado pendente.
+
+### 135. Encerramento da M03 — provisionamento, convite e bootstrap — 14/12/2026
+
+- **Revisar:** aprovação integrada de c67d1b5/run49295505656, 488 testes e gates; fechamento M03.05/M03 e início limitado da M04.01.
+- **Por quê:** distinguir a conclusão do provisionamento seguro de autenticação e autorização ainda não implementadas.
+- **Onde:** [roadmap](07-ROADMAP.md), [ADR-024](adr/ADR-024-bootstrap-e-continuidade-administrativa.md), [progresso](08-PROGRESSO.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 
