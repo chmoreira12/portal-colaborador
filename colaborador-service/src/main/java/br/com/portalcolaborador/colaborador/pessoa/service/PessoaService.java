@@ -39,13 +39,15 @@ public class PessoaService {
     private static final Map<String, String> CONSTRAINTS = Map.of(
             "uk_pessoas_cpf", "CPF_DUPLICADO", "uk_pessoas_matricula", "MATRICULA_DUPLICADA",
             "uk_pessoas_email_corporativo", "EMAIL_DUPLICADO");
+    private final br.com.portalcolaborador.colaborador.bootstrap.ControleBootstrap controleBootstrap;
     private final PessoaRepository repository;
     private final SetorRepository setores;
     private final PessoaMapper mapper;
     private final DominiosCorporativos dominios;
 
     public PessoaService(PessoaRepository repository, SetorRepository setores, PessoaMapper mapper,
-            DominiosCorporativos dominios) {
+            DominiosCorporativos dominios,br.com.portalcolaborador.colaborador.bootstrap.ControleBootstrap controleBootstrap) {
+        this.controleBootstrap=controleBootstrap;
         this.repository = repository;
         this.setores = setores;
         this.mapper = mapper;
@@ -60,6 +62,7 @@ public class PessoaService {
 
     @Transactional
     public PessoaResponse cadastrarGerente(@NotNull @Valid GerenteCreateRequest request) {
+        controleBootstrap.bloquear();
         return cadastrar(request.cpf(), request.emailCorporativo(), request.matricula(), request.setorId(),
                 setor -> mapper.toEntity(request, setor));
     }

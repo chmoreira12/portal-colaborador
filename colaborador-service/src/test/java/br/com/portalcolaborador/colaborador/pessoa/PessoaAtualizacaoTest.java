@@ -23,7 +23,7 @@ class PessoaAtualizacaoTest {
     void shouldCompareVersionBeforeMutationAndKeepNoopAssociationWithoutSectorLookup() {
         var repo = mock(PessoaRepository.class);
         var setores = mock(SetorRepository.class);
-        var service = new PessoaService(repo, setores, Mappers.getMapper(PessoaMapper.class), new DominiosCorporativos());
+        var service = new PessoaService(repo, setores, Mappers.getMapper(PessoaMapper.class), new DominiosCorporativos(),mock(br.com.portalcolaborador.colaborador.bootstrap.ControleBootstrap.class));
         var id = UUID.randomUUID();
         var setorId = UUID.randomUUID();
         var setor = new Setor("Histórico", "HIST", null, SituacaoSetor.INATIVO);
@@ -45,7 +45,7 @@ class PessoaAtualizacaoTest {
     void shouldLockPersonBeforeNewDestinationAndTranslateOnlyOptimisticConflict() {
         var repo = mock(PessoaRepository.class);
         var setores = mock(SetorRepository.class);
-        var service = new PessoaService(repo, setores, Mappers.getMapper(PessoaMapper.class), new DominiosCorporativos());
+        var service = new PessoaService(repo, setores, Mappers.getMapper(PessoaMapper.class), new DominiosCorporativos(),mock(br.com.portalcolaborador.colaborador.bootstrap.ControleBootstrap.class));
         var id = UUID.randomUUID();
         var destinoId = UUID.randomUUID();
         var destino = new Setor("Destino", "DST", null, SituacaoSetor.ATIVO);

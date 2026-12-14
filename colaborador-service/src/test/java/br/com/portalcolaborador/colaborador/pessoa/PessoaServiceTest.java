@@ -39,7 +39,7 @@ class PessoaServiceTest {
     @BeforeEach
     void setup() {
         domains.setDominiosPermitidos(List.of("empresa.example.com"));
-        service = new PessoaService(repository, setores, Mappers.getMapper(PessoaMapper.class), domains);
+        service = new PessoaService(repository, setores, Mappers.getMapper(PessoaMapper.class), domains,mock(br.com.portalcolaborador.colaborador.bootstrap.ControleBootstrap.class));
     }
     @Test
     void shouldCheckNormalizedGlobalKeysBeforeSavingAndUseServerRole() {

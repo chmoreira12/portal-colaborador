@@ -804,7 +804,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** leitura limitada de JSON/arquivo de chave com permissões0400/0440, DTO normalizado/validado, campos desconhecidos rejeitados e HMAC externo; EnvironmentPostProcessor/guarda de contexto antes do servidor.
 - **Por quê:** impedir dados pessoais em argumentos/erros e rejeitar bootstrap combinado ou web antes de efeitos, sem chave fixa ou papel/situação arbitrários.
-- **Onde:** [LeitorBootstrap](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/bootstrap/LeitorBootstrap.java), [ProtecaoProfileBootstrap](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/bootstrap/ProtecaoProfileBootstrap.java), [profile](../colaborador-service/src/main/resources/application-bootstrap.yml), [testes](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/bootstrap/ConfiguracaoBootstrapTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [LeitorBootstrap](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/bootstrap/LeitorBootstrap.java), [ProtecaoProfileBootstrap](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/bootstrap/ProtecaoProfileBootstrap.java), [profile](../colaborador-service/src/main/resources/application-bootstrap.yml), [testes](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/bootstrap/ConfiguracaoBootstrapTest.java). Commit `af6db51`; CI integrado pendente.
+
+### 127. Orquestração transacional do primeiro gerente — 14/12/2026
+
+- **Revisar:** CadastrosComOutbox compartilhado com ComandosCadastrais, validação antes da transação, READ_COMMITTED e controle→domínio/setor→Outbox→registro→auditoria; HMAC de bytes canônicos existentes.
+- **Por quê:** não fabricar ator HTTP, não duplicar regras nem depender da idempotência de7dias; toda criação deGERENTE serializa na linha, sem artificialmente bloquear componentes internos.
+- **Onde:** [CadastrosComOutbox](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/application/CadastrosComOutbox.java), [TransacaoBootstrap](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/bootstrap/TransacaoBootstrap.java), [ServicoBootstrap](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/bootstrap/ServicoBootstrap.java), [PessoaService](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/service/PessoaService.java), [BootstrapIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/bootstrap/BootstrapIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

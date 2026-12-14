@@ -22,16 +22,14 @@ public class EntradaCanonica {
     private final ObjectMapper json;
     public EntradaCanonica(ObjectMapper json) { this.json = json; }
     public String hash(Object entrada, Long versaoEsperada) {
-        if (entrada == null || !ENTRADAS.containsKey(entrada.getClass())) { throw new IllegalArgumentException("Entrada de comando não permitida."); }
-        var envelope = json.createObjectNode();
-        envelope.put("canonicalizacao", 1);
-        envelope.put("contrato", ENTRADAS.get(entrada.getClass()));
-        envelope.set("entrada", json.valueToTree(entrada));
-        if (versaoEsperada == null) { envelope.putNull("versaoEsperada"); } else { envelope.put("versaoEsperada", versaoEsperada); }
-        try {
-            var bytes = json.writeValueAsString(ordenar(envelope)).getBytes(StandardCharsets.UTF_8);
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
-        } catch (NoSuchAlgorithmException exception) { throw new IllegalStateException("SHA-256 indisponível.", exception); }
+        try {return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes(entrada,versaoEsperada)));}
+        catch(NoSuchAlgorithmException ex){throw new IllegalStateException("SHA-256 indisponível.",ex);}
+    }
+    public byte[] bytes(Object entrada,Long versaoEsperada) {
+        if (entrada == null || !ENTRADAS.containsKey(entrada.getClass())) {throw new IllegalArgumentException("Entrada de comando não permitida.");}
+        var envelope=json.createObjectNode();envelope.put("canonicalizacao",1);envelope.put("contrato",ENTRADAS.get(entrada.getClass()));envelope.set("entrada",json.valueToTree(entrada));
+        if(versaoEsperada==null){envelope.putNull("versaoEsperada");}else{envelope.put("versaoEsperada",versaoEsperada);}
+        return json.writeValueAsString(ordenar(envelope)).getBytes(StandardCharsets.UTF_8);
     }
     private JsonNode ordenar(JsonNode node) {
         if (node.isObject()) {

@@ -39,7 +39,7 @@ class PessoaConsultaTest {
     void shouldUseRoleInLookupAndReturnCorrectEmptyPageMetadata() {
         var repo = mock(PessoaRepository.class);
         var mapper = mock(PessoaMapper.class);
-        var service = new PessoaService(repo, mock(SetorRepository.class), mapper, new DominiosCorporativos());
+        var service = new PessoaService(repo, mock(SetorRepository.class), mapper, new DominiosCorporativos(),mock(br.com.portalcolaborador.colaborador.bootstrap.ControleBootstrap.class));
         var id = UUID.randomUUID();
         when(repo.findByIdAndPapel(id, PapelPessoa.GERENTE)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> service.buscarGerentePorId(id)).isInstanceOf(PessoaNaoEncontradaException.class);

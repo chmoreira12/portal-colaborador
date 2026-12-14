@@ -2059,3 +2059,7 @@ Mentor confirmou a350472/run49195227527 tentativa3 SUCCESS; primeiras tentativas
 ### 2026-12-14 — Item 126: Configuração protegida e profile exclusivo do bootstrap
 
 219 unitários aprovados. Assinaturas verificadas no SpringBoot4.1.3 efetivo: EnvironmentPostProcessor emorg.springframework.boot e WebServerApplicationContext emweb.server.context (import corrigido após compilador detectar namespaceantigo). JSONmáximo16KiB, chave128bytesBase64/256bits, sem symlink/escrita/permissão pública; erros fixos sem causa. Somente argumentosSpring de profile/web são aceitos; dados/operação vêm do arquivo, responsabilidade é metadado não autenticação. Modo operacional completo ainda depende dos próximos incrementos.
+
+### 2026-12-14 — Item 127: Orquestração transacional do primeiro gerente
+
+219 unitários e6 integraçõesBootstrap aprovados. Criação, replay sem sobrescrever atualização posterior, divergência, operação diferente e gerente legado rejeitados; setor inexistente/inativo rejeitado e ativo aceito. Falhas reaisOutbox/auditoria desfazemPessoa/evento/controle. RegistroI imutável porUPDATE/DELETE. Extração bytes canônicos preserva hashHTTP anterior; unitários existentes preservados, somente injeção do novo lock foi acrescentada aos mocks. Sem consulta de aptidão remota nem credenciais no cadastro.
