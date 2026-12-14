@@ -876,7 +876,19 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** ProviderManager/DaoAuthenticationProvider com encoder existente, cache nulo, mitigação nativa de enumeração e apagamento de credenciais; serviço interno limita entrada e retorna snapshot minimizado.
 - **Por quê:** comprovar credenciais e estados sem criar sessão, emitir tokens ou antecipar filtros HTTP; preparar revalidação transacional posterior.
-- **Onde:** [ConfiguracaoAutenticacao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/autenticacao/ConfiguracaoAutenticacao.java), [AutenticacaoCredenciais](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/autenticacao/AutenticacaoCredenciais.java), [snapshot](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/autenticacao/IdentidadeAutenticada.java), [testes unitários](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/autenticacao/AutenticacaoCredenciaisTest.java), [integração](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/AutenticacaoCredenciaisIT.java), [segurança](04-SEGURANCA.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [ConfiguracaoAutenticacao](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/autenticacao/ConfiguracaoAutenticacao.java), [AutenticacaoCredenciais](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/autenticacao/AutenticacaoCredenciais.java), [snapshot](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/autenticacao/IdentidadeAutenticada.java), [testes unitários](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/autenticacao/AutenticacaoCredenciaisTest.java), [integração](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/AutenticacaoCredenciaisIT.java), [segurança](04-SEGURANCA.md). Commit `8595ff7`; CI integrado pendente.
+
+### 139. Dependências JOSE e política criptográfica externa — 14/12/2026
+
+- **Revisar:** spring-security-oauth2-jose7.1.3 e Nimbus10.9.1 pelo gerenciamento efetivo do Boot; política de emissorHTTPS/audiência/prazos e arquivo protegido.
+- **Por quê:** usar mecanismos nativos, sem bibliotecaJWT paralela ou infraestruturaHTTP de autenticação.
+- **Onde:** [POM](../identidade-service/pom.xml), [PoliticaTokens](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/PoliticaTokens.java), [ADR-025](adr/ADR-025-autenticacao-jwt-sessoes-e-refresh.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 140. Chaves RSA, kid e JWKS exclusivamente público — 14/12/2026
+
+- **Revisar:** arquivo JWK0400/0440, RSA≥2048bits/RS256, kid único/ativo, desafio de assinatura para conferir o par e reconstrução de chaves públicas de rotação.
+- **Por quê:** impedir fallback inseguro, vazamento privado e seleção ambígua; preparar integração futura sem endpointJWKS.
+- **Onde:** [ChavesAssinatura](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ChavesAssinatura.java), [ConfiguracaoTokens](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ConfiguracaoTokens.java), [testes](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/ChavesAssinaturaTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

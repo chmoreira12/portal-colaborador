@@ -56,3 +56,5 @@ Mentor confirmou d7dcda0d9079d63aabbed1abc1a05ecb18ca64ab/run49183866657 tentati
 - [ADR-023 — Credenciais e convites](ADR-023-credenciais-convites-e-notificacoes.md): validado no estado integrado a350472/run49195227527 tentativa3, conforme mentor.
 
 - [ADR-024 — Bootstrap e continuidade](ADR-024-bootstrap-e-continuidade-administrativa.md): validado no estado integrado c67d1b5/run49295505656, 488 testes e gates, origem mentor.
+
+- [ADR-025 — Autenticação, JWT, sessões e refresh](ADR-025-autenticacao-jwt-sessoes-e-refresh.md): implementação incremental do Bloco10; validação integrada pendente.

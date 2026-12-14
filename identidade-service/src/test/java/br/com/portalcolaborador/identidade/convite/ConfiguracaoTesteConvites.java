@@ -10,7 +10,14 @@ public class ConfiguracaoTesteConvites implements ContextCustomizerFactory {
     private static final ContextCustomizer CUSTOMIZER=(context,merged)->{
             var mailpit=new GenericContainer<>(DockerImageName.parse("axllent/mailpit:v1.34.1")).withExposedPorts(1025,8025);
             mailpit.start();
+            java.nio.file.Path jwt;
+            try { jwt=br.com.portalcolaborador.identidade.jwt.ChavesTeste.arquivo(java.nio.file.Path.of(System.getProperty("java.io.tmpdir")),List.of(br.com.portalcolaborador.identidade.jwt.ChavesTeste.rsa("teste",2048))); }
+            catch(Exception invalid) { mailpit.close();throw new IllegalStateException("CHAVE_TESTE_INDISPONIVEL"); }
             var factory=(org.springframework.beans.factory.support.DefaultListableBeanFactory)context.getBeanFactory();
+            factory.registerDisposableBean("chaveJwtTeste",()->{java.nio.file.Files.deleteIfExists(jwt);});
+            context.getEnvironment().getPropertySources().addLast(new MapPropertySource("jwt-descartavel",Map.of(
+                "portal.autenticacao.emissor","https://identity.example.com","portal.autenticacao.audiencia","portal-api",
+                "portal.autenticacao.kid-ativo","teste","portal.autenticacao.arquivo-chaves",jwt.toString())));
             factory.registerSingleton("mailpitTeste",mailpit);factory.registerDisposableBean("mailpitTeste",mailpit::close);
             context.getEnvironment().getPropertySources().addFirst(new MapPropertySource("smtp-descartavel",Map.of("spring.mail.host",mailpit.getHost(),"spring.mail.port",mailpit.getMappedPort(1025))));
             context.getEnvironment().getPropertySources().addLast(new MapPropertySource("convites-descartaveis",Map.of(

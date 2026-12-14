@@ -4,7 +4,7 @@
 **Última atualização:** 2026-12-14\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Última aprovação integrada reportada pelo mentor:** `c67d1b5f311abb6e589909a5be0332457183dafb`, run `49295505656`, SUCCESS: 488 testes (368 cadastrais, 118 identidade, 2 distribuídos), zero falhas/erros/ignorados; Docker Build, Trivy e SonarQube Quality Gate aprovados. **M03.05 e M03 CONCLUÍDAS; M04.01 EM ANDAMENTO.** Blocos10A/10B concluídos localmente; CI novo pendente. M04.01 permanece em andamento, sem liberação para push.
+**Última aprovação integrada reportada pelo mentor:** `c67d1b5f311abb6e589909a5be0332457183dafb`, run `49295505656`, SUCCESS: 488 testes (368 cadastrais, 118 identidade, 2 distribuídos), zero falhas/erros/ignorados; Docker Build, Trivy e SonarQube Quality Gate aprovados. **M03.05 e M03 CONCLUÍDAS; M04.01 EM ANDAMENTO.** Blocos10A/10B concluídos localmente; conclusão10C–F autorizada e em execução. CI novo pendente; sem liberação para push.
 
 **Histórico da execução parcial anterior, superado posteriormente por16032bc e pelo encerramento da M03.02:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
@@ -17,7 +17,7 @@
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M03 e M03.05, c67d1b5/run49295505656 aprovados pelo mentor |
 | Tarefa desta sessão | Bloco10B CONCLUÍDO localmente; autenticação interna e revisão de credenciais V12, CI pendente |
-| Próxima ação | Aguardar próxima orientação; não iniciar10C. Suíte completa dos dois serviços/harness obrigatória ao final da M04.01 |
+| Próxima ação | Concluir10C–F e validação completa; swap abaixo do limite interrompeu startup, aguardando recursos enquanto segue implementação leve |
 | Código e infraestrutura | V11 sessões, V12 revisão da credencial e Spring Security Core/UserDetails/AuthenticationManager internos. Sem sessão criada, JWT, refresh gerado ou endpoints |
 | Última evidência remota aprovada | c67d1b5/run49295505656 SUCCESS, 488 testes e gates; origem mentor |
 | Última validação local própria | Bloco10B:56 unitários+31 integrações da identidade aprovados; validação parcial. Baseline integrado c67d1b5:488 testes, origem mentor |
@@ -2123,3 +2123,11 @@ Core/Crypto7.1.3 confirmados na árvore efetiva, sem security-web/config ou star
 Testados normalização somente do e-mail, preservação de espaços/Unicode, limites antes do encoder, entrada UTF-8 inválida, descarte da cópia da senha, principal/hash protegido em toString/Jackson/serialização, Request não serializável, identidade sem senha/hash e ausência de sessões/refresh/contexto persistente. Categorias nativas DaoAuthenticationProvider/ProviderManager mantidas emINFO para impedir diagnóstico com identificadores. Não há rehash: futura mutação deve usar versão e escrita condicional. Snapshot exige releitura de conta/credencial/proteções sob transação antes de qualquer emissão.
 
 Execução sequencial JDK21, Maven192MiB/testes384MiB/CPU2, temporários/logs em /var/tmp/portal-bloco10b e monitor RAM/swap:84s, mínimo disponível831MiB, sem atingir limiares de interrupção. Contêineres de teste encerrados. Revisão preventiva, XML/YAML/JSON, scripts, actionlint, equivalência de schemas, links e git diff --check aprovados. Nenhum Docker Build/Trivy/Sonar local. CI novo e suíte completa dos dois serviços/harness permanecem pendentes e obrigatórios no fechamento da M04.01; não há liberação para push. Não iniciar10C/M04.02.
+
+### 2026-12-14 — Item 139: Dependências JOSE e política criptográfica externa
+
+Bloco10C–F autorizado. Git inicial limpo/8595ff7; quatro commits anteriores preservados. Dependências/APIs verificadas nos JARs e documentação Spring7.1.3. jose-compile aprovado com JDK21; rsa-unit-fixed:60 unitários aprovados, RAM mínima796MiB. Ambiguidade de importRSAKey no utilitário de teste corrigida antes da aprovação. Configuração falha sem emissor/audiência/chaves; sem geração produtiva automática. Validação de startup foi interrompida pelo monitor de swap<450MiB antes dos testes; não aprovada. Recursos de outros projetos preservados, nenhuma infraestrutura reiniciada. Continuação de código/revisão leve enquanto aguardamos recursos; validação integrada permanece obrigatória.
+
+### 2026-12-14 — Item 140: Chaves RSA, kid e JWKS exclusivamente público
+
+Testes criptográficos reais aprovados: pública anterior+privada ativa, JWKS sem parâmetros privados, kid ausente/duplicado, RSA1024, algoritmo incompatível, par divergente, arquivo ausente ou permissões inseguras. Chaves de teste são descartáveis em disco, por contexto; sem chave real versionada. Itens139/140 compõem um único incremento coerente de configuração/chaves; startup e suíte final seguem pendentes por limite de recursos.
