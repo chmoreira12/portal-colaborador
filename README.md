@@ -2051,3 +2051,10 @@ Validação local:549 testes, sem falhas/erros/ignorados; harness real inclui au
 ### Encerramento M04.01
 
 Mentor confirmou e8feff8/run49433447509/job152164173100 SUCCESS:549 testes (223+145 cadastro,68+111 identidade,2 harness), zero falhas/erros/ignorados, Docker Build dos serviços, Trivy e Sonar Quality Gate PASSED; S2119 corrigido. M04.01 CONCLUÍDA; M04.02 inicia somente pela fundação de clientesOAuth2. Endpoints e segurança HTTP permanecem pendentes. Histórico da reprovação anterior preservado no progresso.
+
+
+### Bloco11A — Fundação persistente de clientes OAuth2
+
+Authorization Server7.1.3 oficial gerenciado pelo BOM, sem starter ou endpoints. V14 preserva o schema JDBC oficial com TIMESTAMPTZ, client ID único, hashBCrypt e habilitação explícita (default bloqueado). ClientesServico usa escrita/mapper oficiais; não cria conta ou sessão de usuário, cliente produtivo padrão, token ou JWKS HTTP. Commons Logging1.3.6 direto preserva a API já presente no baseline diante da exclusão transitiva do artefato oficial.
+
+Validação local da identidade:69 unitários+52 integrações focadas, zero falhas/erros/ignorados; não é reexecução completa dos549 casos aprovados remotamente. [ADR-026](docs/adr/ADR-026-authorization-server-e-clientes-de-servico.md) em implementação; [progresso](docs/08-PROGRESSO.md) e roteiro154–157. BLOCO11A CONCLUÍDO localmente, novo CI pendente; M04.02 EM ANDAMENTO. Bloco11B não iniciado.

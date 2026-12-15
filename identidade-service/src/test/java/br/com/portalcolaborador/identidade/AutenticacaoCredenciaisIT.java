@@ -21,6 +21,7 @@ import static org.assertj.core.api.Assertions.*;
 class AutenticacaoCredenciaisIT {
     @Container @ServiceConnection static final PostgreSQLContainer postgres=new PostgreSQLContainer("postgres:18.7")
         .withDatabaseName("autenticacao").withUsername("teste").withPassword(UUID.randomUUID().toString());
+    @Autowired org.springframework.context.ApplicationContext context;
     @Autowired AutenticacaoCredenciais autenticacao;
     @Autowired org.springframework.security.authentication.AuthenticationManager authenticationManager;
     @Autowired IdentidadesUserDetailsService users;@Autowired JdbcTemplate jdbc;
@@ -67,7 +68,8 @@ jdbc.update("DELETE FROM quarentenas_pessoa");jdbc.update("DELETE FROM contas");
         jdbc.execute("ALTER TABLE credenciais RENAME TO credenciais_indisponiveis");
         try{assertThatThrownBy(()->users.loadUserByUsername(email)).isInstanceOf(org.springframework.security.authentication.InternalAuthenticationServiceException.class).hasMessage("AUTENTICACAO_INDISPONIVEL").hasNoCause();}
         finally{jdbc.execute("ALTER TABLE credenciais_indisponiveis RENAME TO credenciais");}
-        assertThat(org.springframework.util.ClassUtils.isPresent("org.springframework.security.web.SecurityFilterChain",getClass().getClassLoader())).isFalse();
+        assertThat(context.getBeansOfType(org.springframework.security.web.SecurityFilterChain.class)).isEmpty();
+        assertThat(context.getBeansOfType(org.springframework.security.web.FilterChainProxy.class)).isEmpty();
     }
     @Test void shouldAuthenticateBothRolesUsingRealBcryptWithoutCreatingSessionOrContext(){
         var manager=autenticacao.autenticar(" "+email.toUpperCase(java.util.Locale.ROOT)+" ",senha());

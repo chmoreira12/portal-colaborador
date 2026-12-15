@@ -972,7 +972,25 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** Autenticação interna, JWT/sessões/refresh e correção S2119 aprovados em e8feff8;549 testes, Docker, Trivy e Quality Gate PASSED.
 - **Por quê:** Encerrar o núcleo interno sem confundir com endpoints ou autorização HTTP; preservar reprovação anterior e evidência da correção.
-- **Onde:** [ADR-025](adr/ADR-025-autenticacao-jwt-sessoes-e-refresh.md), [roadmap](07-ROADMAP.md), [progresso](08-PROGRESSO.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [ADR-025](adr/ADR-025-autenticacao-jwt-sessoes-e-refresh.md), [roadmap](07-ROADMAP.md), [progresso](08-PROGRESSO.md). Commit `ecbc4b2`; CI integrado pendente.
+
+### 155. Fundação oficial do Authorization Server e limites de autoconfiguração — 14/12/2026
+
+- **Revisar:** Artefato Spring Security OAuth2 Authorization Server7.1.3 sem starter, BOM Boot4.1.3; APIs JDBC/Jackson3 e efeitos transitivos conferidos. Commons Logging1.3.6 explícito preserva a API já existente no baseline.
+- **Por quê:** Preparar bibliotecas oficiais sem habilitar endpoints, filtros, clientes automáticos ou confundir autenticação de aplicação com usuário.
+- **Onde:** [POM](../identidade-service/pom.xml), [ADR-026](adr/ADR-026-authorization-server-e-clientes-de-servico.md), [contexto/rotas](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/ClientesServicoIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 156. Persistência JDBC oficial e bloqueio de clientes de serviço — 14/12/2026
+
+- **Revisar:** V14 adapta schema oficial para TIMESTAMPTZ, constraints do perfil Client Credentials e client ID único; coluna habilitado=false, delegate JDBC oficial para gravação e RowMapper Jackson3 oficial para leitura atômica de dados/estado.
+- **Por quê:** Evitar duplicar o modelo oficial, impedir secret plaintext/password/refresh grant e exigir habilitação explícita sem clientes produtivos automáticos.
+- **Onde:** [ClientesServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/ClientesServico.java), [V14](../identidade-service/src/main/resources/db/migration/V14__registrar_clientes_oauth2.sql), [testes](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/ClientesServicoIT.java), [contrato§9](05-CONTRATOS.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 157. Validação PostgreSQL da fundação OAuth2 sem exposição HTTP — 14/12/2026
+
+- **Revisar:** Compilação e69 unitários;52 integrações focadas em clientes, contexto, autenticação e sessões. Schema vazio, upgradeV13→V14, hash real, settings/scopes, UNIQUE/CHECK, bloqueio e leitura por repository/conexão recriados.
+- **Por quê:** Comprovar fundação persistente e compatibilidade com o núcleo aprovado sem antecipar endpoints ou validação integrada dos próximos blocos.
+- **Onde:** [ClientesServicoIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/ClientesServicoIT.java), [ClientesServicoTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/ClientesServicoTest.java), [regressão de contexto](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/IdentidadeServiceApplicationIT.java), [regressão de autenticação](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/AutenticacaoCredenciaisIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

@@ -779,3 +779,8 @@ ADR-024 define controle persistente por organização em cada banco, sem FK entr
 ### M04.01 — andamento do Bloco10
 
 10A/10B forneceram persistência e prova de credenciais. JOSE7.1.3/Nimbus10.9.1, configuração externaRSA/JWKS, emissãoRS256 e refresh opaco foram acrescentados com testes unitários reais. Criação, rotação/reuse, revogação, consulta autoritativa e auditoria estão implementadas e verificadas com PostgreSQL; a suíte integrada final e o harness foram aprovados localmente. O bloqueio anterior de swap foi resolvido pelo usuário. ADR-025 registra fronteiras e ordem de locks; não há endpoints/segurança HTTP produtiva. A validação completa continua obrigatória antes de liberação local para push.
+
+
+### M04.02 — fundação persistente (Bloco11A)
+
+Authorization Server7.1.3 oficial gerenciado pelo BOM, sem starter/configuração HTTP. ClientesServico compõe JdbcRegisteredClientRepository e o RowMapper Jackson3 oficial; V14 mantém estrutura oficial e acrescenta habilitado=false. Leitura de metadados e estado em uma consulta PostgreSQL, sem cache ou tabela duplicada. Aplicações não são Conta/Pessoa nem possuem sessão de usuário. Nenhum endpoint de token/JWKS ou Resource Server foi configurado; bibliotecas Web/Resource Server transitivas não constituem implementação dessas camadas. [ADR-026](adr/ADR-026-authorization-server-e-clientes-de-servico.md), em implementação.

@@ -16,11 +16,11 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M04.01, e8feff8/run49433447509/job152164173100 aprovados pelo mentor |
-| Tarefa desta sessão | Bloco11A:encerramento documental e fundação persistente de clientesOAuth2 |
-| Próxima ação | Implementar/validar somente Bloco11A; sem Bloco11B ou push |
-| Código e infraestrutura | Núcleo interno de autenticação/sessões/JWT/refresh/revogação e harness implementados; V11/V12/V13 aditivas |
+| Tarefa desta sessão | Bloco11A CONCLUÍDO localmente:69 unitários+52 integrações focadas aprovados; CI novo pendente |
+| Próxima ação | Encerrar neste Bloco11A; Bloco11B depende de nova autorização. Sem push |
+| Código e infraestrutura | M04.01 aprovada; V14 e registro JDBC de clientesOAuth2 implementados sem endpoints, aguardando CI |
 | Última evidência remota | e8feff8/run49433447509:549 testes e todos os gates aprovados; origem mentor |
-| Última validação local própria | Correção residual:549 casos (368 cadastro,179 identidade,2 harness), zero falhas/erros/ignorados. Testes focados8 são subconjunto, não adicionais |
+| Última validação local própria | Bloco11A:69 unitários+52 integrações da identidade, zero falhas/erros/ignorados. Baseline remoto549 preservado; não reexecutado integralmente nesta rodada |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -2241,3 +2241,25 @@ Actionlint, XML/YAML/JSON, bash/sh, scripts do workflow/runbook, Compose estáti
 ### 2026-12-14 — Item 154: Encerramento da M04.01 após aprovação integrada
 
 Mentor confirmou remotamente main/e8feff8f3e1eb8188acc2d4a6953e1f9fa315be4, workflow49433447509/job152164173100 SUCCESS,549 testes e todos os gates, incluindo S2119 resolvido. M04.01 CONCLUÍDA; M04.02 inicia somente Bloco11A (dependência oficial, registro persistente e testes focados). Git inicial limpo; RAM disponível2713MiB, swap livre5123MiB, nenhum contêiner ativo. Planejados commit documental e incremento coerente de persistência/testes; sem endpoints,11B,push ou varredura ampla. Limite de utilização Codex não é consultável pela ferramenta.
+
+### 2026-12-14 — Item 155: Fundação oficial do Authorization Server e limites de autoconfiguração
+
+Bloco11A: compilação inicial confirmou Authorization Server/Web/OAuth2 Resource Server7.1.3 e Nimbus10.9.1 transitivos, sem security-config ou módulos Boot Security. O POM oficial exclui commons-logging no caminho spring-core mais próximo; primeira execução falhou por LogFactory ausente. Dependência direta gerenciada restaura1.3.6 já presente no JAR aprovado, sem atualização de versões. Novo teste confirma ausência real de SecurityFilterChain e rotas/login/descoberta; teste legado de ausência de biblioteca Web foi atualizado para ausência efetiva de beans SecurityFilterChain/FilterChainProxy, mantendo a sanitização de falha de infraestrutura. Sem configuração HTTP produtiva, endpoints ou11B.
+
+### 2026-12-14 — Item 156: Persistência JDBC oficial e bloqueio de clientes de serviço
+
+Registro interno aceita somente UUID, client ID por aplicação, secret já codificado BCrypt, client_secret_basic/client_credentials e subconjunto dos scopes contratuais. TTL inicial5min/máximo5min; leitura não usa cache e bloqueados retornam null. Atualização de secret/settings não habilita automaticamente; expiração/rotação utilizam colunas oficiais. Invalidação de tokens, provisionamento produtivo e auditoria operacional completa são pendências11B/M04.02. Teste de unicidade foi corrigido para usar hashes distintos entre aplicações, preservando a rejeição nativa de hashes compartilhados. V1–V13 preservadas; apenas inventário esperado de migrations do teste foi atualizado para14.
+
+### 2026-12-14 — Item 157: Validação PostgreSQL da fundação OAuth2 sem exposição HTTP
+
+Execução própria oauth-clients-final: ./mvnw -B -Dit.test=ClientesServicoIT,IdentidadeServiceApplicationIT,AutenticacaoCredenciaisIT,SessoesSegurancaIT clean verify, JDK21/PostgreSQL18.7 reais.69 unitários+52 integrações (6 novas de clientes,13 contexto/provisionamento,9 autenticação,24 sessões), zero falhas/erros/ignorados. Novo unitário exercita12 configurações incompatíveis antes de qualquer acesso JDBC. Upgrade13→14 preserva conta existente; hashBCrypt/Basic/Client Credentials e settings oficiais recuperados; cliente bloqueado permanece bloqueado após atualização de credencial; componentes recriados em conexão independente recuperam estado. Nenhum endpoint/token/JWKS/login/descoberta ou SecurityFilterChain habilitado. Relatórios Surefire/Failsafe/JaCoCo gerados; cobertura desta rodada é parcial por seleção de integrações, não cobertura integrada do projeto. Não foram executados a suíte cadastral, o harness, Docker Build, Trivy ou Sonar. Validação integrada completa permanece obrigatória ao encerrar M04.02; CI deste incremento pendente.
+
+
+**Encerramento do Bloco11A:** fundação+persistência+testes constituem um único incremento lógico após o commit documental ecbc4b2, sem commits artificiais de dependência desacoplada. APIs/schema oficial7.1.3 e licença Apache-2.0 conferidos no artefato resolvido e documentação oficial. Commons Logging direto1.3.6 restaura a dependência já presente antes, sem mudar BOM, stack ou pipeline. Primeiro teste falhou por LogFactory ausente (69 casos unitários:5 falhas/22 erros; integrações não executadas); segunda rodada teve69 unitários aprovados e52 integrações com1 falha de asserção antiga de classpath e1 erro por hash compartilhado na fixture. Causas corrigidas, sem supressão/remoção de cenário. Rodada final limpa aprovou121 casos.
+
+Mínimos observados em todas as execuções:RAM disponível1403MiB; swap livre5125MiB. Na rodada final aprovada:1547MiB RAM/111s. Maven192MiB/testes320MiB, CPU2, cache de contexto1, temporários/logs em /var/tmp/portal-bloco10, limiares650MiB RAM/450MiB swap preservados e nenhuma interrupção por recursos. Processos de desenvolvimento preservados. Testes verificam ausência de secret/hash em logs; somente dados/chaves descartáveis. O teste de persistência recria repository/conexão, não declara reinício completo de JVM ou execução distribuída.
+
+M04.02 EM ANDAMENTO. ADR-026 em implementação. Bloco11B não iniciado. Dependências/configuração de filtros, autenticação de aplicação, emissão JWT interno/audiência/scopes, bloqueio com invalidação efetiva de tokens, procedimentos/auditoria de provisionamento e endpoint interno de sessão continuam pendentes. Não há token ou JWKS HTTP, configuração HTTP produtiva ou cliente padrão. Sem push.
+
+
+Revisão final: actionlint,4 XML/15 YAML/7 JSON, scripts shell/workflow, equivalência dos schemas Kafka, links e sequência do roteiro1–157 e git diff --check aprovados. V1–V13 não alteradas. Perfil de teste desabilita apenas listeners/SMTP externo, sem excluir autoconfiguração de segurança; ausência efetiva de filtros/rotas foi verificada sem bypass. JAR conferido com Authorization Server7.1.3 e Commons Logging1.3.6, sem security-config ou módulo Boot Security. Nenhum processo Java do projeto ou contêiner remanescente. BLOCO11A CONCLUÍDO localmente, CI novo pendente; encerrar avanço aqui.

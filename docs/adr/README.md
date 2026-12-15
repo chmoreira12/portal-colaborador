@@ -58,3 +58,5 @@ Mentor confirmou d7dcda0d9079d63aabbed1abc1a05ecb18ca64ab/run49183866657 tentati
 - [ADR-024 — Bootstrap e continuidade](ADR-024-bootstrap-e-continuidade-administrativa.md): validado no estado integrado c67d1b5/run49295505656, 488 testes e gates, origem mentor.
 
 - [ADR-025 — Autenticação, JWT, sessões e refresh](ADR-025-autenticacao-jwt-sessoes-e-refresh.md): M04.01 concluída em e8feff8/run49433447509,549 testes e gates aprovados pelo mentor.
+
+- [ADR-026 — Authorization Server e clientes de serviço](ADR-026-authorization-server-e-clientes-de-servico.md): em implementação; Bloco11A somente fundação persistente, sem endpoints.

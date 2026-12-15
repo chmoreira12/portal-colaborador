@@ -356,3 +356,10 @@ BootstrapIT usa PostgreSQL real para singleton, lock, replay, divergência, gere
 ### Bloco10C–F — estado de validação em andamento
 
 ChavesAssinaturaTest/EmissorAccessTokenTest usam RSA e bibliotecas reais; TokensRefreshTest confere entropia, formato e hash. SessõesSegurancaIT foi escrito com PostgreSQL, relógio controlável, falhas de assinatura injetadas na fronteira (assinatura normal continua real), transações independentes e espera de locks observada em pg_stat_activity. Abrange criação, renovação, reuse commitado, revogação, restrição/quarentena, rollback e concorrência. A fixture distribuída foi ampliada para reabrir a aplicação da identidade, autenticar, renovar e revogar, sem endpoint de bypass. As primeiras tentativas foram interrompidas pelo monitor devido à swap livre abaixo450MiB; o usuário ampliou a swap e a execução foi retomada. O núcleo passou nos testes PostgreSQL focados; os resultados das suítes finais e do harness são registrados no progresso. Não confundir validação local com CI.
+
+
+### Bloco11A — persistência de clientes OAuth2
+
+ClientesServicoTest cobre rejeição de configurações incompatíveis antes de JDBC. ClientesServicoIT usa PostgreSQL real:V14, evolução13→14 com conta preservada, serialização/mapper oficiais, hashBCrypt real, unicidade, CHECKs, defaults bloqueados, atualização sem desbloqueio e componentes recriados em conexão independente. Captura de logs evita exposição de secret/hash. MockMvc no contexto normal exige404 para token/JWKS/login/descoberta e ausência de SecurityFilterChain/FilterChainProxy, com saúde nativa preservada. O teste legado de autenticação deixa de exigir ausência da biblioteca Web (agora transitiva) e exige ausência efetiva dos filtros, mantendo a verificação de falha de infraestrutura sanitizada.
+
+Rodada focada:69 unitários+52 integrações da identidade. Não equivale à revalidação completa dos549 casos anteriores nem ao teste HTTP de emissão de serviços, ainda não implementado. Suíte completa dos dois serviços/harness permanece obrigatória no encerramento da M04.02.

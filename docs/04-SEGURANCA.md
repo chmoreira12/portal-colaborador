@@ -355,3 +355,10 @@ Ordem implementada: pessoa→conta→credencial→sessão→refresh→auditoria;
 
 
 A consulta interna de sessão verifica conta, pessoa, papel vigente, ativação, situação, credencial/revisão, restrições e quarentena no primário; não usa cache positivo. Mudanças que tornem a conta inelegível impedem criação e renovação. Contenções existentes de restrição/quarentena revogam sessões na mesma transação; recuperação não as restaura. A invalidação imediata dos access tokens perante APIs depende da validação autoritativa e segurança HTTP da M04.02/M04.03. Não há endpoint de login/refresh/logout/JWKS neste incremento.
+
+
+### Fundação de clientes de serviço — Bloco11A
+
+V14/ClientesServico persistem registro oficial com hash BCrypt e cliente inicialmente bloqueado; somente Client Credentials/client_secret_basic, sem redirects, wildcard ou grants de usuário/refresh. Scopes são subconjunto explícito da seção9 dos contratos; não há emissão de tokens ou endpoints neste incremento. As propriedades padrão de refresh do modelo TokenSettings não habilitam o grant, que é proibido por validação e constraint. TTL de acesso1s–5min, inicial5min. O operador autorizado externamente deve gerar material forte exclusivo por aplicação e encaminhar somente hash ao registro; original apenas no gestor externo de segredos do cliente. Nunca usar RegisteredClient como DTO/log, pois contém hash acessível ao framework.
+
+Habilitação/bloqueio são persistentes e não são alterados por atualização de secret. Rotação futura usa client_secret_expires_at e gravação nativa; invalidação efetiva de tokens emitidos, auditoria/procedimento produtivo e autenticação/autorização HTTP ficam pendentes para a continuidade da M04.02. Não há clientes padrão, credenciais conhecidas, endpoint administrativo ou bypass de configuração. [ADR-026](adr/ADR-026-authorization-server-e-clientes-de-servico.md).
