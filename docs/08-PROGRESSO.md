@@ -4,7 +4,7 @@
 **Última atualização:** 2026-12-14\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Última aprovação integrada reportada pelo mentor:** e8feff8f3e1eb8188acc2d4a6953e1f9fa315be4, workflow49433447509/job152164173100, SUCCESS:549 testes (223 unitários+145 integrações cadastrais,68 unitários+111 integrações identidade,2 distribuídos), zero falhas/erros/ignorados. Docker Build dos dois serviços, Trivy e SonarQube Quality Gate PASSED; S2119 corrigido remotamente. **M04.01 CONCLUÍDA; M04.02 EM ANDAMENTO**, somente Bloco11A autorizado. Sem endpointsOAuth2/JWKS ou segurança HTTP produtiva. Aprovação do estado integrado, não execução individual dos commits anteriores.
+**Última aprovação integrada reportada pelo mentor:** e8feff8f3e1eb8188acc2d4a6953e1f9fa315be4, workflow49433447509/job152164173100, SUCCESS:549 testes (223 unitários+145 integrações cadastrais,68 unitários+111 integrações identidade,2 distribuídos), zero falhas/erros/ignorados. Docker Build dos dois serviços, Trivy e SonarQube Quality Gate PASSED; S2119 corrigido remotamente. **M04.01 CONCLUÍDA; M04.02 EM ANDAMENTO**, Bloco11A aprovado localmente pelo mentor e somente Bloco11B.1 autorizado nesta sessão. Sem endpointsOAuth2/JWKS ou segurança HTTP produtiva. Aprovação do estado integrado, não execução individual dos commits anteriores.
 
 **Histórico da execução parcial anterior, superado posteriormente por16032bc e pelo encerramento da M03.02:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
@@ -16,11 +16,11 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M04.01, e8feff8/run49433447509/job152164173100 aprovados pelo mentor |
-| Tarefa desta sessão | Bloco11A CONCLUÍDO localmente:69 unitários+52 integrações focadas aprovados; CI novo pendente |
-| Próxima ação | Encerrar neste Bloco11A; Bloco11B depende de nova autorização. Sem push |
-| Código e infraestrutura | M04.01 aprovada; V14 e registro JDBC de clientesOAuth2 implementados sem endpoints, aguardando CI |
+| Tarefa desta sessão | Bloco11B.1 CONCLUÍDO localmente:71 unitários+36 integrações focadas aprovados; CI novo pendente |
+| Próxima ação | Encerrar no11B.1; não iniciar11B.2 ou realizar push |
+| Código e infraestrutura | V14 preservada; metadados Authorization Server e autenticação interna de clientes, sem endpoints ou emissão |
 | Última evidência remota | e8feff8/run49433447509:549 testes e todos os gates aprovados; origem mentor |
-| Última validação local própria | Bloco11A:69 unitários+52 integrações da identidade, zero falhas/erros/ignorados. Baseline remoto549 preservado; não reexecutado integralmente nesta rodada |
+| Última validação local própria | Bloco11B.1:71 unitários+36 integrações da identidade, zero falhas/erros/ignorados. Baseline remoto549 preservado; não reexecutado integralmente nesta rodada |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -2263,3 +2263,23 @@ M04.02 EM ANDAMENTO. ADR-026 em implementação. Bloco11B não iniciado. Depend�
 
 
 Revisão final: actionlint,4 XML/15 YAML/7 JSON, scripts shell/workflow, equivalência dos schemas Kafka, links e sequência do roteiro1–157 e git diff --check aprovados. V1–V13 não alteradas. Perfil de teste desabilita apenas listeners/SMTP externo, sem excluir autoconfiguração de segurança; ausência efetiva de filtros/rotas foi verificada sem bypass. JAR conferido com Authorization Server7.1.3 e Commons Logging1.3.6, sem security-config ou módulo Boot Security. Nenhum processo Java do projeto ou contêiner remanescente. BLOCO11A CONCLUÍDO localmente, CI novo pendente; encerrar avanço aqui.
+
+### 2026-12-14 — Item 158: Metadados oficiais do Authorization Server sem exposição HTTP
+
+Bloco11B.1 autorizado exclusivamente, Git inicial limpo emadd5165/ahead2 comecbc4b2 preservado; baseline remotoe8feff8/run49433447509 mantém549 testes/gates aprovados pelo mentor. APIs oficiais7.1.3 confirmadas por javap e Javadoc. Configuração usa portal.autenticacao.emissor já validado (não há parâmetro novo ou fallback para Host); apenas metadados, sem SecurityFilterChain, generator ou roteamento. Planejado um commit coerente de componentes/configuração+testes/docs; sem novas dependências, migrações,11B.2,push ou suíte distribuída.
+
+### 2026-12-14 — Item 159: Autenticação nativa de aplicações e validação de grant/scopes
+
+Método interno valida Basic/Client Credentials, limitesUTF8 da credencial e scopes registrados; comparaçãoBCrypt nativa, secret sem trim, cópia apagada ao concluir. Desconhecido/bloqueado/credencial errada/expirada retornam invalid_client sanitizado, escopo inválido invalid_scope e falha de banco server_error sem causa/mensagem original. DTO contém só ID/clientId/scopes, sem secret/hash. Não registra manager/provider de clientes como beans para não substituir o AuthenticationManager de usuários. Rehash automático do provider é desativado: verificação delega ao encoder existente e não grava credenciais. Nenhuma sessão/token é criada.
+
+### 2026-12-14 — Item 160: Validação focada de configuração, clientes e não emissão
+
+Execução própria oauth-auth-first aprovada na primeira rodada: ./mvnw -B -Dit.test=AutenticacaoClientesIT,ClientesServicoIT,AutenticacaoCredenciaisIT,IdentidadeServiceApplicationIT clean verify, JDK21/PostgreSQL18.7 reais.71 unitários+36 integrações, zero falhas/erros/ignorados; compilação produtiva/testes e relatórios Surefire/Failsafe/JaCoCo. Testes de secret incorreto, inexistente, bloqueioV14, métodos/grants proibidos, scopes não registrados, expiração, BCrypt10 sem rehash, espaços/Unicode e tamanhoUTF8, banco indisponível e recuperação, ausência de contexto/sessão de usuário/emissão e privacidade. Não executados suíte cadastral, harness, Docker Build, Trivy ou Sonar. Validação integrada completa permanece obrigatória ao encerrar M04.02.
+
+
+**Encerramento local11B.1:** uma unidade coerente de configuração/componentes nativos e respectivas validações, sem commits artificiais. Recursos na rodada aprovada:87s, RAM disponível mínima918MiB/swap livre5071MiB; Maven192MiB/testes320MiB, CPU2, cache1 e temporários/logs em /var/tmp/portal-bloco10. Limiares650MiB/450MiB preservados, sem interrupção ou alteração de aplicações do usuário. Novos testes de configuração e autenticação não mudam testes anteriores. Sem novas dependências, migrations, alterações de filtros, pipeline ou gates.
+
+O OAuth2AuthorizationService nativo vazio exigido pelo construtor do provider fica somente como dependência estrutural privada de PKCE inalcançável (sem parâmetros extras/grant authorization_code). Nenhum estado de autorização/token é gravado em memória ou publicado como bean. Não substitui a futura decisão de persistência/fluxo HTTP. Auth de cliente é leitura PostgreSQL e BCrypt reais; saída é snapshot preliminar e não autoriza emissão sem revalidação. Claims/audiência/JWT de serviço, HTTP/JWKS, invalidação efetiva e integração distribuída ficam para autorização11B.2/posteriores. M04.02 EM ANDAMENTO. Sem push.
+
+
+Revisão final11B.1: actionlint, XML/YAML/JSON, scripts shell/workflow, schemas Kafka equivalentes, links/numeração1–160 e git diff --check aprovados. Nenhum processo Java do projeto ou contêiner remanescente. BLOCO11B.1 CONCLUÍDO localmente; M04.02 e ADR-026 EM ANDAMENTO, novo CI pendente. Os dois commits anteriores ecbc4b2/add5165 foram preservados. Encerrar aqui, sem11B.2 ou push.

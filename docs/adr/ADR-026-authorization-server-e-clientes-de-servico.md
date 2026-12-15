@@ -1,6 +1,6 @@
 # ADR-026 — Authorization Server e clientes de serviço
 
-**Status:** Em implementação na M04.02; Bloco11A entrega somente fundação persistente, validada localmente (69 unitários+52 integrações); CI pendente. Emissão, autenticação de aplicações e comunicação HTTP ainda pendentes.
+**Status:** Em implementação na M04.02; Bloco11A entrega somente fundação persistente, validada localmente (69 unitários+52 integrações); CI pendente. Autenticação interna de aplicações implementada no11B.1; emissão e comunicação/autenticação HTTP ainda pendentes.
 **Data:** 2026-12-14
 
 ## Contexto
@@ -28,6 +28,18 @@ Colunas oficiais client_secret/client_secret_expires_at e atualização JDBC pre
 ## Alternativas e consequências
 
 Rejeitados registro em memória, tabela própria duplicando modelo oficial, secret plaintext/noop, starter com endpoints automáticos, cliente produtivo padrão e configuração HTTP provisória. A extensão booleana exige composição do repository; novas versões do schema/mapper oficial devem ser conferidas. Dependência transitiva Web não significa segurança HTTP entregue. Testes PostgreSQL, upgradeV13→V14 e rotas ausentes são obrigatórios; validação integrada dos dois serviços/harness fica para encerramento da M04.02.
+
+## Decisão do Bloco11B.1
+
+AuthorizationServerSettings é somente metadado: issuer reutiliza portal.autenticacao.emissor validado/HTTPS, nunca inferido do request. Paths /oauth2/token e /oauth2/jwks preparados, sem registro HTTP. Os demais paths padrão do objeto oficial não são rotas; nenhum configurer/chain/consentimento/OIDC é habilitado. Sem dependências ou migrations novas.
+
+AutenticacaoClientes possui ProviderManager/ClientSecretAuthenticationProvider nativos privados, separados do manager de usuários. Injeta ClientesServico concreto para preservar filtro persistente de habilitação. Aceita somente client_secret_basic e client_credentials, sem parâmetros extras; segredo sem normalização, máximo72bytesUTF8 antes de BCrypt, cópia apagada. PasswordEncoder de verificação delega matches ao existente, com upgradeEncoding=false e encode indisponível: impedir rehash oportunista que atualizaria credencial sem o protocolo de concorrência de rotação. Scopes são validados pelo OAuth2ClientCredentialsAuthenticationValidator; ausentes usam o conjunto registrado, nunca scopes adicionais.
+
+O provider nativo exige OAuth2AuthorizationService estruturalmente para seu verificador PKCE. Uma instância oficial InMemory vazia fica privada e **inalcançável** nesse caminho: parâmetros adicionais sempre vazios e authorization_code rejeitado antes do provider. Não é bean, armazenamento de autorizações/tokens ou fonte de verdade; nunca é usada para autenticar o cliente, cuja autoridade é PostgreSQL. Não foi criada implementação simulada do Authorization Server ou emissão. O protocolo HTTP definitivo deve escolher os componentes de autorização adequados antes de emissão e não usar essa instância como persistência.
+
+Falhas OAuth2 retornam somente códigos conhecidos/descrição fixa, sem causa SQL ou dados de credenciais; erros desconhecidos/persistência viram server_error e não autorizam. IdentidadeCliente contém apenas UUID/clientId/scopes e não é prova durável para emissão: cliente pode ser bloqueado/rotacionado durante BCrypt.11B.2 deve revalidar estado/credencial na fronteira adequada, completar audiência/claims/assinatura e configurar exclusivamente os endpoints permitidos. Não há gerador de tokens, grant provider emissor, serviço de autorizações publicado, sessão de usuário ou HTTP ativado. Não confundir validação de grant/scopes com execução do grant.
+
+Validação local:71 unitários+36 integrações focadas, PostgreSQL real, sem falhas/erros/ignorados. Credenciais, bloqueioV14, expiração, scopes, banco indisponível e retorno após recuperação; ausência efetiva de filtros/endpoints/tokens e regressão de usuários. M04.02 e este ADR continuam em implementação, CI novo pendente;11B.2 não iniciado.
 
 ## Referências
 

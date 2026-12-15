@@ -978,19 +978,37 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** Artefato Spring Security OAuth2 Authorization Server7.1.3 sem starter, BOM Boot4.1.3; APIs JDBC/Jackson3 e efeitos transitivos conferidos. Commons Logging1.3.6 explícito preserva a API já existente no baseline.
 - **Por quê:** Preparar bibliotecas oficiais sem habilitar endpoints, filtros, clientes automáticos ou confundir autenticação de aplicação com usuário.
-- **Onde:** [POM](../identidade-service/pom.xml), [ADR-026](adr/ADR-026-authorization-server-e-clientes-de-servico.md), [contexto/rotas](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/ClientesServicoIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [POM](../identidade-service/pom.xml), [ADR-026](adr/ADR-026-authorization-server-e-clientes-de-servico.md), [contexto/rotas](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/ClientesServicoIT.java). Commit `add5165`; CI integrado pendente.
 
 ### 156. Persistência JDBC oficial e bloqueio de clientes de serviço — 14/12/2026
 
 - **Revisar:** V14 adapta schema oficial para TIMESTAMPTZ, constraints do perfil Client Credentials e client ID único; coluna habilitado=false, delegate JDBC oficial para gravação e RowMapper Jackson3 oficial para leitura atômica de dados/estado.
 - **Por quê:** Evitar duplicar o modelo oficial, impedir secret plaintext/password/refresh grant e exigir habilitação explícita sem clientes produtivos automáticos.
-- **Onde:** [ClientesServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/ClientesServico.java), [V14](../identidade-service/src/main/resources/db/migration/V14__registrar_clientes_oauth2.sql), [testes](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/ClientesServicoIT.java), [contrato§9](05-CONTRATOS.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [ClientesServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/ClientesServico.java), [V14](../identidade-service/src/main/resources/db/migration/V14__registrar_clientes_oauth2.sql), [testes](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/ClientesServicoIT.java), [contrato§9](05-CONTRATOS.md). Commit `add5165`; CI integrado pendente.
 
 ### 157. Validação PostgreSQL da fundação OAuth2 sem exposição HTTP — 14/12/2026
 
 - **Revisar:** Compilação e69 unitários;52 integrações focadas em clientes, contexto, autenticação e sessões. Schema vazio, upgradeV13→V14, hash real, settings/scopes, UNIQUE/CHECK, bloqueio e leitura por repository/conexão recriados.
 - **Por quê:** Comprovar fundação persistente e compatibilidade com o núcleo aprovado sem antecipar endpoints ou validação integrada dos próximos blocos.
-- **Onde:** [ClientesServicoIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/ClientesServicoIT.java), [ClientesServicoTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/ClientesServicoTest.java), [regressão de contexto](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/IdentidadeServiceApplicationIT.java), [regressão de autenticação](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/AutenticacaoCredenciaisIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [ClientesServicoIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/ClientesServicoIT.java), [ClientesServicoTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/ClientesServicoTest.java), [regressão de contexto](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/IdentidadeServiceApplicationIT.java), [regressão de autenticação](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/AutenticacaoCredenciaisIT.java). Commit `add5165`; CI integrado pendente.
+
+### 158. Metadados oficiais do Authorization Server sem exposição HTTP — 14/12/2026
+
+- **Revisar:** AuthorizationServerSettings recebe issuer HTTPS explícito da configuração validada existente e paths contratuais de token/JWKS; nenhum import de filtros, starter ou endpoints.
+- **Por quê:** Preparar configuração nativa sem inferir issuer de headers e manter todos os fluxos indisponíveis antes dos controles de emissão11B.2.
+- **Onde:** [ConfiguracaoAuthorizationServer](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/ConfiguracaoAuthorizationServer.java), [testes](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/ConfiguracaoAuthorizationServerTest.java), [ADR-026](adr/ADR-026-authorization-server-e-clientes-de-servico.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 159. Autenticação nativa de aplicações e validação de grant/scopes — 14/12/2026
+
+- **Revisar:** ClientSecretAuthenticationProvider e ProviderManager privado usam ClientesServico habilitado e o PasswordEncoder existente em modo de comparação sem rehash; OAuth2ClientCredentialsAuthenticationValidator restringe scopes.
+- **Por quê:** Separar clientes e usuários, rejeitar métodos/grants indevidos e não transformar autenticação preliminar em emissão ou autorização durável.
+- **Onde:** [AutenticacaoClientes](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/AutenticacaoClientes.java), [IdentidadeCliente](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/IdentidadeCliente.java), [PostgreSQL real](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/AutenticacaoClientesIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 160. Validação focada de configuração, clientes e não emissão — 14/12/2026
+
+- **Revisar:** 71 unitários e36 integrações da identidade:8 autenticação de clientes,6 persistência,9 credenciais de usuários e13 contexto/provisionamento. HTTP permanece404 e inexistem beans de filtros, gerador ou serviço de autorizações para emissão.
+- **Por quê:** Comprovar BCrypt, bloqueio, scopes, expiração, sanitização e falha real de persistência sem antecipar os próximos controles.
+- **Onde:** [AutenticacaoClientesIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/AutenticacaoClientesIT.java), [ConfiguracaoAuthorizationServerTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/ConfiguracaoAuthorizationServerTest.java), [progresso](08-PROGRESSO.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 
