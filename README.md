@@ -4,7 +4,7 @@ Plataforma corporativa educacional e de portfólio. A documentação normativa e
 em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 [08-PROGRESSO.md](docs/08-PROGRESSO.md).
 
-**M03 e M03.05 CONCLUÍDAS (c67d1b5/run49295505656, conforme mentor). M04.01 CONCLUÍDA; M04.02 EM ANDAMENTO (Blocos11A/11B.1 locais, sem emissão HTTP).**
+**M03 e M03.05 CONCLUÍDAS (c67d1b5/run49295505656, conforme mentor). M04.01 CONCLUÍDA; M04.02 EM ANDAMENTO — implementada e validada localmente; aprovação integrada remota pendente.**
 549 testes aprovados:368 cadastrais,179 identidade,2 distribuídos; zero falhas/erros/ignorados. e8feff8/run49433447509/job152164173100, SUCCESS confirmado pelo mentor; Docker dos dois serviços, Trivy e Quality Gate aprovados.
 M04.01 implementada internamente: autenticação nativa, RSA/RS256/JWKS público interno, sessões persistentes, rotação de refresh, reuse detection, revogação e validação autoritativa. Validação local aprovada:549 testes (368 cadastro,179 identidade,2 distribuídos), zero falhas/erros/ignorados; CI integrado aprovado em e8feff8. Sem endpoints de autenticação ou autorização HTTP produtiva.
 Controllers administrativos do colaborador-service permanecem fora do scan.
@@ -2058,3 +2058,13 @@ Mentor confirmou e8feff8/run49433447509/job152164173100 SUCCESS:549 testes (223+
 Authorization Server7.1.3 oficial gerenciado pelo BOM, sem starter ou endpoints. V14 preserva o schema JDBC oficial com TIMESTAMPTZ, client ID único, hashBCrypt e habilitação explícita (default bloqueado). ClientesServico usa escrita/mapper oficiais; não cria conta ou sessão de usuário, cliente produtivo padrão, token ou JWKS HTTP. Commons Logging1.3.6 direto preserva a API já presente no baseline diante da exclusão transitiva do artefato oficial.
 
 Validação local da identidade:69 unitários+52 integrações focadas, zero falhas/erros/ignorados; não é reexecução completa dos549 casos aprovados remotamente. [ADR-026](docs/adr/ADR-026-authorization-server-e-clientes-de-servico.md) em implementação; [progresso](docs/08-PROGRESSO.md) e roteiro154–157. BLOCO11A CONCLUÍDO localmente, novo CI pendente; M04.02 EM ANDAMENTO. Bloco11B não iniciado.
+
+### M04.02 — Authorization Server e comunicação interna implementados
+
+Spring Authorization Server oficial7.1.3 emite JWT de serviço RS256 pelo POST `/oauth2/token`, somente Client Credentials/Basic e scopes registrados. GET `/oauth2/jwks` expõe apenas chaves públicas existentes. V14 registra clientes; V15 mantém revisão global que invalida tokens em bloqueio, rotação e alteração de permissões, inclusive após reabilitação. Nenhum Bearer de serviço é persistido.
+
+POST `/internal/v1/sessoes/validacao` exige token de serviço atual, audiência `portal-internal`, cliente autorizado e scope `sessoes:validar`. Consulta o primário sem cache positivo. O colaborador-service utiliza OAuth2 Client oficial, HTTP Service Client/RestClient e token reutilizável; Resilience4j oferece circuito, bulkhead, retry limitado e orçamento total, sem fallback autorizador. Não há segurança HTTP geral de negócio, login público, Gateway ou M04.03 implementados.
+
+Validação local final: **600 testes**, zero falhas, erros ou ignorados: cadastro 245 unitários + 145 integrações; identidade 73 unitários + 135 integrações; harness2. Não somados testes focados/repetidos. JaCoCo cadastro 95.79% linhas/78.33% branches; identidade 96.07%/72.46%. RAM disponível mínima 1678MiB; swap livre mínima 7202MiB; nenhuma interrupção por recursos. Confirmação remota do novo estado ainda pendente.
+
+[ADR-026](docs/adr/ADR-026-authorization-server-e-clientes-de-servico.md), [operação](docs/09-OPERACAO.md), [progresso](docs/08-PROGRESSO.md), roteiro161–180. Docker Build, Trivy e SonarQube somente no próximo GitHub Actions. Sem push pelo agente.

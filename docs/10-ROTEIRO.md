@@ -1122,7 +1122,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** Revisão de BOM, cadeias restritas, epochs/locks, ausência de Bearer no banco, TLS, cache de token, retry, contexto e recursos; rejeição explícita de NaN/infinito e validação de configurações inseguras.
 - **Por quê:** Impedir limiar não finito de desativar a proteção esperada do circuito, preservando fail-closed e limites coerentes.
-- **Onde:** [ResilienciaIdentidadeProperties](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ResilienciaIdentidadeProperties.java), [PoliticasIdentidadeTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/identidade/PoliticasIdentidadeTest.java), [ADR-026](adr/ADR-026-authorization-server-e-clientes-de-servico.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [ResilienciaIdentidadeProperties](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ResilienciaIdentidadeProperties.java), [PoliticasIdentidadeTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/identidade/PoliticasIdentidadeTest.java), [ADR-026](adr/ADR-026-authorization-server-e-clientes-de-servico.md). Commit `b3f35e1`; CI integrado pendente.
+
+### 180. Consolidação documental e validação final da M04.02 — 15/12/2026
+
+- **Revisar:** Suítes completas, harness independente, relatórios Surefire/Failsafe/JaCoCo, equivalência de schemas, configuração e rastreabilidade; ADR-026 consolidado.
+- **Por quê:** Liberar revisão/push apenas com estado final validado localmente e limites produtivos explícitos.
+- **Onde:** [ADR-026](adr/ADR-026-authorization-server-e-clientes-de-servico.md), [testes](06-TESTES.md), [operação](09-OPERACAO.md), [workflow](../.github/workflows/colaborador-ci.yml), [progresso](08-PROGRESSO.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

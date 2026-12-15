@@ -4,7 +4,7 @@
 **Última atualização:** 2026-12-15\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Última aprovação integrada reportada pelo mentor:** e8feff8f3e1eb8188acc2d4a6953e1f9fa315be4, workflow49433447509/job152164173100, SUCCESS:549 testes (223 unitários+145 integrações cadastrais,68 unitários+111 integrações identidade,2 distribuídos), zero falhas/erros/ignorados. Docker Build dos dois serviços, Trivy e SonarQube Quality Gate PASSED; S2119 corrigido remotamente. **M04.01 CONCLUÍDA; M04.02 EM ANDAMENTO**, Blocos11A/11B.1 locais preservados; conclusão integral restante da M04.02 autorizada. Endpoints específicos OAuth2/JWKS e validação interna implementados localmente; segurança geral das APIs continua pendente. Aprovação do estado integrado, não execução individual dos commits anteriores.
+**Última aprovação integrada reportada pelo mentor:** e8feff8f3e1eb8188acc2d4a6953e1f9fa315be4, workflow49433447509/job152164173100, SUCCESS:549 testes (223 unitários+145 integrações cadastrais,68 unitários+111 integrações identidade,2 distribuídos), zero falhas/erros/ignorados. Docker Build dos dois serviços, Trivy e SonarQube Quality Gate PASSED; S2119 corrigido remotamente. **M04.01 CONCLUÍDA; M04.02 EM ANDAMENTO**, Blocos11A/11B.1 locais preservados; implementação restante da M04.02 concluída e validada localmente; aprovação remota pendente. Endpoints específicos OAuth2/JWKS e validação interna implementados localmente; segurança geral das APIs continua pendente. Aprovação do estado integrado, não execução individual dos commits anteriores.
 
 **Histórico da execução parcial anterior, superado posteriormente por16032bc e pelo encerramento da M03.02:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
@@ -16,8 +16,8 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M04.01, e8feff8/run49433447509/job152164173100 aprovados pelo mentor |
-| Tarefa desta sessão | Conclusão autorizada da M04.02: emissão/HTTP, endpoint interno, cliente/resiliência e harness em implementação |
-| Próxima ação | Concluir11B.2–11F com validações/commits locais; não iniciarM04.03 ou push |
+| Tarefa desta sessão | M04.02 implementada e validada localmente; aguardando revisão/push exclusivo do usuário e CI |
+| Próxima ação | Usuário pode realizar push; mentor deverá conferir CI integral. M04.03 não autorizada nesta sessão |
 | Código e infraestrutura | V14 preservada; metadados Authorization Server e autenticação interna de clientes, sem endpoints ou emissão |
 | Última evidência remota | e8feff8/run49433447509:549 testes e todos os gates aprovados; origem mentor |
 | Última validação local própria | Bloco11B.1:71 unitários+36 integrações da identidade, zero falhas/erros/ignorados. Baseline remoto549 preservado; não reexecutado integralmente nesta rodada |
@@ -2362,3 +2362,17 @@ As duas jornadas passaram no harness real m04-02-final-distributed (180s). Troca
 ### 2026-12-15 — Item 179: Revisão integrada de segurança e limites de configuração
 
 22 testes focados aprovados, compilação real JDK21. Correção concreta: Float.isFinite no limiar de falhas; novos casos rejeitam destinos, secrets, scopes, tempos e limites incorretos. Sem suppressions, exclusões, alteração de migrations anteriores ou quality gates. Revalidação completa cadastral e harness iniciada após a correção; identidade já validada no mesmo estado fonte, sem alteração subsequente.
+
+### 2026-12-15 — Item 180: Consolidação documental e validação final da M04.02
+
+Validação local final: **600 testes**, zero falhas, erros ou ignorados: cadastro 245 unitários + 145 integrações; identidade 73 unitários + 135 integrações; harness2. Não somados testes focados/repetidos. JaCoCo cadastro 95.79% linhas/78.33% branches; identidade 96.07%/72.46%. RAM disponível mínima 1678MiB; swap livre mínima 7202MiB; nenhuma interrupção por recursos. Confirmação remota do novo estado ainda pendente. Sem push. M04.02 EM ANDAMENTO até CI integral; M04.03 não iniciada.
+
+#### Comandos e evidências finais
+
+JDK21, Maven sequencial e temporários em /var/tmp/portal-bloco10/tmp. Em ambos os serviços: ./mvnw -B test-compile; ./mvnw -B test; ./mvnw -B clean verify. No cadastro: ./mvnw -B org.apache.maven.plugins:maven-dependency-plugin:3.10.0:build-classpath -DincludeScope=test -Dmdep.outputFile=target/integration-classpath.txt. Raiz: ./colaborador-service/mvnw -B -f integration-tests/pom.xml clean verify. Sem flags de skip. Identidade manteve exatamente o estado fonte aprovado na primeira suíte completa; após NaN revalidaram-se cadastro/classpath/harness. Evidências locais em /var/tmp/portal-bloco10/m04-02-final-* e m04-02-reviewed-*; relatórios nos targets dos três projetos. Logs brutos não versionados.
+
+Defeitos reais resolvidos: uso de API de localização de porta incompatível; conversor Basic nativo não repete parâmetros CC no objeto autenticado; ProblemDetail sem tipo explícito causava500; failure handler nativo repropagava indisponibilidade em vez de responder503; fixture de credencial/ativação precisava de transação única pela constraint diferida; API messageConverters depreciada substituída; limiar NaN/infinito rejeitado. Preservados critérios, migrations anteriores, 549 cenários de referência e os testes novos.
+
+Commits anteriores preservados: ecbc4b2, add5165, f02a4a8. Incrementos locais:3141e2c (emissão/revisão/HTTP),863c714 (validação interna),24861e8 (cliente),c17a868 (resiliência),fb056a1 (harness),b3f35e1 (limites não finitos). Commit documental final será informado no relatório do agente; confirmação do próprio hash fica para o próximo incremento, sem commit artificial de autorreferência.
+
+Parecer local: PRONTO PARA PUSH, condicionado somente à decisão do usuário de publicar. Nenhum push realizado. Docker Build/Trivy/SonarQube e CI do novo estado ainda não executados remotamente; aprovação e8feff8 aplica-se somente ao baseline. M04.02 permanece EM ANDAMENTO, M04.03 não iniciada. Pendências produtivas: TLS, secrets, IAM/RBAC, isolamento de rede, logs PostgreSQL, deployment e futura segurança geral de APIs. Não há bloqueador local remanescente.

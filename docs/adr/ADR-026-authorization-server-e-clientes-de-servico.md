@@ -1,6 +1,6 @@
 # ADR-026 — Authorization Server e clientes de serviço
 
-**Status:** Em implementação na M04.02; Bloco11A entrega somente fundação persistente, validada localmente (69 unitários+52 integrações); CI pendente. Autenticação interna de aplicações implementada no11B.1; emissão e comunicação/autenticação HTTP ainda pendentes.
+**Status:** Implementada e validada localmente na M04.02; aprovação integrada no GitHub Actions pendente. Histórico dos incrementos preservado abaixo.
 **Data:** 2026-12-14
 
 ## Contexto
@@ -76,3 +76,9 @@ Resilience4j 2.4.0 (Apache-2.0, módulos diretos circuitbreaker/bulkhead/retry/m
 A operação continua síncrona para o chamador, com orçamento total3s (máximo configurável10s), incluindo espera, aquisição OAuth2, rede e retry. Um executor fixo, com no máximo8 workers e fila limitada à capacidade do bulkhead, permite interromper a espera e cancelar a tarefa no prazo total; os próprios transportes mantêm timeouts finitos. Não há executor ilimitado nem transação de banco na chamada (`Propagation.NEVER`). Interrupções são preservadas; encerramento cancela tarefas próprias e espera no máximo3s. ContextSnapshot oficial propaga/restaura contexto real de observabilidade no worker; builders RestClient do Boot preservam instrumentação/trace. Não se fabrica contexto ou encaminha headers de usuário.
 
 As métricas nativas usam nomes constantes de integração, estados e resultados, sem IDs. Circuito aberto, saturação, timeout e falha de credencial resultam em indisponibilidade, nunca resposta positiva anterior. Consulta POST é somente leitura, sem mutação de negócio, justificando o retry limitado; essa política não se estende a refresh de usuário, comandos ou futuras sagas.
+
+### Consolidação e validação local final
+
+Validação local final: **600 testes**, zero falhas, erros ou ignorados: cadastro 245 unitários + 145 integrações; identidade 73 unitários + 135 integrações; harness2. Não somados testes focados/repetidos. JaCoCo cadastro 95.79% linhas/78.33% branches; identidade 96.07%/72.46%. RAM disponível mínima 1678MiB; swap livre mínima 7202MiB; nenhuma interrupção por recursos. Confirmação remota do novo estado ainda pendente.
+
+Limites: não há segurança HTTP geral de negócio, Gateway, endpoints públicos de usuário ou infraestrutura produtiva validada. A publicação exige os gates remotos e os controles externos descritos no runbook. Fixtures não integram imagens produtivas. Não se promete exactly-once entre serviços ou autorização baseada apenas em assinatura.

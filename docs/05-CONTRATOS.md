@@ -524,3 +524,11 @@ Access JWT RS256: sub/iss/aud/iat/exp/jti/sid/roles, kid ativo e tipo at+jwt; va
 
 
 `TransacaoSessoes` e seus snapshots são colaboradores internos, não contratos de entrada. Futuros controllers devem usar a fachada e derivar conta/pessoa da identidade autenticada, nunca desserializar uma prova autenticada ou aceitar conta/role arbitrárias para emissão/revogação. O presente incremento não substitui autenticação e autorização das futuras entradas HTTP.
+
+### M04.02 — Disponibilidade dos contratos internos
+
+Implementados POST `/oauth2/token` (Basic + grant_type=client_credentials) e GET `/oauth2/jwks`, com issuer HTTPS externo fixo e perfis distintos de usuário/serviço. Token de aplicação: audiência interna `portal-internal` por padrão, `token_use=service`, `client_id=sub`, revisão `client_rev`, scopes registrados, jti, iat/nbf/exp e kid/RS256/typ at+jwt; TTL inicial300s. Sem refresh token ou sessão de usuário. Erros do token seguem OAuth2 (400/401;503 em indisponibilidade), nunca Problem Details. Nenhum endpoint adicional de OAuth2/OIDC foi habilitado.
+
+POST `/internal/v1/sessoes/validacao`: request obrigatório pessoaId/sid/papel/jti, UUIDs e papel GERENTE/COLABORADOR; campos adicionais rejeitados. Resposta200 apenas `{ "valida": boolean }`, Cache-Control no-store. Autenticação de serviço inválida401, serviço sem identidade/scope autorizado403, entrada inválida400 e impossibilidade de consulta503, com Problem Details sanitizado. Jti representa o JWT de usuário já verificado pelo futuro chamador; sua validação é estrutural, sem inventário de cada Access Token. A consulta compara pessoa/sessão/papel e estado persistente; não confere autorização apenas a partir de claims recebidas.
+
+A integração cadastral retorna false somente por resposta200 explícita negativa. Resposta vazia, malformada, campos extras, booleano ausente/coagido, status inesperado,401/403 e falha de comunicação são indisponibilidade. Retry somente desta leitura sem efeitos e em falha transitória elegível; não se aplica a comandos, refresh de usuário ou sagas. Endpoints internos nunca devem ser roteados pelo futuro Gateway. Contratos públicos de login/refresh/logout e segurança geral das APIs continuam pendentes.

@@ -59,4 +59,4 @@ Mentor confirmou d7dcda0d9079d63aabbed1abc1a05ecb18ca64ab/run49183866657 tentati
 
 - [ADR-025 — Autenticação, JWT, sessões e refresh](ADR-025-autenticacao-jwt-sessoes-e-refresh.md): M04.01 concluída em e8feff8/run49433447509,549 testes e gates aprovados pelo mentor.
 
-- [ADR-026 — Authorization Server e clientes de serviço](ADR-026-authorization-server-e-clientes-de-servico.md): em implementação; Blocos11A/11B.1 com persistência e autenticação interna, sem endpoints ou emissão.
+- [ADR-026 — Authorization Server e clientes de serviço](ADR-026-authorization-server-e-clientes-de-servico.md): implementada e validada localmente na M04.02; emissão, invalidação, HTTP interno e resiliência; aprovação integrada remota pendente.
