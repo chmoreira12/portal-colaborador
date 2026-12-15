@@ -1134,7 +1134,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** Exceções redundantes removidas; CsrfFilter mantido pelos configurers7.1.3; marcador não simples, recusa de evidências de navegador e Bearer exclusivo no header;401 sem sessão por guarda nativa de sintaxe.
 - **Por quê:** HTTP Basic pode ser automático no navegador: STATELESS não basta. Impedir CSRF sem desativar proteção, confiar em rede futura ou substituir autenticação por headers.
-- **Onde:** [SegurancaAuthorizationServer](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/SegurancaAuthorizationServer.java), [SegurancaValidacaoInterna](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/SegurancaValidacaoInterna.java), [TransporteServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/TransporteServico.java), [ClienteIdentidade](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ClienteIdentidade.java), [AuthorizationServerIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/AuthorizationServerIT.java), [ADR-026](adr/ADR-026-authorization-server-e-clientes-de-servico.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [SegurancaAuthorizationServer](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/SegurancaAuthorizationServer.java), [SegurancaValidacaoInterna](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/SegurancaValidacaoInterna.java), [TransporteServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/TransporteServico.java), [ClienteIdentidade](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ClienteIdentidade.java), [AuthorizationServerIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/AuthorizationServerIT.java), [ADR-026](adr/ADR-026-authorization-server-e-clientes-de-servico.md). Commit `57538b2`; CI integrado pendente.
+
+### 182. Encerramento da comunicação autenticada entre serviços — 15/12/2026
+
+- **Revisar:** Aprovação integrada de57538b2, workflow49672820889/job153001200972:604 testes, Docker Build, Trivy e Sonar PASSED; correçõesS4502 confirmadas.
+- **Por quê:** Encerrar M04.02 com evidência integrada, preservando o histórico da reprovação e os limites produtivos.
+- **Onde:** [README](../README.md), [roadmap](07-ROADMAP.md), [progresso](08-PROGRESSO.md), [ADR-026](adr/ADR-026-authorization-server-e-clientes-de-servico.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

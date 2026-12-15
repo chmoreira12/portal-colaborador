@@ -4,7 +4,7 @@ Plataforma corporativa educacional e de portfólio. A documentação normativa e
 em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 [08-PROGRESSO.md](docs/08-PROGRESSO.md).
 
-**M03 e M03.05 CONCLUÍDAS (c67d1b5/run49295505656, conforme mentor). M04.01 CONCLUÍDA; M04.02 EM ANDAMENTO — implementada e validada localmente; aprovação integrada remota pendente.**
+**M03 e M03.05 CONCLUÍDAS (c67d1b5/run49295505656, conforme mentor). M04.01 CONCLUÍDA; M04.02 CONCLUÍDA (57538b2/workflow49672820889, conforme mentor); M04.03 EM ANDAMENTO, fundação12A.**
 549 testes aprovados:368 cadastrais,179 identidade,2 distribuídos; zero falhas/erros/ignorados. e8feff8/run49433447509/job152164173100, SUCCESS confirmado pelo mentor; Docker dos dois serviços, Trivy e Quality Gate aprovados.
 M04.01 implementada internamente: autenticação nativa, RSA/RS256/JWKS público interno, sessões persistentes, rotação de refresh, reuse detection, revogação e validação autoritativa. Validação local aprovada:549 testes (368 cadastro,179 identidade,2 distribuídos), zero falhas/erros/ignorados; CI integrado aprovado em e8feff8. Sem endpoints de autenticação ou autorização HTTP produtiva.
 Controllers administrativos do colaborador-service permanecem fora do scan.
@@ -2068,3 +2068,7 @@ POST `/internal/v1/sessoes/validacao` exige token de serviço atual, audiência 
 Validação local final: **600 testes**, zero falhas, erros ou ignorados: cadastro 245 unitários + 145 integrações; identidade 73 unitários + 135 integrações; harness2. Não somados testes focados/repetidos. JaCoCo cadastro 95.79% linhas/78.33% branches; identidade 96.07%/72.46%. RAM disponível mínima 1678MiB; swap livre mínima 7202MiB; nenhuma interrupção por recursos. Confirmação remota do novo estado ainda pendente.
 
 [ADR-026](docs/adr/ADR-026-authorization-server-e-clientes-de-servico.md), [operação](docs/09-OPERACAO.md), [progresso](docs/08-PROGRESSO.md), roteiro161–180. Docker Build, Trivy e SonarQube somente no próximo GitHub Actions. Sem push pelo agente.
+
+### Encerramento integrado da M04.02
+
+Mentor confirmou57538b2/workflow49672820889/job153001200972 SUCCESS:604 testes (245+145 cadastro,74+138 identidade,2 harness), zero falhas/erros/ignorados, Docker Build, Trivy e Sonar PASSED; S4502 corrigidas. M04.02 CONCLUÍDA; M04.03 inicia pela fundação criptográfica, sem liberação de APIs ou autorização de usuário completa. Limites produtivos anteriores preservados.

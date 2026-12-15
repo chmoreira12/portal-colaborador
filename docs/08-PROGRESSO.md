@@ -12,14 +12,16 @@
 
 **Execução remota mais recente, reportada pelo mentor:** `efce412b7068e86c32c26c5cf5b0390e12a70ac6`, run `49544899620`, job `152543465292`:600 testes aprovados, zero falhas/erros/ignorados; Docker Build dos dois serviços e Trivy aprovados; **SonarQube Quality Gate FAILED**. Consulta somente leitura à API pública do Sonar confirmou duas issues `java:S4502`, nas configurações OAuth2. Isso não constitui aprovação integral da M04.02. Correção residual autorizada, sem iniciar M04.03.
 
+**Aprovação integrada atual, reportada pelo mentor:**57538b2/workflow49672820889/job153001200972 SUCCESS;604 testes, Docker Build dos dois serviços, Trivy e Sonar PASSED; S4502 confirmadas. **M04.02 CONCLUÍDA; M04.03 EM ANDAMENTO**. Bloco12A exclusivamente autorizado: decoder/claims/authorities/JWKS e testes focados;12B não iniciado. Limite semanal exato não acessível ao agente.
+
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M04.01, e8feff8/run49433447509/job152164173100 aprovados pelo mentor |
-| Tarefa desta sessão | Correção residual CSRF da M04.02 validada localmente; aguardando novo push exclusivo do usuário e CI |
-| Próxima ação | Usuário pode realizar push; mentor deverá conferir CI integral. M04.03 não autorizada nesta sessão |
+| Tarefa desta sessão | Bloco12A: fundação Resource Server/JWT de usuário, sem rotas novas |
+| Próxima ação | Validar/commitar fundação12A; não iniciar12B ou push |
 | Código e infraestrutura | V14/V15 preservadas; emissão/JWKS/validação interna protegidas, cliente HTTP e resiliência implementados |
 | Última evidência remota | efce412/run49544899620/job152543465292:600 testes e Docker/Trivy aprovados, Sonar FAILED; origem mentor |
 | Última validação local própria | Bloco11B.1:71 unitários+36 integrações da identidade, zero falhas/erros/ignorados. Baseline remoto549 preservado; não reexecutado integralmente nesta rodada |
@@ -2398,3 +2400,7 @@ Executados ./mvnw -B test-compile, ./mvnw -B test e ./mvnw -B clean verify seque
 Actionlint, XML/YAML/JSON, bash -n/sh -n, Compose --no-interpolate, equivalência byte a byte dos schemas, links e sequência1–181 do roteiro e git diff --check aprovados. Sem alterações de dependências, migrations ou quality gates. Testes sob JDK21, JVMs limitadas, CPU2 e temporários em disco, com limiares650MiB RAM/450MiB swap. Recursos próprios encerrados, dados/processos de desenvolvimento preservados. Logs/evidências locais: /var/tmp/portal-bloco10/csrf-*.
 
 PRONTO PARA PUSH após validação local. Nova análise Sonar, Docker Build, Trivy e aprovação remota ainda pendentes; não executados localmente. M04.02 EM ANDAMENTO, M04.03 não iniciada, nenhum push. Commit será informado no relatório final; confirmação do próprio hash no roteiro fica para o próximo incremento.
+
+### 2026-12-15 — Item 182: Encerramento da comunicação autenticada entre serviços
+
+Mentor confirmou604 testes:245+145 cadastro,74+138 identidade,2 distribuídos, zero falhas/erros/ignorados. M04.02 CONCLUÍDA; M04.03 EM ANDAMENTO, autorização restrita ao12A. Não equivale a execução individual dos commits anteriores. Persistem TLS, secrets, IAM/RBAC, rede, logs PostgreSQL, deployment e segurança geral das APIs. Sem push ou12B.
