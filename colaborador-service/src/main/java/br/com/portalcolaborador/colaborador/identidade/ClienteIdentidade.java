@@ -43,7 +43,7 @@ public final class ClienteIdentidade implements AutoCloseable {
                     || !"Bearer".equalsIgnoreCase(String.valueOf(values.get("token_type"))) || values.containsKey("refresh_token")) {throw oauthInvalid();}
             return nativeConverter.convert(values);
         });
-        var tokenRest=builder.clone().requestFactory(tokenFactory).configureMessageConverters(c->c.disableDefaults().addCustomConverter(new FormHttpMessageConverter()).addCustomConverter(converter))
+        var tokenRest=builder.clone().defaultHeader("X-Portal-Service-Request","1").requestFactory(tokenFactory).configureMessageConverters(c->c.disableDefaults().addCustomConverter(new FormHttpMessageConverter()).addCustomConverter(converter))
             .defaultStatusHandler(new OAuth2ErrorResponseErrorHandler()).build();
         var tokenClient=new RestClientClientCredentialsTokenResponseClient();tokenClient.setRestClient(tokenRest);
         var registration=ClientRegistration.withRegistrationId(REGISTRATION).clientId(config.clientId()).clientSecret(config.secret())

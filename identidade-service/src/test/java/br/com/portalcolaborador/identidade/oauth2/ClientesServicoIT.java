@@ -55,7 +55,7 @@ class ClientesServicoIT {
             mvc.perform(get(path)).andExpect(status().isNotFound());
         }
         mvc.perform(get("/oauth2/jwks")).andExpect(status().isOk());
-        mvc.perform(post("/oauth2/token").param("grant_type","client_credentials")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/oauth2/token").header("X-Portal-Service-Request","1").param("grant_type","client_credentials")).andExpect(status().isUnauthorized());
         mvc.perform(get("/actuator/health")).andExpect(status().isOk());
     }
     @Test void shouldPersistOfficialSettingsHashAndScopesWithExplicitEnablement() {

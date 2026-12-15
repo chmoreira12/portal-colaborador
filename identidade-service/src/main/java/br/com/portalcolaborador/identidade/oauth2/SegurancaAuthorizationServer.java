@@ -41,7 +41,7 @@ public class SegurancaAuthorizationServer {
         };
         http.securityMatcher(new OrRequestMatcher(post,jwks)).authorizeHttpRequests(a->a.requestMatchers(jwks).permitAll().anyRequest().authenticated())
             .sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS)).securityContext(c->c.securityContextRepository(new NullSecurityContextRepository()))
-            .requestCache(c->c.requestCache(new NullRequestCache())).csrf(c->c.ignoringRequestMatchers(post))
+            .requestCache(c->c.requestCache(new NullRequestCache()))
             .exceptionHandling(e->e.authenticationEntryPoint((req,res,ex)->erro(res,"invalid_client")))
             .oauth2AuthorizationServer(server->server.registeredClientRepository(clientes).authorizationService(service).tokenGenerator(generator)
                 .clientAuthentication(c->c.authenticationConverters(v->{v.clear();v.add(request->{
@@ -53,7 +53,7 @@ public class SegurancaAuthorizationServer {
                     .authenticationProviders(v->{v.clear();v.add(authentication);}).errorResponseHandler((req,res,ex)->erro(res,ex instanceof OAuth2AuthenticationException o?o.getError().getErrorCode():"server_error")))
                 .tokenEndpoint(t->t.accessTokenRequestConverters(v->{v.clear();v.add(new OAuth2ClientCredentialsAuthenticationConverter());})
                     .authenticationProviders(v->{v.clear();v.add(grant);}).errorResponseHandler((req,res,ex)->erro(res,ex instanceof OAuth2AuthenticationException o?o.getError().getErrorCode():"server_error"))));
-        http.addFilterBefore(new TransporteServico(env),org.springframework.security.web.context.SecurityContextHolderFilter.class);
+        http.addFilterBefore(new TransporteServico(env,true),org.springframework.security.web.context.SecurityContextHolderFilter.class);
         return http.build();
     }
     private static void erro(HttpServletResponse response,String input) throws IOException {

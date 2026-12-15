@@ -375,3 +375,11 @@ Harness mantém as duas jornadas independentes anteriores, acrescentando cliente
 Validação local final: **600 testes**, zero falhas, erros ou ignorados: cadastro 245 unitários + 145 integrações; identidade 73 unitários + 135 integrações; harness2. Não somados testes focados/repetidos. JaCoCo cadastro 95.79% linhas/78.33% branches; identidade 96.07%/72.46%. RAM disponível mínima 1678MiB; swap livre mínima 7202MiB; nenhuma interrupção por recursos. Confirmação remota do novo estado ainda pendente.
 
 Executados test-compile/test/clean verify nos dois serviços, preparação de classpath e clean verify do harness. Após revisão do limiar NaN, reexecutados cadastro e harness; fontes da identidade permaneceram iguais às da suíte integral aprovada. Relatórios Surefire/Failsafe e JaCoCo HTML/XML conferidos; contagem cadastral usa145 casos reais e summary Failsafe (XML agregado de classes aninhadas declara144). Verificações estáticas incluem Actionlint, XML/YAML/JSON, shell, Compose sem interpolação, equivalência dos schemas, links/numeração do roteiro e git diff --check. CI permanece obrigatório para Docker Build, Trivy e SonarQube.
+
+### Correção residual CSRF — M04.02
+
+Testes HTTP reais comprovam Client Credentials sem token CSRF, JWKS público, Bearer legítimo, exceções nativas com CsrfFilter presente nas duas cadeias, recusa de Origin externo/null, Referer e Fetch Metadata, ausência de CORS/sessões e rejeição de cookies/query/form como credenciais. OPTIONS200 sem permissões CORS não libera navegador. WireMock exige o novo marcador na aquisição OAuth2, e o harness real comprova interoperabilidade com cliente cadastral.
+
+Validação final própria: **604 testes**, zero falhas, erros ou ignorados. Cadastro:245 unitários+145 integrações; identidade:74 unitários+138 integrações; harness:2. Não somadas execuções focadas ou repetidas. JaCoCo cadastro:95.79% linhas/78.33% branches; identidade:96.11%/72.84%. RAM disponível mínima:1325MiB; swap livre mínima:6301MiB. Nenhuma interrupção por memória.
+
+Regra java:S4502 confirmada no Sonar remoto; sua nova aprovação depende do próximo CI. Sem suppressions ou relaxamento dos testes anteriores.

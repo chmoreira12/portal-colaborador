@@ -10,16 +10,18 @@
 
 **Histórico remoto superado pela aprovação de d7dcda0:** `ea5042e`, run `49181561630`, tentativa1:410 testes aprovados, zero falhas/erros/ignorados; Docker Build dos dois serviços e Trivy aprovados; **SonarQube Quality Gate FAILED**. Não equivale à aprovação integrada da M03.03. Correção documentada no item111; reanálise posteriormente aprovada emd7dcda0/run49183866657.
 
+**Execução remota mais recente, reportada pelo mentor:** `efce412b7068e86c32c26c5cf5b0390e12a70ac6`, run `49544899620`, job `152543465292`:600 testes aprovados, zero falhas/erros/ignorados; Docker Build dos dois serviços e Trivy aprovados; **SonarQube Quality Gate FAILED**. Consulta somente leitura à API pública do Sonar confirmou duas issues `java:S4502`, nas configurações OAuth2. Isso não constitui aprovação integral da M04.02. Correção residual autorizada, sem iniciar M04.03.
+
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M04.01, e8feff8/run49433447509/job152164173100 aprovados pelo mentor |
-| Tarefa desta sessão | M04.02 implementada e validada localmente; aguardando revisão/push exclusivo do usuário e CI |
+| Tarefa desta sessão | Correção residual CSRF da M04.02 validada localmente; aguardando novo push exclusivo do usuário e CI |
 | Próxima ação | Usuário pode realizar push; mentor deverá conferir CI integral. M04.03 não autorizada nesta sessão |
-| Código e infraestrutura | V14 preservada; metadados Authorization Server e autenticação interna de clientes, sem endpoints ou emissão |
-| Última evidência remota | e8feff8/run49433447509:549 testes e todos os gates aprovados; origem mentor |
+| Código e infraestrutura | V14/V15 preservadas; emissão/JWKS/validação interna protegidas, cliente HTTP e resiliência implementados |
+| Última evidência remota | efce412/run49544899620/job152543465292:600 testes e Docker/Trivy aprovados, Sonar FAILED; origem mentor |
 | Última validação local própria | Bloco11B.1:71 unitários+36 integrações da identidade, zero falhas/erros/ignorados. Baseline remoto549 preservado; não reexecutado integralmente nesta rodada |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
@@ -2376,3 +2378,23 @@ Defeitos reais resolvidos: uso de API de localização de porta incompatível; c
 Commits anteriores preservados: ecbc4b2, add5165, f02a4a8. Incrementos locais:3141e2c (emissão/revisão/HTTP),863c714 (validação interna),24861e8 (cliente),c17a868 (resiliência),fb056a1 (harness),b3f35e1 (limites não finitos). Commit documental final será informado no relatório do agente; confirmação do próprio hash fica para o próximo incremento, sem commit artificial de autorreferência.
 
 Parecer local: PRONTO PARA PUSH, condicionado somente à decisão do usuário de publicar. Nenhum push realizado. Docker Build/Trivy/SonarQube e CI do novo estado ainda não executados remotamente; aprovação e8feff8 aplica-se somente ao baseline. M04.02 permanece EM ANDAMENTO, M04.03 não iniciada. Pendências produtivas: TLS, secrets, IAM/RBAC, isolamento de rede, logs PostgreSQL, deployment e futura segurança geral de APIs. Não há bloqueador local remanescente.
+
+### 2026-12-15 — Correção residual CSRF da M04.02 em validação
+
+Escopo restrito ao run49544899620/efce412: duas issues java:S4502 confirmadas na API pública do Sonar. Removidas exceções CSRF explícitas redundantes; mecanismos nativos7.1.3 preservados. Basic protegido adicionalmente por marcador não simples e recusa de evidências de navegador; Bearer somente no header, guarda de presença/sintaxe anterior ao CSRF mantém401 sem sessão. RestClient cadastral adaptado ao marcador. Nenhuma dependência, migration, gate ou endpoint novo.
+
+Foco aprovado em csrf-focused-approved:3 unitários de transporte e27 integrações PostgreSQL/HTTP (13 AuthorizationServerIT,8 autenticação de clientes,6 persistência). Verificam CsrfFilter nas duas cadeias, emissão sem token CSRF, Origin/null/Fetch Metadata/Referer, cookies/query/form sem autenticação, status, ausência de sessões/CORS e cenários anteriores de invalidação/fail-closed. Revisão corrigiu uso inicial de HeaderBearerTokenResolver, que lê header bruto sem remover o esquema: adotado DefaultBearerTokenResolver nativo. Teste de preflight foi alinhado ao comportamento real OPTIONS200 sem permissões CORS, em vez de presumir4xx; nenhuma permissão foi relaxada.
+
+Validação focada do cliente seguida de test-compile/test/clean verify sequenciais nos dois serviços, classpath e harness em execução sob monitoramento650MiB RAM/450MiB swap, JDK21, JVMs limitadas e temporários em disco. Nenhum push, Docker Build, Trivy ou Sonar local. M04.02 EM ANDAMENTO. Resultado final será registrado após execução.
+
+### 2026-12-15 — Item 181: CSRF nativo, HTTP Basic e admissão servidor-servidor
+
+Validação final própria: **604 testes**, zero falhas, erros ou ignorados. Cadastro:245 unitários+145 integrações; identidade:74 unitários+138 integrações; harness:2. Não somadas execuções focadas ou repetidas. JaCoCo cadastro:95.79% linhas/78.33% branches; identidade:96.11%/72.84%. RAM disponível mínima:1325MiB; swap livre mínima:6301MiB. Nenhuma interrupção por memória. Run49544899620/efce412 aprovou testes/Docker/Trivy e reprovou Sonar java:S4502; essa evidência foi reportada pelo mentor e a regra confirmada na API pública. Correção local não equivale à aprovação remota. M04.02 EM ANDAMENTO; sem push/M04.03.
+
+#### Encerramento local da correção residual
+
+Executados ./mvnw -B test-compile, ./mvnw -B test e ./mvnw -B clean verify sequencialmente em colaborador-service e identidade-service; classpath pelo maven-dependency-plugin3.10.0 e ./colaborador-service/mvnw -B -f integration-tests/pom.xml clean verify. Surefire/Failsafe e JaCoCo HTML/XML conferidos. Mantidos600 cenários anteriores, com quatro novos testes; contagem cadastral considera145 casos reais e summary Failsafe, não a declaração144 do XML agregado aninhado.
+
+Actionlint, XML/YAML/JSON, bash -n/sh -n, Compose --no-interpolate, equivalência byte a byte dos schemas, links e sequência1–181 do roteiro e git diff --check aprovados. Sem alterações de dependências, migrations ou quality gates. Testes sob JDK21, JVMs limitadas, CPU2 e temporários em disco, com limiares650MiB RAM/450MiB swap. Recursos próprios encerrados, dados/processos de desenvolvimento preservados. Logs/evidências locais: /var/tmp/portal-bloco10/csrf-*.
+
+PRONTO PARA PUSH após validação local. Nova análise Sonar, Docker Build, Trivy e aprovação remota ainda pendentes; não executados localmente. M04.02 EM ANDAMENTO, M04.03 não iniciada, nenhum push. Commit será informado no relatório final; confirmação do próprio hash no roteiro fica para o próximo incremento.

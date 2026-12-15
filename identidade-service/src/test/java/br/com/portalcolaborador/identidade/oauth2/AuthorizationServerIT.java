@@ -24,7 +24,7 @@ import static org.awaitility.Awaitility.await;
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT) @ActiveProfiles("test") @Testcontainers @ExtendWith(OutputCaptureExtension.class)
 class AuthorizationServerIT {
  @Container @ServiceConnection static final PostgreSQLContainer postgres=new PostgreSQLContainer("postgres:18.7").withDatabaseName("as_http").withUsername("teste").withPassword(UUID.randomUUID().toString());
- @Autowired org.springframework.transaction.PlatformTransactionManager transactionManager;@LocalServerPort int port;@Autowired ClientesServico clients;@Autowired PasswordEncoder encoder;@Autowired JdbcTemplate jdbc;@Autowired JwtDecoder decoder;@Autowired JwtEncoder jwtEncoder;@Autowired br.com.portalcolaborador.identidade.jwt.EmissorAccessToken emissorUsuario;
+ @Autowired org.springframework.security.web.FilterChainProxy filterProxy;@Autowired org.springframework.transaction.PlatformTransactionManager transactionManager;@LocalServerPort int port;@Autowired ClientesServico clients;@Autowired PasswordEncoder encoder;@Autowired JdbcTemplate jdbc;@Autowired JwtDecoder decoder;@Autowired JwtEncoder jwtEncoder;@Autowired br.com.portalcolaborador.identidade.jwt.EmissorAccessToken emissorUsuario;
  private HttpClient http;private String secret,hash;private RegisteredClient client;private final List<String> protectedValues=new ArrayList<>();
  @BeforeEach void setup(){http=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).followRedirects(HttpClient.Redirect.NEVER).build();secret=UUID.randomUUID().toString();hash=encoder.encode(secret);protectedValues.add(secret);protectedValues.add(hash);
  client=RegisteredClient.withId(UUID.randomUUID().toString()).clientId("colaborador-service").clientName("Sintético").clientSecret(hash).clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC).authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS).scope("sessoes:validar").build();clients.save(client);clients.definirHabilitado(UUID.fromString(client.getId()),true);}
@@ -32,7 +32,7 @@ class AuthorizationServerIT {
  private URI uri(String path){return URI.create("http://127.0.0.1:"+port+path);}
  private HttpResponse<String> token(String id,String value,String grant,String scope)throws Exception{
  var basic=Base64.getEncoder().encodeToString((id+":"+value).getBytes(java.nio.charset.StandardCharsets.UTF_8));
- return http.send(HttpRequest.newBuilder(uri("/oauth2/token")).timeout(Duration.ofSeconds(12)).header("Authorization","Basic "+basic).header("Content-Type","application/x-www-form-urlencoded").POST(HttpRequest.BodyPublishers.ofString("grant_type="+grant+"&scope="+URLEncoder.encode(scope,java.nio.charset.StandardCharsets.UTF_8))).build(),HttpResponse.BodyHandlers.ofString());}
+ return http.send(HttpRequest.newBuilder(uri("/oauth2/token")).timeout(Duration.ofSeconds(12)).header("Authorization","Basic "+basic).header("X-Portal-Service-Request","1").header("Content-Type","application/x-www-form-urlencoded").POST(HttpRequest.BodyPublishers.ofString("grant_type="+grant+"&scope="+URLEncoder.encode(scope,java.nio.charset.StandardCharsets.UTF_8))).build(),HttpResponse.BodyHandlers.ofString());}
  private Map<?,?> json(String s){return new tools.jackson.databind.json.JsonMapper().readValue(s,Map.class);}
  private String emitir()throws Exception{var response=token(client.getClientId(),secret,"client_credentials","sessoes:validar");assertThat(response.statusCode()).as("OAuth2 %s",json(response.body()).get("error")).isEqualTo(200);String value=(String)json(response.body()).get("access_token");protectedValues.add(value);return value;}
  @Test void shouldIssueNativeScopedRs256TokensAndOnlyPublishPublicJwks()throws Exception{
@@ -119,6 +119,35 @@ class AuthorizationServerIT {
  private String payload(UUID person,UUID sid,String role){return "{\"pessoaId\":\""+person+"\",\"sid\":\""+sid+"\",\"papel\":\""+role+"\",\"jti\":\""+UUID.randomUUID()+"\"}";}
  private HttpResponse<String> validation(String bearer,String body)throws Exception{
  var request=HttpRequest.newBuilder(uri("/internal/v1/sessoes/validacao")).timeout(Duration.ofSeconds(12)).header("Content-Type","application/json").POST(HttpRequest.BodyPublishers.ofString(body));if(bearer!=null){request.header("Authorization","Bearer "+bearer);}return http.send(request.build(),HttpResponse.BodyHandlers.ofString());
+ }
+
+ @Test void shouldRejectBrowserRequestsEvenWithValidBasicOrBearerCredentials()throws Exception{
+ String basic="Basic "+Base64.getEncoder().encodeToString((client.getClientId()+":"+secret).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+ var bearer=emitir();
+ for(var evidence:List.of(Map.entry("Origin","https://attacker.example.com"),Map.entry("Origin","null"),Map.entry("Sec-Fetch-Site","same-origin"),Map.entry("Sec-Fetch-Mode","navigate"),Map.entry("Referer","https://attacker.example.com/form"))){
+ for(String path:List.of("/oauth2/token","/internal/v1/sessoes/validacao")){
+ boolean oauth=path.equals("/oauth2/token");var response=http.send(HttpRequest.newBuilder(uri(path)).timeout(Duration.ofSeconds(5)).header("Authorization",oauth?basic:"Bearer "+bearer).header("X-Portal-Service-Request","1").header(evidence.getKey(),evidence.getValue()).header("Content-Type",oauth?"application/x-www-form-urlencoded":"application/json").POST(HttpRequest.BodyPublishers.ofString(oauth?"grant_type=client_credentials&scope=sessoes%3Avalidar":payload(UUID.randomUUID(),UUID.randomUUID(),"GERENTE"))).build(),HttpResponse.BodyHandlers.ofString());
+ assertThat(response.statusCode()).isEqualTo(403);assertThat(response.headers().allValues("Set-Cookie")).isEmpty();assertThat(response.headers().firstValue("Access-Control-Allow-Origin")).isEmpty();
+ }}
+ var missingMarker=http.send(HttpRequest.newBuilder(uri("/oauth2/token")).header("Authorization",basic).header("Content-Type","application/x-www-form-urlencoded").POST(HttpRequest.BodyPublishers.ofString("grant_type=client_credentials")).build(),HttpResponse.BodyHandlers.ofString());assertThat(missingMarker.statusCode()).isEqualTo(403);
+ var jwks=http.send(HttpRequest.newBuilder(uri("/oauth2/jwks")).GET().build(),HttpResponse.BodyHandlers.ofString());assertThat(jwks.statusCode()).isEqualTo(200);
+ }
+ @Test void shouldOnlyAcceptHeaderBearerAndNeverCreateHttpSessionsOrEnableCors()throws Exception{
+ var bearer=emitir();String body=payload(UUID.randomUUID(),UUID.randomUUID(),"GERENTE");
+ for(String credential:List.of("cookie","query","form","malformed","absent")){
+ var path="/internal/v1/sessoes/validacao"+(credential.equals("query")?"?access_token="+bearer:"");var request=HttpRequest.newBuilder(uri(path)).timeout(Duration.ofSeconds(5));
+ if(credential.equals("cookie")){request.header("Cookie","access_token="+bearer+"; JSESSIONID=ficticio");}
+ if(credential.equals("malformed")){request.header("Authorization","Bearer !");}
+ boolean form=credential.equals("form");request.header("Content-Type",form?"application/x-www-form-urlencoded":"application/json");
+ var response=http.send(request.POST(HttpRequest.BodyPublishers.ofString(form?"access_token="+bearer:body)).build(),HttpResponse.BodyHandlers.ofString());assertThat(response.statusCode()).isEqualTo(401);assertThat(response.headers().allValues("Set-Cookie")).isEmpty();
+ }
+ var cookieOnly=http.send(HttpRequest.newBuilder(uri("/oauth2/token")).header("Cookie","JSESSIONID=ficticio").header("X-Portal-Service-Request","1").header("Content-Type","application/x-www-form-urlencoded").POST(HttpRequest.BodyPublishers.ofString("grant_type=client_credentials")).build(),HttpResponse.BodyHandlers.ofString());assertThat(cookieOnly.statusCode()).isEqualTo(401);assertThat(cookieOnly.headers().allValues("Set-Cookie")).isEmpty();
+ var preflight=http.send(HttpRequest.newBuilder(uri("/oauth2/token")).header("Origin","https://attacker.example.com").header("Access-Control-Request-Method","POST").header("Access-Control-Request-Headers","X-Portal-Service-Request,Authorization").method("OPTIONS",HttpRequest.BodyPublishers.noBody()).build(),HttpResponse.BodyHandlers.ofString());assertThat(preflight.statusCode()).isEqualTo(200);assertThat(preflight.headers().firstValue("Access-Control-Allow-Origin")).isEmpty();assertThat(preflight.headers().firstValue("Access-Control-Allow-Credentials")).isEmpty();assertThat(preflight.headers().firstValue("Access-Control-Allow-Headers")).isEmpty();assertThat(preflight.headers().allValues("Set-Cookie")).isEmpty();
+ }
+
+ @Test void shouldKeepTheNativeCsrfFilterInBothRestrictedChains(){
+ assertThat(filterProxy.getFilterChains()).hasSize(2);
+ for(var chain:filterProxy.getFilterChains()){assertThat(chain.getFilters().stream().anyMatch(org.springframework.security.web.csrf.CsrfFilter.class::isInstance)).isTrue();}
  }
 
 }

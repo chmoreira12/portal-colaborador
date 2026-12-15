@@ -1128,7 +1128,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** Suítes completas, harness independente, relatórios Surefire/Failsafe/JaCoCo, equivalência de schemas, configuração e rastreabilidade; ADR-026 consolidado.
 - **Por quê:** Liberar revisão/push apenas com estado final validado localmente e limites produtivos explícitos.
-- **Onde:** [ADR-026](adr/ADR-026-authorization-server-e-clientes-de-servico.md), [testes](06-TESTES.md), [operação](09-OPERACAO.md), [workflow](../.github/workflows/colaborador-ci.yml), [progresso](08-PROGRESSO.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [ADR-026](adr/ADR-026-authorization-server-e-clientes-de-servico.md), [testes](06-TESTES.md), [operação](09-OPERACAO.md), [workflow](../.github/workflows/colaborador-ci.yml), [progresso](08-PROGRESSO.md). Commit `efce412`; CI integrado pendente.
+
+### 181. CSRF nativo, HTTP Basic e admissão servidor-servidor — 15/12/2026
+
+- **Revisar:** Exceções redundantes removidas; CsrfFilter mantido pelos configurers7.1.3; marcador não simples, recusa de evidências de navegador e Bearer exclusivo no header;401 sem sessão por guarda nativa de sintaxe.
+- **Por quê:** HTTP Basic pode ser automático no navegador: STATELESS não basta. Impedir CSRF sem desativar proteção, confiar em rede futura ou substituir autenticação por headers.
+- **Onde:** [SegurancaAuthorizationServer](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/SegurancaAuthorizationServer.java), [SegurancaValidacaoInterna](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/SegurancaValidacaoInterna.java), [TransporteServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/TransporteServico.java), [ClienteIdentidade](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ClienteIdentidade.java), [AuthorizationServerIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/AuthorizationServerIT.java), [ADR-026](adr/ADR-026-authorization-server-e-clientes-de-servico.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 
