@@ -948,19 +948,25 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** Harness mantém bootstrap/cadastro→Outbox→Kafka→Conta/Inbox→Mailpit→ativação; fixture interna usa autenticação real, verifica RS256, reinicia contexto, renova, detecta reuse e revoga. Chaves descartáveis externas são compartilhadas somente pelos processos autorizados da identidade.
 - **Por quê:** Comprovar continuidade da jornada sem endpoint de bypass, dependência produtiva entre serviços ou autoridade em memória; preservar bancos e aplicações independentes.
-- **Onde:** [AtivacaoFixture](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/integration/AtivacaoFixture.java), [ProvisionamentoDistribuidoIT](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [ChavesHarness](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ChavesHarness.java). Commit a confirmar; validação final em curso, CI pendente. Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [AtivacaoFixture](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/integration/AtivacaoFixture.java), [ProvisionamentoDistribuidoIT](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [ChavesHarness](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ChavesHarness.java). Commit `a4e91e0`; validação local consolidada no item152 e resultado remoto registrado no item153.
 
 ### 151. Validação explícita do tipo de Access Token nas fixtures — 14/12/2026
 
 - **Revisar:** JwtTypeValidator exige at+jwt junto de timestamp, emissor e audiência; tokens assinados com tipo JWT ou ausente são rejeitados. Diagnóstico do launcher informa só etapa/categoria sanitizadas.
 - **Por quê:** O primeiro harness completo falhou nas duas jornadas; execução diagnóstica localizou JWT:JwtValidationException. O validador genérico default aceitava JWT, incompatível com o perfil de access token adotado; nenhuma alteração do token produtivo ou supressão de validação.
-- **Onde:** [AtivacaoFixture.verificarJwt](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/integration/AtivacaoFixture.java), [EmissorAccessTokenTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/EmissorAccessTokenTest.java), [API7.1.3](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/jwt/JwtTypeValidator.html). Commit a confirmar; revalidação em curso. Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [AtivacaoFixture.verificarJwt](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/integration/AtivacaoFixture.java), [EmissorAccessTokenTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/EmissorAccessTokenTest.java), [API7.1.3](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/jwt/JwtTypeValidator.html). Commit `a4e91e0`; revalidação local consolidada no item152 e resultado remoto registrado no item153.
 
 ### 152. Validação integrada da autenticação e segurança de sessões — 14/12/2026
 
 - **Revisar:** Revisão dos Blocos10A–F, suítes sequenciais dos dois serviços, harness real com reinício e validações de configuração/contratos. Relatórios Surefire/Failsafe/JaCoCo conferidos sem flags de exclusão.
 - **Por quê:** Liberar somente estado local validado, preservando limites de memória, histórico das correções e distinção da aprovação remota futura.
-- **Onde:** [SessoesSegurancaIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/SessoesSegurancaIT.java), [harness](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [ADR-025](adr/ADR-025-autenticacao-jwt-sessoes-e-refresh.md), [operação](09-OPERACAO.md), [progresso](08-PROGRESSO.md). Commit deste incremento a confirmar posteriormente; CI novo pendente. Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [SessoesSegurancaIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/SessoesSegurancaIT.java), [harness](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [ADR-025](adr/ADR-025-autenticacao-jwt-sessoes-e-refresh.md), [operação](09-OPERACAO.md), [progresso](08-PROGRESSO.md). Commit `a4e91e0`; resultado remoto parcial registrado no item153, sem aprovação integral do Quality Gate.
+
+### 153. Reutilização de SecureRandom na validação do par RSA — 14/12/2026
+
+- **Revisar:** SecureRandom private static final reutilizado em conferirPar; cada invocação preenche um novo desafio32bytes e mantém assinatura/verificação SHA256withRSA e emissãoRS256.
+- **Por quê:** Corrigir java:S2119 sem reduzir entropia, definir semente, suprimir regra ou alterar comportamento fail-closed. TokensRefresh já mantém uma instância reutilizável por bean; nenhuma outra correção necessária nas classes produtivas M04.01.
+- **Onde:** [ChavesAssinatura.conferirPar](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ChavesAssinatura.java), [testes de chaves](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/ChavesAssinaturaTest.java), [emissãoJWT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/EmissorAccessTokenTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

@@ -3,6 +3,7 @@ package br.com.portalcolaborador.identidade.jwt;
 import java.nio.file.*;
 import java.nio.file.attribute.PosixFilePermission;
 import java.security.Signature;
+import java.security.SecureRandom;
 import java.util.*;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.*;
@@ -11,6 +12,7 @@ import org.springframework.security.oauth2.jwt.*;
 
 /** Snapshot imutável por processo. Configuração externa é substituída durante rotação autorizada. */
 public final class ChavesAssinatura {
+    private static final SecureRandom RANDOM=new SecureRandom();
     private final JWKSet publicas;
     private final JwtEncoder encoder;
     private final String kid;
@@ -48,7 +50,7 @@ public final class ChavesAssinatura {
         return rsa;
     }
     private void conferirPar(RSAKey key) throws Exception {
-        byte[] challenge=new byte[32];new java.security.SecureRandom().nextBytes(challenge);
+        byte[] challenge=new byte[32];RANDOM.nextBytes(challenge);
         var signature=Signature.getInstance("SHA256withRSA");signature.initSign(key.toRSAPrivateKey());signature.update(challenge);
         byte[] proof=signature.sign();signature.initVerify(key.toRSAPublicKey());signature.update(challenge);
         if(!signature.verify(proof)) { throw new IllegalArgumentException(); }
