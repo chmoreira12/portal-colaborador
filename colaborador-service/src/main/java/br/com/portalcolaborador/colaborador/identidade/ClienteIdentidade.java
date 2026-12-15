@@ -29,6 +29,9 @@ public final class ClienteIdentidade implements AutoCloseable {
     private final io.micrometer.core.instrument.MeterRegistry metrics;
 
     public ClienteIdentidade(IdentidadeProperties config,Clock clock,io.micrometer.core.instrument.MeterRegistry metrics) {
+        this(config,clock,metrics,RestClient.builder());
+    }
+    public ClienteIdentidade(IdentidadeProperties config,Clock clock,io.micrometer.core.instrument.MeterRegistry metrics,RestClient.Builder builder) {
         this.config=config;this.metrics=metrics;
         transporte=java.net.http.HttpClient.newBuilder().connectTimeout(config.conexao()).followRedirects(java.net.http.HttpClient.Redirect.NEVER).build();
         var tokenFactory=new JdkClientHttpRequestFactory(transporte);tokenFactory.setReadTimeout(config.tokenTimeout());
@@ -40,7 +43,7 @@ public final class ClienteIdentidade implements AutoCloseable {
                     || !"Bearer".equalsIgnoreCase(String.valueOf(values.get("token_type"))) || values.containsKey("refresh_token")) {throw oauthInvalid();}
             return nativeConverter.convert(values);
         });
-        var tokenRest=RestClient.builder().requestFactory(tokenFactory).messageConverters(c->{c.clear();c.add(new FormHttpMessageConverter());c.add(converter);})
+        var tokenRest=builder.clone().requestFactory(tokenFactory).messageConverters(c->{c.clear();c.add(new FormHttpMessageConverter());c.add(converter);})
             .defaultStatusHandler(new OAuth2ErrorResponseErrorHandler()).build();
         var tokenClient=new RestClientClientCredentialsTokenResponseClient();tokenClient.setRestClient(tokenRest);
         var registration=ClientRegistration.withRegistrationId(REGISTRATION).clientId(config.clientId()).clientSecret(config.secret())
@@ -52,7 +55,7 @@ public final class ClienteIdentidade implements AutoCloseable {
         var resourceFactory=new JdkClientHttpRequestFactory(transporte);resourceFactory.setReadTimeout(config.resposta());
         var mapper=tools.jackson.databind.json.JsonMapper.builder().enable(tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .disable(tools.jackson.databind.MapperFeature.ALLOW_COERCION_OF_SCALARS).build();
-        var resource=RestClient.builder().baseUrl(config.baseUrl().toString()).requestFactory(resourceFactory)
+        var resource=builder.clone().baseUrl(config.baseUrl().toString()).requestFactory(resourceFactory)
             .messageConverters(c->{c.clear();c.add(new org.springframework.http.converter.json.JacksonJsonHttpMessageConverter(mapper));})
             .requestInterceptor((request,body,execution)->{
                 if(!request.getURI().equals(config.baseUrl().resolve("/internal/v1/sessoes/validacao"))) {throw new IdentidadeIndisponivelException();}
@@ -71,7 +74,10 @@ public final class ClienteIdentidade implements AutoCloseable {
             if(response==null || response.valida()==null){throw new IdentidadeIndisponivelException();}
             metrics.counter("portal.identidade.chamadas","resultado",response.valida()?"valida":"invalida").increment();return response.valida();
         } catch(RuntimeException failure) {
-            metrics.counter("portal.identidade.chamadas","resultado","indisponivel").increment();throw new IdentidadeIndisponivelException();
+            metrics.counter("portal.identidade.chamadas","resultado","indisponivel").increment();
+            if(failure instanceof FalhaConsulta consulta){throw consulta;}
+            if(failure instanceof ResourceAccessException){throw new FalhaConsulta(true);}
+            throw new IdentidadeIndisponivelException();
         } finally {metrics.timer("portal.identidade.duracao").record(System.nanoTime()-start,TimeUnit.NANOSECONDS);}
     }
     private String token() {
@@ -88,8 +94,8 @@ public final class ClienteIdentidade implements AutoCloseable {
     private void invalidar(){storage.removeAuthorizedClient(REGISTRATION,config.clientId());}
     private static OAuth2AuthorizationException oauthInvalid(){return new OAuth2AuthorizationException(new OAuth2Error("invalid_token_response"));}
     @Override public void close(){transporte.close();}
-    static final class FalhaConsulta extends RuntimeException {
+    static final class FalhaConsulta extends IdentidadeIndisponivelException {
         final boolean transitoria;
-        FalhaConsulta(boolean transitoria){super("CONSULTA_INTERNA_REJEITADA");this.transitoria=transitoria;}
+        FalhaConsulta(boolean transitoria){this.transitoria=transitoria;}
     }
 }

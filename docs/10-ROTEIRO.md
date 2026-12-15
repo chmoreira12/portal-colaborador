@@ -1068,19 +1068,49 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** Client Credentials oficial, ClientRegistration exclusivo e configuração validada de URLs, TLS, credenciais externas e scope mínimo.
 - **Por quê:** Separar autenticação da aplicação de usuário, sem habilitar filtros de negócio ou clientes compartilhados.
-- **Onde:** [ConfiguracaoClienteIdentidade](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ConfiguracaoClienteIdentidade.java), [IdentidadeProperties](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/IdentidadeProperties.java), [pom.xml](../colaborador-service/pom.xml). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [ConfiguracaoClienteIdentidade](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ConfiguracaoClienteIdentidade.java), [IdentidadeProperties](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/IdentidadeProperties.java), [pom.xml](../colaborador-service/pom.xml). Commit `24861e8`; CI integrado pendente.
 
 ### 171. Gerenciamento e reutilização de tokens de aplicação — 15/12/2026
 
 - **Revisar:** AuthorizedClientServiceOAuth2AuthorizedClientManager, provider Client Credentials, cache local apenas de Bearer de aplicação, lock limitado e margem de renovação.
 - **Por quê:** Evitar emissão por requisição e aquisições simultâneas; 401/403 invalida estado local sem repetir automaticamente.
-- **Onde:** [ClienteIdentidade](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ClienteIdentidade.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [ClienteIdentidade](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ClienteIdentidade.java). Commit `24861e8`; CI integrado pendente.
 
 ### 172. HTTP Service Client e interpretação estrita da resposta — 15/12/2026
 
 - **Revisar:** @PostExchange/RestClient com transporte JDK, redirects NEVER, timeouts, JSON estrito e booleano explícito; exceções sanitizadas e métricas sem identificadores.
 - **Por quê:** Não confundir credencial interna inválida ou indisponibilidade com sessão de usuário inválida.
-- **Onde:** [ValidacaoSessao](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ValidacaoSessao.java), [ClienteIdentidadeTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/identidade/ClienteIdentidadeTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [ValidacaoSessao](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ValidacaoSessao.java), [ClienteIdentidadeTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/identidade/ClienteIdentidadeTest.java). Commit `24861e8`; CI integrado pendente.
+
+### 173. Timeouts, orçamento total e propagação de contexto — 15/12/2026
+
+- **Revisar:** Espera limitada, transporte com timeouts e orçamento síncrono total; executor e fila limitados, cancelamento e ContextSnapshot; Propagation.NEVER.
+- **Por quê:** Impedir espera indefinida sem manter transação durante comunicação remota.
+- **Onde:** [ValidadorSessaoInterna](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ValidadorSessaoInterna.java), [ResilienciaIdentidadeProperties](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ResilienciaIdentidadeProperties.java), [ResilienciaIdentidadeTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/identidade/ResilienciaIdentidadeTest.java), [ClienteIdentidadeTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/identidade/ClienteIdentidadeTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 174. Circuit Breaker da consulta de identidade — 15/12/2026
+
+- **Revisar:** Resilience4j direto, janela10/mínimo5/50%, aberto30s e half-open2; resposta falsa é sucesso técnico.
+- **Por quê:** Conter indisponibilidade sem fallback autorizador ou cache positivo.
+- **Onde:** [ValidadorSessaoInterna](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ValidadorSessaoInterna.java), [ResilienciaIdentidadeProperties](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ResilienciaIdentidadeProperties.java), [ResilienciaIdentidadeTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/identidade/ResilienciaIdentidadeTest.java), [ClienteIdentidadeTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/identidade/ClienteIdentidadeTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 175. Bulkhead e isolamento de recursos — 15/12/2026
+
+- **Revisar:** Semáforo nativo8, espera50ms, workers/fila limitados e encerramento próprio.
+- **Por quê:** Limitar saturação concorrente e preservar estabilidade do serviço.
+- **Onde:** [ValidadorSessaoInterna](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ValidadorSessaoInterna.java), [ResilienciaIdentidadeProperties](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ResilienciaIdentidadeProperties.java), [ResilienciaIdentidadeTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/identidade/ResilienciaIdentidadeTest.java), [ClienteIdentidadeTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/identidade/ClienteIdentidadeTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 176. Retry restrito à consulta de leitura — 15/12/2026
+
+- **Revisar:** Até2 tentativas totais, atraso100ms, somente transporte da consulta e HTTP5xx; sem repetição de401/403, contrato, credencial ou comando.
+- **Por quê:** O POST é leitura sem efeitos, permitindo repetição limitada sem ampliar a política a mutações.
+- **Onde:** [ValidadorSessaoInterna](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ValidadorSessaoInterna.java), [ResilienciaIdentidadeProperties](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ResilienciaIdentidadeProperties.java), [ResilienciaIdentidadeTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/identidade/ResilienciaIdentidadeTest.java), [ClienteIdentidadeTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/identidade/ClienteIdentidadeTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 177. Métricas e testes de resiliência — 15/12/2026
+
+- **Revisar:** Métricas nativas de baixa cardinalidade, falhas/token/latência, teste real WireMock e handshake TLS local; latches para concorrência e interrupção.
+- **Por quê:** Comprovar estados do circuito, limite de tentativas, saturação e fail-closed sem Thread.sleep arbitrário.
+- **Onde:** [ValidadorSessaoInterna](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ValidadorSessaoInterna.java), [ResilienciaIdentidadeProperties](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ResilienciaIdentidadeProperties.java), [ResilienciaIdentidadeTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/identidade/ResilienciaIdentidadeTest.java), [ClienteIdentidadeTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/identidade/ClienteIdentidadeTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

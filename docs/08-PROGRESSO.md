@@ -2334,3 +2334,23 @@ Requisição OAuth2 real pelo cliente oficial, scopes mínimos e secret externo;
 ### 2026-12-15 — Item 172: HTTP Service Client e interpretação estrita da resposta
 
 10 testes WireMock aprovados, compilação e suíte unitária cadastral aprovadas em identity-client-context, contexto PostgreSQL real aprovado; rodada identity-client-final revalida scope externo restrito e privacidade. Sem executar suíte integrada completa nesta etapa intermediária.
+
+### 2026-12-15 — Item 173: Timeouts, orçamento total e propagação de contexto
+
+Resilience4j2.4.0 direto, Apache-2.0, e starter RestClient4.1.3 pelo BOM. Compilação, 20 testes focados aprovados em resilience-final, zero falhas/erros/ignorados; contexto PostgreSQL116 cenários aprovados em resilience-context. RAM mínima desta rodada2909MiB, sem abortar por memória. Integração final dos dois serviços/harness ainda pendente.
+
+### 2026-12-15 — Item 174: Circuit Breaker da consulta de identidade
+
+Resilience4j2.4.0 direto, Apache-2.0, e starter RestClient4.1.3 pelo BOM. Compilação, 20 testes focados aprovados em resilience-final, zero falhas/erros/ignorados; contexto PostgreSQL116 cenários aprovados em resilience-context. RAM mínima desta rodada2909MiB, sem abortar por memória. Integração final dos dois serviços/harness ainda pendente.
+
+### 2026-12-15 — Item 175: Bulkhead e isolamento de recursos
+
+Resilience4j2.4.0 direto, Apache-2.0, e starter RestClient4.1.3 pelo BOM. Compilação, 20 testes focados aprovados em resilience-final, zero falhas/erros/ignorados; contexto PostgreSQL116 cenários aprovados em resilience-context. RAM mínima desta rodada2909MiB, sem abortar por memória. Integração final dos dois serviços/harness ainda pendente.
+
+### 2026-12-15 — Item 176: Retry restrito à consulta de leitura
+
+Resilience4j2.4.0 direto, Apache-2.0, e starter RestClient4.1.3 pelo BOM. Compilação, 20 testes focados aprovados em resilience-final, zero falhas/erros/ignorados; contexto PostgreSQL116 cenários aprovados em resilience-context. RAM mínima desta rodada2909MiB, sem abortar por memória. Integração final dos dois serviços/harness ainda pendente.
+
+### 2026-12-15 — Item 177: Métricas e testes de resiliência
+
+Resilience4j2.4.0 direto, Apache-2.0, e starter RestClient4.1.3 pelo BOM. Compilação, 20 testes focados aprovados em resilience-final, zero falhas/erros/ignorados; contexto PostgreSQL116 cenários aprovados em resilience-context. RAM mínima desta rodada2909MiB, sem abortar por memória. Integração final dos dois serviços/harness ainda pendente.
