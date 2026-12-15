@@ -1116,7 +1116,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** Aplicações independentes, bancos separados, bootstrap/Kafka/Mailpit/ativação preservados; fixture restrita usa Client Credentials HTTP real, validação positiva, revogação, bloqueio, reabilitação e reinício do emissor.
 - **Por quê:** Comprovar invalidação do Bearer em cache e fail-closed entre processos, sem endpoint de bypass ou dependência produtiva cruzada.
-- **Onde:** [ProvisionamentoDistribuidoIT](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [AtivacaoFixture](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/integration/AtivacaoFixture.java), [ComunicacaoInternaFixture](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/integration/ComunicacaoInternaFixture.java), [ClienteIdentidade](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ClienteIdentidade.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [ProvisionamentoDistribuidoIT](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java), [AtivacaoFixture](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/integration/AtivacaoFixture.java), [ComunicacaoInternaFixture](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/integration/ComunicacaoInternaFixture.java), [ClienteIdentidade](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ClienteIdentidade.java). Commit `fb056a1`; CI integrado pendente.
+
+### 179. Revisão integrada de segurança e limites de configuração — 15/12/2026
+
+- **Revisar:** Revisão de BOM, cadeias restritas, epochs/locks, ausência de Bearer no banco, TLS, cache de token, retry, contexto e recursos; rejeição explícita de NaN/infinito e validação de configurações inseguras.
+- **Por quê:** Impedir limiar não finito de desativar a proteção esperada do circuito, preservando fail-closed e limites coerentes.
+- **Onde:** [ResilienciaIdentidadeProperties](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ResilienciaIdentidadeProperties.java), [PoliticasIdentidadeTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/identidade/PoliticasIdentidadeTest.java), [ADR-026](adr/ADR-026-authorization-server-e-clientes-de-servico.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

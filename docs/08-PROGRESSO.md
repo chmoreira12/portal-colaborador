@@ -2358,3 +2358,7 @@ Resilience4j2.4.0 direto, Apache-2.0, e starter RestClient4.1.3 pelo BOM. Compil
 ### 2026-12-15 — Item 178: Harness distribuído de comunicação OAuth2 e sessão
 
 As duas jornadas passaram no harness real m04-02-final-distributed (180s). Troca de sinais contém apenas identificadores/booleans em diretório temporário restrito; secret descartável via ambiente, nenhum endpoint produtivo adicional. Métrica de emissão comprova reutilização. Adotada API configureMessageConverters disponível no Framework7.0.11, removendo uso depreciado. Primeira validação final:598 testes (243+145 cadastro,73+135 identidade,2 distribuídos), zero falhas/erros/ignorados. Revisão adicional de limite NaN e revalidação final subsequente registradas separadamente; CI remoto pendente.
+
+### 2026-12-15 — Item 179: Revisão integrada de segurança e limites de configuração
+
+22 testes focados aprovados, compilação real JDK21. Correção concreta: Float.isFinite no limiar de falhas; novos casos rejeitam destinos, secrets, scopes, tempos e limites incorretos. Sem suppressions, exclusões, alteração de migrations anteriores ou quality gates. Revalidação completa cadastral e harness iniciada após a correção; identidade já validada no mesmo estado fonte, sem alteração subsequente.
