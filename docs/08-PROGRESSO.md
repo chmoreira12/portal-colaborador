@@ -2354,3 +2354,7 @@ Resilience4j2.4.0 direto, Apache-2.0, e starter RestClient4.1.3 pelo BOM. Compil
 ### 2026-12-15 — Item 177: Métricas e testes de resiliência
 
 Resilience4j2.4.0 direto, Apache-2.0, e starter RestClient4.1.3 pelo BOM. Compilação, 20 testes focados aprovados em resilience-final, zero falhas/erros/ignorados; contexto PostgreSQL116 cenários aprovados em resilience-context. RAM mínima desta rodada2909MiB, sem abortar por memória. Integração final dos dois serviços/harness ainda pendente.
+
+### 2026-12-15 — Item 178: Harness distribuído de comunicação OAuth2 e sessão
+
+As duas jornadas passaram no harness real m04-02-final-distributed (180s). Troca de sinais contém apenas identificadores/booleans em diretório temporário restrito; secret descartável via ambiente, nenhum endpoint produtivo adicional. Métrica de emissão comprova reutilização. Adotada API configureMessageConverters disponível no Framework7.0.11, removendo uso depreciado. Primeira validação final:598 testes (243+145 cadastro,73+135 identidade,2 distribuídos), zero falhas/erros/ignorados. Revisão adicional de limite NaN e revalidação final subsequente registradas separadamente; CI remoto pendente.

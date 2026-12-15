@@ -43,7 +43,7 @@ public final class ClienteIdentidade implements AutoCloseable {
                     || !"Bearer".equalsIgnoreCase(String.valueOf(values.get("token_type"))) || values.containsKey("refresh_token")) {throw oauthInvalid();}
             return nativeConverter.convert(values);
         });
-        var tokenRest=builder.clone().requestFactory(tokenFactory).messageConverters(c->{c.clear();c.add(new FormHttpMessageConverter());c.add(converter);})
+        var tokenRest=builder.clone().requestFactory(tokenFactory).configureMessageConverters(c->c.disableDefaults().addCustomConverter(new FormHttpMessageConverter()).addCustomConverter(converter))
             .defaultStatusHandler(new OAuth2ErrorResponseErrorHandler()).build();
         var tokenClient=new RestClientClientCredentialsTokenResponseClient();tokenClient.setRestClient(tokenRest);
         var registration=ClientRegistration.withRegistrationId(REGISTRATION).clientId(config.clientId()).clientSecret(config.secret())
@@ -56,7 +56,7 @@ public final class ClienteIdentidade implements AutoCloseable {
         var mapper=tools.jackson.databind.json.JsonMapper.builder().enable(tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .disable(tools.jackson.databind.MapperFeature.ALLOW_COERCION_OF_SCALARS).build();
         var resource=builder.clone().baseUrl(config.baseUrl().toString()).requestFactory(resourceFactory)
-            .messageConverters(c->{c.clear();c.add(new org.springframework.http.converter.json.JacksonJsonHttpMessageConverter(mapper));})
+            .configureMessageConverters(c->c.disableDefaults().addCustomConverter(new org.springframework.http.converter.json.JacksonJsonHttpMessageConverter(mapper)))
             .requestInterceptor((request,body,execution)->{
                 if(!request.getURI().equals(config.baseUrl().resolve("/internal/v1/sessoes/validacao"))) {throw new IdentidadeIndisponivelException();}
                 request.getHeaders().setBearerAuth(token());
@@ -85,8 +85,10 @@ public final class ClienteIdentidade implements AutoCloseable {
         try {
             locked=emissao.tryLock(config.esperaToken().toMillis(),TimeUnit.MILLISECONDS);
             if(!locked){throw new IdentidadeIndisponivelException();}
+            var previous=storage.loadAuthorizedClient(REGISTRATION,config.clientId());
             var client=manager.authorize(OAuth2AuthorizeRequest.withClientRegistrationId(REGISTRATION).principal(config.clientId()).build());
-            if(client==null || client.getAccessToken()==null){throw new IdentidadeIndisponivelException();}return client.getAccessToken().getTokenValue();
+            if(client==null || client.getAccessToken()==null){throw new IdentidadeIndisponivelException();}if(previous==null || !previous.getAccessToken().getTokenValue().equals(client.getAccessToken().getTokenValue())){metrics.counter("portal.identidade.tokens","resultado","emitido").increment();}
+            return client.getAccessToken().getTokenValue();
         } catch(InterruptedException interrupted){Thread.currentThread().interrupt();throw new IdentidadeIndisponivelException();}
         catch(RuntimeException failure){metrics.counter("portal.identidade.tokens","resultado","falha").increment();throw new IdentidadeIndisponivelException();}
         finally {if(locked){emissao.unlock();}}

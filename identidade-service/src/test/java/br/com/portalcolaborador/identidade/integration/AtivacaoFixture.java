@@ -35,12 +35,38 @@ public final class AtivacaoFixture {
                 etapa="REUTILIZACAO";rejeitar(()->fluxo.renovar(first.refreshToken()));rejeitar(()->fluxo.renovar(successor.refreshToken()));rejeitar(()->fluxo.validar(pessoa,first.sessaoId()));
                 etapa="REVOGACAO";var second=fluxo.autenticar(email,senha);fluxo.revogar(conta,second.sessaoId(),MotivoRevogacao.LOGOUT);rejeitar(()->fluxo.validar(pessoa,second.sessaoId()));
                 etapa="REVOGACAO_GLOBAL";var third=fluxo.autenticar(email,senha);fluxo.revogarTodas(conta,MotivoRevogacao.LOGOUT_GLOBAL);rejeitar(()->fluxo.validar(pessoa,third.sessaoId()));
+                if(System.getenv("PORTAL_TEST_COMUNICACAO_DIR")!=null){etapa="COMUNICACAO";comunicacao(context,pessoa,conta,email,senha);}
                 if(context.getBean(GerentesAptos.class).quantidade()<1) {throw new IllegalStateException("GERENTE_INAPTO_TESTE");}
             }
             System.out.println("ATIVACAO_TESTE_CONCLUIDA");System.out.println("GERENTE_APTO_TESTE=true");System.out.println("AUTENTICACAO_SESSAO_REFRESH_TESTE=true");
         } catch(RuntimeException ex) {System.err.println("ATIVACAO_SESSAO_TESTE_FALHOU etapa="+etapa+" tipo="+ex.getClass().getSimpleName());resultado=2;}
         finally {Arrays.fill(senha,'\0');}
         if(resultado!=0) {System.exit(resultado);}
+    }
+    private static void comunicacao(ConfigurableApplicationContext context,UUID pessoa,UUID conta,String email,char[] senha) {
+        try {
+            var dir=java.nio.file.Path.of(System.getenv("PORTAL_TEST_COMUNICACAO_DIR"));var flow=context.getBean(FluxoSessoes.class);var session=flow.autenticar(email,senha);verificarJwt(context,session,pessoa);
+            var clients=context.getBean(br.com.portalcolaborador.identidade.oauth2.ClientesServico.class);
+            var client=org.springframework.security.oauth2.server.authorization.client.RegisteredClient.withId(UUID.randomUUID().toString()).clientId("colaborador-service").clientName("Cliente sintético distribuído")
+                .clientSecret(context.getBean(org.springframework.security.crypto.password.PasswordEncoder.class).encode(System.getenv("IDENTIDADE_CLIENT_SECRET")))
+                .clientAuthenticationMethod(org.springframework.security.oauth2.core.ClientAuthenticationMethod.CLIENT_SECRET_BASIC).authorizationGrantType(org.springframework.security.oauth2.core.AuthorizationGrantType.CLIENT_CREDENTIALS).scope("sessoes:validar").build();
+            clients.save(client);clients.definirHabilitado(UUID.fromString(client.getId()),true);
+            String jti=com.nimbusds.jwt.SignedJWT.parse(session.accessToken()).getJWTClaimsSet().getJWTID();
+            java.nio.file.Files.writeString(dir.resolve("request.json"),"{\"pessoaId\":\""+pessoa+"\",\"sid\":\""+session.sessaoId()+"\",\"papel\":\"GERENTE\",\"jti\":\""+jti+"\"}");
+            sinal(dir,"ready");esperar(dir,"valid");flow.revogar(conta,session.sessaoId(),MotivoRevogacao.LOGOUT);sinal(dir,"revoked");
+            esperar(dir,"invalid");clients.definirHabilitado(UUID.fromString(client.getId()),false);sinal(dir,"blocked");
+            esperar(dir,"rejected");clients.definirHabilitado(UUID.fromString(client.getId()),true);sinal(dir,"enabled");
+            esperar(dir,"reauthorized");sinal(dir,"outage-ready");esperar(dir,"recovered");rejeitar(()->flow.validar(pessoa,session.sessaoId()));
+            System.out.println("COMUNICACAO_OAUTH2_TESTE=true");
+        } catch(Exception failure){throw new IllegalStateException("COMUNICACAO_TESTE_FALHOU");}
+    }
+    private static void sinal(java.nio.file.Path dir,String name)throws java.io.IOException{java.nio.file.Files.writeString(dir.resolve(name),"ok");}
+    private static void esperar(java.nio.file.Path dir,String name)throws Exception {
+        long deadline=System.nanoTime()+java.time.Duration.ofSeconds(120).toNanos();
+        try(var watch=java.nio.file.FileSystems.getDefault().newWatchService()){
+            dir.register(watch,java.nio.file.StandardWatchEventKinds.ENTRY_CREATE);
+            while(!java.nio.file.Files.exists(dir.resolve(name))){long remaining=deadline-System.nanoTime();if(remaining<=0){throw new IllegalStateException("PRAZO_COMUNICACAO_TESTE");}var key=watch.poll(remaining,java.util.concurrent.TimeUnit.NANOSECONDS);if(key!=null){key.pollEvents();key.reset();}}
+        }
     }
     private static ConfigurableApplicationContext iniciar() {
         return new SpringApplicationBuilder(IdentidadeServiceApplication.class).web(WebApplicationType.NONE).profiles("test").run("--spring.kafka.listener.auto-startup=false");
