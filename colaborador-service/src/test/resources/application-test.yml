@@ -4,6 +4,12 @@ spring:
     enabled: true
 
 portal:
+  identidade:
+    base-url: http://127.0.0.1:19999
+    token-url: http://127.0.0.1:19999/oauth2/token
+    client-id: colaborador-service
+    secret: somente-fixture-sintetica-nao-produtiva
+    permitir-http-local: true
   outbox:
     scheduling-enabled: false
   pessoas:

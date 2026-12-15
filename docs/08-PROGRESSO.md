@@ -2322,3 +2322,15 @@ Jti estrutural obrigatório, sem inventário de Access Tokens. A futura camada M
 ### 2026-12-15 — Item 169: Testes HTTP de segurança e validação interna
 
 Compilação e 73 unitários aprovados; 10 cenários HTTP PostgreSQL aprovados na execução internal-http-pass; ampliação final de restrição/inatividade revalidada em internal-http-final. Corrigidos tipo explícito do ProblemDetail, tratamento nativo de AuthenticationServiceException e fixture transacional compatível com constraint diferida de credencial/ativação. CI integrado pendente.
+
+### 2026-12-15 — Item 170: OAuth2 Client e configuração de destino interno
+
+OAuth2 Client 7.1.3 pelo BOM; WireMock standalone3.13.2 Apache-2.0 somente teste. Não há configuração HTTP produtiva das APIs cadastrais; profile bootstrap não cria cliente remoto.
+
+### 2026-12-15 — Item 171: Gerenciamento e reutilização de tokens de aplicação
+
+Requisição OAuth2 real pelo cliente oficial, scopes mínimos e secret externo; resposta OAuth2 exige token Bearer, validade positiva de até300s e ausência de refresh. Cache não representa autorização de usuário.
+
+### 2026-12-15 — Item 172: HTTP Service Client e interpretação estrita da resposta
+
+10 testes WireMock aprovados, compilação e suíte unitária cadastral aprovadas em identity-client-context, contexto PostgreSQL real aprovado; rodada identity-client-final revalida scope externo restrito e privacidade. Sem executar suíte integrada completa nesta etapa intermediária.

@@ -104,6 +104,13 @@ management:
       show-components: never
 
 portal:
+  identidade:
+    base-url: ${IDENTIDADE_BASE_URL:}
+    token-url: ${IDENTIDADE_TOKEN_URL:}
+    client-id: ${IDENTIDADE_CLIENT_ID:}
+    secret: ${IDENTIDADE_CLIENT_SECRET:}
+    scope: ${IDENTIDADE_SCOPE:sessoes:validar}
+    permitir-http-local: ${IDENTIDADE_PERMITIR_HTTP_LOCAL:false}
   outbox:
     polling: 1s
     lote: 100

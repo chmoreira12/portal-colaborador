@@ -1050,19 +1050,37 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** Resource Server restrito ao POST interno, RS256, perfil de serviço, audiência, revisão PostgreSQL, subject e scope; tratamento nativo de falhas para 401/403/503.
 - **Por quê:** Separar a credencial da aplicação da sessão do usuário e impedir validade baseada somente na assinatura.
-- **Onde:** [SegurancaValidacaoInterna](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/SegurancaValidacaoInterna.java), [ConfiguracaoJwtServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/ConfiguracaoJwtServico.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [SegurancaValidacaoInterna](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/SegurancaValidacaoInterna.java), [ConfiguracaoJwtServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/ConfiguracaoJwtServico.java). Commit `863c714`; CI integrado pendente.
 
 ### 168. Contrato de validação autoritativa de sessão — 15/12/2026
 
 - **Revisar:** DTO estrito com pessoaId/sid/papel/jti e resposta booleana; FluxoSessoes consulta primário sem cache positivo; Problem Details e no-store.
 - **Por quê:** Distinguir sessão inválida de impossibilidade de consulta e não expor estado pessoal.
-- **Onde:** [ValidacaoSessaoController](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/interno/ValidacaoSessaoController.java), [ValidacaoSessaoRequest](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/interno/ValidacaoSessaoRequest.java), [ErrosValidacaoInterna](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/interno/ErrosValidacaoInterna.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [ValidacaoSessaoController](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/interno/ValidacaoSessaoController.java), [ValidacaoSessaoRequest](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/interno/ValidacaoSessaoRequest.java), [ErrosValidacaoInterna](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/interno/ErrosValidacaoInterna.java). Commit `863c714`; CI integrado pendente.
 
 ### 169. Testes HTTP de segurança e validação interna — 15/12/2026
 
 - **Revisar:** HTTP real, PostgreSQL, JWT de serviço nativo, rejeição de perfil de usuário, cliente/scope indevidos, revisão invalidada, entrada estrita, revogação e restrição confirmadas.
 - **Por quê:** Comprovar fail-closed no transporte efetivo e ausência de cache positivo após mudança persistida.
-- **Onde:** [AuthorizationServerIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/AuthorizationServerIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [AuthorizationServerIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/AuthorizationServerIT.java). Commit `863c714`; CI integrado pendente.
+
+### 170. OAuth2 Client e configuração de destino interno — 15/12/2026
+
+- **Revisar:** Client Credentials oficial, ClientRegistration exclusivo e configuração validada de URLs, TLS, credenciais externas e scope mínimo.
+- **Por quê:** Separar autenticação da aplicação de usuário, sem habilitar filtros de negócio ou clientes compartilhados.
+- **Onde:** [ConfiguracaoClienteIdentidade](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ConfiguracaoClienteIdentidade.java), [IdentidadeProperties](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/IdentidadeProperties.java), [pom.xml](../colaborador-service/pom.xml). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 171. Gerenciamento e reutilização de tokens de aplicação — 15/12/2026
+
+- **Revisar:** AuthorizedClientServiceOAuth2AuthorizedClientManager, provider Client Credentials, cache local apenas de Bearer de aplicação, lock limitado e margem de renovação.
+- **Por quê:** Evitar emissão por requisição e aquisições simultâneas; 401/403 invalida estado local sem repetir automaticamente.
+- **Onde:** [ClienteIdentidade](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ClienteIdentidade.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 172. HTTP Service Client e interpretação estrita da resposta — 15/12/2026
+
+- **Revisar:** @PostExchange/RestClient com transporte JDK, redirects NEVER, timeouts, JSON estrito e booleano explícito; exceções sanitizadas e métricas sem identificadores.
+- **Por quê:** Não confundir credencial interna inválida ou indisponibilidade com sessão de usuário inválida.
+- **Onde:** [ValidacaoSessao](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ValidacaoSessao.java), [ClienteIdentidadeTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/identidade/ClienteIdentidadeTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 
