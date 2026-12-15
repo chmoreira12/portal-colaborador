@@ -966,7 +966,13 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** SecureRandom private static final reutilizado em conferirPar; cada invocação preenche um novo desafio32bytes e mantém assinatura/verificação SHA256withRSA e emissãoRS256.
 - **Por quê:** Corrigir java:S2119 sem reduzir entropia, definir semente, suprimir regra ou alterar comportamento fail-closed. TokensRefresh já mantém uma instância reutilizável por bean; nenhuma outra correção necessária nas classes produtivas M04.01.
-- **Onde:** [ChavesAssinatura.conferirPar](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ChavesAssinatura.java), [testes de chaves](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/ChavesAssinaturaTest.java), [emissãoJWT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/EmissorAccessTokenTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [ChavesAssinatura.conferirPar](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ChavesAssinatura.java), [testes de chaves](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/ChavesAssinaturaTest.java), [emissãoJWT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/EmissorAccessTokenTest.java). Commit `e8feff8`; CI integrado pendente.
+
+### 154. Encerramento da M04.01 após aprovação integrada — 14/12/2026
+
+- **Revisar:** Autenticação interna, JWT/sessões/refresh e correção S2119 aprovados em e8feff8;549 testes, Docker, Trivy e Quality Gate PASSED.
+- **Por quê:** Encerrar o núcleo interno sem confundir com endpoints ou autorização HTTP; preservar reprovação anterior e evidência da correção.
+- **Onde:** [ADR-025](adr/ADR-025-autenticacao-jwt-sessoes-e-refresh.md), [roadmap](07-ROADMAP.md), [progresso](08-PROGRESSO.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

@@ -4,7 +4,7 @@
 **Última atualização:** 2026-12-14\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Última aprovação integrada reportada pelo mentor:** `c67d1b5f311abb6e589909a5be0332457183dafb`, run `49295505656`, SUCCESS: 488 testes (368 cadastrais, 118 identidade, 2 distribuídos), zero falhas/erros/ignorados; Docker Build, Trivy e SonarQube Quality Gate aprovados. **M03.05 e M03 CONCLUÍDAS; M04.01 EM ANDAMENTO.** Blocos10A–F implementados e validados localmente:549 testes aprovados, sem falhas/erros/ignorados. Bloqueio anterior de swap resolvido pelo usuário. Estado a4e91e0 enviado pelo usuário e testado remotamente:549 testes/Docker/Trivy aprovados, Quality Gate FAILED no run49420964603; correção residualS2119 aprovada localmente em nova rodada completa; reanálise remota pendente. M04.01 permanece EM ANDAMENTO.
+**Última aprovação integrada reportada pelo mentor:** e8feff8f3e1eb8188acc2d4a6953e1f9fa315be4, workflow49433447509/job152164173100, SUCCESS:549 testes (223 unitários+145 integrações cadastrais,68 unitários+111 integrações identidade,2 distribuídos), zero falhas/erros/ignorados. Docker Build dos dois serviços, Trivy e SonarQube Quality Gate PASSED; S2119 corrigido remotamente. **M04.01 CONCLUÍDA; M04.02 EM ANDAMENTO**, somente Bloco11A autorizado. Sem endpointsOAuth2/JWKS ou segurança HTTP produtiva. Aprovação do estado integrado, não execução individual dos commits anteriores.
 
 **Histórico da execução parcial anterior, superado posteriormente por16032bc e pelo encerramento da M03.02:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
@@ -15,11 +15,11 @@
 | Item | Estado |
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
-| Última tarefa concluída | M03 e M03.05, c67d1b5/run49295505656 aprovados pelo mentor |
-| Tarefa desta sessão | Correção residualS2119 aprovada localmente:549 testes e verificações estáticas; nova aprovação remota pendente |
-| Próxima ação | Push reservado ao usuário; aguardar aprovação remota integral da correção. Não iniciar M04.02 |
+| Última tarefa concluída | M04.01, e8feff8/run49433447509/job152164173100 aprovados pelo mentor |
+| Tarefa desta sessão | Bloco11A:encerramento documental e fundação persistente de clientesOAuth2 |
+| Próxima ação | Implementar/validar somente Bloco11A; sem Bloco11B ou push |
 | Código e infraestrutura | Núcleo interno de autenticação/sessões/JWT/refresh/revogação e harness implementados; V11/V12/V13 aditivas |
-| Última evidência remota | a4e91e0/run49420964603:549 testes, Docker e Trivy aprovados; Sonar FAILED. Último estado com todos os gates aprovados:c67d1b5/run49295505656; origem mentor |
+| Última evidência remota | e8feff8/run49433447509:549 testes e todos os gates aprovados; origem mentor |
 | Última validação local própria | Correção residual:549 casos (368 cadastro,179 identidade,2 harness), zero falhas/erros/ignorados. Testes focados8 são subconjunto, não adicionais |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
@@ -2237,3 +2237,7 @@ Evidência reportada pelo mentor: remoto a4e91e05f0dffbbf08083b3a1ae86949337abae
 JaCoCo final:cadastro995/1042 linhas (95,49%) e406/532 branches (76,32%); identidade1068/1112 linhas (96,04%) e659/892 branches (73,88%). Logs e monitoramento próprios `residual-*-result.json`, `residual-*-memory.jsonl` e `residual-*.log` em `/var/tmp/portal-bloco10`, sem material criptográfico impresso. JDK21, Maven192MiB, testes320MiB e filhos256MiB, execução sequencial/temporários em disco. RAM disponível mínima781MiB; swap livre mínima3967MiB. Limiares650MiB/450MiB preservados; nenhuma interrupção por recursos. Sem processos Java do projeto ou contêineres remanescentes, sem limpeza de recursos de desenvolvimento.
 
 Actionlint, XML/YAML/JSON, bash/sh, scripts do workflow/runbook, Compose estático, equivalência dos schemas Kafka, links/numeração1–153 e git diff --check aprovados. Nenhum teste, contrato, dependência, migration, workflow ou gate alterado. Somente ChavesAssinatura, progresso e roteiro. Commit convencional desta correção realizado após as verificações, hash a confirmar posteriormente pelo histórico Git, sem commit artificial de autorreferência. **PRONTO PARA PUSH após commit/Git limpo; M04.01 EM ANDAMENTO até CI.** Não executados Docker Build/Trivy/Sonar localmente, push ou M04.02. O FAILED remoto de a4e91e0 é preservado como evidência histórica; não declarar Quality Gate corrigido remotamente antes da reanálise.
+
+### 2026-12-14 — Item 154: Encerramento da M04.01 após aprovação integrada
+
+Mentor confirmou remotamente main/e8feff8f3e1eb8188acc2d4a6953e1f9fa315be4, workflow49433447509/job152164173100 SUCCESS,549 testes e todos os gates, incluindo S2119 resolvido. M04.01 CONCLUÍDA; M04.02 inicia somente Bloco11A (dependência oficial, registro persistente e testes focados). Git inicial limpo; RAM disponível2713MiB, swap livre5123MiB, nenhum contêiner ativo. Planejados commit documental e incremento coerente de persistência/testes; sem endpoints,11B,push ou varredura ampla. Limite de utilização Codex não é consultável pela ferramenta.

@@ -1,6 +1,6 @@
 # ADR-025 — Autenticação, JWT, sessões persistentes e refresh tokens
 
-**Status:** Aceita e implementada no núcleo interno do Bloco10; validação final local aprovada, CI pendente.
+**Status:** Aceita, implementada e aprovada remotamente em e8feff8/run49433447509/job152164173100:549 testes e gates aprovados, evidência do mentor. M04.01 CONCLUÍDA; exposição HTTP continua nos próximos marcos.
 **Data:** 2026-12-14
 **Marco:** M04.01
 

@@ -4,9 +4,9 @@ Plataforma corporativa educacional e de portfólio. A documentação normativa e
 em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 [08-PROGRESSO.md](docs/08-PROGRESSO.md).
 
-**M03 e M03.05 CONCLUÍDAS (c67d1b5/run49295505656, conforme mentor). M04.01 EM ANDAMENTO.**
-488 testes aprovados: 368 cadastrais, 118 de identidade e 2 distribuídos; zero falhas, erros ou ignorados. Docker Build, Trivy e SonarQube Quality Gate aprovados.
-M04.01 implementada internamente: autenticação nativa, RSA/RS256/JWKS público interno, sessões persistentes, rotação de refresh, reuse detection, revogação e validação autoritativa. Validação local aprovada:549 testes (368 cadastro,179 identidade,2 distribuídos), zero falhas/erros/ignorados; CI novo pendente. Sem endpoints de autenticação ou autorização HTTP produtiva.
+**M03 e M03.05 CONCLUÍDAS (c67d1b5/run49295505656, conforme mentor). M04.01 CONCLUÍDA; M04.02 EM ANDAMENTO (somente Bloco11A).**
+549 testes aprovados:368 cadastrais,179 identidade,2 distribuídos; zero falhas/erros/ignorados. e8feff8/run49433447509/job152164173100, SUCCESS confirmado pelo mentor; Docker dos dois serviços, Trivy e Quality Gate aprovados.
+M04.01 implementada internamente: autenticação nativa, RSA/RS256/JWKS público interno, sessões persistentes, rotação de refresh, reuse detection, revogação e validação autoritativa. Validação local aprovada:549 testes (368 cadastro,179 identidade,2 distribuídos), zero falhas/erros/ignorados; CI integrado aprovado em e8feff8. Sem endpoints de autenticação ou autorização HTTP produtiva.
 Controllers administrativos do colaborador-service permanecem fora do scan.
 
 **M01 — Fundação técnica e CI inicial e M01.05 CONCLUÍDAS.**
@@ -2047,3 +2047,7 @@ Spring Security Core7.1.3 gerenciado pelo Boot, UserDetailsService no primário,
 Core/JOSE7.1.3 e Nimbus10.9.1, RSA externo protegido e JWKS público interno, Access JWT RS256 e refresh opaco256bits. Sessões PostgreSQL revalidam conta/credencial sob locks; rotação atômica, reuse detection com revogação commitada, revogação individual/global, integração com restrições/quarentena e auditoria sem credenciais. Prazos iniciais5min/7dias/30dias. V13 preserva histórico e invalida sessões legadas sem prova; revisão global impede reutilizar snapshots após substituição da credencial.
 
 Validação local:549 testes, sem falhas/erros/ignorados; harness real inclui autenticação→JWT→refresh→revogação e persistência após reinício. JaCoCo cadastro95,49% linhas/76,32% branches; identidade96,04%/73,88%. [ADR-025](docs/adr/ADR-025-autenticacao-jwt-sessoes-e-refresh.md), [progresso](docs/08-PROGRESSO.md) e [configuração/rotação de chaves](docs/09-OPERACAO.md). M04.01 permanece EM ANDAMENTO até CI. Não há endpoints de autenticação/JWKS, autorização HTTP produtiva ou M04.02 implementada. Access token revogado ainda exige a futura consulta autoritativa nos serviços protegidos.
+
+### Encerramento M04.01
+
+Mentor confirmou e8feff8/run49433447509/job152164173100 SUCCESS:549 testes (223+145 cadastro,68+111 identidade,2 harness), zero falhas/erros/ignorados, Docker Build dos serviços, Trivy e Sonar Quality Gate PASSED; S2119 corrigido. M04.01 CONCLUÍDA; M04.02 inicia somente pela fundação de clientesOAuth2. Endpoints e segurança HTTP permanecem pendentes. Histórico da reprovação anterior preservado no progresso.
