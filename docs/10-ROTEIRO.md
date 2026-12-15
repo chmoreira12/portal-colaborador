@@ -1014,37 +1014,55 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** Snapshot de revisão obtido junto do hash na autenticação nativa; FOR UPDATE revalida estado/revisão/expiração, assinatura local e retorno após commit. BCrypt fora de locks.
 - **Por quê:** Rejeitar bloqueio/rotação ocorridos durante a verificação de credenciais, sem transação de banco durante rede.
-- **Onde:** [EmissaoServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/EmissaoServico.java), [ClientesServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/ClientesServico.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [EmissaoServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/EmissaoServico.java), [ClientesServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/ClientesServico.java). Commit `3141e2c`; CI integrado pendente.
 
 ### 162. JWT de serviço com JwtGenerator e perfil distinto — 15/12/2026
 
 - **Revisar:** Gerador/customizer oficiais, RS256/kid ativo, issuer fixo, audiência interna distinta, token_use=service, client_id/revisão, jti e scopes; sem sid/roles/refresh.
 - **Por quê:** Distinguir usuários e aplicações mesmo com as mesmas chaves e limitar vida a5min/expiração da credencial.
-- **Onde:** [ConfiguracaoJwtServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/ConfiguracaoJwtServico.java), [PerfilJwtServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/PerfilJwtServico.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [ConfiguracaoJwtServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/ConfiguracaoJwtServico.java), [PerfilJwtServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/PerfilJwtServico.java). Commit `3141e2c`; CI integrado pendente.
 
 ### 163. JWKSource público e compartilhamento seguro da assinatura — 15/12/2026
 
 - **Revisar:** JWKSource de publicação reconstruído exclusivamente do conjunto público; encoder privado ativo existente é usado diretamente pelo gerador de serviço.
 - **Por quê:** Evitar duplicação/geração de chaves privadas e manter rotação entre tokens de usuário e serviço.
-- **Onde:** [ChavesAssinatura](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ChavesAssinatura.java), [configuração](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/ConfiguracaoJwtServico.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [ChavesAssinatura](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ChavesAssinatura.java), [configuração](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/ConfiguracaoJwtServico.java). Commit `3141e2c`; CI integrado pendente.
 
 ### 164. Revisão monotônica e invalidação autoritativa de tokens — 15/12/2026
 
 - **Revisar:** V15 aditiva usa sequência global/trigger para credencial, habilitação, scopes e settings; comparação online no primário sem cache.
 - **Por quê:** Bloqueio/rotação/redução de autorização invalidam tokens e reabilitação/recriação não restaura épocas anteriores.
-- **Onde:** [V15](../identidade-service/src/main/resources/db/migration/V15__versionar_autorizacao_de_clientes.sql), [EstadoTokenServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/EstadoTokenServico.java), [AutorizacoesJwtServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/AutorizacoesJwtServico.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [V15](../identidade-service/src/main/resources/db/migration/V15__versionar_autorizacao_de_clientes.sql), [EstadoTokenServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/EstadoTokenServico.java), [AutorizacoesJwtServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/AutorizacoesJwtServico.java). Commit `3141e2c`; CI integrado pendente.
 
 ### 165. SecurityFilterChain restrita do Authorization Server — 15/12/2026
 
 - **Revisar:** Matcher exato POST/token e GET/jwks, Basic confidencial e somente conversor/providerCC; stateless/NullSecurityContext, CSRF exceto POSTBasic e falhas OAuth2 sanitizadas.
 - **Por quê:** Não habilitar grant interativo, metadados, introspecção, revogação, login ou segurança geral M04.03.
-- **Onde:** [SegurancaAuthorizationServer](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/SegurancaAuthorizationServer.java), [TransporteServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/TransporteServico.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [SegurancaAuthorizationServer](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/SegurancaAuthorizationServer.java), [TransporteServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/TransporteServico.java). Commit `3141e2c`; CI integrado pendente.
 
 ### 166. Testes reais do Authorization Server e disputa de emissão — 15/12/2026
 
 - **Revisar:** PostgreSQL e servidor HTTP real, assinatura/JWKS, protocolos negativos, invalidação, falha do banco e bloqueio commitado durante emissão.
 - **Por quê:** Comprovar o fluxo oficial e rejeição concorrente sem mocks como única evidência.
-- **Onde:** [AuthorizationServerIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/AuthorizationServerIT.java), [TransporteServicoTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/TransporteServicoTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [AuthorizationServerIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/AuthorizationServerIT.java), [TransporteServicoTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/TransporteServicoTest.java). Commit `3141e2c`; CI integrado pendente.
+
+### 167. Segurança do endpoint interno — 15/12/2026
+
+- **Revisar:** Resource Server restrito ao POST interno, RS256, perfil de serviço, audiência, revisão PostgreSQL, subject e scope; tratamento nativo de falhas para 401/403/503.
+- **Por quê:** Separar a credencial da aplicação da sessão do usuário e impedir validade baseada somente na assinatura.
+- **Onde:** [SegurancaValidacaoInterna](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/SegurancaValidacaoInterna.java), [ConfiguracaoJwtServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/ConfiguracaoJwtServico.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 168. Contrato de validação autoritativa de sessão — 15/12/2026
+
+- **Revisar:** DTO estrito com pessoaId/sid/papel/jti e resposta booleana; FluxoSessoes consulta primário sem cache positivo; Problem Details e no-store.
+- **Por quê:** Distinguir sessão inválida de impossibilidade de consulta e não expor estado pessoal.
+- **Onde:** [ValidacaoSessaoController](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/interno/ValidacaoSessaoController.java), [ValidacaoSessaoRequest](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/interno/ValidacaoSessaoRequest.java), [ErrosValidacaoInterna](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/interno/ErrosValidacaoInterna.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 169. Testes HTTP de segurança e validação interna — 15/12/2026
+
+- **Revisar:** HTTP real, PostgreSQL, JWT de serviço nativo, rejeição de perfil de usuário, cliente/scope indevidos, revisão invalidada, entrada estrita, revogação e restrição confirmadas.
+- **Por quê:** Comprovar fail-closed no transporte efetivo e ausência de cache positivo após mudança persistida.
+- **Onde:** [AuthorizationServerIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/AuthorizationServerIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

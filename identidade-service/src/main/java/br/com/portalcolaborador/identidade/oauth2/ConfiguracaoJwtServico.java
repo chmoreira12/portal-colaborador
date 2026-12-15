@@ -35,7 +35,7 @@ public class ConfiguracaoJwtServico {
         return value->{
             var jwt=decoder.decode(value);
             try {if(!estado.atual(jwt)) {throw new BadJwtException("CREDENCIAL_SERVICO_INVALIDA");}}
-            catch(org.springframework.dao.DataAccessException unavailable) {throw new JwtServicoIndisponivelException();}
+            catch(org.springframework.dao.DataAccessException | org.springframework.transaction.TransactionException unavailable) {throw new JwtServicoIndisponivelException();}
             return jwt;
         };
     }

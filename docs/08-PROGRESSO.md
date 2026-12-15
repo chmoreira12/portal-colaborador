@@ -4,7 +4,7 @@
 **Última atualização:** 2026-12-15\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Última aprovação integrada reportada pelo mentor:** e8feff8f3e1eb8188acc2d4a6953e1f9fa315be4, workflow49433447509/job152164173100, SUCCESS:549 testes (223 unitários+145 integrações cadastrais,68 unitários+111 integrações identidade,2 distribuídos), zero falhas/erros/ignorados. Docker Build dos dois serviços, Trivy e SonarQube Quality Gate PASSED; S2119 corrigido remotamente. **M04.01 CONCLUÍDA; M04.02 EM ANDAMENTO**, Blocos11A/11B.1 locais preservados; conclusão integral restante da M04.02 autorizada. Sem endpointsOAuth2/JWKS ou segurança HTTP produtiva. Aprovação do estado integrado, não execução individual dos commits anteriores.
+**Última aprovação integrada reportada pelo mentor:** e8feff8f3e1eb8188acc2d4a6953e1f9fa315be4, workflow49433447509/job152164173100, SUCCESS:549 testes (223 unitários+145 integrações cadastrais,68 unitários+111 integrações identidade,2 distribuídos), zero falhas/erros/ignorados. Docker Build dos dois serviços, Trivy e SonarQube Quality Gate PASSED; S2119 corrigido remotamente. **M04.01 CONCLUÍDA; M04.02 EM ANDAMENTO**, Blocos11A/11B.1 locais preservados; conclusão integral restante da M04.02 autorizada. Endpoints específicos OAuth2/JWKS e validação interna implementados localmente; segurança geral das APIs continua pendente. Aprovação do estado integrado, não execução individual dos commits anteriores.
 
 **Histórico da execução parcial anterior, superado posteriormente por16032bc e pelo encerramento da M03.02:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
@@ -2310,3 +2310,15 @@ Primeira compilação detectou import LocalServerPort de pacote inexistente; cor
 
 
 Incremento161–166 validado: oauth-emission-final aprovou71 unitários+42 integrações focadas; após ampliar perfil/TLS/headers, oauth-core-reviewed aprovou73 unitários+7 integrações HTTP reais, sem falhas/erros/ignorados (sobrepostos, não somar). Mínimo disponível2333MiB nas rodadas bem-sucedidas, sem interrupção. Actionlint/estruturas/shell/schema/links/diffcheck aprovados. Commit agrupa emissão+invalidação+HTTP inseparáveis para não expor estado intermediário inseguro. Endpoint interno, cliente/resiliência e validação integrada final ainda pendentes.
+
+### 2026-12-15 — Item 167: Segurança do endpoint interno
+
+Cadeia interna stateless implementada; falhas transacionais na leitura do cliente também são sanitizadas. Sem expansão da segurança geral de negócio.
+
+### 2026-12-15 — Item 168: Contrato de validação autoritativa de sessão
+
+Jti estrutural obrigatório, sem inventário de Access Tokens. A futura camada M04.03 deverá verificar o JWT de usuário antes de consultar as claims autoritativamente.
+
+### 2026-12-15 — Item 169: Testes HTTP de segurança e validação interna
+
+Compilação e 73 unitários aprovados; 10 cenários HTTP PostgreSQL aprovados na execução internal-http-pass; ampliação final de restrição/inatividade revalidada em internal-http-final. Corrigidos tipo explícito do ProblemDetail, tratamento nativo de AuthenticationServiceException e fixture transacional compatível com constraint diferida de credencial/ativação. CI integrado pendente.
