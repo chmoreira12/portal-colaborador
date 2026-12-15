@@ -1,10 +1,10 @@
 # Portal do Colaborador — Progresso e continuidade
 
 **Versão-alvo:** 1.0  
-**Última atualização:** 2026-12-14\
+**Última atualização:** 2026-12-15\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Última aprovação integrada reportada pelo mentor:** e8feff8f3e1eb8188acc2d4a6953e1f9fa315be4, workflow49433447509/job152164173100, SUCCESS:549 testes (223 unitários+145 integrações cadastrais,68 unitários+111 integrações identidade,2 distribuídos), zero falhas/erros/ignorados. Docker Build dos dois serviços, Trivy e SonarQube Quality Gate PASSED; S2119 corrigido remotamente. **M04.01 CONCLUÍDA; M04.02 EM ANDAMENTO**, Bloco11A aprovado localmente pelo mentor e somente Bloco11B.1 autorizado nesta sessão. Sem endpointsOAuth2/JWKS ou segurança HTTP produtiva. Aprovação do estado integrado, não execução individual dos commits anteriores.
+**Última aprovação integrada reportada pelo mentor:** e8feff8f3e1eb8188acc2d4a6953e1f9fa315be4, workflow49433447509/job152164173100, SUCCESS:549 testes (223 unitários+145 integrações cadastrais,68 unitários+111 integrações identidade,2 distribuídos), zero falhas/erros/ignorados. Docker Build dos dois serviços, Trivy e SonarQube Quality Gate PASSED; S2119 corrigido remotamente. **M04.01 CONCLUÍDA; M04.02 EM ANDAMENTO**, Blocos11A/11B.1 locais preservados; conclusão integral restante da M04.02 autorizada. Sem endpointsOAuth2/JWKS ou segurança HTTP produtiva. Aprovação do estado integrado, não execução individual dos commits anteriores.
 
 **Histórico da execução parcial anterior, superado posteriormente por16032bc e pelo encerramento da M03.02:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
@@ -16,8 +16,8 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M04.01, e8feff8/run49433447509/job152164173100 aprovados pelo mentor |
-| Tarefa desta sessão | Bloco11B.1 CONCLUÍDO localmente:71 unitários+36 integrações focadas aprovados; CI novo pendente |
-| Próxima ação | Encerrar no11B.1; não iniciar11B.2 ou realizar push |
+| Tarefa desta sessão | Conclusão autorizada da M04.02: emissão/HTTP, endpoint interno, cliente/resiliência e harness em implementação |
+| Próxima ação | Concluir11B.2–11F com validações/commits locais; não iniciarM04.03 ou push |
 | Código e infraestrutura | V14 preservada; metadados Authorization Server e autenticação interna de clientes, sem endpoints ou emissão |
 | Última evidência remota | e8feff8/run49433447509:549 testes e todos os gates aprovados; origem mentor |
 | Última validação local própria | Bloco11B.1:71 unitários+36 integrações da identidade, zero falhas/erros/ignorados. Baseline remoto549 preservado; não reexecutado integralmente nesta rodada |
@@ -2283,3 +2283,30 @@ O OAuth2AuthorizationService nativo vazio exigido pelo construtor do provider fi
 
 
 Revisão final11B.1: actionlint, XML/YAML/JSON, scripts shell/workflow, schemas Kafka equivalentes, links/numeração1–160 e git diff --check aprovados. Nenhum processo Java do projeto ou contêiner remanescente. BLOCO11B.1 CONCLUÍDO localmente; M04.02 e ADR-026 EM ANDAMENTO, novo CI pendente. Os dois commits anteriores ecbc4b2/add5165 foram preservados. Encerrar aqui, sem11B.2 ou push.
+
+### 2026-12-15 — Item 161: Revalidação transacional do cliente antes da emissão
+
+Bloco11 restante integral autorizado; Git inicial f02a4a8/ahead3 limpo, commits anteriores preservados. RAM inicial3225MiB/swap8087MiB livre, disco161GiB, nenhum contêiner ativo. Emissão nativa sob lock curto da linha do cliente; prova de revisão anexada somente em memória ao RegisteredClient, removida antes de persistir settings. Nenhum rehash automático, endpoint administrativo ou segredo produtivo criado.
+
+### 2026-12-15 — Item 162: JWT de serviço com JwtGenerator e perfil distinto
+
+JwtGenerator e provider Client Credentials oficiais preservam semântica OAuth2. Defaults públicos configuráveis portal.oauth2.audiencia-interna=portal-internal e cliente-validacao=colaborador-service; audiência não pode coincidir com a dos usuários. Tempo/skew30s e claims obrigatórias verificados. Emissor de usuário M04.01 não foi alterado.
+
+### 2026-12-15 — Item 163: JWKSource público e compartilhamento seguro da assinatura
+
+GET/oauth2/jwks publica somente material público, com seleção determinística do kid de assinatura no encoder existente. Chaves externas regulares/protegidas, mínimoRSA2048 e SecureRandom reutilizável mantidos. Teste HTTP lê JWKSet público e verifica assinatura com biblioteca real independente.
+
+### 2026-12-15 — Item 164: Revisão monotônica e invalidação autoritativa de tokens
+
+Avaliado OAuth2AuthorizationService: JDBC oficial persiste Bearer e InMemory retém tokens sem autoridade entre réplicas. Para perfil exclusivamente JWT/CC sem introspecção/revogação por token, serviço sem armazenamento valida o tipo em save e não retém Bearers; leituras retornam ausente e remove recusa (revogação exige revisão do cliente). Autoridade PostgreSQL por revisão, não lista positiva de tokens; endpoints que dependeriam do store não são expostos. Nenhuma migration anterior alterada.
+
+### 2026-12-15 — Item 165: SecurityFilterChain restrita do Authorization Server
+
+Spring Security Config7.1.3 adicionado sem starter/upgrade. Sem permitAll genérico; somente JWKS público. Contextos não web não registram chains. Produção/staging recusam transporte não seguro antes de processar credenciais, sem confiar em headerForwarded arbitrário ou redirecionar secret. TLS/rede confiável de infraestrutura continuam obrigatórios. Endpoints não autorizados continuam404 pelo inventário/ausência de mapeamentos. Testes legados de não exposição adaptados à habilitação contratual, preservando restrição dos demais caminhos.
+
+### 2026-12-15 — Item 166: Testes reais do Authorization Server e disputa de emissão
+
+Primeira compilação detectou import LocalServerPort de pacote inexistente; corrigido pelo JAR efetivo Boot4.1.3. Rodadas seguintes aprovam emissor/framework, HashBasic real,400/401/503 conforme etapas e estados, scopes/grants, estado bloqueado/rotacionado, revisão e falha PostgreSQL. Disputa usa conexão/transação independentes, espera observável em pg_stat_activity, timeouts e encerramento de executor; nenhum Thread.sleep. Testes adicionais rejeitam JWT de usuário e serviço assinado com perfil inválido; relatório final do incremento será conferido antes do commit. Não são aprovação remota.
+
+
+Incremento161–166 validado: oauth-emission-final aprovou71 unitários+42 integrações focadas; após ampliar perfil/TLS/headers, oauth-core-reviewed aprovou73 unitários+7 integrações HTTP reais, sem falhas/erros/ignorados (sobrepostos, não somar). Mínimo disponível2333MiB nas rodadas bem-sucedidas, sem interrupção. Actionlint/estruturas/shell/schema/links/diffcheck aprovados. Commit agrupa emissão+invalidação+HTTP inseparáveis para não expor estado intermediário inseguro. Endpoint interno, cliente/resiliência e validação integrada final ainda pendentes.

@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Repository
 @Transactional(timeout=5)
 public class ClientesServico implements RegisteredClientRepository {
+    public static final String REVISAO="portal.client.revision";
     private static final Set<String> SCOPES=Set.of("sessoes:validar","reautenticacoes:consumir","identidade:sincronizar");
     private static final String HASH="\\{bcrypt}\\$2[aby]\\$1[0-4]\\$[./A-Za-z0-9]{53}";
     private final JdbcRegisteredClientRepository delegate;
@@ -23,6 +24,9 @@ public class ClientesServico implements RegisteredClientRepository {
         this.delegate=new JdbcRegisteredClientRepository(jdbc);
     }
     @Override public void save(RegisteredClient client) {
+        if(client==null) {throw invalida();}
+        var settings=new HashMap<>(client.getClientSettings().getSettings());settings.remove(REVISAO);
+        client=RegisteredClient.from(client).clientSettings(ClientSettings.withSettings(settings).build()).build();
         validar(client);
         var existing=delegate.findById(client.getId());
         if(existing!=null && !existing.getClientId().equals(client.getClientId())) {throw invalida();}
@@ -43,7 +47,11 @@ public class ClientesServico implements RegisteredClientRepository {
     }
     private RegisteredClient buscar(String sql,String valor) {
         if(valor==null) {return null;}
-        var found=jdbc.query(sql,mapper,valor);
+        var found=jdbc.query(sql,(rs,row)->{
+            var c=mapper.mapRow(rs,row);
+            return RegisteredClient.from(c).clientSettings(ClientSettings.withSettings(c.getClientSettings().getSettings())
+                .setting(REVISAO,rs.getLong("revisao")).build()).build();
+        },valor);
         if(found.isEmpty()) {return null;}
         var client=found.getFirst();validar(client);return client;
     }
@@ -61,8 +69,12 @@ public class ClientesServico implements RegisteredClientRepository {
 
         if(ttl.compareTo(Duration.ofSeconds(1))<0 || ttl.compareTo(Duration.ofMinutes(5))>0 || ttl.getNano()!=0
             || !c.getTokenSettings().getSettings().keySet().equals(TokenSettings.builder().build().getSettings().keySet())
-            || !OAuth2TokenFormat.SELF_CONTAINED.equals(c.getTokenSettings().getAccessTokenFormat()) || !c.getClientSettings().getSettings().keySet().equals(ClientSettings.builder().build().getSettings().keySet())
+            || !OAuth2TokenFormat.SELF_CONTAINED.equals(c.getTokenSettings().getAccessTokenFormat()) || !chavesConfiguracaoValidas(c.getClientSettings())
             || c.getClientSettings().isRequireAuthorizationConsent()) {throw invalida();}
+    }
+    private static boolean chavesConfiguracaoValidas(ClientSettings settings) {
+        var keys=new HashSet<>(settings.getSettings().keySet());keys.remove(REVISAO);
+        return keys.equals(ClientSettings.builder().build().getSettings().keySet());
     }
     private static IllegalArgumentException invalida() {return new IllegalArgumentException("CONFIGURACAO_CLIENTE_OAUTH2_INVALIDA");}
 }

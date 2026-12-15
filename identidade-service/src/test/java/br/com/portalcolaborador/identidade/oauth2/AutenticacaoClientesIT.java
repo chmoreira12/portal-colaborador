@@ -95,11 +95,12 @@ class AutenticacaoClientesIT {
     }
     @Test void shouldKeepAllHttpFlowsAndTokenGenerationUnavailableEvenWithValidClient() throws Exception {
         assertThat(settings.getIssuer()).isEqualTo("https://identity.example.com");
-        assertThat(context.getBeansOfType(SecurityFilterChain.class)).isEmpty();
-        assertThat(context.getBeansOfType(OAuth2TokenGenerator.class)).isEmpty();assertThat(context.getBeansOfType(OAuth2AuthorizationService.class)).isEmpty();
+        assertThat(context.getBeansOfType(SecurityFilterChain.class)).containsKey("servidorOAuth");
+        assertThat(context.getBeansOfType(OAuth2TokenGenerator.class)).containsOnlyKeys("geradorJwtServico");assertThat(context.getBeansOfType(OAuth2AuthorizationService.class)).containsOnlyKeys("autorizacoesJwtServico");
         assertThat(context.getBeansOfType(org.springframework.security.authentication.AuthenticationManager.class)).containsOnlyKeys("authenticationManager");
-        for(String path:List.of("/oauth2/token","/oauth2/jwks","/oauth2/authorize","/oauth2/device_authorization","/oauth2/introspect","/oauth2/revoke","/connect/register","/userinfo","/connect/logout","/.well-known/openid-configuration","/login")) {mvc.perform(get(path)).andExpect(status().isNotFound());}
-        mvc.perform(post("/oauth2/token").param("grant_type","client_credentials")).andExpect(status().isNotFound());
+        for(String path:List.of("/oauth2/token","/oauth2/authorize","/oauth2/device_authorization","/oauth2/introspect","/oauth2/revoke","/connect/register","/userinfo","/connect/logout","/.well-known/openid-configuration","/login")) {mvc.perform(get(path)).andExpect(status().isNotFound());}
+        mvc.perform(get("/oauth2/jwks")).andExpect(status().isOk());
+        mvc.perform(post("/oauth2/token").param("grant_type","client_credentials")).andExpect(status().isUnauthorized());
         for(String table:List.of("sessoes","refresh_tokens","contas")) {assertThat(jdbc.queryForObject("SELECT count(*) FROM "+table,Long.class)).isZero();}
     }
     @Test void shouldRejectOversizedMalformedOrMissingSecretsBeforeCryptography() {

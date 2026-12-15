@@ -1008,7 +1008,43 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** 71 unitários e36 integrações da identidade:8 autenticação de clientes,6 persistência,9 credenciais de usuários e13 contexto/provisionamento. HTTP permanece404 e inexistem beans de filtros, gerador ou serviço de autorizações para emissão.
 - **Por quê:** Comprovar BCrypt, bloqueio, scopes, expiração, sanitização e falha real de persistência sem antecipar os próximos controles.
-- **Onde:** [AutenticacaoClientesIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/AutenticacaoClientesIT.java), [ConfiguracaoAuthorizationServerTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/ConfiguracaoAuthorizationServerTest.java), [progresso](08-PROGRESSO.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [AutenticacaoClientesIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/AutenticacaoClientesIT.java), [ConfiguracaoAuthorizationServerTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/ConfiguracaoAuthorizationServerTest.java), [progresso](08-PROGRESSO.md). Commit `f02a4a8`; CI integrado pendente.
+
+### 161. Revalidação transacional do cliente antes da emissão — 15/12/2026
+
+- **Revisar:** Snapshot de revisão obtido junto do hash na autenticação nativa; FOR UPDATE revalida estado/revisão/expiração, assinatura local e retorno após commit. BCrypt fora de locks.
+- **Por quê:** Rejeitar bloqueio/rotação ocorridos durante a verificação de credenciais, sem transação de banco durante rede.
+- **Onde:** [EmissaoServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/EmissaoServico.java), [ClientesServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/ClientesServico.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 162. JWT de serviço com JwtGenerator e perfil distinto — 15/12/2026
+
+- **Revisar:** Gerador/customizer oficiais, RS256/kid ativo, issuer fixo, audiência interna distinta, token_use=service, client_id/revisão, jti e scopes; sem sid/roles/refresh.
+- **Por quê:** Distinguir usuários e aplicações mesmo com as mesmas chaves e limitar vida a5min/expiração da credencial.
+- **Onde:** [ConfiguracaoJwtServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/ConfiguracaoJwtServico.java), [PerfilJwtServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/PerfilJwtServico.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 163. JWKSource público e compartilhamento seguro da assinatura — 15/12/2026
+
+- **Revisar:** JWKSource de publicação reconstruído exclusivamente do conjunto público; encoder privado ativo existente é usado diretamente pelo gerador de serviço.
+- **Por quê:** Evitar duplicação/geração de chaves privadas e manter rotação entre tokens de usuário e serviço.
+- **Onde:** [ChavesAssinatura](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ChavesAssinatura.java), [configuração](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/ConfiguracaoJwtServico.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 164. Revisão monotônica e invalidação autoritativa de tokens — 15/12/2026
+
+- **Revisar:** V15 aditiva usa sequência global/trigger para credencial, habilitação, scopes e settings; comparação online no primário sem cache.
+- **Por quê:** Bloqueio/rotação/redução de autorização invalidam tokens e reabilitação/recriação não restaura épocas anteriores.
+- **Onde:** [V15](../identidade-service/src/main/resources/db/migration/V15__versionar_autorizacao_de_clientes.sql), [EstadoTokenServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/EstadoTokenServico.java), [AutorizacoesJwtServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/AutorizacoesJwtServico.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 165. SecurityFilterChain restrita do Authorization Server — 15/12/2026
+
+- **Revisar:** Matcher exato POST/token e GET/jwks, Basic confidencial e somente conversor/providerCC; stateless/NullSecurityContext, CSRF exceto POSTBasic e falhas OAuth2 sanitizadas.
+- **Por quê:** Não habilitar grant interativo, metadados, introspecção, revogação, login ou segurança geral M04.03.
+- **Onde:** [SegurancaAuthorizationServer](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/SegurancaAuthorizationServer.java), [TransporteServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/TransporteServico.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 166. Testes reais do Authorization Server e disputa de emissão — 15/12/2026
+
+- **Revisar:** PostgreSQL e servidor HTTP real, assinatura/JWKS, protocolos negativos, invalidação, falha do banco e bloqueio commitado durante emissão.
+- **Por quê:** Comprovar o fluxo oficial e rejeição concorrente sem mocks como única evidência.
+- **Onde:** [AuthorizationServerIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/AuthorizationServerIT.java), [TransporteServicoTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/TransporteServicoTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

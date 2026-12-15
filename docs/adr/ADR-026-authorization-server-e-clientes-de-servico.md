@@ -46,3 +46,11 @@ Validação local:71 unitários+36 integrações focadas, PostgreSQL real, sem f
 - [Modelo/componentes oficiais7.1](https://docs.spring.io/spring-security/reference/7.1/servlet/oauth2/authorization-server/core-model-components.html).
 - POM e schema do artefato7.1.3 efetivamente resolvido; APIs conferidas por javap, sem exemplos de versões anteriores.
 - [Segurança](../04-SEGURANCA.md), [contratos](../05-CONTRATOS.md), [ADR-025](ADR-025-autenticacao-jwt-sessoes-e-refresh.md).
+
+## Plano autorizado de conclusão M04.02 — 15/12/2026
+
+Revisão do cliente por sequência global/trigger aditivo, não restaurável por reabilitação ou recriação, será vinculada ao JWT de serviço. Autenticação BCrypt fora de locks; emissão nativa Client Credentials revalida snapshot sob lock da linha, assina localmente e retorna somente após commit. A assinatura não substitui a revisão online no primário. OAuth2AuthorizationService sem armazenamento de Bearer é apropriado ao perfil JWT/CC sem introspecção/revogação por token; essas operações não serão expostas. Bloqueio/rotação/mudança de scopes invalidam a revisão inteira, sem cache positivo.
+
+JwtGenerator/Customizer usarão encoder existente, RS256/kid ativo, audiencia interna distinta, token_use=service, client_id/revisão e scopes; nenhum sid/roles. JWKSource de publicação somente público. SecurityFilterChains terão matchers de método/caminho exatos para token, JWKS e validação interna; nenhum fluxo interativo nem segurança geral de APIs de negócio. Exceções de CSRF apenas nos POSTs exclusivamente Basic/Bearer, sem autenticação por cookies ou HttpSession.
+
+Cliente cadastral usará gerenciador OAuth2 oficial e cache local apenas de token de aplicação, não autorização de usuário. Destinos fixos externos, TLS produtivo, transporte sem redirects/retry implícito, single-flight limitado, consulta tipada @HttpExchange/RestClient. Resiliência direta sem Spring Cloud: orçamento total, circuit breaker, bulkhead e no máximo uma retentativa extra somente na consulta de leitura transitória; nunca em401/403, contrato inválido, refresh ou comandos. Parâmetros e decisões finais acompanharão testes antes de liberação.

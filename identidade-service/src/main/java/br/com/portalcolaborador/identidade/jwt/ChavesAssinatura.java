@@ -56,6 +56,7 @@ public final class ChavesAssinatura {
         if(!signature.verify(proof)) { throw new IllegalArgumentException(); }
     }
     public Map<String,Object> jwks() { return publicas.toJSONObject(); }
+    public com.nimbusds.jose.jwk.source.JWKSource<com.nimbusds.jose.proc.SecurityContext> publicSource() {return new ImmutableJWKSet<>(publicas);}
     JwtEncoder encoder() { return encoder; }
     public String kid() { return kid; }
     @Override public String toString() { return "CHAVES_PROTEGIDAS"; }

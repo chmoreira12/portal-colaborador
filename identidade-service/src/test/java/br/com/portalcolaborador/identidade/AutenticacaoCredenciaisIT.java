@@ -68,8 +68,8 @@ jdbc.update("DELETE FROM quarentenas_pessoa");jdbc.update("DELETE FROM contas");
         jdbc.execute("ALTER TABLE credenciais RENAME TO credenciais_indisponiveis");
         try{assertThatThrownBy(()->users.loadUserByUsername(email)).isInstanceOf(org.springframework.security.authentication.InternalAuthenticationServiceException.class).hasMessage("AUTENTICACAO_INDISPONIVEL").hasNoCause();}
         finally{jdbc.execute("ALTER TABLE credenciais_indisponiveis RENAME TO credenciais");}
-        assertThat(context.getBeansOfType(org.springframework.security.web.SecurityFilterChain.class)).isEmpty();
-        assertThat(context.getBeansOfType(org.springframework.security.web.FilterChainProxy.class)).isEmpty();
+        assertThat(context.getBeansOfType(org.springframework.security.web.SecurityFilterChain.class)).containsKey("servidorOAuth");
+        assertThat(context.getBeansOfType(org.springframework.security.web.FilterChainProxy.class)).hasSize(1);
     }
     @Test void shouldAuthenticateBothRolesUsingRealBcryptWithoutCreatingSessionOrContext(){
         var manager=autenticacao.autenticar(" "+email.toUpperCase(java.util.Locale.ROOT)+" ",senha());

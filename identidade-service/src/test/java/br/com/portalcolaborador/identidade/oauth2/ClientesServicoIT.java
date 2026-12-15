@@ -47,14 +47,15 @@ class ClientesServicoIT {
             .tokenSettings(TokenSettings.builder().accessTokenTimeToLive(Duration.ofMinutes(5)).build()).build();
     }
     @Test @Order(1) void shouldApplyV14WithoutCreatingClientsSessionsOrPrematureEndpoints() throws Exception {
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("14");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("15");
         for(var table:List.of("oauth2_registered_client","contas","sessoes")) {assertThat(jdbc.queryForObject("SELECT count(*) FROM "+table,Long.class)).isZero();}
         assertThat(context.getBeansOfType(RegisteredClientRepository.class)).containsOnlyKeys("clientesServico");
-        assertThat(context.getBeansOfType(SecurityFilterChain.class)).isEmpty();
-        for(var path:List.of("/oauth2/token","/oauth2/jwks","/.well-known/oauth-authorization-server","/.well-known/openid-configuration","/login")) {
+        assertThat(context.getBeansOfType(SecurityFilterChain.class)).containsKey("servidorOAuth");
+        for(var path:List.of("/oauth2/token","/.well-known/oauth-authorization-server","/.well-known/openid-configuration","/login")) {
             mvc.perform(get(path)).andExpect(status().isNotFound());
         }
-        mvc.perform(post("/oauth2/token").param("grant_type","client_credentials")).andExpect(status().isNotFound());
+        mvc.perform(get("/oauth2/jwks")).andExpect(status().isOk());
+        mvc.perform(post("/oauth2/token").param("grant_type","client_credentials")).andExpect(status().isUnauthorized());
         mvc.perform(get("/actuator/health")).andExpect(status().isOk());
     }
     @Test void shouldPersistOfficialSettingsHashAndScopesWithExplicitEnablement() {
@@ -68,7 +69,7 @@ class ClientesServicoIT {
         assertThat(repo.findById(client.getId()).getScopes()).containsExactlyInAnyOrder("sessoes:validar","identidade:sincronizar");
         assertThat(found.getTokenSettings().getAccessTokenTimeToLive()).isEqualTo(Duration.ofMinutes(5));
         assertThat(found.getTokenSettings().getSettings()).isEqualTo(client.getTokenSettings().getSettings());
-        assertThat(found.getClientSettings().getSettings()).isEqualTo(client.getClientSettings().getSettings());
+        assertThat(found.getClientSettings().getSettings()).containsAllEntriesOf(client.getClientSettings().getSettings()).containsKey(ClientesServico.REVISAO);
         assertThat(found.getAuthorizationGrantTypes()).containsExactly(AuthorizationGrantType.CLIENT_CREDENTIALS);
         assertThat(found.toString().contains(hash)).isFalse();
     }
@@ -113,7 +114,7 @@ class ClientesServicoIT {
                 statement.setObject(1,person);statement.executeUpdate();
                 try(var insert=connection.prepareStatement("INSERT INTO contas(id,pessoa_id,email_corporativo,papel,situacao_cadastral,estado_ativacao,versao_observada,versao,criado_em,alterado_em) VALUES (?,?,'migracao@empresa.example.com','GERENTE','ATIVO','PENDENTE_ATIVACAO',1,0,now(),now())")) {insert.setObject(1,account);insert.setObject(2,person);insert.executeUpdate();}
             }
-            var migrated=Flyway.configure().dataSource(url,postgres.getUsername(),postgres.getPassword()).load();migrated.migrate();
+            var migrated=Flyway.configure().dataSource(url,postgres.getUsername(),postgres.getPassword()).target("14").load();migrated.migrate();
             assertThat(migrated.info().current().getVersion().getVersion()).isEqualTo("14");
             try(var connection=java.sql.DriverManager.getConnection(url,postgres.getUsername(),postgres.getPassword());var statement=connection.createStatement();var rows=statement.executeQuery("SELECT id,pessoa_id FROM contas")) {
                 assertThat(rows.next()).isTrue();assertThat(rows.getObject(1)).isEqualTo(account);assertThat(rows.getObject(2)).isEqualTo(person);

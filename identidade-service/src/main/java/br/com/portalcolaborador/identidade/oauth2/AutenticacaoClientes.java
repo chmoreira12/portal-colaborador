@@ -50,6 +50,16 @@ public class AutenticacaoClientes {
             if(authenticated instanceof org.springframework.security.core.CredentialsContainer container){container.eraseCredentials();}
         }
     }
+    org.springframework.security.core.Authentication autenticarEndpoint(org.springframework.security.core.Authentication input) {
+        if(!(input instanceof OAuth2ClientAuthenticationToken token) || !ClientAuthenticationMethod.CLIENT_SECRET_BASIC.equals(token.getClientAuthenticationMethod())) {throw erro("invalid_client");}
+        if(!token.getAdditionalParameters().isEmpty()) {throw erro("unsupported_grant_type");}
+        char[] checked=token.getCredentials()==null?null:token.getCredentials().toString().toCharArray();
+        try {validarEntrada(token.getPrincipal().toString(),checked,token.getClientAuthenticationMethod(),"client_credentials");}
+        finally {if(checked!=null){Arrays.fill(checked,'\0');}}
+        try {return manager.authenticate(input);}
+        catch(OAuth2AuthenticationException rejected) {throw erro(rejected.getError().getErrorCode());}
+        catch(RuntimeException unavailable) {throw erro("server_error");}
+    }
     private static void validarEntrada(String id,char[] secret,ClientAuthenticationMethod metodo,String grant) {
         if(!ClientAuthenticationMethod.CLIENT_SECRET_BASIC.equals(metodo) || id==null || !id.matches("[a-z][a-z0-9-]{0,99}")
             || secret==null || secret.length==0 || secret.length>72) {throw erro("invalid_client");}
