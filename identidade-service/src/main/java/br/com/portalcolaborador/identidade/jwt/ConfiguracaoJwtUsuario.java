@@ -1,4 +1,6 @@
 package br.com.portalcolaborador.identidade.jwt;
+import br.com.portalcolaborador.security.common.AutenticacaoJwtUsuario;
+import br.com.portalcolaborador.security.common.PerfilJwtUsuario;
 import java.time.Clock;
 import java.util.Set;
 import org.springframework.boot.context.properties.*;

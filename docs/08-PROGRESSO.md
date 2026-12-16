@@ -21,9 +21,9 @@
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M04.02,57538b2/workflow49672820889 aprovados pelo mentor;12A/12B concluídos localmente |
 | Tarefa desta sessão | Bloco12C CONCLUÍDO localmente: cadeias HTTP, deny-all de negócios e erros401/403/503 |
-| Próxima ação | Correção residual do12C implementada na branch do PR#1, aguardando CI;12D/12E/12F pendentes |
+| Próxima ação | 12C.1: refatoração técnica compartilhada implementada no PR#1; aguardar CI integral;12D/12E/12F pendentes |
 | Código e infraestrutura | V14/V15 preservadas; emissão/JWKS/validação interna protegidas, cliente HTTP e resiliência implementados |
-| Última evidência remota |20b67d1/run49804136347/job153443656435:265 unitários e154 integrações de cadastro,3 falhas CorrelatedLoggingIT; demais etapas não executadas. Última aprovação integral preservada57538b2/604 testes |
+| Última evidência remota |ca7a567/run49810145824/tentativa2/job153475584986:656 testes, Docker e Trivy aprovados; Sonar FAILED. Última aprovação integral preservada57538b2/604 testes |
 | Última validação local própria | Bloco12C:168 testes focados (106+11 cadastro,14+37 identidade), zero falhas/erros/ignorados; harness compilado, execução distribuída/suítes completas não executadas nesta rodada |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
@@ -2494,3 +2494,8 @@ Bloco12C CONCLUÍDO localmente.168 testes distintos aprovados, zero falhas/erros
 ### 2026-12-16 — Item 199: correção residual de correlação HTTP após Resource Server
 
 PR#1, branch develop/m04-03 sincronizada com20b67d1 (seis commits acima de main). Run49804136347/job153443656435:265 unitários e154 integrações executados,416 aprovados e3 falhas na CorrelatedLoggingIT;401 em vez de500 porque o Bearer fictício era barrado antes das fixtures MVC. Identidade, harness, Docker, Trivy e Sonar não executados. Corrigida somente a fixture em src/test: JWT RS256 descartável, JWKS e contrato OAuth2/sessão via WireMock e política de autorização de teste restrita às rotas/métodos das fixtures, exigindo JwtAuthenticationToken autenticado. Preservadas as assertions originais de trace, W3C, erros e resposta comprometida; ampliada privacidade para credenciais efetivas e acrescentado cenário401/403 de isolamento. Sem alterações produtivas, dependências, migrations ou gates. Implementação remota autorizada; compilação e execução dependem do CI, não executadas localmente. M04.03 em andamento; não fazer merge antes de12D/12E/12F e validação integral.
+
+
+### 2026-12-16 — Itens 200–201: refatoração 12C.1 e builds
+
+CI do commit ca7a567 confirmou a correção do item199:656 testes, zero falhas/erros/ignorados; CorrelatedLoggingIT4/4. Run49810145824 tentativa1 falhou no download do Maven em Docker; reexecução sem mudanças passou ambas as imagens e Trivy, mas Sonar FAILED (job153475584986, SCM ca7a567). Usuário apresentou medida17,0% de duplicação nova,228 linhas,11 blocos. Autorizou correção arquitetural. Biblioteca `portal-security-common` centraliza classes técnicas, adaptadores e contratos de erro locais mantidos. Builds Maven, Docker, agregador e cobertura ajustados. Sem novo serviço, mudança de banco, remoção de testes, alteração do gate ou liberação de negócios. Revisão estática remota; compilação/CI da refatoração pendentes. Merge bloqueado até critérios M04.03; 12D/12E/12F pendentes. Ver ADR-027 revisado.

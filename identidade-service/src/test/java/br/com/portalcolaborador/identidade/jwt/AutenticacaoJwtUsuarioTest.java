@@ -1,4 +1,7 @@
 package br.com.portalcolaborador.identidade.jwt;
+import br.com.portalcolaborador.security.common.VerificacaoUsuarioIndisponivelException;
+import br.com.portalcolaborador.security.common.SessaoUsuarioInvalidaException;
+import br.com.portalcolaborador.security.common.AutenticacaoJwtUsuario;
 
 import java.time.*;
 import java.util.*;

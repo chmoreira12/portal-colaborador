@@ -414,3 +414,8 @@ Actionlint, XML/YAML/JSON, shell/wrappers/workflow, Compose estático, schemas K
 ### Correção residual do12C — correlação HTTP
 
 Run49804136347/job153443656435 em20b67d1:265 unitários aprovados e154 integrações de cadastro,3 falhas (CorrelatedLoggingIT), zero erros/ignorados. A credencial fictícia foi corretamente rejeitada pela cadeia Bearer antes do MVC. A fixture passa a assinar JWT descartável e usar JWKS/OAuth2/validação de sessão por WireMock; TestBean autoriza exclusivamente métodos e rotas de fixture após autenticação. Mantidas as assertions de correlação, propagação W3C, sanitização e resposta comprometida; acrescentada negação401/403 e verificação de privacidade das credenciais efetivas. Nenhuma mudança produtiva nem gate alterado. Compilação e execução do novo estado aguardam CI; demais etapas do run anterior não foram executadas.
+
+
+### 12C.1 — cobertura da biblioteca de segurança
+
+Execução ca7a567/run49810145824:656 testes (265+155 cadastro,84+150 identidade,2 distribuídos), zero falhas/erros/ignorados; quatro casos CorrelatedLoggingIT aprovados. Tentativa1 falhou no download Maven Wrapper em Docker; tentativa2 ambos Docker e Trivy aprovados, Sonar reprovado por gate, evidência do usuário:17,0% de duplicação de código novo. Refatoração mantém os testes existentes nos dois consumidores. CI instala JAR comum antes das suítes, mescla os arquivos jacoco.exec e produz relatório XML/HTML para as classes comuns, com existência do relatório obrigatória; módulo incluído no agregador Sonar. Sem alterações de limiares, testes ignorados ou exclusões. Não executado localmente; nova validação pendente.

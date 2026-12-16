@@ -9,6 +9,7 @@
     <packaging>pom</packaging>
     <name>Portal do Colaborador - Sonar analysis</name>
     <modules>
+        <module>portal-security-common</module>
         <module>colaborador-service</module>
         <module>identidade-service</module>
         <module>integration-tests</module>

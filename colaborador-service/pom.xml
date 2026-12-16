@@ -45,6 +45,11 @@
     </dependencyManagement>
     <dependencies>
         <dependency>
+            <groupId>br.com.portalcolaborador</groupId>
+            <artifactId>portal-security-common</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-oauth2-jose</artifactId>
         </dependency>

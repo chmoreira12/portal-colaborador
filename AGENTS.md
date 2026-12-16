@@ -241,3 +241,8 @@ Ao finalizar, apresentar de forma objetiva e proporcional:
 7. Próximo bloco recomendado e suas dependências. Se já fizer parte do escopo autorizado, continuar sem nova confirmação; se estiver fora, aguardar autorização aplicável antes de executá-lo.
 
 A continuidade, a rastreabilidade e a integridade arquitetural permanecem prioridades. A aceleração muda a organização do trabalho e da mentoria, sem reduzir qualidade, segurança, testes ou critérios de conclusão.
+
+
+### Continuidade de desenvolvimento remoto — M04.03
+
+Quando autorizado pelo usuário, o mentor pode implementar diretamente na branch `develop/m04-03`, PR#1 para `main`, preservando commits lógicos. Não concorrer com Codex local; verificar HEAD e sincronização. A validação depende do CI quando não houver ambiente local disponível; não afirmar execução local inexistente. A main fica preservada até aprovação integral e autorização de merge. A biblioteca técnica `portal-security-common` (ADR-027 revisado) deve ser instalada antes dos builds e incluída na cobertura/qualidade. Não alterar limiares nem suprimir testes para obter aprovação.

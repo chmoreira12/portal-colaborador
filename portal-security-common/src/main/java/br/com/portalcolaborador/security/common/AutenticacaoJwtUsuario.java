@@ -1,4 +1,4 @@
-package br.com.portalcolaborador.colaborador.jwt;
+package br.com.portalcolaborador.security.common;
 import java.util.function.Consumer;
 import org.springframework.security.authentication.*;
 import org.springframework.security.core.*;
@@ -9,11 +9,11 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 /** Fachada do provider nativo: nenhuma escrita em SecurityContext ou cache de autenticação. */
 public final class AutenticacaoJwtUsuario {
     private final AuthenticationManager manager;
-    AutenticacaoJwtUsuario(JwtDecoder decoder,Consumer<Jwt> verificacao) {
+    public AutenticacaoJwtUsuario(JwtDecoder decoder,Consumer<Jwt> verificacao) {
         var provider=new JwtAuthenticationProvider(decoder);provider.setJwtAuthenticationConverter(converter(verificacao));
         manager=new ProviderManager(provider);
     }
-    static JwtAuthenticationConverter converter(Consumer<Jwt> verificacao) {
+    public static JwtAuthenticationConverter converter(Consumer<Jwt> verificacao) {
         var roles=PerfilJwtUsuario.authorities();var result=new JwtAuthenticationConverter();
         result.setJwtGrantedAuthoritiesConverter(jwt->{verificacao.accept(jwt);return roles.convert(jwt).getAuthorities();});return result;
     }

@@ -1,4 +1,4 @@
-package br.com.portalcolaborador.identidade.jwt;
+package br.com.portalcolaborador.security.common;
 
 import java.time.*;
 import java.util.*;

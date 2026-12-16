@@ -43,7 +43,8 @@ jobs:
             ~/.m2/repository
             ~/.m2/wrapper/dists
             !~/.m2/**/settings*.xml
-          key: maven-v2-portal-backend-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-temurin-21-${{ hashFiles('colaborador-service/pom.xml', 'colaborador-service/.mvn/**', 'colaborador-service/mvnw', 'colaborador-service/mvnw.cmd', 'identidade-service/pom.xml', 'identidade-service/.mvn/**', 'identidade-service/mvnw', 'identidade-service/mvnw.cmd', 'integration-tests/pom.xml') }}
+            !~/.m2/repository/br/com/portalcolaborador/portal-security-common/
+          key: maven-v2-portal-backend-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-temurin-21-${{ hashFiles('colaborador-service/pom.xml', 'colaborador-service/.mvn/**', 'colaborador-service/mvnw', 'colaborador-service/mvnw.cmd', 'identidade-service/pom.xml', 'identidade-service/.mvn/**', 'identidade-service/mvnw', 'identidade-service/mvnw.cmd', 'integration-tests/pom.xml', 'portal-security-common/pom.xml') }}
           restore-keys: |
             maven-v2-portal-backend-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-temurin-21-
 
@@ -51,12 +52,24 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: cmp colaborador-service/src/main/resources/contracts/kafka/pessoa-cadastrada-v1.schema.json identidade-service/src/main/resources/contracts/kafka/pessoa-cadastrada-v1.schema.json
 
+      - name: Build shared security library
+        working-directory: ${{ github.workspace }}
+        run: ./colaborador-service/mvnw -B -f portal-security-common/pom.xml clean install
+
       - name: Build and test colaborador-service
         run: ./mvnw -B clean verify
 
       - name: Build and test identidade-service
         working-directory: identidade-service
         run: ./mvnw -B clean verify
+
+      - name: Measure shared security coverage from both services
+        working-directory: ${{ github.workspace }}
+        run: |
+          test -s colaborador-service/target/jacoco.exec
+          test -s identidade-service/target/jacoco.exec
+          ./colaborador-service/mvnw -B -f portal-security-common/pom.xml org.jacoco:jacoco-maven-plugin:0.8.16:merge@merge-service-coverage org.jacoco:jacoco-maven-plugin:0.8.16:report
+          test -s portal-security-common/target/site/jacoco/jacoco.xml
 
       - name: Prepare test-only cadastro launcher classpath
         run: ./mvnw -B org.apache.maven.plugins:maven-dependency-plugin:3.10.0:build-classpath -DincludeScope=test -Dmdep.outputFile=target/integration-classpath.txt
@@ -102,7 +115,8 @@ jobs:
           DOCKER_BUILD_CHECKS_ANNOTATIONS: 'false'
         with:
           builder: ${{ steps.buildx.outputs.name }}
-          context: ./colaborador-service
+          context: .
+          file: ./colaborador-service/Dockerfile
           platforms: linux/amd64
           tags: colaborador-service:ci
           load: true
@@ -121,7 +135,8 @@ jobs:
           DOCKER_BUILD_CHECKS_ANNOTATIONS: 'false'
         with:
           builder: ${{ steps.buildx.outputs.name }}
-          context: ./identidade-service
+          context: .
+          file: ./identidade-service/Dockerfile
           platforms: linux/amd64
           tags: identidade-service:ci
           load: true
@@ -197,6 +212,7 @@ jobs:
             identidade-service/target/failsafe-reports/
             identidade-service/target/site/jacoco/
             integration-tests/target/failsafe-reports/
+            portal-security-common/target/site/jacoco/
           retention-days: 14
           if-no-files-found: warn
 
@@ -217,4 +233,5 @@ jobs:
             ~/.m2/repository
             ~/.m2/wrapper/dists
             !~/.m2/**/settings*.xml
+            !~/.m2/repository/br/com/portalcolaborador/portal-security-common/
           key: ${{ steps.maven-cache.outputs.cache-primary-key }}

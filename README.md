@@ -2074,3 +2074,23 @@ Validação local final: **600 testes**, zero falhas, erros ou ignorados: cadast
 Mentor confirmou57538b2/workflow49672820889/job153001200972 SUCCESS:604 testes (245+145 cadastro,74+138 identidade,2 harness), zero falhas/erros/ignorados, Docker Build, Trivy e Sonar PASSED; S4502 corrigidas. M04.02 CONCLUÍDA; M04.03 inicia pela fundação criptográfica, sem liberação de APIs ou autorização de usuário completa. Limites produtivos anteriores preservados.
 
 Bloco12C: autenticação JWT/sessão conectada às cadeias HTTP dos dois serviços, com erros401/403/503 sanitizados, contexto stateless e CSRF nativo. Negócios continuam deny-all; controllers cadastrais fora do scan.15 novos casos HTTP e168 testes focados totais aprovados localmente, sem equivaler a validação integrada. RBAC/titularidade e liberação de APIs seguem pendentes. Sem push ou início do12D.
+
+
+### 12C.1 — biblioteca técnica compartilhada (PR#1, validação pendente)
+
+A decisão anterior de duplicação das classes técnicas foi revisada no ADR-027. A partir deste incremento, instalar o JAR comum antes dos builds independentes:
+
+```bash
+./colaborador-service/mvnw -B -f portal-security-common/pom.xml clean install
+(cd colaborador-service && ./mvnw -B clean verify)
+(cd identidade-service && ./mvnw -B clean verify)
+```
+
+Para builds de imagem, usar a raiz do repositório (substitui as instruções históricas de contexto por serviço):
+
+```bash
+docker build -f colaborador-service/Dockerfile -t colaborador-service:local .
+docker build -f identidade-service/Dockerfile -t identidade-service:local .
+```
+
+CI inclui a cobertura comum via merge JaCoCo. Sem nova aplicação, sem mudança de contrato, sem exclusões Sonar. M04.03 em andamento; 12D/12E/12F pendentes.

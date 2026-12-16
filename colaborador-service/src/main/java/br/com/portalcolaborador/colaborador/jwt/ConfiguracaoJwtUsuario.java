@@ -1,4 +1,5 @@
 package br.com.portalcolaborador.colaborador.jwt;
+import br.com.portalcolaborador.security.common.AutenticacaoJwtUsuario;
 import org.springframework.context.annotation.*;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;

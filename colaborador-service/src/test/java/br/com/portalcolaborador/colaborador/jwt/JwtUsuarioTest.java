@@ -1,4 +1,5 @@
 package br.com.portalcolaborador.colaborador.jwt;
+import br.com.portalcolaborador.security.common.PerfilJwtUsuario;
 
 import java.time.*;
 import java.util.*;

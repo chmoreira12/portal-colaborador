@@ -1,4 +1,5 @@
 package br.com.portalcolaborador.colaborador.jwt;
+import br.com.portalcolaborador.security.common.PerfilJwtUsuario;
 import java.time.Clock;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.security.oauth2.jwt.*;

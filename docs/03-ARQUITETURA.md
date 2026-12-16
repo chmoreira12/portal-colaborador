@@ -129,7 +129,7 @@ Cada aplicação backend deverá possuir:
 
 O frontend possuirá `package.json`, lockfile, testes, Dockerfile e pipeline próprios. Utilizar npm e `npm ci` no CI.
 
-Inicialmente, não serão criados módulos Maven compartilhados entre as aplicações.
+Inicialmente, não foram criados módulos Maven compartilhados entre as aplicações. A exceção técnica aprovada em12C.1 é `portal-security-common`, conforme ADR-027 revisado.
 
 A infraestrutura deverá ser versionada no próprio repositório.
 
@@ -802,3 +802,8 @@ Cache JWKS é material público, não autorização. Consulta autoritativa por r
 ### Fronteiras HTTP de usuário —12C
 
 Resource Server oficial utiliza exclusivamente o manager composto JWT/sessão de12B; contexto stateless, sem cache positivo. Identidade consulta o primário local; cadastro mantém ClienteIdentidade/OAuth2 e resiliência existentes. Cadeias ordenadas isolam OAuth2 e serviço, bloqueiam descoberta implícita, preservam health técnico e fecham demais rotas com deny-all. A infraestrutura HTTP está conectada; RBAC/titularidade e liberação dos controllers ainda não. Ver [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md) e classificação em [contratos](05-CONTRATOS.md).
+
+
+### 12C.1 — infraestrutura técnica comum
+
+Decisão revisada em 16/12/2026 (12C.1): a biblioteca Maven `portal-security-common` reúne perfil JWT, composição do provider, cadeias HTTP de usuário e representação técnica de erros. Não é aplicação, não contém segredos, bancos, regras de negócio, consulta de sessão, emissão de token nem acesso HTTP a identidade. A configuração local injeta explicitamente a política de erros e os adaptadores autoritativos existentes; `permissoesUsuario` permanece deny-all. A biblioteca é JAR comum instalado antes dos builds dos serviços; imagens continuam separadas, com contexto Docker na raiz e allowlist de arquivos. Cobertura JaCoCo da biblioteca usa dados de execução das duas suítes; módulo incluído no Sonar sem exclusões. A decisão de duplicar os mecanismos técnicos em 12A–12C fica superada; não se compartilham entidades/domínio/estado. Risco: acoplamento de versão do JAR, mitigado por versão explícita e testes/CI de ambos os consumidores. Sem mudança de contrato ou gates. Validação remota pendente.

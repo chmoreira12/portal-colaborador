@@ -1,4 +1,6 @@
 package br.com.portalcolaborador.identidade.jwt;
+import br.com.portalcolaborador.security.common.SessaoUsuarioInvalidaException;
+import br.com.portalcolaborador.security.common.AutenticacaoJwtUsuario;
 import java.time.*;
 import org.springframework.security.oauth2.jwt.*;
 import java.util.*;
