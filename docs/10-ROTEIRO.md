@@ -1301,3 +1301,10 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 - **Revisar:** handoff de JWT efêmero protegido, Resource Server/JWKS reais, consulta síncrona à identidade, proxy Method Security de ConsultaPropria, HTTP401/403/503 e revogação commitada, preservação do cenário de indisponibilidade e recuperação.
 - **Por quê:** comprovar integração do emissor com os dois validadores sem WireMock ou exposição prematura dos handlers, e impedir autorização positiva com sessão inválida.
 - **Onde:** [AtivacaoFixture](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/integration/AtivacaoFixture.java), [ComunicacaoInternaFixture](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/integration/ComunicacaoInternaFixture.java), [ProvisionamentoDistribuidoIT](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java). Validação integral pendente.
+
+
+### 208. Aprovação integrada da segurança de usuário — 16/12/2026
+
+- **Revisar:** evidências do CI integrado, cobertura compartilhada e ausência de duplicação, critérios 12A–12F e limites de exposição.
+- **Por quê:** confirmar comportamento distribuído antes de abrir o Gateway e preservar rastreabilidade.
+- **Onde:** [CI](https://github.com/chmoreira12/portal-colaborador/actions/runs/49880884056), [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md), [progresso](08-PROGRESSO.md). e88d07677b9661527a2cf476b9b9b7aadcdaeda4, run49880884056/job153715848594 SUCCESS: 664 testes (266+162 cadastro,84+150 identidade,2 harness), zero falhas/erros/ignorados; biblioteca comum, JaCoCo, Docker Build, Trivy e Sonar PASSED; Sonar PR#1:89,6% cobertura e 0% duplicação em código novo.

@@ -4,7 +4,7 @@
 **Última atualização:** 2026-12-16\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `develop/m04-03` (PR #1 para `main`, preservada em57538b2)  
-**Última aprovação integrada reportada pelo mentor:**57538b2a746a2632c08ae7c874ec1222652fc291, workflow49672820889/job153001200972 SUCCESS:604 testes (245+145 cadastro,74+138 identidade,2 distribuídos), zero falhas/erros/ignorados; Docker Build dos dois serviços, Trivy e Sonar PASSED, S4502 confirmadas. **M04.02 CONCLUÍDA; M04.03 EM ANDAMENTO**,12A/12B locais sem liberação de APIs. Histórico anterior preservado abaixo.
+**Última aprovação integrada reportada pelo mentor:** e88d07677b9661527a2cf476b9b9b7aadcdaeda4, run49880884056/job153715848594 SUCCESS: 664 testes (266+162 cadastro,84+150 identidade,2 harness), zero falhas/erros/ignorados; biblioteca comum, JaCoCo, Docker Build, Trivy e Sonar PASSED; Sonar PR#1:89,6% cobertura e 0% duplicação em código novo. **M04.03 CONCLUÍDA tecnicamente no PR#1; integração à main pendente.**
 
 **Histórico da execução parcial anterior, superado posteriormente por16032bc e pelo encerramento da M03.02:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
@@ -19,11 +19,11 @@
 | Item | Estado |
 |---|---|
 | Marco encerrado | M04.02 — comunicação autenticada de serviço — CONCLUÍDO; M04.03 em andamento |
-| Última tarefa concluída | 12E aprovado no PR#1,fa8ffe8/run49875682756; M04.02 permanece último marco integral encerrado |
-| Tarefa desta sessão | 12F: consolidação distribuída de segurança implementada; CI pendente |
-| Próxima ação | Conferir CI integral do12F; se aprovado, revisar diff/PR e critérios M04.03, registrar encerramento com evidência e integrar à main conforme autorização; M04.04 somente após encerramento |
+| Última tarefa concluída | M04.03/12F aprovada no PR#1,e88d076/run49880884056 |
+| Tarefa desta sessão | Encerramento documental da M04.03; integração à main pendente |
+| Próxima ação | Integrar PR#1 preservando commits após aprovação do estado documental; conferir CI main; iniciar M04.04 em branch própria |
 | Código e infraestrutura | V14/V15 preservadas; emissão/JWKS/validação interna protegidas, cliente HTTP e resiliência implementados |
-| Última evidência remota |fa8ffe8/run49875682756/job153697535801:664 testes e todos os gates aprovados na branch do PR#1; main57538b2/604 testes |
+| Última evidência remota | e88d07677b9661527a2cf476b9b9b7aadcdaeda4, run49880884056/job153715848594 SUCCESS: 664 testes (266+162 cadastro,84+150 identidade,2 harness), zero falhas/erros/ignorados; biblioteca comum, JaCoCo, Docker Build, Trivy e Sonar PASSED; Sonar PR#1:89,6% cobertura e 0% duplicação em código novo. |
 | Última validação local própria | Bloco12C:168 testes focados (106+11 cadastro,14+37 identidade), zero falhas/erros/ignorados; harness compilado, execução distribuída/suítes completas não executadas nesta rodada |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
@@ -2531,3 +2531,8 @@ fa8ffe8104113614d11e0fd33778855ca97941f6/run49875682756/job153697535801:664 test
 12F amplia a jornada distribuída de bootstrap existente, preservando as duas execuções do harness e todas as assertions anteriores. AtivacaoFixture entrega access JWT emitido pelo núcleo real após ativação, autenticação e registro do cliente OAuth2, por arquivo efêmero 0600 em diretório 0700 do harness, sem imprimir token. ComunicacaoInternaFixture inicializa o cadastro em modo servlet, loopback e porta aleatória, sem registrar handlers de negócio; usa o provider real com JWKS da identidade, Client Credentials e sessão PostgreSQL autoritativa. Confere principal e titularidade pelo proxy real ConsultaPropria sob contexto de segurança de teste explicitamente limpo. Requisições HTTP reais nos dois serviços comprovam401 para Bearer ausente/inválido,403 para JWT válido enquanto negócios estão fechados e401 para o mesmo JWT após revogação commitada. Cadastro retorna503 quando cliente de serviço está bloqueado; verificações diretas existentes de indisponibilidade, reinício e recuperação permanecem. O harness confere marcador de sucesso, permissões do arquivo e ausência do JWT nos logs, e remove diretório temporário no finally. Sem novos endpoints, dependências, migrations, mudanças de gates ou aumento de processos concorrentes. A jornada HTTP completa de APIs publicadas permanece para M04.05/M04.06/M05. A compilação e execução deste incremento ainda dependem do CI; não houve compilação local.
 
 Critérios revisados: perfil JWT e separação usuário/serviço (12A), consulta autoritativa local/remota (12B), cadeias stateless e erros fail closed (12C), biblioteca e cobertura (12C.1), RBAC e Method Security (12D), titularidade e OpenAPI de doze operações preparadas (12E); todos aprovados no baseline acima. A nova jornada12F deve passar no CI integral antes de declarar M04.03 concluída. PR#1 continua draft, main preservada; autorização de merge registrada na conversa. Não iniciar Gateway ainda.
+
+
+### 2026-12-16 — Aprovação integral da M04.03
+
+e88d07677b9661527a2cf476b9b9b7aadcdaeda4, run49880884056/job153715848594 SUCCESS: 664 testes (266+162 cadastro,84+150 identidade,2 harness), zero falhas/erros/ignorados; biblioteca comum, JaCoCo, Docker Build, Trivy e Sonar PASSED; Sonar PR#1:89,6% cobertura e 0% duplicação em código novo. Critérios 12A–12F aprovados; rotas de negócio permanecem fechadas. Revisão remota de escopo e evidências; sem nova execução local. Merge ainda pendente. Usuário autorizou o restante da M04 com commits por responsabilidade, sem flexibilização de gates.

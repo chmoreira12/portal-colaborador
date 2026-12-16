@@ -4,7 +4,7 @@ Plataforma corporativa educacional e de portfólio. A documentação normativa e
 em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 [08-PROGRESSO.md](docs/08-PROGRESSO.md).
 
-**M03 e M03.05 CONCLUÍDAS (c67d1b5/run49295505656, conforme mentor). M04.01 CONCLUÍDA; M04.02 CONCLUÍDA (57538b2/workflow49672820889, conforme mentor); M04.03 EM ANDAMENTO, Blocos12A–12C validados localmente.**
+**M03 e M03.05 CONCLUÍDAS (c67d1b5/run49295505656, conforme mentor). M04.01 CONCLUÍDA; M04.02 CONCLUÍDA (57538b2/workflow49672820889, conforme mentor); M04.03 CONCLUÍDA tecnicamente no PR#1, integração à main pendente.**
 549 testes aprovados:368 cadastrais,179 identidade,2 distribuídos; zero falhas/erros/ignorados. e8feff8/run49433447509/job152164173100, SUCCESS confirmado pelo mentor; Docker dos dois serviços, Trivy e Quality Gate aprovados.
 M04.01 implementada internamente: autenticação nativa, RSA/RS256/JWKS público interno, sessões persistentes, rotação de refresh, reuse detection, revogação e validação autoritativa. Validação local aprovada:549 testes (368 cadastro,179 identidade,2 distribuídos), zero falhas/erros/ignorados; CI integrado aprovado em e8feff8. Sem endpoints de autenticação ou autorização HTTP produtiva.
 Controllers administrativos do colaborador-service permanecem fora do scan.
@@ -2099,3 +2099,8 @@ CI inclui a cobertura comum via merge JaCoCo. Sem nova aplicação, sem mudança
 ### M04.03 — consolidação 12F (PR#1)
 
 12A–12E aprovados no CI do commit `fa8ffe8`, com 664 testes, Docker, Trivy e Sonar. O incremento12F amplia o harness real para autenticação JWT de usuário, titularidade, negação HTTP nos dois serviços e revogação; não publica os controllers. Validação integral do novo estado pendente. M04.04 Gateway ainda não iniciada.
+
+
+### Aprovação integral da M04.03 — 16/12/2026
+
+e88d07677b9661527a2cf476b9b9b7aadcdaeda4, run49880884056/job153715848594 SUCCESS: 664 testes (266+162 cadastro,84+150 identidade,2 harness), zero falhas/erros/ignorados; biblioteca comum, JaCoCo, Docker Build, Trivy e Sonar PASSED; Sonar PR#1:89,6% cobertura e 0% duplicação em código novo. Negócios permanecem deny-all até M05. M04.04 próxima; merge e CI da main ainda pendentes.

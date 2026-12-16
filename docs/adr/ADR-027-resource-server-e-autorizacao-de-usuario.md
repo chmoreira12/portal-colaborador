@@ -1,6 +1,6 @@
 # ADR-027 — Resource Server, sessões e autorização de usuário
 
-**Status:** Em implementação na M04.03; Blocos12A/12B: criptografia e composição autoritativa; conexão HTTP e biblioteca comum12C/12C.1 aprovadas no PR; RBAC12D aprovado no PR; titularidade12E aprovada no PR; consolidação12F implementada aguardando CI integral.
+**Status:** Aceito e implementado na M04.03; aprovação integrada no PR#1 e88d076/run49880884056; merge pendente.
 **Data:** 2026-12-15
 
 ## Contexto
@@ -88,3 +88,8 @@ fa8ffe8104113614d11e0fd33778855ca97941f6/run49875682756/job153697535801:664 test
 12F amplia a jornada distribuída de bootstrap existente, preservando as duas execuções do harness e todas as assertions anteriores. AtivacaoFixture entrega access JWT emitido pelo núcleo real após ativação, autenticação e registro do cliente OAuth2, por arquivo efêmero 0600 em diretório 0700 do harness, sem imprimir token. ComunicacaoInternaFixture inicializa o cadastro em modo servlet, loopback e porta aleatória, sem registrar handlers de negócio; usa o provider real com JWKS da identidade, Client Credentials e sessão PostgreSQL autoritativa. Confere principal e titularidade pelo proxy real ConsultaPropria sob contexto de segurança de teste explicitamente limpo. Requisições HTTP reais nos dois serviços comprovam401 para Bearer ausente/inválido,403 para JWT válido enquanto negócios estão fechados e401 para o mesmo JWT após revogação commitada. Cadastro retorna503 quando cliente de serviço está bloqueado; verificações diretas existentes de indisponibilidade, reinício e recuperação permanecem. O harness confere marcador de sucesso, permissões do arquivo e ausência do JWT nos logs, e remove diretório temporário no finally. Sem novos endpoints, dependências, migrations, mudanças de gates ou aumento de processos concorrentes. A jornada HTTP completa de APIs publicadas permanece para M04.05/M04.06/M05. A compilação e execução deste incremento ainda dependem do CI; não houve compilação local.
 
 Status do ADR permanece em implementação até nova evidência integral; não confundir preparação de segurança com entrega das APIs de negócio.
+
+
+## Aprovação integrada 12F
+
+e88d07677b9661527a2cf476b9b9b7aadcdaeda4, run49880884056/job153715848594 SUCCESS: 664 testes (266+162 cadastro,84+150 identidade,2 harness), zero falhas/erros/ignorados; biblioteca comum, JaCoCo, Docker Build, Trivy e Sonar PASSED; Sonar PR#1:89,6% cobertura e 0% duplicação em código novo. Nenhuma rota de negócio liberada; integração à main ainda pendente.
