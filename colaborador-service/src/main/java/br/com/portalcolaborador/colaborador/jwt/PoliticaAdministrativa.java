@@ -3,7 +3,6 @@ package br.com.portalcolaborador.colaborador.jwt;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authorization.AuthorityAuthorizationManager;
 import org.springframework.security.authorization.AuthorizationManager;
-import org.springframework.security.authorization.SingleResultAuthorizationManager;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.security.web.access.intercept.RequestMatcherDelegatingAuthorizationManager;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
@@ -23,7 +22,7 @@ public final class PoliticaAdministrativa {
         }
         builder.add(paths.matcher(HttpMethod.PUT, "/api/v1/setores/{id}"), AuthorityAuthorizationManager.hasRole("GERENTE"));
         builder.add(paths.matcher(HttpMethod.PATCH, "/api/v1/setores/{id}/situacao"), AuthorityAuthorizationManager.hasRole("GERENTE"));
-        builder.anyRequest().access(SingleResultAuthorizationManager.denyAll());
+        builder.anyRequest().denyAll();
         var politica = builder.build();
         return (authentication, context) -> politica.authorize(authentication, context.getRequest());
     }

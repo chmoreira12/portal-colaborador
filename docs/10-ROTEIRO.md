@@ -1274,3 +1274,10 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 - **Revisar:** RequestMatcherDelegatingAuthorizationManager, allowlist método/path, role nativo, negação padrão, JWT/sessão antes da autorização, TestBean de ativação isolada, teste de persistência e chamadas diretas ao proxy.
 - **Por quê:** validar RBAC sem publicar rotas antes dos marcos M05.01/M05.02; impedir acesso de colaborador, ator forjado e mutações ainda incompletas.
 - **Onde:** [PoliticaAdministrativa](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/PoliticaAdministrativa.java), [AdministracaoCadastralIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/AdministracaoCadastralIT.java), [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md). CI pendente.
+
+
+### 204. API de negação padrão do Spring Security — 16/12/2026
+
+- **Revisar:** RequestMatcherDelegatingAuthorizationManager.Builder.AuthorizedUrl, método público denyAll e delegação interna à decisão negativa; falha de compilação em1f244be.
+- **Por quê:** usar a API pública da versão efetiva7.1.3, mantendo a allowlist e a negação padrão.
+- **Onde:** [PoliticaAdministrativa](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/PoliticaAdministrativa.java), [fonte Spring Security7.1.3](https://github.com/spring-projects/spring-security/blob/7.1.3/web/src/main/java/org/springframework/security/web/access/intercept/RequestMatcherDelegatingAuthorizationManager.java), [CI](https://github.com/chmoreira12/portal-colaborador/actions/runs/49869624119). Correção publicada com validação pendente.
