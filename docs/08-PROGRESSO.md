@@ -12,7 +12,7 @@
 
 **Execução remota anterior, superada por57538b2, reportada pelo mentor:** `efce412b7068e86c32c26c5cf5b0390e12a70ac6`, run `49544899620`, job `152543465292`:600 testes aprovados, zero falhas/erros/ignorados; Docker Build dos dois serviços e Trivy aprovados; **SonarQube Quality Gate FAILED**. Consulta somente leitura à API pública do Sonar confirmou duas issues `java:S4502`, nas configurações OAuth2. Isso não constitui aprovação integral da M04.02. Correção residual autorizada, sem iniciar M04.03.
 
-**Aprovação integrada atual, reportada pelo mentor:**57538b2/workflow49672820889/job153001200972 SUCCESS;604 testes, Docker Build dos dois serviços, Trivy e Sonar PASSED; S4502 confirmadas. **M04.02 CONCLUÍDA; M04.03 EM ANDAMENTO**. Bloco12A exclusivamente autorizado: decoder/claims/authorities/JWKS e testes focados;12B não iniciado. Limite semanal exato não acessível ao agente.
+**Aprovação integrada atual, reportada pelo mentor:**57538b2/workflow49672820889/job153001200972 SUCCESS;604 testes, Docker Build dos dois serviços, Trivy e Sonar PASSED; S4502 confirmadas. **M04.02 CONCLUÍDA; M04.03 EM ANDAMENTO**. Bloco12A concluído localmente;12B autorizado, composição local validada e composição remota em validação. Limite semanal exato não acessível ao agente.
 
 ## 1. Estado atual e próxima ação
 
@@ -20,8 +20,8 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M04.02,57538b2/workflow49672820889 aprovados pelo mentor;12A concluído localmente |
-| Tarefa desta sessão | Bloco12A concluído localmente: decoder/claims/authorities/JWKS, sem novas rotas |
-| Próxima ação | Aguardar autorização do12B; integrar validação autoritativa antes de liberar APIs |
+| Tarefa desta sessão | Bloco12B: composição JWT + consulta autoritativa; sem novas rotas |
+| Próxima ação | Concluir composição remota e validações focadas do12B;12C depende de nova autorização |
 | Código e infraestrutura | V14/V15 preservadas; emissão/JWKS/validação interna protegidas, cliente HTTP e resiliência implementados |
 | Última evidência remota |57538b2/workflow49672820889/job153001200972:604 testes e todos os gates aprovados; origem mentor |
 | Última validação local própria | Bloco12A:50 testes focados (22+2 cadastro,13+13 identidade), zero falhas/erros/ignorados; suítes completas não executadas nesta rodada |
@@ -2435,3 +2435,11 @@ Variáveis públicas JWT_USUARIO_EMISSOR/AUDIENCIA/JWKS_URI são obrigatórias n
 
 Relatórios/evidências próprias em /var/tmp/portal-bloco10/jwt12a-*. Comandos focados: test-compile test -Dtest=JwtUsuarioTest,JwtUsuarioJwksTest,ClienteIdentidadeTest no cadastro; test-compile test -Dtest=JwtUsuarioTest,ChavesAssinaturaTest,EmissorAccessTokenTest na identidade; test-compile failsafe:integration-test failsafe:verify -Dit.test=AuthorizationServerIT na identidade; duas seleções de métodos do ColaboradorServiceApplicationIT para contexto/rotas; test-compile do harness. Sem execução de suíte completa, Docker Build, Trivy ou Sonar locais.
 Validação focada própria:50 testes distintos aprovados, zero falhas/erros/ignorados. Cadastro22 unitários (5 perfil JWT,4 JWKS,13 clienteHTTP) e2 integrações de contexto/ausência de rotas; identidade13 unitários (5 perfil,4 chaves,4 emissor) e13 integrações HTTP do Authorization Server. RAM disponível mínima2075MiB; swap livre mínima6900MiB. Compilação produtiva/testes dos dois serviços e compilação do harness aprovadas. Não executadas suítes completas nem harness distribuído, conforme limite do12A; obrigatórios ao encerrar M04.03.
+
+### 2026-12-15 — Item 187: Composição da autenticação JWT e sessão autoritativa
+
+Bloco12B autorizado: composição nativa implementada na identidade, sem novas rotas. Manager privado não participa da descoberta global de providers. Converter authoritiesUsuario também exige consulta. Testes próprios: test-compile e14 unitários focados aprovados; PostgreSQL real e HTTP OAuth2 existente:18 integrações aprovadas. Sem suíte completa nesta rodada; CI pendente. Limites de commits: composição local; composição remota e classificação após validação. Nenhuma dependência ou migration adicionada.
+
+### 2026-12-15 — Item 188: Consulta local compartilhada e revogação confirmada
+
+Cinco novas integrações compõem RSA/JWT reais e PostgreSQL: sessão/pessoa/papel, inatividade, restrição, quarentena, revisão de credencial, expiração e indisponibilidade real da tabela. Revogação em transação independente, com latches e confirmação por outra conexão, é rejeitada na consulta seguinte. Treze AuthorizationServerIT preservados, sem alteração de cadeias/CSRF. Autenticação não cria sessões nem renova prazos. M04.03 EM ANDAMENTO;12C não autorizado.

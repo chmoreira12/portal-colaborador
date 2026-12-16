@@ -1146,25 +1146,37 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** Resource Server/JOSE7.1.3 pelo BOM; decoderUsuario local na identidade e JWKS externo fixo no cadastro, sem descoberta, redirects ou chave privada; qualifier de decoderServico.
 - **Por quê:** Preparar criptografia sem expor rotas ou selecionar o decoder errado.
-- **Onde:** [Configuração da identidade](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ConfiguracaoJwtUsuario.java), [configuração cadastral](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/ConfiguracaoJwtUsuario.java), [DecoderUsuarioRemoto](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/DecoderUsuarioRemoto.java), [JwtUsuarioProperties](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/JwtUsuarioProperties.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [Configuração da identidade](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ConfiguracaoJwtUsuario.java), [configuração cadastral](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/ConfiguracaoJwtUsuario.java), [DecoderUsuarioRemoto](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/DecoderUsuarioRemoto.java), [JwtUsuarioProperties](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/JwtUsuarioProperties.java). Commit `44e54a5`; CI integrado pendente.
 
 ### 184. Validação criptográfica e claims de usuário — 15/12/2026
 
 - **Revisar:** NimbusJwtDecoder, JwtTypeValidator/Timestamp/Issuer e perfil obrigatório: sub/sid/jti UUID, iat/exp, nbf opcional, aud exclusiva, RS256/kid/at+jwt e skew30s; duração alinhada ao emissor.
 - **Por quê:** Aceitar exatamente a representação M04.01 e rejeitar perfis/tempos incompatíveis.
-- **Onde:** [Perfil identidade](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/PerfilJwtUsuario.java), [perfil cadastral](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/PerfilJwtUsuario.java), [JwtUsuarioTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/JwtUsuarioTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [Perfil identidade](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/PerfilJwtUsuario.java), [perfil cadastral](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/PerfilJwtUsuario.java), [JwtUsuarioTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/JwtUsuarioTest.java). Commit `44e54a5`; CI integrado pendente.
 
 ### 185. Roles, authorities e isolamento de tokens — 15/12/2026
 
 - **Revisar:** JwtAuthenticationConverter mapeia exatamente uma role em ROLE_GERENTE/COLABORADOR; claims de serviço são proibidas. Cadeia interna fixa conversor de scopes, evitando seleção automática do bean de usuário.
 - **Por quê:** Compartilhar RSA não permite misturar identidade de aplicação e usuário.
-- **Onde:** [PerfilJwtUsuario.authorities](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/PerfilJwtUsuario.java), [SegurancaValidacaoInterna](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/SegurancaValidacaoInterna.java), [AuthorizationServerIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/AuthorizationServerIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [PerfilJwtUsuario.authorities](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/PerfilJwtUsuario.java), [SegurancaValidacaoInterna](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/SegurancaValidacaoInterna.java), [AuthorizationServerIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/AuthorizationServerIT.java). Commit `44e54a5`; CI integrado pendente.
 
 ### 186. Validação focada da fundação de segurança — 15/12/2026
 
 - **Revisar:** RSA real descartável e Clock controlável, rotação JWKS/kid antigo e novo, indisponibilidade distinta, timeout, URI/TLS, negação de kid comprometido e contexto sem APIs novas.
 - **Por quê:** Comprovar fail-closed e preservar a M04.02 antes de integrar autorização no12B.
-- **Onde:** [JwtUsuarioJwksTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/JwtUsuarioJwksTest.java), [JwtUsuarioTest cadastral](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/JwtUsuarioTest.java), [ColaboradorServiceApplicationIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [JwtUsuarioJwksTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/JwtUsuarioJwksTest.java), [JwtUsuarioTest cadastral](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/JwtUsuarioTest.java), [ColaboradorServiceApplicationIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md). Commit `44e54a5`; CI integrado pendente.
+
+### 187. Composição da autenticação JWT e sessão autoritativa — 15/12/2026
+
+- **Revisar:** JwtAuthenticationProvider decodifica antes do JwtAuthenticationConverter; a consulta precede a construção do principal. ProviderManager privado, sem fallback, cache ou escrita em SecurityContext.
+- **Por quê:** Assinatura válida não comprova sessão válida; evitar publicação global de outro AuthenticationManager e preservar autenticação de credenciais.
+- **Onde:** [AutenticacaoJwtUsuario](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/AutenticacaoJwtUsuario.java), [ConfiguracaoJwtUsuario](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ConfiguracaoJwtUsuario.java), [AutenticacaoJwtUsuarioTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/AutenticacaoJwtUsuarioTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 188. Consulta local compartilhada e revogação confirmada — 15/12/2026
+
+- **Revisar:** ConsultaSessaoUsuario reutiliza FluxoSessoes e compara papel vigente; endpoint interno e autenticação compartilham consulta ao primário. Sessão inválida e persistência indisponível permanecem distintas.
+- **Por quê:** Evitar duplicação das regras de segurança e autorização por resposta positiva anterior, sem renovar sessão durante consulta.
+- **Onde:** [ConsultaSessaoUsuario](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/ConsultaSessaoUsuario.java), [VerificacaoSessaoUsuario](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/VerificacaoSessaoUsuario.java), [ValidacaoSessaoController](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/interno/ValidacaoSessaoController.java), [AutenticacaoSessaoUsuarioIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/AutenticacaoSessaoUsuarioIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

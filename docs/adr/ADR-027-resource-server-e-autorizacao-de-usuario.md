@@ -1,6 +1,6 @@
 # ADR-027 — Resource Server, sessões e autorização de usuário
 
-**Status:** Em implementação na M04.03; Bloco12A limitado à fundação criptográfica. Filtros de sessão, RBAC e titularidade ainda pendentes.
+**Status:** Em implementação na M04.03; Blocos12A/12B: criptografia e composição autoritativa; conexão às cadeias HTTP, RBAC e titularidade pendentes.
 **Data:** 2026-12-15
 
 ## Contexto
@@ -30,3 +30,11 @@ O12B deverá integrar consulta autoritativa em cada autenticação/requisição 
 Rejeitados: aceitar JWT de serviço como usuário, scopes como roles, chaves privadas no cadastro, trust-all, redirects, descoberta por claims, cache positivo de sessão e liberação de endpoints apenas por assinatura. Validação completa dos dois serviços e harness ocorrerá no encerramento da M04.03;12A executa testes focados reais de criptografia, JWKS e preservação HTTP.
 
 Referência: [Spring Security7.1 Resource Server JWT](https://docs.spring.io/spring-security/reference/7.1/servlet/oauth2/resource-server/jwt.html); APIs conferidas nos jars7.1.3 efetivos.
+
+## Composição implementada no12B — identidade
+
+JwtAuthenticationProvider7.1.3 verifica o JWT antes de chamar JwtAuthenticationConverter. O conversor consulta a sessão antes de construir JwtAuthenticationToken; só então mapeia roles verificadas. AutenticacaoJwtUsuario encapsula ProviderManager sem parent/fallback e não publica outro AuthenticationManager/AuthenticationProvider global, preservando o manager humano. O bean authoritiesUsuario exige a mesma consulta. Nenhuma cadeia de usuário é habilitada neste incremento.
+
+ConsultaSessaoUsuario compartilha FluxoSessoes e comparação do papel entre o endpoint interno e o adaptador local. O núcleo existente relê sessão, conta, credencial, restrições e quarentena no PostgreSQL primário. Cada chamada consulta novamente, sem cache positivo, criação, renovação ou escrita em SecurityContext. Uma transação local já aberta é rejeitada antes da criptografia, impedindo chamadas JWKS/HTTP sob transação. Isso não cancela retroativamente requisições já autorizadas.
+
+SessaoUsuarioInvalidaException deriva de InvalidBearerTokenException; VerificacaoUsuarioIndisponivelException deriva de AuthenticationServiceException e preserva somente motivo enumerado, sem causas sensíveis. JWT inválido, sessão inválida, material criptográfico indisponível e persistência indisponível permanecem distintos. No12C, o failure handler/entry point deverá mapear explicitamente indisponibilidade para503 (inclusive a opção oficial de não relançar AuthenticationServiceException no AuthenticationEntryPointFailureHandler), inválidos para401 e autorização insuficiente para403. Nenhum mapeamento HTTP de usuário é declarado entregue no12B.

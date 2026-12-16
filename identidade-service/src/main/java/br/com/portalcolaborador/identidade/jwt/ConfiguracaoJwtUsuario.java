@@ -18,5 +18,8 @@ public class ConfiguracaoJwtUsuario {
         PerfilJwtUsuario.configurar(decoder,politica.emissor(),politica.audiencia(),politica.acesso(),clock,bloqueadas.kidsBloqueados());
         return value->{try{return decoder.decode(value);}catch(JwtException invalid){throw new BadJwtException("TOKEN_USUARIO_INVALIDO");}};
     }
-    @Bean("authoritiesUsuario") JwtAuthenticationConverter authoritiesUsuario(){return PerfilJwtUsuario.authorities();}
+    @Bean("authoritiesUsuario") JwtAuthenticationConverter authoritiesUsuario(VerificacaoSessaoUsuario verificacao){return AutenticacaoJwtUsuario.converter(verificacao::verificar);}
+    @Bean AutenticacaoJwtUsuario autenticacaoJwtUsuario(@org.springframework.beans.factory.annotation.Qualifier("decoderUsuario") org.springframework.security.oauth2.jwt.JwtDecoder decoder,VerificacaoSessaoUsuario verificacao){
+        return new AutenticacaoJwtUsuario(decoder,verificacao::verificar);
+    }
 }
