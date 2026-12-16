@@ -1,0 +1,32 @@
+# ADR-027 — Resource Server, sessões e autorização de usuário
+
+**Status:** Em implementação na M04.03; Bloco12A limitado à fundação criptográfica. Filtros de sessão, RBAC e titularidade ainda pendentes.
+**Data:** 2026-12-15
+
+## Contexto
+
+M04.02 aprovada em57538b2/workflow49672820889,604 testes e gates. A infraestrutura RSA emite perfis distintos de usuário e aplicação. A assinatura de usuário não comprova que sua sessão continua válida, conforme segurança§3–5 e ADR-025/026.
+
+## Decisão implementada no12A
+
+Utilizar JwtDecoder/NimbusJwtDecoder/OAuth2TokenValidator e JwtAuthenticationConverter oficiais7.1.3, Nimbus10.9.1 e BOM Boot4.1.3. Identidade verifica com publicSource de ChavesAssinatura; cadastro obtém somente JWKS no destino externo fixo /oauth2/jwks da identidade autorizada. Não há chave privada no cadastro, descoberta por issuer/claims ou biblioteca JWT paralela. RestOperations/RestTemplate é o adaptador exigido pelo builder Nimbus7.1.3 para JWKS, com transporte JDK e redirects NEVER; a integração de aplicação segue @HttpExchange/RestClient. Sem starter/autoconfiguração HTTP de Resource Server.
+
+Perfil preserva sub/sid/jti UUID canônicos, roles em lista com exatamente GERENTE ou COLABORADOR, issuer explícito, audiência exclusiva de usuário, iat/exp obrigatórios e nbf opcional; RS256/kid/at+jwt, coerência temporal, duração máxima alinhada ao emissor (default5min) e clock skew30s. Claims de serviço (token_use/client_id/client_rev/scope/scp) são incompatíveis. Converter roles produz ROLE_GERENTE/ROLE_COLABORADOR, sem promover scopes. Código de perfil é local em cada serviço, sem módulo produtivo compartilhado; testes equivalentes verificam o contrato do emissor existente.
+
+Beans decoderUsuario/decoderServico e authoritiesUsuario são nomeados; a cadeia interna injeta decoderServico por Qualifier e fixa seu conversor padrão de scopes explicitamente. Isso evita seleção automática do conversor de usuário pelo configurer. Nenhuma cadeia geral ou rota de negócio é criada no12A; CSRF, Basic, marcador servidor-servidor e controles de origem do ADR-026 são preservados.
+
+## JWKS, rotação e incidentes
+
+URI configurada externamente, mesma origem autorizada da integração de identidade e caminho fixo, TLS/hostname/CA padrão em produção. HTTP somente loopback, dev/test e permissão explícita já existente. Conexão/leitura possuem os limites externos da integração; redirects são rejeitados. Não há chamada JWKS na inicialização. Cache de chaves públicas do Nimbus é permitido; não armazena validade de sessão ou permissões. Novo kid provoca atualização e chaves anteriores permanecem aceitas enquanto autorizadas na janela de rotação.
+
+Em comprometimento: parar assinatura com a chave afetada, retirar sua publicação, configurar portal.jwt-usuario.kids-bloqueados em todos os validadores e reiniciar/substituir todas as réplicas, confirmando aplicação da configuração. A negação de kid ocorre independentemente do TTL do cache; não aguardar apenas a expiração das chaves. Invalidar sessões pertinentes pelo núcleo existente, conforme procedimento operacional autorizado. Não há endpoint de administração de chaves nem recarga distribuída automática. Operação produtiva depende de secrets/IAM/deployment ainda pendentes.
+
+Token inválido gera BadJwtException sanitizada. Falha de obtenção do material público necessário é indisponibilidade distinta, sem autorizar. Chave em cache previamente autorizada pode verificar assinatura durante falha JWKS; isso jamais substitui consulta autoritativa da sessão.
+
+## Consequências e próximos blocos
+
+O12B deverá integrar consulta autoritativa em cada autenticação/requisição antes de liberar rotas, distinguindo401 de503; identidade consulta primário local e cadastro usa ValidadorSessaoInterna. Não se cria cache positivo. RBAC, titularidade e method security seguirão requisitos existentes em incrementos posteriores, sem decisões antecipadas neste ADR. Nenhum principal derivará de headers arbitrários.
+
+Rejeitados: aceitar JWT de serviço como usuário, scopes como roles, chaves privadas no cadastro, trust-all, redirects, descoberta por claims, cache positivo de sessão e liberação de endpoints apenas por assinatura. Validação completa dos dois serviços e harness ocorrerá no encerramento da M04.03;12A executa testes focados reais de criptografia, JWKS e preservação HTTP.
+
+Referência: [Spring Security7.1 Resource Server JWT](https://docs.spring.io/spring-security/reference/7.1/servlet/oauth2/resource-server/jwt.html); APIs conferidas nos jars7.1.3 efetivos.

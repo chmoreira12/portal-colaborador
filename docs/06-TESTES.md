@@ -383,3 +383,9 @@ Testes HTTP reais comprovam Client Credentials sem token CSRF, JWKS público, Be
 Validação final própria: **604 testes**, zero falhas, erros ou ignorados. Cadastro:245 unitários+145 integrações; identidade:74 unitários+138 integrações; harness:2. Não somadas execuções focadas ou repetidas. JaCoCo cadastro:95.79% linhas/78.33% branches; identidade:96.11%/72.84%. RAM disponível mínima:1325MiB; swap livre mínima:6301MiB. Nenhuma interrupção por memória.
 
 Regra java:S4502 confirmada no Sonar remoto; sua nova aprovação depende do próximo CI. Sem suppressions ou relaxamento dos testes anteriores.
+
+### Bloco12A — validação focada de JWT de usuário
+
+Validação focada própria:50 testes distintos aprovados, zero falhas/erros/ignorados. Cadastro22 unitários (5 perfil JWT,4 JWKS,13 clienteHTTP) e2 integrações de contexto/ausência de rotas; identidade13 unitários (5 perfil,4 chaves,4 emissor) e13 integrações HTTP do Authorization Server. RAM disponível mínima2075MiB; swap livre mínima6900MiB. Compilação produtiva/testes dos dois serviços e compilação do harness aprovadas. Não executadas suítes completas nem harness distribuído, conforme limite do12A; obrigatórios ao encerrar M04.03.
+
+Material RSA apenas descartável; Clock fixo nos testes de claims; WireMock real para JWKS, rotação, indisponibilidade e timeout. Contexto PostgreSQL real comprova preservação HTTP e ausência de rotas novas. Não somar esses50 testes aos604 do CI como se uma suíte completa nova tivesse sido executada.

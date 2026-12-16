@@ -73,7 +73,8 @@ class ProvisionamentoDistribuidoIT {
             env.put("PORTAL_AUTENTICACAO_KIDATIVO","e2e");env.put("PORTAL_AUTENTICACAO_ARQUIVOCHAVES",jwtKeys.toString());
         }
         env.put("SERVER_ADDRESS","127.0.0.1");env.put("SERVER_PORT",db==identidade?Integer.toString(identityPort):"0");
-        env.put("IDENTIDADE_BASE_URL","http://127.0.0.1:"+identityPort);env.put("IDENTIDADE_TOKEN_URL","http://127.0.0.1:"+identityPort+"/oauth2/token");env.put("IDENTIDADE_CLIENT_ID","colaborador-service");env.put("IDENTIDADE_CLIENT_SECRET",oauthSecret);env.put("IDENTIDADE_PERMITIR_HTTP_LOCAL","true");env.put("SPRING_PROFILES_ACTIVE","dev");
+        env.put("IDENTIDADE_BASE_URL","http://127.0.0.1:"+identityPort);env.put("IDENTIDADE_TOKEN_URL","http://127.0.0.1:"+identityPort+"/oauth2/token");env.put("IDENTIDADE_CLIENT_ID","colaborador-service");env.put("IDENTIDADE_CLIENT_SECRET",oauthSecret);env.put("IDENTIDADE_PERMITIR_HTTP_LOCAL","true");
+        env.put("JWT_USUARIO_EMISSOR","https://identity.example.com");env.put("JWT_USUARIO_AUDIENCIA","portal-api");env.put("JWT_USUARIO_JWKS_URI","http://127.0.0.1:"+identityPort+"/oauth2/jwks");env.put("SPRING_PROFILES_ACTIVE","dev");
         env.putAll(overrides);
         return builder.start();
     }

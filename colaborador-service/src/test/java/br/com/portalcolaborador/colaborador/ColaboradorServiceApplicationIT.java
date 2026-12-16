@@ -101,6 +101,7 @@ class ColaboradorServiceApplicationIT {
     @ServiceConnection
     static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18.7");
 
+    @Autowired private org.springframework.context.ApplicationContext applicationContext;
     @Autowired
     private MockMvc mvc;
 
@@ -2625,6 +2626,13 @@ class ColaboradorServiceApplicationIT {
         for (var path : List.of("/api/v1/setores", "/api/v1/colaboradores", "/api/v1/gerentes", "/v3/api-docs", "/swagger-ui/index.html")) {
             mvc.perform(get(path)).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isNotFound());
         }
+    }
+
+    @Test
+    void shouldPrepareUserDecoderWithoutRegisteringSecurityChainsOrLogin() throws Exception {
+        assertThat(applicationContext.getBean("decoderUsuario",org.springframework.security.oauth2.jwt.JwtDecoder.class)).isInstanceOf(br.com.portalcolaborador.colaborador.jwt.DecoderUsuarioRemoto.class);
+        assertThat(applicationContext.getBeansOfType(org.springframework.security.web.SecurityFilterChain.class)).isEmpty();
+        for(String path:List.of("/login","/oauth2/token","/.well-known/openid-configuration")){mvc.perform(get(path)).andExpect(status().isNotFound());}
     }
 
     @Autowired

@@ -4,13 +4,13 @@
 **Última atualização:** 2026-12-15\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Última aprovação integrada reportada pelo mentor:** e8feff8f3e1eb8188acc2d4a6953e1f9fa315be4, workflow49433447509/job152164173100, SUCCESS:549 testes (223 unitários+145 integrações cadastrais,68 unitários+111 integrações identidade,2 distribuídos), zero falhas/erros/ignorados. Docker Build dos dois serviços, Trivy e SonarQube Quality Gate PASSED; S2119 corrigido remotamente. **M04.01 CONCLUÍDA; M04.02 EM ANDAMENTO**, Blocos11A/11B.1 locais preservados; implementação restante da M04.02 concluída e validada localmente; aprovação remota pendente. Endpoints específicos OAuth2/JWKS e validação interna implementados localmente; segurança geral das APIs continua pendente. Aprovação do estado integrado, não execução individual dos commits anteriores.
+**Última aprovação integrada reportada pelo mentor:**57538b2a746a2632c08ae7c874ec1222652fc291, workflow49672820889/job153001200972 SUCCESS:604 testes (245+145 cadastro,74+138 identidade,2 distribuídos), zero falhas/erros/ignorados; Docker Build dos dois serviços, Trivy e Sonar PASSED, S4502 confirmadas. **M04.02 CONCLUÍDA; M04.03 EM ANDAMENTO**,12A local sem liberação de APIs. Histórico anterior preservado abaixo.
 
 **Histórico da execução parcial anterior, superado posteriormente por16032bc e pelo encerramento da M03.02:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
 **Histórico remoto superado pela aprovação de d7dcda0:** `ea5042e`, run `49181561630`, tentativa1:410 testes aprovados, zero falhas/erros/ignorados; Docker Build dos dois serviços e Trivy aprovados; **SonarQube Quality Gate FAILED**. Não equivale à aprovação integrada da M03.03. Correção documentada no item111; reanálise posteriormente aprovada emd7dcda0/run49183866657.
 
-**Execução remota mais recente, reportada pelo mentor:** `efce412b7068e86c32c26c5cf5b0390e12a70ac6`, run `49544899620`, job `152543465292`:600 testes aprovados, zero falhas/erros/ignorados; Docker Build dos dois serviços e Trivy aprovados; **SonarQube Quality Gate FAILED**. Consulta somente leitura à API pública do Sonar confirmou duas issues `java:S4502`, nas configurações OAuth2. Isso não constitui aprovação integral da M04.02. Correção residual autorizada, sem iniciar M04.03.
+**Execução remota anterior, superada por57538b2, reportada pelo mentor:** `efce412b7068e86c32c26c5cf5b0390e12a70ac6`, run `49544899620`, job `152543465292`:600 testes aprovados, zero falhas/erros/ignorados; Docker Build dos dois serviços e Trivy aprovados; **SonarQube Quality Gate FAILED**. Consulta somente leitura à API pública do Sonar confirmou duas issues `java:S4502`, nas configurações OAuth2. Isso não constitui aprovação integral da M04.02. Correção residual autorizada, sem iniciar M04.03.
 
 **Aprovação integrada atual, reportada pelo mentor:**57538b2/workflow49672820889/job153001200972 SUCCESS;604 testes, Docker Build dos dois serviços, Trivy e Sonar PASSED; S4502 confirmadas. **M04.02 CONCLUÍDA; M04.03 EM ANDAMENTO**. Bloco12A exclusivamente autorizado: decoder/claims/authorities/JWKS e testes focados;12B não iniciado. Limite semanal exato não acessível ao agente.
 
@@ -19,12 +19,12 @@
 | Item | Estado |
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
-| Última tarefa concluída | M04.01, e8feff8/run49433447509/job152164173100 aprovados pelo mentor |
-| Tarefa desta sessão | Bloco12A: fundação Resource Server/JWT de usuário, sem rotas novas |
-| Próxima ação | Validar/commitar fundação12A; não iniciar12B ou push |
+| Última tarefa concluída | M04.02,57538b2/workflow49672820889 aprovados pelo mentor;12A concluído localmente |
+| Tarefa desta sessão | Bloco12A concluído localmente: decoder/claims/authorities/JWKS, sem novas rotas |
+| Próxima ação | Aguardar autorização do12B; integrar validação autoritativa antes de liberar APIs |
 | Código e infraestrutura | V14/V15 preservadas; emissão/JWKS/validação interna protegidas, cliente HTTP e resiliência implementados |
-| Última evidência remota | efce412/run49544899620/job152543465292:600 testes e Docker/Trivy aprovados, Sonar FAILED; origem mentor |
-| Última validação local própria | Bloco11B.1:71 unitários+36 integrações da identidade, zero falhas/erros/ignorados. Baseline remoto549 preservado; não reexecutado integralmente nesta rodada |
+| Última evidência remota |57538b2/workflow49672820889/job153001200972:604 testes e todos os gates aprovados; origem mentor |
+| Última validação local própria | Bloco12A:50 testes focados (22+2 cadastro,13+13 identidade), zero falhas/erros/ignorados; suítes completas não executadas nesta rodada |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -2404,3 +2404,34 @@ PRONTO PARA PUSH após validação local. Nova análise Sonar, Docker Build, Tri
 ### 2026-12-15 — Item 182: Encerramento da comunicação autenticada entre serviços
 
 Mentor confirmou604 testes:245+145 cadastro,74+138 identidade,2 distribuídos, zero falhas/erros/ignorados. M04.02 CONCLUÍDA; M04.03 EM ANDAMENTO, autorização restrita ao12A. Não equivale a execução individual dos commits anteriores. Persistem TLS, secrets, IAM/RBAC, rede, logs PostgreSQL, deployment e segurança geral das APIs. Sem push ou12B.
+
+### 2026-12-15 — Item 183: Fundação do Resource Server e configuração JWKS
+
+Implementado no12A; sem SecurityFilterChain de negócio, consulta de sessão nos filtros ou novas rotas. Validação focada no item186; CI deste incremento pendente.
+
+### 2026-12-15 — Item 184: Validação criptográfica e claims de usuário
+
+Implementado no12A; sem SecurityFilterChain de negócio, consulta de sessão nos filtros ou novas rotas. Validação focada no item186; CI deste incremento pendente.
+
+### 2026-12-15 — Item 185: Roles, authorities e isolamento de tokens
+
+Implementado no12A; sem SecurityFilterChain de negócio, consulta de sessão nos filtros ou novas rotas. Validação focada no item186; CI deste incremento pendente.
+
+### 2026-12-15 — Item 186: Validação focada da fundação de segurança
+
+Validação focada própria:50 testes distintos aprovados, zero falhas/erros/ignorados. Cadastro22 unitários (5 perfil JWT,4 JWKS,13 clienteHTTP) e2 integrações de contexto/ausência de rotas; identidade13 unitários (5 perfil,4 chaves,4 emissor) e13 integrações HTTP do Authorization Server. RAM disponível mínima2075MiB; swap livre mínima6900MiB. Compilação produtiva/testes dos dois serviços e compilação do harness aprovadas. Não executadas suítes completas nem harness distribuído, conforme limite do12A; obrigatórios ao encerrar M04.03.
+
+### Bloco12A — ponto final e retomada
+
+BLOCO12A CONCLUÍDO localmente. M04.03 EM ANDAMENTO. Próximo incremento planejado12B: integrar consulta autoritativa antes de disponibilizar qualquer API; não autorizado nesta execução. Nenhum push. A aprovação remota57538b2/604 testes refere-se ao baseline, não ao código novo.
+
+No cadastro foram necessárias dependências diretas spring-security-oauth2-resource-server e spring-security-oauth2-jose7.1.3 gerenciadas pelo BOM; JOSE/Nimbus antes apareciam somente no classpath de teste/opcional, confirmado pela compilação. Nimbus efetivo10.9.1. Identidade já possuía dependências necessárias; sem atualização geral, starters de segurança HTTP ou biblioteca paralela.
+
+Revisão detectou seleção automática de JwtAuthenticationConverter por tipo no configurer7.1.3: cadeia de serviço passou a fixar seu conversor de scopes, e o decoder recebe Qualifier explícito. Testes HTTP reais preservaram token/JWKS/validação interna, CSRF/marcador, scopes e invalidação; user JWT emitido realmente validou no novo bean e foi rejeitado pelo decoder de serviço, e vice-versa.
+
+JWKS usa RestOperations/RestTemplate somente porque é a API exposta pelo Nimbus builder7.1.3; HTTP de aplicação continua RestClient/@HttpExchange. URI externa validada na mesma origem autorizada, TLS produtivo, conexão/leitura limitadas, redirects NEVER, nenhuma descoberta por claims. Código diagnóstico temporário foi removido. Uma falha inicial do teste de kid desconhecido foi confirmada como HttpTimeoutException na primeira resposta do WireMock (300ms): fixture usa margem2s e teste separado continua comprovando timeout200ms. Não houve ampliação de validade dos tokens ou timeouts produtivos.
+
+Variáveis públicas JWT_USUARIO_EMISSOR/AUDIENCIA/JWKS_URI são obrigatórias no cadastro normal; profile bootstrap exclui configuração. application-test tem fixtures públicas; harness recebeu apenas as mesmas configurações públicas e foi compilado, sem execução distribuída. Após12B, conferir a jornada completa no encerramento da M04.03. Nenhuma configuração da chave privada foi transferida ao cadastro.
+
+Relatórios/evidências próprias em /var/tmp/portal-bloco10/jwt12a-*. Comandos focados: test-compile test -Dtest=JwtUsuarioTest,JwtUsuarioJwksTest,ClienteIdentidadeTest no cadastro; test-compile test -Dtest=JwtUsuarioTest,ChavesAssinaturaTest,EmissorAccessTokenTest na identidade; test-compile failsafe:integration-test failsafe:verify -Dit.test=AuthorizationServerIT na identidade; duas seleções de métodos do ColaboradorServiceApplicationIT para contexto/rotas; test-compile do harness. Sem execução de suíte completa, Docker Build, Trivy ou Sonar locais.
+Validação focada própria:50 testes distintos aprovados, zero falhas/erros/ignorados. Cadastro22 unitários (5 perfil JWT,4 JWKS,13 clienteHTTP) e2 integrações de contexto/ausência de rotas; identidade13 unitários (5 perfil,4 chaves,4 emissor) e13 integrações HTTP do Authorization Server. RAM disponível mínima2075MiB; swap livre mínima6900MiB. Compilação produtiva/testes dos dois serviços e compilação do harness aprovadas. Não executadas suítes completas nem harness distribuído, conforme limite do12A; obrigatórios ao encerrar M04.03.

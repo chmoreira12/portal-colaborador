@@ -15,7 +15,7 @@ import br.com.portalcolaborador.identidade.interno.ProblemasInternos;
 @Configuration(proxyBeanMethods=false)
 @ConditionalOnWebApplication(type=ConditionalOnWebApplication.Type.SERVLET)
 public class SegurancaValidacaoInterna {
-    @Bean @Order(2) SecurityFilterChain validacaoInterna(HttpSecurity http,JwtDecoder decoder,PoliticaServico config,org.springframework.core.env.Environment env)throws Exception {
+    @Bean @Order(2) SecurityFilterChain validacaoInterna(HttpSecurity http,@org.springframework.beans.factory.annotation.Qualifier("decoderServico") JwtDecoder decoder,PoliticaServico config,org.springframework.core.env.Environment env)throws Exception {
         var bearer=new org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationConverter();
         var resolver=new org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver();
         resolver.setAllowUriQueryParameter(false);resolver.setAllowFormEncodedBodyParameter(false);bearer.setBearerTokenResolver(resolver);
@@ -25,7 +25,7 @@ public class SegurancaValidacaoInterna {
             .authorizeHttpRequests(a->a.anyRequest().access((authentication,context)->{
                 var auth=authentication.get();boolean granted=auth instanceof JwtAuthenticationToken jwt && config.clienteValidacao().equals(jwt.getToken().getSubject())
                     && auth.getAuthorities().stream().anyMatch(g->g.getAuthority().equals("SCOPE_sessoes:validar"));return new AuthorizationDecision(granted);
-            })).oauth2ResourceServer(o->o.authenticationConverter(bearer).jwt(j->j.decoder(decoder))
+            })).oauth2ResourceServer(o->o.authenticationConverter(bearer).jwt(j->j.decoder(decoder).jwtAuthenticationConverter(new org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter()))
                 .authenticationEntryPoint(SegurancaValidacaoInterna::rejeitar)
                 .withObjectPostProcessor(new org.springframework.security.config.ObjectPostProcessor<org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter>() {
                     @Override public <O extends org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter> O postProcess(O filter) {

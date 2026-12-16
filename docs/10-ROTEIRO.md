@@ -1140,7 +1140,31 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** Aprovação integrada de57538b2, workflow49672820889/job153001200972:604 testes, Docker Build, Trivy e Sonar PASSED; correçõesS4502 confirmadas.
 - **Por quê:** Encerrar M04.02 com evidência integrada, preservando o histórico da reprovação e os limites produtivos.
-- **Onde:** [README](../README.md), [roadmap](07-ROADMAP.md), [progresso](08-PROGRESSO.md), [ADR-026](adr/ADR-026-authorization-server-e-clientes-de-servico.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [README](../README.md), [roadmap](07-ROADMAP.md), [progresso](08-PROGRESSO.md), [ADR-026](adr/ADR-026-authorization-server-e-clientes-de-servico.md). Commit `43f4d98`; CI integrado pendente.
+
+### 183. Fundação do Resource Server e configuração JWKS — 15/12/2026
+
+- **Revisar:** Resource Server/JOSE7.1.3 pelo BOM; decoderUsuario local na identidade e JWKS externo fixo no cadastro, sem descoberta, redirects ou chave privada; qualifier de decoderServico.
+- **Por quê:** Preparar criptografia sem expor rotas ou selecionar o decoder errado.
+- **Onde:** [Configuração da identidade](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ConfiguracaoJwtUsuario.java), [configuração cadastral](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/ConfiguracaoJwtUsuario.java), [DecoderUsuarioRemoto](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/DecoderUsuarioRemoto.java), [JwtUsuarioProperties](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/JwtUsuarioProperties.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 184. Validação criptográfica e claims de usuário — 15/12/2026
+
+- **Revisar:** NimbusJwtDecoder, JwtTypeValidator/Timestamp/Issuer e perfil obrigatório: sub/sid/jti UUID, iat/exp, nbf opcional, aud exclusiva, RS256/kid/at+jwt e skew30s; duração alinhada ao emissor.
+- **Por quê:** Aceitar exatamente a representação M04.01 e rejeitar perfis/tempos incompatíveis.
+- **Onde:** [Perfil identidade](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/PerfilJwtUsuario.java), [perfil cadastral](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/PerfilJwtUsuario.java), [JwtUsuarioTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/JwtUsuarioTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 185. Roles, authorities e isolamento de tokens — 15/12/2026
+
+- **Revisar:** JwtAuthenticationConverter mapeia exatamente uma role em ROLE_GERENTE/COLABORADOR; claims de serviço são proibidas. Cadeia interna fixa conversor de scopes, evitando seleção automática do bean de usuário.
+- **Por quê:** Compartilhar RSA não permite misturar identidade de aplicação e usuário.
+- **Onde:** [PerfilJwtUsuario.authorities](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/PerfilJwtUsuario.java), [SegurancaValidacaoInterna](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/SegurancaValidacaoInterna.java), [AuthorizationServerIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/AuthorizationServerIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 186. Validação focada da fundação de segurança — 15/12/2026
+
+- **Revisar:** RSA real descartável e Clock controlável, rotação JWKS/kid antigo e novo, indisponibilidade distinta, timeout, URI/TLS, negação de kid comprometido e contexto sem APIs novas.
+- **Por quê:** Comprovar fail-closed e preservar a M04.02 antes de integrar autorização no12B.
+- **Onde:** [JwtUsuarioJwksTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/JwtUsuarioJwksTest.java), [JwtUsuarioTest cadastral](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/JwtUsuarioTest.java), [ColaboradorServiceApplicationIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 
