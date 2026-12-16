@@ -20,11 +20,11 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M04.02,57538b2/workflow49672820889 aprovados pelo mentor;12A/12B concluídos localmente |
-| Tarefa desta sessão | Bloco12C em validação: cadeias HTTP, deny-all de negócios e erros401/403/503 |
-| Próxima ação | Concluir testes focados do12C;12D/12E e liberação de negócios fora da autorização atual |
+| Tarefa desta sessão | Bloco12C CONCLUÍDO localmente: cadeias HTTP, deny-all de negócios e erros401/403/503 |
+| Próxima ação | Aguardar autorização do12D; RBAC/titularidade e liberação de negócios continuam pendentes |
 | Código e infraestrutura | V14/V15 preservadas; emissão/JWKS/validação interna protegidas, cliente HTTP e resiliência implementados |
 | Última evidência remota |57538b2/workflow49672820889/job153001200972:604 testes e todos os gates aprovados; origem mentor |
-| Última validação local própria | Bloco12B:83 testes focados (40+2 cadastro,14+27 identidade), zero falhas/erros/ignorados; harness compilado, execução distribuída/suítes completas não executadas nesta rodada |
+| Última validação local própria | Bloco12C:168 testes focados (106+11 cadastro,14+37 identidade), zero falhas/erros/ignorados; harness compilado, execução distribuída/suítes completas não executadas nesta rodada |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -2456,7 +2456,7 @@ Teste revelou que OAuth2ErrorResponseErrorHandler7.1.3 encaminha HTTP401 ao hand
 
 Bloco12B concluído localmente:83 testes distintos aprovados (cadastro40 unitários+2 integrações; identidade14 unitários+27 integrações), zero falhas/erros/ignorados nos relatórios finais. Inclui21 novos cenários e regressões; não somar ao baseline integrado604. Compilação produtiva/testes dos dois serviços e test-compile do harness aprovadas. Actionlint, XML/YAML/JSON, shell/workflow, Compose estático, equivalência dos schemas, links/numeração e diff-check aprovados. RAM disponível mínima1754MiB e swap livre mínima5616MiB; nenhum limiar violado. Sem novas dependências, migrations ou rotas. Suítes completas, execução distribuída e cobertura global atualizada não executadas nesta rodada, conforme autorização; obrigatórias no encerramento da M04.03. CI deste incremento pendente.12C não iniciado, sem push.
 
-**Ponto de encerramento12B:** commit local da composição na identidade: `d6c7cf3`; composição remota, classificação e consolidação aguardam hash do commit corrente. Nenhum trabalho pendente de12B. Próximo12C fora da autorização atual. ADR-027 permanece em implementação e M04.03 EM ANDAMENTO, sem aprovação remota deste incremento. Nenhum recurso de teste deve permanecer após encerramento; logs/relatórios locais em /var/tmp/portal-bloco10/jwt12b-* e target/{surefire,failsafe}-reports. Limite de utilização exato não acessível ao agente.
+**Ponto de encerramento12B:** commit local da composição na identidade: `d6c7cf3`; `341cccd` — composição remota, classificação e consolidação. Nenhum trabalho pendente de12B. Próximo12C fora da autorização atual. ADR-027 permanece em implementação e M04.03 EM ANDAMENTO, sem aprovação remota deste incremento. Nenhum recurso de teste deve permanecer após encerramento; logs/relatórios locais em /var/tmp/portal-bloco10/jwt12b-* e target/{surefire,failsafe}-reports. Limite de utilização exato não acessível ao agente.
 
 ### 2026-12-15 — Item 192: Inventário das rotas e fechamento das cadeias HTTP
 
@@ -2467,3 +2467,25 @@ Bloco12C autorizado, limitado às cadeias HTTP, erros e validações focadas. Gi
 Cadeias da identidade implementadas com NullSecurityContextRepository/NullRequestCache/STATELESS; permissoesUsuario nega todos os negócios. Fixture@TestBean/TestComponent exclusivamente em testes permite exercitar o filtro real sem publicar controllers. Revisão detectou LogoutFilter e metadados protegidos nativos: login/Basic/logout desabilitados nas novas cadeias; GET/.well-known/** bloqueado antes do Resource Server. Testes iniciais:6 novos HTTP aprovados; duas expectativas históricas de AuthorizationServerIT (quantidade de cadeias e preflight) foram reforçadas para o novo fechamento. Revalidação ampliada em execução; resultado final será registrado no fechamento. Compilação inicial de fixture foi corrigida (imports/overload), sem alterar requisitos.
 
 **Validação da identidade12C concluída:**14 unitários e37 integrações distintas aprovados (7 novos HTTP,13 Authorization Server,5 composição,9 credenciais e3 verificações de fundação/clientes), zero falhas/erros/ignorados no estado final. Uma seleção inicial usou nome inexistente de método; o cenário correto foi executado separadamente e aprovado, sem contabilizar teste não executado. Cadastro em validação.
+
+### 2026-12-15 — Item 194: Resource Server HTTP no cadastro e reaproveitamento da integração
+
+Cadastro validado com8 novas integrações HTTP e3 verificações de contexto. Apenas spring-security-config/web existentes foram promovidos de test para compilação/runtime, versões7.1.3 pelo BOM4.1.3; nenhuma biblioteca paralela ou migration. Sem novos endpoints produtivos; consulta própria e operações administrativas continuam bloqueadas. Erros de compilação de fixture (imports get/post de WireMock versus MockMvc) corrigidos antes da validação.
+
+### 2026-12-15 — Item 195: SecurityContext stateless e isolamento de credenciais
+
+Requisições concorrentes com identidades distintas não se misturam; chamadas consecutivas consultam novamente e rejeitam após revogação confirmada. Principal/roles não são sobrescritos por headers. Não há persistência em HttpSession ou criação indevida de cookies; sessão HTTP forjada não autentica. Garantia não cancela retroativamente operações já autorizadas.
+
+### 2026-12-15 — Item 196: Erros de segurança HTTP e representação Problem Details
+
+Problem Details com type/title/status/detail/instance/codigo e trace válido quando disponível; no-store e mensagens genéricas sem JWT, secrets, SQL ou detalhes de bloqueio.503 comprovado com falha real da tabela local, erros HTTP internos, contrato malformado, timeout, obtenção de token e circuito real aberto.46 slices cadastrais,18 testes do advice e2 de infraestrutura MVC preservados.
+
+### 2026-12-15 — Item 197: CSRF nativo e testes das fronteiras HTTP
+
+Quinze novos casos HTTP (7 identidade,8 cadastro), com RSA real, PostgreSQL/Testcontainers e WireMock para integração remota. Nova cadeia fecha endpoints desconhecidos com401/403 em lugar do404 anterior; expectativas históricas foram reforçadas sem remover cenários. Primeiro teste remoto revelou circuito aberto por falhas de método anterior: fixture reinicia estado real entre métodos, mantendo parâmetros produtivos. Caso dedicado comprova circuito aberto retornando503 sem chamada remota; nenhum limiar de segurança/resiliência foi reduzido.
+
+### 2026-12-15 — Item 198: Consolidação e validação focada do Bloco12C
+
+Bloco12C CONCLUÍDO localmente.168 testes distintos aprovados, zero falhas/erros/ignorados: cadastro106 unitários/slices+11 integrações; identidade14 unitários+37 integrações. Não somar focados/repetidos ao baseline integrado604. Compilação dos dois serviços e do harness aprovadas. RAM disponível mínima1312MiB, swap livre mínima5356MiB, sem violação dos limiares. Actionlint, XML/YAML/JSON, shell, Compose estático, schemas Kafka, links/numeração e diff-check aprovados. Suítes completas/harness distribuído não executados nesta rodada, conforme autorização; obrigatórios no encerramento da M04.03. Nenhum Docker Build/Trivy/Sonar local, push ou avanço para12D.
+
+**Encerramento12C:** identidade em23d1e7d, cadastro/erros/documentação no commit do incremento corrente (hash a confirmar no próximo). Zero pendência técnica identificada dentro do12C; nenhum processo/container de teste remanescente na conferência final. Limite de utilização exato não acessível. M04.03 EM ANDAMENTO, ADR-027 em implementação, CI destes commits pendente. Não executar12D sem nova autorização e não realizar push.

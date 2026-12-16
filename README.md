@@ -4,7 +4,7 @@ Plataforma corporativa educacional e de portfólio. A documentação normativa e
 em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 [08-PROGRESSO.md](docs/08-PROGRESSO.md).
 
-**M03 e M03.05 CONCLUÍDAS (c67d1b5/run49295505656, conforme mentor). M04.01 CONCLUÍDA; M04.02 CONCLUÍDA (57538b2/workflow49672820889, conforme mentor); M04.03 EM ANDAMENTO, fundação12A.**
+**M03 e M03.05 CONCLUÍDAS (c67d1b5/run49295505656, conforme mentor). M04.01 CONCLUÍDA; M04.02 CONCLUÍDA (57538b2/workflow49672820889, conforme mentor); M04.03 EM ANDAMENTO, Blocos12A–12C validados localmente.**
 549 testes aprovados:368 cadastrais,179 identidade,2 distribuídos; zero falhas/erros/ignorados. e8feff8/run49433447509/job152164173100, SUCCESS confirmado pelo mentor; Docker dos dois serviços, Trivy e Quality Gate aprovados.
 M04.01 implementada internamente: autenticação nativa, RSA/RS256/JWKS público interno, sessões persistentes, rotação de refresh, reuse detection, revogação e validação autoritativa. Validação local aprovada:549 testes (368 cadastro,179 identidade,2 distribuídos), zero falhas/erros/ignorados; CI integrado aprovado em e8feff8. Sem endpoints de autenticação ou autorização HTTP produtiva.
 Controllers administrativos do colaborador-service permanecem fora do scan.
@@ -2072,3 +2072,5 @@ Validação local final: **600 testes**, zero falhas, erros ou ignorados: cadast
 ### Encerramento integrado da M04.02
 
 Mentor confirmou57538b2/workflow49672820889/job153001200972 SUCCESS:604 testes (245+145 cadastro,74+138 identidade,2 harness), zero falhas/erros/ignorados, Docker Build, Trivy e Sonar PASSED; S4502 corrigidas. M04.02 CONCLUÍDA; M04.03 inicia pela fundação criptográfica, sem liberação de APIs ou autorização de usuário completa. Limites produtivos anteriores preservados.
+
+Bloco12C: autenticação JWT/sessão conectada às cadeias HTTP dos dois serviços, com erros401/403/503 sanitizados, contexto stateless e CSRF nativo. Negócios continuam deny-all; controllers cadastrais fora do scan.15 novos casos HTTP e168 testes focados totais aprovados localmente, sem equivaler a validação integrada. RBAC/titularidade e liberação de APIs seguem pendentes. Sem push ou início do12D.
