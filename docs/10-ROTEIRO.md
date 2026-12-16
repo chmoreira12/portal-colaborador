@@ -1241,3 +1241,10 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 ---
 
 **Manutenção:** registrar cada implementação individualmente, mesmo em blocos/sessões com várias atividades, seguindo numeração, data e ordem cronológica reais. Preservar Revisar/Por quê/Onde: o que e como foi implementado, conceitos/tecnologias, justificativa e arquivos/classes/métodos reais; confirmar o commit quando disponível e distinguir validação pendente de CI aprovado. Manter registros enxutos para estudo posterior à publicação, sem apostila, código, logs ou resultados detalhados de testes. Não registrar planejamento como entrega nem reescrever registros históricos; novas decisões que substituam anteriores recebem novo item com referência ao histórico.
+
+
+### 199. Fixtures de observabilidade com autenticação real — 16/12/2026
+
+- **Revisar:** regressão do CI em20b67d1, JWT RS256 descartável, JWKS/OAuth2/sessão via WireMock, TestBean restrito às fixtures e preservação de trace/privacidade em HTTP real.
+- **Por quê:** A nova cadeia rejeita credenciais fictícias antes do MVC; testar o tratamento de exceções sem enfraquecer a segurança produtiva.
+- **Onde:** [CorrelatedLoggingIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/CorrelatedLoggingIT.java). Correção implementada na branch do PR#1; CI pendente.

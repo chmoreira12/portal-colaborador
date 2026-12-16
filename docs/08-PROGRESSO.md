@@ -1,9 +1,9 @@
 # Portal do Colaborador — Progresso e continuidade
 
 **Versão-alvo:** 1.0  
-**Última atualização:** 2026-12-15\
+**Última atualização:** 2026-12-16\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
-**Branch de referência:** `main`  
+**Branch de referência:** `develop/m04-03` (PR #1 para `main`, preservada em57538b2)  
 **Última aprovação integrada reportada pelo mentor:**57538b2a746a2632c08ae7c874ec1222652fc291, workflow49672820889/job153001200972 SUCCESS:604 testes (245+145 cadastro,74+138 identidade,2 distribuídos), zero falhas/erros/ignorados; Docker Build dos dois serviços, Trivy e Sonar PASSED, S4502 confirmadas. **M04.02 CONCLUÍDA; M04.03 EM ANDAMENTO**,12A/12B locais sem liberação de APIs. Histórico anterior preservado abaixo.
 
 **Histórico da execução parcial anterior, superado posteriormente por16032bc e pelo encerramento da M03.02:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
@@ -21,9 +21,9 @@
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M04.02,57538b2/workflow49672820889 aprovados pelo mentor;12A/12B concluídos localmente |
 | Tarefa desta sessão | Bloco12C CONCLUÍDO localmente: cadeias HTTP, deny-all de negócios e erros401/403/503 |
-| Próxima ação | Aguardar autorização do12D; RBAC/titularidade e liberação de negócios continuam pendentes |
+| Próxima ação | Correção residual do12C implementada na branch do PR#1, aguardando CI;12D/12E/12F pendentes |
 | Código e infraestrutura | V14/V15 preservadas; emissão/JWKS/validação interna protegidas, cliente HTTP e resiliência implementados |
-| Última evidência remota |57538b2/workflow49672820889/job153001200972:604 testes e todos os gates aprovados; origem mentor |
+| Última evidência remota |20b67d1/run49804136347/job153443656435:265 unitários e154 integrações de cadastro,3 falhas CorrelatedLoggingIT; demais etapas não executadas. Última aprovação integral preservada57538b2/604 testes |
 | Última validação local própria | Bloco12C:168 testes focados (106+11 cadastro,14+37 identidade), zero falhas/erros/ignorados; harness compilado, execução distribuída/suítes completas não executadas nesta rodada |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
@@ -2489,3 +2489,8 @@ Quinze novos casos HTTP (7 identidade,8 cadastro), com RSA real, PostgreSQL/Test
 Bloco12C CONCLUÍDO localmente.168 testes distintos aprovados, zero falhas/erros/ignorados: cadastro106 unitários/slices+11 integrações; identidade14 unitários+37 integrações. Não somar focados/repetidos ao baseline integrado604. Compilação dos dois serviços e do harness aprovadas. RAM disponível mínima1312MiB, swap livre mínima5356MiB, sem violação dos limiares. Actionlint, XML/YAML/JSON, shell, Compose estático, schemas Kafka, links/numeração e diff-check aprovados. Suítes completas/harness distribuído não executados nesta rodada, conforme autorização; obrigatórios no encerramento da M04.03. Nenhum Docker Build/Trivy/Sonar local, push ou avanço para12D.
 
 **Encerramento12C:** identidade em23d1e7d, cadastro/erros/documentação no commit do incremento corrente (hash a confirmar no próximo). Zero pendência técnica identificada dentro do12C; nenhum processo/container de teste remanescente na conferência final. Limite de utilização exato não acessível. M04.03 EM ANDAMENTO, ADR-027 em implementação, CI destes commits pendente. Não executar12D sem nova autorização e não realizar push.
+
+
+### 2026-12-16 — Item 199: correção residual de correlação HTTP após Resource Server
+
+PR#1, branch develop/m04-03 sincronizada com20b67d1 (seis commits acima de main). Run49804136347/job153443656435:265 unitários e154 integrações executados,416 aprovados e3 falhas na CorrelatedLoggingIT;401 em vez de500 porque o Bearer fictício era barrado antes das fixtures MVC. Identidade, harness, Docker, Trivy e Sonar não executados. Corrigida somente a fixture em src/test: JWT RS256 descartável, JWKS e contrato OAuth2/sessão via WireMock e política de autorização de teste restrita às rotas/métodos das fixtures, exigindo JwtAuthenticationToken autenticado. Preservadas as assertions originais de trace, W3C, erros e resposta comprometida; ampliada privacidade para credenciais efetivas e acrescentado cenário401/403 de isolamento. Sem alterações produtivas, dependências, migrations ou gates. Implementação remota autorizada; compilação e execução dependem do CI, não executadas localmente. M04.03 em andamento; não fazer merge antes de12D/12E/12F e validação integral.
