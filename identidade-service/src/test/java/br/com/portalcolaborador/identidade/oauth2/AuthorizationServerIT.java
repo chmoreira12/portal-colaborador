@@ -73,7 +73,7 @@ class AuthorizationServerIT {
  }finally{executor.shutdownNow();assertThat(executor.awaitTermination(10,TimeUnit.SECONDS)).isTrue();}}
  @Test void shouldNotExposeInteractiveMetadataOrAdditionalOAuthEndpoints()throws Exception{
  for(String path:List.of("/oauth2/authorize","/oauth2/introspect","/oauth2/revoke","/oauth2/device_authorization","/connect/register","/userinfo","/connect/logout","/.well-known/oauth-authorization-server","/.well-known/openid-configuration","/login")){
- var response=http.send(HttpRequest.newBuilder(uri(path)).GET().build(),HttpResponse.BodyHandlers.discarding());assertThat(response.statusCode()).isEqualTo(404);}}
+ var response=http.send(HttpRequest.newBuilder(uri(path)).GET().build(),HttpResponse.BodyHandlers.discarding());assertThat(response.statusCode()).isEqualTo(401);}}
  @Test void shouldProtectInternalValidationAndDistinguishInvalidSessionsFromUnavailableStorage()throws Exception{
  var bearer=emitir();String body=payload(UUID.randomUUID(),UUID.randomUUID(),"GERENTE");
  assertThat(validation(null,body).statusCode()).isEqualTo(401);
@@ -142,11 +142,11 @@ class AuthorizationServerIT {
  var response=http.send(request.POST(HttpRequest.BodyPublishers.ofString(form?"access_token="+bearer:body)).build(),HttpResponse.BodyHandlers.ofString());assertThat(response.statusCode()).isEqualTo(401);assertThat(response.headers().allValues("Set-Cookie")).isEmpty();
  }
  var cookieOnly=http.send(HttpRequest.newBuilder(uri("/oauth2/token")).header("Cookie","JSESSIONID=ficticio").header("X-Portal-Service-Request","1").header("Content-Type","application/x-www-form-urlencoded").POST(HttpRequest.BodyPublishers.ofString("grant_type=client_credentials")).build(),HttpResponse.BodyHandlers.ofString());assertThat(cookieOnly.statusCode()).isEqualTo(401);assertThat(cookieOnly.headers().allValues("Set-Cookie")).isEmpty();
- var preflight=http.send(HttpRequest.newBuilder(uri("/oauth2/token")).header("Origin","https://attacker.example.com").header("Access-Control-Request-Method","POST").header("Access-Control-Request-Headers","X-Portal-Service-Request,Authorization").method("OPTIONS",HttpRequest.BodyPublishers.noBody()).build(),HttpResponse.BodyHandlers.ofString());assertThat(preflight.statusCode()).isEqualTo(200);assertThat(preflight.headers().firstValue("Access-Control-Allow-Origin")).isEmpty();assertThat(preflight.headers().firstValue("Access-Control-Allow-Credentials")).isEmpty();assertThat(preflight.headers().firstValue("Access-Control-Allow-Headers")).isEmpty();assertThat(preflight.headers().allValues("Set-Cookie")).isEmpty();
+ var preflight=http.send(HttpRequest.newBuilder(uri("/oauth2/token")).header("Origin","https://attacker.example.com").header("Access-Control-Request-Method","POST").header("Access-Control-Request-Headers","X-Portal-Service-Request,Authorization").method("OPTIONS",HttpRequest.BodyPublishers.noBody()).build(),HttpResponse.BodyHandlers.ofString());assertThat(preflight.statusCode()).isEqualTo(401);assertThat(preflight.headers().firstValue("Access-Control-Allow-Origin")).isEmpty();assertThat(preflight.headers().firstValue("Access-Control-Allow-Credentials")).isEmpty();assertThat(preflight.headers().firstValue("Access-Control-Allow-Headers")).isEmpty();assertThat(preflight.headers().allValues("Set-Cookie")).isEmpty();
  }
 
  @Test void shouldKeepTheNativeCsrfFilterInBothRestrictedChains(){
- assertThat(filterProxy.getFilterChains()).hasSize(2);
+ assertThat(filterProxy.getFilterChains()).hasSize(5);
  for(var chain:filterProxy.getFilterChains()){assertThat(chain.getFilters().stream().anyMatch(org.springframework.security.web.csrf.CsrfFilter.class::isInstance)).isTrue();}
  }
 

@@ -1,6 +1,6 @@
 # ADR-027 — Resource Server, sessões e autorização de usuário
 
-**Status:** Em implementação na M04.03; Blocos12A/12B: criptografia e composição autoritativa; conexão às cadeias HTTP, RBAC e titularidade pendentes.
+**Status:** Em implementação na M04.03; Blocos12A/12B: criptografia e composição autoritativa; conexão HTTP implementada no12C; RBAC e titularidade pendentes.
 **Data:** 2026-12-15
 
 ## Contexto
@@ -46,3 +46,15 @@ No cadastro, o mesmo provider/conversor chama VerificacaoSessaoUsuario, que cons
 IdentidadeIndisponivelException preserva motivo enumerado sem causa ou mensagem remota. A composição converte falhas de comunicação, autenticação da aplicação, contrato, timeout, circuito aberto, saturação e obtenção de token em indisponibilidade de autenticação; resposta negativa de sessão permanece inválida. A implementação oficial7.1.3 encapsula HTTP401 de token em invalid_token_response; a classificação examina tipos/status e códigos estáveis na cadeia, nunca body/descrições. Exceções públicas finais são sanitizadas e sem causas. Não altera classificação de retry ou cria mecanismos paralelos.
 
 Os testes combinam RSA real, JWKS e OAuth2/HTTP via WireMock, resiliência real e PostgreSQL/Testcontainers local. Nenhum endpoint ou SecurityContext persistente foi adicionado. Converter raw de roles continua helper interno de perfil, sem bean alternativo: o bean authoritiesUsuario também requer consulta. Usar a fachada por referência de método no futuro manager da cadeia; não substituir por um JwtAuthenticationProvider configurado apenas com decoder.
+
+## Cadeias HTTP implementadas no12C
+
+Manter as cadeias OAuth2(1) e interna(2) da identidade. Em ambos os serviços, bloquear GET/.well-known/**(3) antes de alcançar o filtro de metadados nativo do Resource Server7.1.3, preservar somente os três GETs health/probes existentes(4), e fechar todas as demais requisições com a cadeia de usuário(5). Os matchers de método/path e AnyRequestMatcher final são explícitos. A cadeia geral usa AuthenticationManagerResolver que retorna somente AutenticacaoJwtUsuario::authenticate; não configura outro JwtAuthenticationProvider ou decoder pela DSL. Nenhuma rota de negócio é permitida: permissoesUsuario é o AuthorizationManager nativo denyAll, a evoluir no12D/12E. Uma identidade autenticada sem permissão recebe403.
+
+STATELESS, NullSecurityContextRepository e NullRequestCache impedem reutilização de autenticação HTTP. Login interativo, Basic de usuário e logout automático são explicitamente desabilitados nas novas cadeias. O contexto é criado/limpo pelo filtro Bearer e infraestrutura oficial, nunca por filtro de autenticação próprio. Processos não web não instanciam estas configurações condicionais. Os healthchecks preservados não constituem exposição de diagnósticos administrativos.
+
+DefaultBearerTokenResolver aceita somente Authorization, sem formulário/URL/cookie; o ponto de extensão rejeita múltiplos headers Authorization. Uma guarda de presença/sintaxe usa o mesmo conversor nativo antes do CsrfFilter, como na cadeia interna anterior: não autentica nem consulta sessão. Evita401 virar403 de CSRF ou criar sessão HTTP diante de credencial ausente. O filtro oficial faz criptografia e consulta autoritativa. CSRF permanece padrão; o configurer de Resource Server aplica somente sua exceção nativa para Bearer. Não há ignoringRequestMatchers/disable manual de CSRF, nem controles servidor-servidor de Origin transferidos às futuras APIs de navegador.
+
+AuthenticationEntryPointFailureHandler é configurado para não relançar AuthenticationServiceException: o entry point retorna503 sanitizado, enquanto JWT/sessão inválidos recebem401 genérico com WWW-Authenticate Bearer. AccessDeniedHandler retorna403. Problem Details/no-store/trace válidos reutilizam a representação existente; OAuth2 mantém seus próprios erros. Nenhuma indisponibilidade vira autorização positiva ou credencial inválida de usuário.
+
+Alternativas rejeitadas: authenticated() para negócios sem regras, matcher restrito que deixasse rotas sem cadeia, filtros artesanais de JWT/sessão, manager global com fallback, CSRF desativado e metadados/logout implicitamente liberados pelo framework. A validação integrada completa permanece para o encerramento da M04.03;12C executa testes HTTP focados com infraestrutura real.

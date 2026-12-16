@@ -20,8 +20,8 @@
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
 | Última tarefa concluída | M04.02,57538b2/workflow49672820889 aprovados pelo mentor;12A/12B concluídos localmente |
-| Tarefa desta sessão | Bloco12B CONCLUÍDO localmente: composição JWT + consulta autoritativa; sem novas rotas |
-| Próxima ação | Aguardar autorização do12C para conexão às cadeias HTTP,401/503 e permissões; não liberar APIs só por JWT |
+| Tarefa desta sessão | Bloco12C em validação: cadeias HTTP, deny-all de negócios e erros401/403/503 |
+| Próxima ação | Concluir testes focados do12C;12D/12E e liberação de negócios fora da autorização atual |
 | Código e infraestrutura | V14/V15 preservadas; emissão/JWKS/validação interna protegidas, cliente HTTP e resiliência implementados |
 | Última evidência remota |57538b2/workflow49672820889/job153001200972:604 testes e todos os gates aprovados; origem mentor |
 | Última validação local própria | Bloco12B:83 testes focados (40+2 cadastro,14+27 identidade), zero falhas/erros/ignorados; harness compilado, execução distribuída/suítes completas não executadas nesta rodada |
@@ -2457,3 +2457,13 @@ Teste revelou que OAuth2ErrorResponseErrorHandler7.1.3 encaminha HTTP401 ao hand
 Bloco12B concluído localmente:83 testes distintos aprovados (cadastro40 unitários+2 integrações; identidade14 unitários+27 integrações), zero falhas/erros/ignorados nos relatórios finais. Inclui21 novos cenários e regressões; não somar ao baseline integrado604. Compilação produtiva/testes dos dois serviços e test-compile do harness aprovadas. Actionlint, XML/YAML/JSON, shell/workflow, Compose estático, equivalência dos schemas, links/numeração e diff-check aprovados. RAM disponível mínima1754MiB e swap livre mínima5616MiB; nenhum limiar violado. Sem novas dependências, migrations ou rotas. Suítes completas, execução distribuída e cobertura global atualizada não executadas nesta rodada, conforme autorização; obrigatórias no encerramento da M04.03. CI deste incremento pendente.12C não iniciado, sem push.
 
 **Ponto de encerramento12B:** commit local da composição na identidade: `d6c7cf3`; composição remota, classificação e consolidação aguardam hash do commit corrente. Nenhum trabalho pendente de12B. Próximo12C fora da autorização atual. ADR-027 permanece em implementação e M04.03 EM ANDAMENTO, sem aprovação remota deste incremento. Nenhum recurso de teste deve permanecer após encerramento; logs/relatórios locais em /var/tmp/portal-bloco10/jwt12b-* e target/{surefire,failsafe}-reports. Limite de utilização exato não acessível ao agente.
+
+### 2026-12-15 — Item 192: Inventário das rotas e fechamento das cadeias HTTP
+
+Bloco12C autorizado, limitado às cadeias HTTP, erros e validações focadas. Git inicial limpo em341cccd, quatro commits anteriores preservados. Inventário: somente POST/oauth2/token, GET/oauth2/jwks e POST/internal/v1/sessoes/validacao são rotas funcionais da identidade; health/probes GET existentes preservados nos dois serviços. Controllers cadastrais seguem fora do scan; autenticação pública, consulta própria e operações administrativas não habilitadas. Limites de commits: identidade; cadastro com Problem Details compartilhado; consolidação após validação.12D não autorizado.
+
+### 2026-12-15 — Item 193: Resource Server HTTP e autenticação autoritativa na identidade
+
+Cadeias da identidade implementadas com NullSecurityContextRepository/NullRequestCache/STATELESS; permissoesUsuario nega todos os negócios. Fixture@TestBean/TestComponent exclusivamente em testes permite exercitar o filtro real sem publicar controllers. Revisão detectou LogoutFilter e metadados protegidos nativos: login/Basic/logout desabilitados nas novas cadeias; GET/.well-known/** bloqueado antes do Resource Server. Testes iniciais:6 novos HTTP aprovados; duas expectativas históricas de AuthorizationServerIT (quantidade de cadeias e preflight) foram reforçadas para o novo fechamento. Revalidação ampliada em execução; resultado final será registrado no fechamento. Compilação inicial de fixture foi corrigida (imports/overload), sem alterar requisitos.
+
+**Validação da identidade12C concluída:**14 unitários e37 integrações distintas aprovados (7 novos HTTP,13 Authorization Server,5 composição,9 credenciais e3 verificações de fundação/clientes), zero falhas/erros/ignorados no estado final. Uma seleção inicial usou nome inexistente de método; o cenário correto foi executado separadamente e aprovado, sem contabilizar teste não executado. Cadastro em validação.

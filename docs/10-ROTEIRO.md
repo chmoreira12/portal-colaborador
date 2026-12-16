@@ -1182,19 +1182,31 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** JWT validado origina sub/sid/jti/papel enviados pelo ValidadorSessaoInterna e ClienteIdentidade existentes; OAuth2/RestClient, reutilização de token, circuito, bulkhead e retry permanecem únicos.
 - **Por quê:** Consultar estado atual sem encaminhar JWT de usuário como credencial de aplicação, cachear autorização ou abrir transação local durante HTTP.
-- **Onde:** [VerificacaoSessaoUsuario](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/VerificacaoSessaoUsuario.java), [AutenticacaoJwtUsuario](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/AutenticacaoJwtUsuario.java), [ConfiguracaoJwtUsuario](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/ConfiguracaoJwtUsuario.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [VerificacaoSessaoUsuario](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/VerificacaoSessaoUsuario.java), [AutenticacaoJwtUsuario](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/AutenticacaoJwtUsuario.java), [ConfiguracaoJwtUsuario](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/ConfiguracaoJwtUsuario.java). Commit `341cccd`; CI integrado pendente.
 
 ### 190. Classificação segura das falhas de autenticação — 15/12/2026
 
 - **Revisar:** InvalidBearerTokenException distingue rejeição de AuthenticationServiceException; motivos enumerados preservam material criptográfico, persistência, comunicação, credencial de serviço, contrato, timeout, circuito e saturação.
 - **Por quê:** Evitar tratar indisponibilidade como401 de usuário ou autorização positiva; não propagar causas com bodies, secrets ou detalhes de infraestrutura.
-- **Onde:** [VerificacaoUsuarioIndisponivelException](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/VerificacaoUsuarioIndisponivelException.java), [ClienteIdentidade](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ClienteIdentidade.java), [ValidadorSessaoInterna](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ValidadorSessaoInterna.java), [IdentidadeIndisponivelException](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/IdentidadeIndisponivelException.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [VerificacaoUsuarioIndisponivelException](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/VerificacaoUsuarioIndisponivelException.java), [ClienteIdentidade](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ClienteIdentidade.java), [ValidadorSessaoInterna](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ValidadorSessaoInterna.java), [IdentidadeIndisponivelException](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/IdentidadeIndisponivelException.java). Commit `341cccd`; CI integrado pendente.
 
 ### 191. Validação da composição autoritativa e regressões — 15/12/2026
 
 - **Revisar:** RSA/JWKS reais, WireMock com OAuth2 e resiliência, PostgreSQL real e revogação em transação independente; contextos HTTP existentes preservados.
 - **Por quê:** Comprovar ordem criptografia/sessão, ausência de cache positivo e falhas sanitizadas sem expor APIs prematuramente.
-- **Onde:** [AutenticacaoRemotaUsuarioTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/AutenticacaoRemotaUsuarioTest.java), [AutenticacaoJwtUsuarioTest cadastral](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/AutenticacaoJwtUsuarioTest.java), [AutenticacaoSessaoUsuarioIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/AutenticacaoSessaoUsuarioIT.java), [testes](06-TESTES.md), [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [AutenticacaoRemotaUsuarioTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/AutenticacaoRemotaUsuarioTest.java), [AutenticacaoJwtUsuarioTest cadastral](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/AutenticacaoJwtUsuarioTest.java), [AutenticacaoSessaoUsuarioIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/AutenticacaoSessaoUsuarioIT.java), [testes](06-TESTES.md), [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md). Commit `341cccd`; CI integrado pendente.
+
+### 192. Inventário das rotas e fechamento das cadeias HTTP — 15/12/2026
+
+- **Revisar:** Cadeias ordenadas e classificação contratual: OAuth2(1), validação interna(2), descoberta bloqueada(3), health técnico GET(4), usuário/catch-all(5).
+- **Por quê:** Nenhuma rota fica sem cadeia; existência de controller não autoriza publicação e authenticated() isolado não libera negócios.
+- **Onde:** [SegurancaUsuarioHttp identidade](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/SegurancaUsuarioHttp.java), [contratos](05-CONTRATOS.md), [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 193. Resource Server HTTP e autenticação autoritativa na identidade — 15/12/2026
+
+- **Revisar:** AuthenticationManagerResolver seleciona somente a fachada12B; BearerTokenAuthenticationFilter nativo autentica após CSRF nativo. EntryPoint/failure handler distinguem401/503 e AccessDeniedHandler retorna403 em Problem Details existente.
+- **Por quê:** Impedir provider JWT alternativo, persistência de contexto, endpoints implícitos ou autorização por assinatura sem consulta ao primário.
+- **Onde:** [SegurancaUsuarioHttp](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/SegurancaUsuarioHttp.java), [ProblemasInternos](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/interno/ProblemasInternos.java), [SegurancaUsuarioHttpIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/SegurancaUsuarioHttpIT.java), [AuthorizationServerIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/AuthorizationServerIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 
