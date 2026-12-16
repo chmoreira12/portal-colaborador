@@ -1261,3 +1261,16 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 - **Revisar:** Maven install, dependência explícita, contexto Docker raiz com allowlist, merge de execução JaCoCo e inclusão do módulo no Sonar.
 - **Por quê:** manter imagens e serviços independentes, rastrear cobertura do código comum e não excluir duplicações da análise.
 - **Onde:** [pom comum](../portal-security-common/pom.xml), [CI](../.github/workflows/colaborador-ci.yml), [agregador](../pom-sonar.xml), [Dockerfile cadastro](../colaborador-service/Dockerfile), [Dockerfile identidade](../identidade-service/Dockerfile). CI pendente.
+
+
+### 202. RBAC na fronteira de aplicação — 16/12/2026
+
+- **Revisar:** @EnableMethodSecurity, proxy AOP, @PreAuthorize, papel GERENTE, vínculo do ator com SecurityContext, delegação aos serviços transacionais e erro403 sanitizado.
+- **Por quê:** proteger também chamadas diretas da camada de aplicação, sem impor contexto HTTP ao bootstrap ou aos serviços de domínio.
+- **Onde:** [AdministracaoCadastral](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/application/AdministracaoCadastral.java), [ConfiguracaoMethodSecurity](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/ConfiguracaoMethodSecurity.java), [controllers](../colaborador-service/src/main/java/br/com/portalcolaborador/http/SetorController.java), [advice](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java). CI pendente.
+
+### 203. Matriz HTTP administrativa e teste real de autorização — 16/12/2026
+
+- **Revisar:** RequestMatcherDelegatingAuthorizationManager, allowlist método/path, role nativo, negação padrão, JWT/sessão antes da autorização, TestBean de ativação isolada, teste de persistência e chamadas diretas ao proxy.
+- **Por quê:** validar RBAC sem publicar rotas antes dos marcos M05.01/M05.02; impedir acesso de colaborador, ator forjado e mutações ainda incompletas.
+- **Onde:** [PoliticaAdministrativa](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/PoliticaAdministrativa.java), [AdministracaoCadastralIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/AdministracaoCadastralIT.java), [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md). CI pendente.

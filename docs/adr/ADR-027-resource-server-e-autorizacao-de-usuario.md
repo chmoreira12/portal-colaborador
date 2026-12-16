@@ -1,6 +1,6 @@
 # ADR-027 — Resource Server, sessões e autorização de usuário
 
-**Status:** Em implementação na M04.03; Blocos12A/12B: criptografia e composição autoritativa; conexão HTTP implementada no12C; RBAC e titularidade pendentes.
+**Status:** Em implementação na M04.03; Blocos12A/12B: criptografia e composição autoritativa; conexão HTTP e biblioteca comum12C/12C.1 aprovadas no PR; RBAC12D implementado aguardando CI; titularidade pendente.
 **Data:** 2026-12-15
 
 ## Contexto
@@ -65,3 +65,10 @@ Alternativas rejeitadas: authenticated() para negócios sem regras, matcher rest
 Decisão revisada em 16/12/2026 (12C.1): a biblioteca Maven `portal-security-common` reúne perfil JWT, composição do provider, cadeias HTTP de usuário e representação técnica de erros. Não é aplicação, não contém segredos, bancos, regras de negócio, consulta de sessão, emissão de token nem acesso HTTP a identidade. A configuração local injeta explicitamente a política de erros e os adaptadores autoritativos existentes; `permissoesUsuario` permanece deny-all. A biblioteca é JAR comum instalado antes dos builds dos serviços; imagens continuam separadas, com contexto Docker na raiz e allowlist de arquivos. Cobertura JaCoCo da biblioteca usa dados de execução das duas suítes; módulo incluído no Sonar sem exclusões. A decisão de duplicar os mecanismos técnicos em 12A–12C fica superada; não se compartilham entidades/domínio/estado. Risco: acoplamento de versão do JAR, mitigado por versão explícita e testes/CI de ambos os consumidores. Sem mudança de contrato ou gates. Validação remota pendente.
 
 Motivação: workflow49810145824 tentativa2/job153475584986 aprovou656 testes, imagens e Trivy; Sonar Quality Gate reprovado. A evidência do usuário mostra17,0% de duplicação em código novo (228 linhas,11 blocos); análise textual confirmou mecanismos repetidos. Rejeitada exclusão CPD, alteração do gate ou diferenças artificiais no código.
+
+
+## 12D — fronteira administrativa e política candidata
+
+12D implementa `@EnableMethodSecurity` e `@PreAuthorize` na fronteira `AdministracaoCadastral`, única entrada usada pelos três controllers administrativos preparados. A fachada exige GERENTE autenticado; os comandos de cadastro conferem ator do contexto idempotente com a identidade do SecurityContext. Serviços transacionais internos, bootstrap e Outbox continuam sem dependência de usuário HTTP. A política candidata `PoliticaAdministrativa` usa matchers de método/path e autorização nativa por role, limitando-se aos onze handlers existentes (cinco de setor, três de colaborador e três de gerente). Não liberar mutações de pessoa, consulta própria ou saga. Em conformidade com M05.01/M05.02, controllers permanecem fora do scan produtivo e a política produtiva continua deny-all. A política candidata e os handlers são exercitados por importação explícita/TestBean exclusivamente em testes, com autenticação real e PostgreSQL; a ativação será controlada na M05. Não há flag produtiva de bypass. AccessDeniedException na fronteira MVC mapeia403 sanitizado. Sem alteração de contrato, dependências, migrations ou gates.
+
+Aprovação anterior: 413699b5e02226d9f2131a94f86b7c3686ee3197/run49821197051/job153503737611:656 testes (265+155 cadastro,84+150 identidade,2 distribuídos), zero falhas/erros/ignorados; biblioteca comum compilada, JaCoCo consolidou nove classes, Docker dos dois serviços, Trivy e Sonar Quality Gate PASSED. Evidência conferida diretamente pelo mentor nos logs. Percentual exato de duplicação após refatoração não consultado.

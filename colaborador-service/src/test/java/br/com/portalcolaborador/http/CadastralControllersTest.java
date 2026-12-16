@@ -299,7 +299,8 @@ class CadastralControllersTest {
         return schema.has("$ref") ? document.at(schema.path("$ref").asText().substring(1)) : schema;
     }
     static Stream<Arguments> domainErrors() {
-        return Stream.of(Arguments.of(new br.com.portalcolaborador.colaborador.outbox.EmailIncompativelException(),400,"VALIDACAO_INVALIDA"),
+        return Stream.of(Arguments.of(new org.springframework.security.access.AccessDeniedException("MOTIVO_PRIVADO_FICTICIO"),403,"ACESSO_NEGADO"),
+                Arguments.of(new br.com.portalcolaborador.colaborador.outbox.EmailIncompativelException(),400,"VALIDACAO_INVALIDA"),
                 Arguments.of(new br.com.portalcolaborador.colaborador.outbox.EventoInvalidoException(),500,"ERRO_INTERNO"),
                 Arguments.of(new SetorNaoEncontradoException(),404,"RECURSO_NAO_ENCONTRADO"),
                 Arguments.of(new PessoaNaoEncontradaException(),404,"RECURSO_NAO_ENCONTRADO"),

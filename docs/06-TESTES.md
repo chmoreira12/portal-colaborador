@@ -419,3 +419,10 @@ Run49804136347/job153443656435 em20b67d1:265 unitários aprovados e154 integraç
 ### 12C.1 — cobertura da biblioteca de segurança
 
 Execução ca7a567/run49810145824:656 testes (265+155 cadastro,84+150 identidade,2 distribuídos), zero falhas/erros/ignorados; quatro casos CorrelatedLoggingIT aprovados. Tentativa1 falhou no download Maven Wrapper em Docker; tentativa2 ambos Docker e Trivy aprovados, Sonar reprovado por gate, evidência do usuário:17,0% de duplicação de código novo. Refatoração mantém os testes existentes nos dois consumidores. CI instala JAR comum antes das suítes, mescla os arquivos jacoco.exec e produz relatório XML/HTML para as classes comuns, com existência do relatório obrigatória; módulo incluído no agregador Sonar. Sem alterações de limiares, testes ignorados ou exclusões. Não executado localmente; nova validação pendente.
+
+
+### 12D — matriz RBAC e Method Security
+
+Baseline aprovado: 413699b5e02226d9f2131a94f86b7c3686ee3197/run49821197051/job153503737611:656 testes (265+155 cadastro,84+150 identidade,2 distribuídos), zero falhas/erros/ignorados; biblioteca comum compilada, JaCoCo consolidou nove classes, Docker dos dois serviços, Trivy e Sonar Quality Gate PASSED. Evidência conferida diretamente pelo mentor nos logs. Percentual exato de duplicação após refatoração não consultado.
+
+AdministracaoCadastralIT acrescenta quatro casos com contexto Spring completo, Postgres/Testcontainers, MockMvc sem impressão, RSA real e integração HTTP WireMock: gerente exercita todos os handlers preparados, ETag, idempotência com ator autenticado, Outbox e papel incompatível404; colaborador e anônimo percorrem a matriz inteira e não gravam; nova consulta de sessão negativa impede comando; acesso direto ao proxy sem autenticação, com role indevido, scope de serviço ou ator divergente é negado. Controllers e política candidata são ativados exclusivamente no contexto de teste. CadastralControllersTest preserva regressões de contrato/OpenAPI, agora atravessando a fachada protegida, e acrescenta erro AccessDeniedException403. Nenhuma alteração de gates. Execução das suítes/harness e gates no novo commit pendente, sem contagem antecipada.

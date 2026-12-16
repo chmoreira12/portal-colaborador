@@ -28,7 +28,9 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 
 @TestConfiguration(proxyBeanMethods = false)
 @EnableWebSecurity
-@Import({SetorController.class, ColaboradorController.class, GerenteController.class, GlobalExceptionHandler.class})
+@Import({SetorController.class, ColaboradorController.class, GerenteController.class, GlobalExceptionHandler.class,
+        br.com.portalcolaborador.colaborador.application.AdministracaoCadastral.class,
+        br.com.portalcolaborador.colaborador.jwt.ConfiguracaoMethodSecurity.class})
 @ImportAutoConfiguration({SpringDocConfiguration.class, SpringDocConfigProperties.class, SpringDocWebMvcConfiguration.class})
 public class HttpMvcTestConfiguration {
     @Bean

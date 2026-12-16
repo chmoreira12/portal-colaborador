@@ -554,3 +554,8 @@ A existência de contratos/controller preparado não significa rota liberada. Es
 Rotas cadastrais§5 continuam fora do scan; consulta própria depende de titularidade. Rotas públicas/futuras de autenticação§6 não estão publicadas. Demais contratos internos§9 não estão habilitados. Não há login/formulário, Basic de usuário, logout automático ou autenticação por cookie. Rotas desconhecidas não chegam à aplicação sem cadeia.401 para ausência/invalidez de Bearer;403 para identidade autenticada sem permissão;503 para impossibilidade de autenticar com segurança. Respostas de usuário são Problem Details sanitizados/no-store, com WWW-Authenticate: Bearer no401; erros de/oauth2/token continuam OAuth2.
 
 A autorização de negócio é explicitamente negativa mesmo para um gerente apto. A cadeia geral não libera handlers por authenticated(). Fixtures que permitem rotas de teste pertencem somente a src/test e não ao artefato produtivo. Estes controles não implementam as futuras políticas CORS/cookies/CSRF das rotas públicas.
+
+
+### 12D — Matriz administrativa preparada
+
+Os métodos GET/POST de setores, colaboradores e gerentes da seção5, GET de detalhe e PUT/PATCH de setor são exclusivos de GERENTE na política candidata. Somente os onze handlers existentes; nenhuma mudança de contrato. COLABORADOR recebe403 com sessão válida, ausência/invalidez401, indisponibilidade503. Controllers permanecem fora do scan produtivo conforme M05.01/M05.02; identidade permanece com negócios deny-all. PUT/PATCH de pessoa, consulta própria e operações de saga continuam negados. Testes de integração registram explicitamente os handlers para validar o contrato antes da ativação.

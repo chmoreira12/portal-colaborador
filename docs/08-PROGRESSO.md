@@ -19,11 +19,11 @@
 | Item | Estado |
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
-| Última tarefa concluída | M04.02,57538b2/workflow49672820889 aprovados pelo mentor;12A/12B concluídos localmente |
-| Tarefa desta sessão | Bloco12C CONCLUÍDO localmente: cadeias HTTP, deny-all de negócios e erros401/403/503 |
-| Próxima ação | 12C.1: refatoração técnica compartilhada implementada no PR#1; aguardar CI integral;12D/12E/12F pendentes |
+| Última tarefa concluída | 12A–12C.1 aprovados no PR#1,413699b/run49821197051; M04.02 permanece último marco integral encerrado |
+| Tarefa desta sessão | 12D: RBAC e Method Security implementados na branch do PR#1; validação pendente |
+| Próxima ação | Conferir CI do12D;12E titularidade e12F consolidação pendentes; main preservada até conclusão M04.03 |
 | Código e infraestrutura | V14/V15 preservadas; emissão/JWKS/validação interna protegidas, cliente HTTP e resiliência implementados |
-| Última evidência remota |ca7a567/run49810145824/tentativa2/job153475584986:656 testes, Docker e Trivy aprovados; Sonar FAILED. Última aprovação integral preservada57538b2/604 testes |
+| Última evidência remota |413699b/run49821197051/job153503737611:656 testes e todos os gates aprovados na branch do PR#1; main57538b2/604 testes |
 | Última validação local própria | Bloco12C:168 testes focados (106+11 cadastro,14+37 identidade), zero falhas/erros/ignorados; harness compilado, execução distribuída/suítes completas não executadas nesta rodada |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
@@ -2499,3 +2499,12 @@ PR#1, branch develop/m04-03 sincronizada com20b67d1 (seis commits acima de main)
 ### 2026-12-16 — Itens 200–201: refatoração 12C.1 e builds
 
 CI do commit ca7a567 confirmou a correção do item199:656 testes, zero falhas/erros/ignorados; CorrelatedLoggingIT4/4. Run49810145824 tentativa1 falhou no download do Maven em Docker; reexecução sem mudanças passou ambas as imagens e Trivy, mas Sonar FAILED (job153475584986, SCM ca7a567). Usuário apresentou medida17,0% de duplicação nova,228 linhas,11 blocos. Autorizou correção arquitetural. Biblioteca `portal-security-common` centraliza classes técnicas, adaptadores e contratos de erro locais mantidos. Builds Maven, Docker, agregador e cobertura ajustados. Sem novo serviço, mudança de banco, remoção de testes, alteração do gate ou liberação de negócios. Revisão estática remota; compilação/CI da refatoração pendentes. Merge bloqueado até critérios M04.03; 12D/12E/12F pendentes. Ver ADR-027 revisado.
+
+
+### 2026-12-16 — Aprovação 12C.1 e implementação 12D
+
+413699b5e02226d9f2131a94f86b7c3686ee3197/run49821197051/job153503737611:656 testes (265+155 cadastro,84+150 identidade,2 distribuídos), zero falhas/erros/ignorados; biblioteca comum compilada, JaCoCo consolidou nove classes, Docker dos dois serviços, Trivy e Sonar Quality Gate PASSED. Evidência conferida diretamente pelo mentor nos logs. Percentual exato de duplicação após refatoração não consultado.
+
+12D implementa `@EnableMethodSecurity` e `@PreAuthorize` na fronteira `AdministracaoCadastral`, única entrada usada pelos três controllers administrativos preparados. A fachada exige GERENTE autenticado; os comandos de cadastro conferem ator do contexto idempotente com a identidade do SecurityContext. Serviços transacionais internos, bootstrap e Outbox continuam sem dependência de usuário HTTP. A política candidata `PoliticaAdministrativa` usa matchers de método/path e autorização nativa por role, limitando-se aos onze handlers existentes (cinco de setor, três de colaborador e três de gerente). Não liberar mutações de pessoa, consulta própria ou saga. Em conformidade com M05.01/M05.02, controllers permanecem fora do scan produtivo e a política produtiva continua deny-all. A política candidata e os handlers são exercitados por importação explícita/TestBean exclusivamente em testes, com autenticação real e PostgreSQL; a ativação será controlada na M05. Não há flag produtiva de bypass. AccessDeniedException na fronteira MVC mapeia403 sanitizado. Sem alteração de contrato, dependências, migrations ou gates.
+
+Novos quatro métodos de integração em AdministracaoCadastralIT, incluindo matriz completa, persistência/idempotência/Outbox, segregação de papel, revogação sem mutação e chamada direta ao proxy. Acrescentado caso403 ao teste de erros MVC. Testes existentes preservados. Autorização remota do usuário recebida; commit lógico com código, testes e docs. Revisão de fonte realizada; Maven/CI do novo estado não executados pelo mentor localmente. M04.03 permanece EM ANDAMENTO;12E/12F pendentes. Sem merge.

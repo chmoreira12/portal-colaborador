@@ -39,6 +39,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             return handleExceptionInternal(ex, null, error.getHeaders(), error.getStatusCode(), request);
         }
         var status = switch (ex) {
+            case org.springframework.security.access.AccessDeniedException ignored -> HttpStatus.FORBIDDEN;
             case SetorNaoEncontradoException ignored -> HttpStatus.NOT_FOUND;
             case PessoaNaoEncontradaException ignored -> HttpStatus.NOT_FOUND;
             case SiglaDuplicadaException ignored -> HttpStatus.CONFLICT;
