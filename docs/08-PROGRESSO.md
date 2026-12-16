@@ -18,12 +18,12 @@
 
 | Item | Estado |
 |---|---|
-| Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
-| Última tarefa concluída | 12D aprovado no PR#1,0535c9b/run49871522096; M04.02 permanece último marco integral encerrado |
-| Tarefa desta sessão | 12E: consulta própria e titularidade implementadas na branch do PR#1; validação pendente |
-| Próxima ação | Conferir CI do12E;12F consolidação integrada pendente; main preservada |
+| Marco encerrado | M04.02 — comunicação autenticada de serviço — CONCLUÍDO; M04.03 em andamento |
+| Última tarefa concluída | 12E aprovado no PR#1,fa8ffe8/run49875682756; M04.02 permanece último marco integral encerrado |
+| Tarefa desta sessão | 12F: consolidação distribuída de segurança implementada; CI pendente |
+| Próxima ação | Conferir CI integral do12F; se aprovado, revisar diff/PR e critérios M04.03, registrar encerramento com evidência e integrar à main conforme autorização; M04.04 somente após encerramento |
 | Código e infraestrutura | V14/V15 preservadas; emissão/JWKS/validação interna protegidas, cliente HTTP e resiliência implementados |
-| Última evidência remota |0535c9b/run49871522096/job153682718783:661 testes e todos os gates aprovados na branch do PR#1; main57538b2/604 testes |
+| Última evidência remota |fa8ffe8/run49875682756/job153697535801:664 testes e todos os gates aprovados na branch do PR#1; main57538b2/604 testes |
 | Última validação local própria | Bloco12C:168 testes focados (106+11 cadastro,14+37 identidade), zero falhas/erros/ignorados; harness compilado, execução distribuída/suítes completas não executadas nesta rodada |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
@@ -2522,3 +2522,12 @@ Run49869624119/job153676020067 do commit1f244be: biblioteca comum e schemas apro
 12E prepara GET /api/v1/pessoas/me exclusivamente para os papéis GERENTE e COLABORADOR. ConsultaPropria.consultar() não recebe identificador e exige JWT Authentication no SecurityContext via Method Security; usa sub canônico validado pelo provider e authority de papel, com busca existente por UUID e papel. Ausência ou divergência de papel local404; cadastro local inativo403 mesmo se resposta remota positiva. A consulta não muda estado nem guarda cache; Bearer inválido/sessão negativa401, indisponibilidade503 pela cadeia existente. MeusDadosResponse contém somente os campos funcionais de PessoaResponse, sem entidade/credenciais. Controller rejeita parâmetros, ignora headers de ator/papel, retorna no-store e ETag forte. Allowlist candidata inclui somente GET exato, mantém denyAll para operações futuras. Controller e política candidata continuam ativados apenas nos testes, sem publicação produtiva até M05.02. OpenAPI normativo e geração independente agora verificam doze operações, sem parâmetros na consulta própria. Sem mudanças de dependências, banco, CI ou gates.
 
 Três novos métodos em AdministracaoCadastralIT: dois colaboradores distintos e um gerente, spoof de headers e query, acesso alheio/existente ou inexistente, token ausente/inválido, papel divergente, sessão revogada, cadastro inativo e chamada direta sem JWT. Mantidos testes anteriores; regressão de /me do12D evolui de403 para404 na política candidata quando o titular não existe. Contexto normal continua negando e não registra handlers. Revisão estática e assinatura pública hasAnyRole conferidas na fonte7.1.3; não houve compilação local. CI pendente, M04.03 EM ANDAMENTO, 12F pendente, sem merge.
+
+
+### 2026-12-16 — Aprovação 12E e implementação 12F
+
+fa8ffe8104113614d11e0fd33778855ca97941f6/run49875682756/job153697535801:664 testes (266 unitários+162 integrações cadastro,84+150 identidade,2 distribuídos), zero falhas/erros/ignorados; biblioteca comum, JaCoCo consolidado, Docker dos dois serviços, Trivy e Sonar Quality Gate PASSED. Logs conferidos diretamente pelo mentor.
+
+12F amplia a jornada distribuída de bootstrap existente, preservando as duas execuções do harness e todas as assertions anteriores. AtivacaoFixture entrega access JWT emitido pelo núcleo real após ativação, autenticação e registro do cliente OAuth2, por arquivo efêmero 0600 em diretório 0700 do harness, sem imprimir token. ComunicacaoInternaFixture inicializa o cadastro em modo servlet, loopback e porta aleatória, sem registrar handlers de negócio; usa o provider real com JWKS da identidade, Client Credentials e sessão PostgreSQL autoritativa. Confere principal e titularidade pelo proxy real ConsultaPropria sob contexto de segurança de teste explicitamente limpo. Requisições HTTP reais nos dois serviços comprovam401 para Bearer ausente/inválido,403 para JWT válido enquanto negócios estão fechados e401 para o mesmo JWT após revogação commitada. Cadastro retorna503 quando cliente de serviço está bloqueado; verificações diretas existentes de indisponibilidade, reinício e recuperação permanecem. O harness confere marcador de sucesso, permissões do arquivo e ausência do JWT nos logs, e remove diretório temporário no finally. Sem novos endpoints, dependências, migrations, mudanças de gates ou aumento de processos concorrentes. A jornada HTTP completa de APIs publicadas permanece para M04.05/M04.06/M05. A compilação e execução deste incremento ainda dependem do CI; não houve compilação local.
+
+Critérios revisados: perfil JWT e separação usuário/serviço (12A), consulta autoritativa local/remota (12B), cadeias stateless e erros fail closed (12C), biblioteca e cobertura (12C.1), RBAC e Method Security (12D), titularidade e OpenAPI de doze operações preparadas (12E); todos aprovados no baseline acima. A nova jornada12F deve passar no CI integral antes de declarar M04.03 concluída. PR#1 continua draft, main preservada; autorização de merge registrada na conversa. Não iniciar Gateway ainda.

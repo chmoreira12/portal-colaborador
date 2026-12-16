@@ -608,3 +608,8 @@ Falha para obter material necessário gera ChavesPublicasIndisponiveisException,
 ### 12C.1 — build da biblioteca técnica
 
 Antes de compilar qualquer serviço, executar da raiz `./colaborador-service/mvnw -B -f portal-security-common/pom.xml clean install` com JDK21. Os builds dos serviços continuam separados, usando o JAR instalado e os wrappers existentes. Para imagens, a partir da raiz, usar `docker build --progress=plain -f colaborador-service/Dockerfile -t colaborador-service:local .` ou `docker build --progress=plain -f identidade-service/Dockerfile -t identidade-service:local .`. Os contextos antigos por diretório registrados historicamente foram substituídos em12C.1. A allowlist `.dockerignore` na raiz exclui segredos, saídas de build e arquivos externos ao código necessário. A imagem final contém somente o JAR da aplicação com sua dependência; UID/GID, digests e remediação glibc preservados. CI instala a biblioteca e mede cobertura comum antes da análise Sonar. Sem deploy autorizado.
+
+
+### 12F — execução de segurança distribuída
+
+O harness mantém o comando existente `./colaborador-service/mvnw -B -f integration-tests/pom.xml clean verify` após builds dos serviços e geração da classpath do launcher, conforme CI. Usa diretório temporário privado com arquivo access.jwt de permissão0600, jamais artefato publicado, e remove arquivos no encerramento. Cadastro em servlet somente no loopback e porta aleatória, com política produtiva deny-all e sem handlers de negócio. A fixture verifica titularidade em chamada de aplicação sob autenticação real, e HTTP real401/403/503. Não substituir essa verificação por endpoints provisórios nem reutilizar token/chaves de teste em produção.

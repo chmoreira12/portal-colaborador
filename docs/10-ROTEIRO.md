@@ -1294,3 +1294,10 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 - **Revisar:** allowlist GET /pessoas/me, no-store/ETag, rejeição de query, contrato OpenAPI gerado e normativo, teste de usuários distintos e revogação.
 - **Por quê:** validar titularidade e segregar consultas administrativas sem expor APIs antes da M05.02.
 - **Onde:** [PoliticaAdministrativa](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/PoliticaAdministrativa.java), [AdministracaoCadastralIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/AdministracaoCadastralIT.java), [OpenAPI](contracts/colaborador-v1.openapi.json), [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md). CI pendente.
+
+
+### 207. JWT real, titularidade e segurança entre aplicações independentes — 16/12/2026
+
+- **Revisar:** handoff de JWT efêmero protegido, Resource Server/JWKS reais, consulta síncrona à identidade, proxy Method Security de ConsultaPropria, HTTP401/403/503 e revogação commitada, preservação do cenário de indisponibilidade e recuperação.
+- **Por quê:** comprovar integração do emissor com os dois validadores sem WireMock ou exposição prematura dos handlers, e impedir autorização positiva com sessão inválida.
+- **Onde:** [AtivacaoFixture](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/integration/AtivacaoFixture.java), [ComunicacaoInternaFixture](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/integration/ComunicacaoInternaFixture.java), [ProvisionamentoDistribuidoIT](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java). Validação integral pendente.

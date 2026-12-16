@@ -2094,3 +2094,8 @@ docker build -f identidade-service/Dockerfile -t identidade-service:local .
 ```
 
 CI inclui a cobertura comum via merge JaCoCo. Sem nova aplicação, sem mudança de contrato, sem exclusões Sonar. M04.03 em andamento; 12D/12E/12F pendentes.
+
+
+### M04.03 — consolidação 12F (PR#1)
+
+12A–12E aprovados no CI do commit `fa8ffe8`, com 664 testes, Docker, Trivy e Sonar. O incremento12F amplia o harness real para autenticação JWT de usuário, titularidade, negação HTTP nos dois serviços e revogação; não publica os controllers. Validação integral do novo estado pendente. M04.04 Gateway ainda não iniciada.
