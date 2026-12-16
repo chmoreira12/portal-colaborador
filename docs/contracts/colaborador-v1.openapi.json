@@ -3,7 +3,7 @@
   "info": {
     "title": "Portal do Colaborador — contratos preparados",
     "version": "1.0.0",
-    "description": "Onze operações, desativadas por ausência de registro dos controllers no runtime. Geração Springdoc em contexto isolado de teste; segurança produtiva depende de M04."
+    "description": "Doze operações preparadas, desativadas por ausência de registro dos controllers no runtime. Geração Springdoc em contexto isolado; ativação produtiva conforme M05."
   },
   "paths": {
     "/api/v1/setores": {
@@ -94,8 +94,18 @@
               }
             }
           },
-          "500": {
-            "description": "ERRO_INTERNO",
+          "405": {
+            "description": "METODO_NAO_PERMITIDO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "MIDIA_NAO_ACEITAVEL",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -124,18 +134,8 @@
               }
             }
           },
-          "405": {
-            "description": "METODO_NAO_PERMITIDO",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "406": {
-            "description": "MIDIA_NAO_ACEITAVEL",
+          "500": {
+            "description": "ERRO_INTERNO",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -292,16 +292,6 @@
               }
             }
           },
-          "500": {
-            "description": "ERRO_INTERNO",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
           "405": {
             "description": "METODO_NAO_PERMITIDO",
             "content": {
@@ -314,6 +304,16 @@
           },
           "406": {
             "description": "MIDIA_NAO_ACEITAVEL",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "ERRO_INTERNO",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -405,16 +405,6 @@
               }
             }
           },
-          "500": {
-            "description": "ERRO_INTERNO",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
           "405": {
             "description": "METODO_NAO_PERMITIDO",
             "content": {
@@ -427,6 +417,16 @@
           },
           "406": {
             "description": "MIDIA_NAO_ACEITAVEL",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "ERRO_INTERNO",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -526,8 +526,18 @@
               }
             }
           },
-          "500": {
-            "description": "ERRO_INTERNO",
+          "405": {
+            "description": "METODO_NAO_PERMITIDO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "MIDIA_NAO_ACEITAVEL",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -546,8 +556,8 @@
               }
             }
           },
-          "415": {
-            "description": "MIDIA_NAO_SUPORTADA",
+          "412": {
+            "description": "VERSAO_DESATUALIZADA",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -556,8 +566,8 @@
               }
             }
           },
-          "412": {
-            "description": "VERSAO_DESATUALIZADA",
+          "415": {
+            "description": "MIDIA_NAO_SUPORTADA",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -576,18 +586,8 @@
               }
             }
           },
-          "405": {
-            "description": "METODO_NAO_PERMITIDO",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "406": {
-            "description": "MIDIA_NAO_ACEITAVEL",
+          "500": {
+            "description": "ERRO_INTERNO",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -699,8 +699,8 @@
               }
             }
           },
-          "500": {
-            "description": "ERRO_INTERNO",
+          "405": {
+            "description": "METODO_NAO_PERMITIDO",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -709,8 +709,8 @@
               }
             }
           },
-          "415": {
-            "description": "MIDIA_NAO_SUPORTADA",
+          "406": {
+            "description": "MIDIA_NAO_ACEITAVEL",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -729,6 +729,16 @@
               }
             }
           },
+          "415": {
+            "description": "MIDIA_NAO_SUPORTADA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "428": {
             "description": "PRECONDICAO_OBRIGATORIA",
             "content": {
@@ -739,18 +749,8 @@
               }
             }
           },
-          "405": {
-            "description": "METODO_NAO_PERMITIDO",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "406": {
-            "description": "MIDIA_NAO_ACEITAVEL",
+          "500": {
+            "description": "ERRO_INTERNO",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -866,8 +866,18 @@
               }
             }
           },
-          "500": {
-            "description": "ERRO_INTERNO",
+          "405": {
+            "description": "METODO_NAO_PERMITIDO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "MIDIA_NAO_ACEITAVEL",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -896,18 +906,8 @@
               }
             }
           },
-          "405": {
-            "description": "METODO_NAO_PERMITIDO",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "406": {
-            "description": "MIDIA_NAO_ACEITAVEL",
+          "500": {
+            "description": "ERRO_INTERNO",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1071,16 +1071,6 @@
               }
             }
           },
-          "500": {
-            "description": "ERRO_INTERNO",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
           "405": {
             "description": "METODO_NAO_PERMITIDO",
             "content": {
@@ -1093,6 +1083,16 @@
           },
           "406": {
             "description": "MIDIA_NAO_ACEITAVEL",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "ERRO_INTERNO",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1190,16 +1190,6 @@
               }
             }
           },
-          "500": {
-            "description": "ERRO_INTERNO",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
           "405": {
             "description": "METODO_NAO_PERMITIDO",
             "content": {
@@ -1212,6 +1202,16 @@
           },
           "406": {
             "description": "MIDIA_NAO_ACEITAVEL",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "ERRO_INTERNO",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1317,8 +1317,18 @@
               }
             }
           },
-          "500": {
-            "description": "ERRO_INTERNO",
+          "405": {
+            "description": "METODO_NAO_PERMITIDO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "MIDIA_NAO_ACEITAVEL",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1347,18 +1357,8 @@
               }
             }
           },
-          "405": {
-            "description": "METODO_NAO_PERMITIDO",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "406": {
-            "description": "MIDIA_NAO_ACEITAVEL",
+          "500": {
+            "description": "ERRO_INTERNO",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1522,16 +1522,6 @@
               }
             }
           },
-          "500": {
-            "description": "ERRO_INTERNO",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
           "405": {
             "description": "METODO_NAO_PERMITIDO",
             "content": {
@@ -1544,6 +1534,16 @@
           },
           "406": {
             "description": "MIDIA_NAO_ACEITAVEL",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "ERRO_INTERNO",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1641,8 +1641,107 @@
               }
             }
           },
+          "405": {
+            "description": "METODO_NAO_PERMITIDO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "MIDIA_NAO_ACEITAVEL",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "500": {
             "description": "ERRO_INTERNO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pessoas/me": {
+      "get": {
+        "summary": "GET /api/v1/pessoas/me",
+        "description": "Consulta exclusiva do titular, identificado pelo sub do JWT validado e sessão vigente. GERENTE ou COLABORADOR. Não recebe parâmetros de seleção do titular. Preparado para testes isolados; não registrado no runtime.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Sucesso do contrato preparado, não exposição produtiva.",
+            "headers": {
+              "ETag": {
+                "description": "Versão cadastral forte, exemplo \"v0\".",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"v(?:0|[1-9][0-9]*)\"$"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeusDadosResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTENTICACAO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACESSO_NEGADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "RECURSO_NAO_ENCONTRADO",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1663,6 +1762,26 @@
           },
           "406": {
             "description": "MIDIA_NAO_ACEITAVEL",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "ERRO_INTERNO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICO_INDISPONIVEL",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2353,6 +2472,114 @@
             "detail": "Revise os campos informados.",
             "instance": "/api/v1/setores",
             "codigo": "VALIDACAO_INVALIDA"
+          }
+        ]
+      },
+      "MeusDadosResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "nome",
+          "cpf",
+          "emailCorporativo",
+          "matricula",
+          "cargo",
+          "setorId",
+          "dataAdmissao",
+          "telefone",
+          "situacao",
+          "papel",
+          "criadoEm",
+          "versao"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "cpf": {
+            "type": "string",
+            "pattern": "^[0-9]{11}$"
+          },
+          "emailCorporativo": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "matricula": {
+            "type": "string",
+            "description": "Trim e uppercase Locale.ROOT; ASCII alfanumérico, hífen/underscore; zeros preservados.",
+            "maxLength": 40
+          },
+          "cargo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "setorId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "dataAdmissao": {
+            "type": "string",
+            "format": "date"
+          },
+          "telefone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 16,
+            "pattern": "^\\+[1-9][0-9]{1,14}$"
+          },
+          "situacao": {
+            "type": "string",
+            "enum": [
+              "ATIVO",
+              "INATIVO"
+            ]
+          },
+          "papel": {
+            "type": "string",
+            "enum": [
+              "GERENTE",
+              "COLABORADOR"
+            ]
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "versao": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        },
+        "examples": [
+          {
+            "id": "76b986de-826f-4290-a7f2-4b9d6718e530",
+            "nome": "Pessoa fictícia",
+            "cpf": "52998224725",
+            "emailCorporativo": "pessoa@empresa.example.com",
+            "matricula": "0001-A",
+            "cargo": "Analista",
+            "setorId": "76b986de-826f-4290-a7f2-4b9d6718e530",
+            "dataAdmissao": "2026-01-15",
+            "telefone": null,
+            "situacao": "ATIVO",
+            "papel": "COLABORADOR",
+            "criadoEm": "2026-12-12T15:00:00Z",
+            "versao": 0
           }
         ]
       }

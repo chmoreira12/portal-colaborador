@@ -559,3 +559,10 @@ A autorização de negócio é explicitamente negativa mesmo para um gerente apt
 ### 12D — Matriz administrativa preparada
 
 Os métodos GET/POST de setores, colaboradores e gerentes da seção5, GET de detalhe e PUT/PATCH de setor são exclusivos de GERENTE na política candidata. Somente os onze handlers existentes; nenhuma mudança de contrato. COLABORADOR recebe403 com sessão válida, ausência/invalidez401, indisponibilidade503. Controllers permanecem fora do scan produtivo conforme M05.01/M05.02; identidade permanece com negócios deny-all. PUT/PATCH de pessoa, consulta própria e operações de saga continuam negados. Testes de integração registram explicitamente os handlers para validar o contrato antes da ativação.
+
+
+### 12E — titularidade e consulta própria
+
+A consulta própria preparada no12E exige GERENTE ou COLABORADOR, JWT autenticado e sessão vigente; o titular deriva exclusivamente do sub validado. ConsultaPropria não recebe ID e reaproveita busca por UUID/papel. Rejeita cadastro inativo e divergência de papel; não permite selecionar terceiro por URL, query ou headers. Retorna DTO funcional MeusDadosResponse, ETag forte e no-store. GET /api/v1/pessoas/me entra na política candidata, sem registro produtivo até M05.02; alterações de pessoa e operações de saga continuam negadas.
+
+OpenAPI normativo passa a registrar doze operações preparadas. A consulta própria não recebe parâmetros; parâmetros fornecidos resultam400, identidade sem registro/papel correspondente404, cadastro inativo403, autenticação/sessão inválida401 e indisponibilidade503.

@@ -19,11 +19,11 @@
 | Item | Estado |
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
-| Última tarefa concluída | 12A–12C.1 aprovados no PR#1,413699b/run49821197051; M04.02 permanece último marco integral encerrado |
-| Tarefa desta sessão | 12D: RBAC e Method Security implementados na branch do PR#1; validação pendente |
-| Próxima ação | Conferir CI após correção de compilação do12D;12E/12F pendentes; main preservada |
+| Última tarefa concluída | 12D aprovado no PR#1,0535c9b/run49871522096; M04.02 permanece último marco integral encerrado |
+| Tarefa desta sessão | 12E: consulta própria e titularidade implementadas na branch do PR#1; validação pendente |
+| Próxima ação | Conferir CI do12E;12F consolidação integrada pendente; main preservada |
 | Código e infraestrutura | V14/V15 preservadas; emissão/JWKS/validação interna protegidas, cliente HTTP e resiliência implementados |
-| Última evidência remota |413699b/run49821197051/job153503737611:656 testes e todos os gates aprovados na branch do PR#1; main57538b2/604 testes |
+| Última evidência remota |0535c9b/run49871522096/job153682718783:661 testes e todos os gates aprovados na branch do PR#1; main57538b2/604 testes |
 | Última validação local própria | Bloco12C:168 testes focados (106+11 cadastro,14+37 identidade), zero falhas/erros/ignorados; harness compilado, execução distribuída/suítes completas não executadas nesta rodada |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
@@ -2513,3 +2513,12 @@ Novos quatro métodos de integração em AdministracaoCadastralIT, incluindo mat
 ### 2026-12-16 — Item 204: correção de compilação 12D
 
 Run49869624119/job153676020067 do commit1f244be: biblioteca comum e schemas aprovados; compilação do colaborador interrompida em PoliticaAdministrativa.java:26 por acesso privado a Builder.AuthorizedUrl.access. Testes do novo commit e gates seguintes não executados. Conferido o fonte oficial da versão efetiva Spring Security7.1.3 (https://github.com/spring-projects/spring-security/blob/7.1.3/web/src/main/java/org/springframework/security/web/access/intercept/RequestMatcherDelegatingAuthorizationManager.java): denyAll() é público e delega à mesma decisão negativa. Corrigida chamada para builder.anyRequest().denyAll() e removido import não utilizado. Sem alteração de política, testes, dependências ou gates. Revisão estática realizada; compilação prévia local indisponível (Maven/dependências ausentes e sem acesso ao Maven Central neste ambiente). Validação integral pendente no novo CI.
+
+
+### 2026-12-16 — Aprovação 12D e implementação 12E
+
+0535c9b5aecf5dd59f2292dfa894035b085fd96c/run49871522096/job153682718783:661 testes (266 unitários+159 integrações cadastro,84+150 identidade,2 distribuídos), zero falhas/erros/ignorados; quatro casos AdministracaoCadastralIT aprovados; biblioteca comum, JaCoCo consolidado, ambos Docker, Trivy e Sonar Quality Gate PASSED. Logs conferidos pelo mentor.
+
+12E prepara GET /api/v1/pessoas/me exclusivamente para os papéis GERENTE e COLABORADOR. ConsultaPropria.consultar() não recebe identificador e exige JWT Authentication no SecurityContext via Method Security; usa sub canônico validado pelo provider e authority de papel, com busca existente por UUID e papel. Ausência ou divergência de papel local404; cadastro local inativo403 mesmo se resposta remota positiva. A consulta não muda estado nem guarda cache; Bearer inválido/sessão negativa401, indisponibilidade503 pela cadeia existente. MeusDadosResponse contém somente os campos funcionais de PessoaResponse, sem entidade/credenciais. Controller rejeita parâmetros, ignora headers de ator/papel, retorna no-store e ETag forte. Allowlist candidata inclui somente GET exato, mantém denyAll para operações futuras. Controller e política candidata continuam ativados apenas nos testes, sem publicação produtiva até M05.02. OpenAPI normativo e geração independente agora verificam doze operações, sem parâmetros na consulta própria. Sem mudanças de dependências, banco, CI ou gates.
+
+Três novos métodos em AdministracaoCadastralIT: dois colaboradores distintos e um gerente, spoof de headers e query, acesso alheio/existente ou inexistente, token ausente/inválido, papel divergente, sessão revogada, cadastro inativo e chamada direta sem JWT. Mantidos testes anteriores; regressão de /me do12D evolui de403 para404 na política candidata quando o titular não existe. Contexto normal continua negando e não registra handlers. Revisão estática e assinatura pública hasAnyRole conferidas na fonte7.1.3; não houve compilação local. CI pendente, M04.03 EM ANDAMENTO, 12F pendente, sem merge.

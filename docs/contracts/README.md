@@ -67,3 +67,8 @@ Referência de procedência: https://github.com/networknt/json-schema-validator 
 ### Leitura identidade-service
 
 Schema canônico permanece em colaborador-service/src/main/resources/contracts/kafka, referenciado por links de docs/contracts/kafka. identidade-service empacota cópia física do schema de leitura para Docker/build independente; CI executa cmp byte a byte antes dos builds, impedindo divergência silenciosa. Não há módulo Java compartilhado. NetworkNT3.0.9 compila uma vez, formatos assertivos e referências/metaschemas locais, sem HTTP/DNS. Leitura tolera campos opcionais; canonicalização usa somente campos conhecidos, normalizados por UUID/Instant/enums, null explícito e ordem fixa. Não persistir extras/payload, e não alterar equivalência sem migração compatível.
+
+
+### 12E — consulta própria preparada
+
+A especificação passa de onze para doze operações, incluindo GET /api/v1/pessoas/me (GERENTE ou COLABORADOR). O endpoint não recebe parâmetros de seleção; retorna MeusDadosResponse, ETag e no-store. Geração de Springdoc continua exclusiva de testes, comparando a especificação com controllers reais sem carregar o normativo para fabricar a saída. A matriz candidata e o serviço de titularidade são exercitados com JWT e sessão no contexto integrado; runtime permanece deny-all para negócios até M05.02. Mutações sensíveis de pessoas e saga continuam indisponíveis. CI deste incremento pendente.

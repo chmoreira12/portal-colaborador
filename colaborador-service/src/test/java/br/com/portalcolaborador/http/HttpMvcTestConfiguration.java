@@ -28,15 +28,18 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 
 @TestConfiguration(proxyBeanMethods = false)
 @EnableWebSecurity
-@Import({SetorController.class, ColaboradorController.class, GerenteController.class, GlobalExceptionHandler.class,
+@Import({SetorController.class, ColaboradorController.class, GerenteController.class, MeusDadosController.class, GlobalExceptionHandler.class,
         br.com.portalcolaborador.colaborador.application.AdministracaoCadastral.class,
+        br.com.portalcolaborador.colaborador.application.ConsultaPropria.class,
         br.com.portalcolaborador.colaborador.jwt.ConfiguracaoMethodSecurity.class})
 @ImportAutoConfiguration({SpringDocConfiguration.class, SpringDocConfigProperties.class, SpringDocWebMvcConfiguration.class})
 public class HttpMvcTestConfiguration {
     @Bean
     SecurityFilterChain testPolicy(HttpSecurity http, @Qualifier("handlerExceptionResolver") HandlerExceptionResolver errors) throws Exception {
         // Política exclusivamente de teste; nenhuma validação de JWT/sessão produtiva é simulada.
-        http.authorizeHttpRequests(auth -> auth.requestMatchers("/v3/api-docs/**").permitAll().anyRequest().hasRole("GERENTE"))
+        http.authorizeHttpRequests(auth -> auth.requestMatchers("/v3/api-docs/**").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/pessoas/me").hasAnyRole("GERENTE", "COLABORADOR")
+                .anyRequest().hasRole("GERENTE"))
                 .exceptionHandling(ex -> ex.authenticationEntryPoint((request,response,failure) ->
                         errors.resolveException(request,response,null,new ResponseStatusException(HttpStatus.UNAUTHORIZED)))
                     .accessDeniedHandler((request,response,failure) ->
@@ -62,7 +65,7 @@ public class HttpMvcTestConfiguration {
                 if (method == PathItem.HttpMethod.PUT || method == PathItem.HttpMethod.PATCH) {
                     params.add(header("If-Match", new StringSchema().pattern("^\"v(?:0|[1-9][0-9]*)\"$")));
                 }
-                if (method == PathItem.HttpMethod.GET && !path.contains("{id}")) {
+                if (method == PathItem.HttpMethod.GET && !path.contains("{id}") && !path.endsWith("/me")) {
                     params.add(query("page", new IntegerSchema().minimum(BigDecimal.ZERO)._default(0)));
                     params.add(query("size", new IntegerSchema().minimum(BigDecimal.ONE).maximum(BigDecimal.valueOf(100))._default(20)));
                     params.add(query("sort", new ArraySchema().items(new StringSchema())).explode(true).style(Parameter.StyleEnum.FORM)
@@ -76,13 +79,14 @@ public class HttpMvcTestConfiguration {
                 var code = method == PathItem.HttpMethod.POST ? "201" : "200";
                 var success = operation.getResponses().get(code);
                 if (success != null) {
-                    if (path.contains("{id}") || method == PathItem.HttpMethod.POST) {
+                    if (path.contains("{id}") || path.endsWith("/me") || method == PathItem.HttpMethod.POST) {
                         success.addHeaderObject("ETag", new io.swagger.v3.oas.models.headers.Header().schema(new StringSchema().pattern("^\"v(?:0|[1-9][0-9]*)\"$")));
                     }
                     if (method == PathItem.HttpMethod.POST) { success.addHeaderObject("Location", new io.swagger.v3.oas.models.headers.Header().schema(new StringSchema().format("uri-reference"))); }
                     if (!path.contains("setores")) { success.addHeaderObject("Cache-Control", new io.swagger.v3.oas.models.headers.Header().schema(new StringSchema()._const("no-store"))); }
                 }
                 for (var status : List.of("400","401","403","404","405","406","500")) { operation.getResponses().addApiResponse(status, problem(status)); }
+                if (path.endsWith("/me")) { operation.getResponses().addApiResponse("503", problem("503")); }
                 if (method != PathItem.HttpMethod.GET) {
                     for (var status : List.of("409","415")) { operation.getResponses().addApiResponse(status, problem(status)); }
                 }
@@ -97,6 +101,7 @@ public class HttpMvcTestConfiguration {
             for (var dto : List.of(br.com.portalcolaborador.colaborador.setor.dto.SetorResponse.class,
                     br.com.portalcolaborador.colaborador.setor.dto.SetorResumoResponse.class,
                     br.com.portalcolaborador.colaborador.pessoa.dto.PessoaResponse.class,
+                    br.com.portalcolaborador.colaborador.pessoa.dto.MeusDadosResponse.class,
                     br.com.portalcolaborador.colaborador.pessoa.dto.PessoaResumoResponse.class)) {
                 var schema = api.getComponents().getSchemas().get(dto.getSimpleName());
                 if (schema != null) { schema.setRequired(java.util.Arrays.stream(dto.getRecordComponents()).map(c -> c.getName()).toList()); }
@@ -106,8 +111,8 @@ public class HttpMvcTestConfiguration {
                 if (schema != null) { schema.setAdditionalProperties(false); }
             }
             for (var name : List.of("SetorCreateRequest","SetorUpdateRequest","SetorResponse")) { nullable(api,name,"descricao"); }
-            for (var name : List.of("ColaboradorCreateRequest","GerenteCreateRequest","PessoaResponse")) { nullable(api,name,"telefone"); }
-            for (var name : List.of("GerenteCreateRequest","PessoaResponse","PessoaResumoResponse")) { nullable(api,name,"setorId"); }
+            for (var name : List.of("ColaboradorCreateRequest","GerenteCreateRequest","PessoaResponse","MeusDadosResponse")) { nullable(api,name,"telefone"); }
+            for (var name : List.of("GerenteCreateRequest","PessoaResponse","PessoaResumoResponse","MeusDadosResponse")) { nullable(api,name,"setorId"); }
             for (var name : List.of("ColaboradorCreateRequest","GerenteCreateRequest")) {
                 var schema = api.getComponents().getSchemas().get(name);
                 if (schema != null && schema.getProperties() != null && schema.getProperties().get("cpf") != null) {

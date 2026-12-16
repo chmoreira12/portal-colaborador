@@ -1,6 +1,6 @@
 # ADR-027 — Resource Server, sessões e autorização de usuário
 
-**Status:** Em implementação na M04.03; Blocos12A/12B: criptografia e composição autoritativa; conexão HTTP e biblioteca comum12C/12C.1 aprovadas no PR; RBAC12D implementado aguardando CI; titularidade pendente.
+**Status:** Em implementação na M04.03; Blocos12A/12B: criptografia e composição autoritativa; conexão HTTP e biblioteca comum12C/12C.1 aprovadas no PR; RBAC12D aprovado no PR; titularidade12E implementada aguardando CI; consolidação12F pendente.
 **Data:** 2026-12-15
 
 ## Contexto
@@ -72,3 +72,10 @@ Motivação: workflow49810145824 tentativa2/job153475584986 aprovou656 testes, i
 12D implementa `@EnableMethodSecurity` e `@PreAuthorize` na fronteira `AdministracaoCadastral`, única entrada usada pelos três controllers administrativos preparados. A fachada exige GERENTE autenticado; os comandos de cadastro conferem ator do contexto idempotente com a identidade do SecurityContext. Serviços transacionais internos, bootstrap e Outbox continuam sem dependência de usuário HTTP. A política candidata `PoliticaAdministrativa` usa matchers de método/path e autorização nativa por role, limitando-se aos onze handlers existentes (cinco de setor, três de colaborador e três de gerente). Não liberar mutações de pessoa, consulta própria ou saga. Em conformidade com M05.01/M05.02, controllers permanecem fora do scan produtivo e a política produtiva continua deny-all. A política candidata e os handlers são exercitados por importação explícita/TestBean exclusivamente em testes, com autenticação real e PostgreSQL; a ativação será controlada na M05. Não há flag produtiva de bypass. AccessDeniedException na fronteira MVC mapeia403 sanitizado. Sem alteração de contrato, dependências, migrations ou gates.
 
 Aprovação anterior: 413699b5e02226d9f2131a94f86b7c3686ee3197/run49821197051/job153503737611:656 testes (265+155 cadastro,84+150 identidade,2 distribuídos), zero falhas/erros/ignorados; biblioteca comum compilada, JaCoCo consolidou nove classes, Docker dos dois serviços, Trivy e Sonar Quality Gate PASSED. Evidência conferida diretamente pelo mentor nos logs. Percentual exato de duplicação após refatoração não consultado.
+
+
+## 12E — titularidade e consulta própria
+
+12E prepara GET /api/v1/pessoas/me exclusivamente para os papéis GERENTE e COLABORADOR. ConsultaPropria.consultar() não recebe identificador e exige JWT Authentication no SecurityContext via Method Security; usa sub canônico validado pelo provider e authority de papel, com busca existente por UUID e papel. Ausência ou divergência de papel local404; cadastro local inativo403 mesmo se resposta remota positiva. A consulta não muda estado nem guarda cache; Bearer inválido/sessão negativa401, indisponibilidade503 pela cadeia existente. MeusDadosResponse contém somente os campos funcionais de PessoaResponse, sem entidade/credenciais. Controller rejeita parâmetros, ignora headers de ator/papel, retorna no-store e ETag forte. Allowlist candidata inclui somente GET exato, mantém denyAll para operações futuras. Controller e política candidata continuam ativados apenas nos testes, sem publicação produtiva até M05.02. OpenAPI normativo e geração independente agora verificam doze operações, sem parâmetros na consulta própria. Sem mudanças de dependências, banco, CI ou gates.
+
+Aprovação anterior: 0535c9b5aecf5dd59f2292dfa894035b085fd96c/run49871522096/job153682718783:661 testes (266 unitários+159 integrações cadastro,84+150 identidade,2 distribuídos), zero falhas/erros/ignorados; quatro casos AdministracaoCadastralIT aprovados; biblioteca comum, JaCoCo consolidado, ambos Docker, Trivy e Sonar Quality Gate PASSED. Logs conferidos pelo mentor.

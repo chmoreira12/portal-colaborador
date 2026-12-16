@@ -2623,7 +2623,7 @@ class ColaboradorServiceApplicationIT {
     void shouldNotRegisterPreparedAdministrativeControllersOrSwaggerInNormalContext() throws Exception {
         assertThat(applicationHandlerMapping.getHandlerMethods().values()).isNotEmpty().noneSatisfy(handler ->
                 assertThat(handler.getBeanType().getPackageName()).startsWith("br.com.portalcolaborador.http"));
-        for (var path : List.of("/api/v1/setores", "/api/v1/colaboradores", "/api/v1/gerentes", "/v3/api-docs", "/swagger-ui/index.html")) {
+        for (var path : List.of("/api/v1/setores", "/api/v1/colaboradores", "/api/v1/gerentes", "/api/v1/pessoas/me", "/v3/api-docs", "/swagger-ui/index.html")) {
             mvc.perform(get(path)).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isUnauthorized());
         }
     }

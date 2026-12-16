@@ -12,12 +12,15 @@ import com.nimbusds.jose.jwk.*;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.*;
 import br.com.portalcolaborador.colaborador.application.AdministracaoCadastral;
+import br.com.portalcolaborador.colaborador.application.ConsultaPropria;
+import br.com.portalcolaborador.colaborador.contracts.ContratoRest;
 import br.com.portalcolaborador.colaborador.idempotencia.ContextoComando;
 import br.com.portalcolaborador.colaborador.setor.dto.SetorCreateRequest;
 import br.com.portalcolaborador.colaborador.setor.entity.SituacaoSetor;
 import br.com.portalcolaborador.http.SetorController;
 import br.com.portalcolaborador.http.ColaboradorController;
 import br.com.portalcolaborador.http.GerenteController;
+import br.com.portalcolaborador.http.MeusDadosController;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -53,7 +56,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 @Testcontainers
 @AutoConfigureMockMvc(print = MockMvcPrint.NONE)
-@Import({SetorController.class, ColaboradorController.class, GerenteController.class})
+@Import({SetorController.class, ColaboradorController.class, GerenteController.class, MeusDadosController.class})
 class AdministracaoCadastralIT {
     @Container @ServiceConnection
     static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18.7");
@@ -84,6 +87,7 @@ class AdministracaoCadastralIT {
     @Autowired private MockMvc mvc;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private AdministracaoCadastral administracao;
+    @Autowired private ConsultaPropria consultaPropria;
     @Autowired private br.com.portalcolaborador.colaborador.identidade.ValidadorSessaoInterna consulta;
     private final JsonMapper json = JsonMapper.builder().build();
     private String gerente;
@@ -148,6 +152,7 @@ class AdministracaoCadastralIT {
     private static final String SETOR = "/api/v1/setores";
     private static final String COLABORADORES = "/api/v1/colaboradores";
     private static final String GERENTES = "/api/v1/gerentes";
+    private static final String MEUS_DADOS = "/api/v1/pessoas/me";
     private static final String SETOR_JSON = "{\"nome\":\"Setor RBAC\",\"sigla\":\"RBAC\",\"descricao\":null,\"situacao\":\"ATIVO\"}";
 
     private String id(ResultActions response) throws Exception {
@@ -213,7 +218,7 @@ class AdministracaoCadastralIT {
             request(HttpMethod.PATCH, base + "/situacao", gerente).andExpect(status().isForbidden());
         }
         request(HttpMethod.DELETE, SETOR + "/" + setor, gerente).andExpect(status().isForbidden());
-        request(HttpMethod.GET, "/api/v1/pessoas/me", gerente).andExpect(status().isForbidden());
+        request(HttpMethod.GET, MEUS_DADOS, gerente).andExpect(status().isNotFound());
         request(HttpMethod.GET, "/api/v1/operacoes/" + UUID.randomUUID(), gerente).andExpect(status().isForbidden());
         assertThat(estado()).containsExactly(antes.get(0) + 1, antes.get(1) + 2, antes.get(2) + 2, antes.get(3) + 3);
     }
@@ -265,5 +270,77 @@ class AdministracaoCadastralIT {
         assertThatThrownBy(() -> administracao.cadastrarSetor(new ContextoComando(UUID.randomUUID(), UUID.randomUUID()), entrada))
                 .isInstanceOf(AccessDeniedException.class);
         assertThat(estado()).isEqualTo(antes);
+    }
+
+    @Test
+    void deveConsultarSomenteOTitularIndependentementeDeHeadersEParametros() throws Exception {
+        String setor = id(request(HttpMethod.POST, SETOR, gerente,
+                "{\"nome\":\"Setor titularidade\",\"sigla\":\"OWN\",\"descricao\":null,\"situacao\":\"ATIVO\"}",
+                Map.of("Idempotency-Key", UUID.randomUUID().toString())).andExpect(status().isCreated()));
+        UUID primeiro = cadastrarTitular(COLABORADORES, "12345678909", "own-a", "\"" + setor + "\"");
+        UUID segundo = cadastrarTitular(COLABORADORES, "93541134780", "own-b", "\"" + setor + "\"");
+        UUID gestor = cadastrarTitular(GERENTES, "39053344705", "own-g", "null");
+        var antes = estado();
+        String jwtPrimeiro = token(primeiro, "COLABORADOR");
+        String jwtSegundo = token(segundo, "COLABORADOR");
+        String jwtGestor = token(gestor, "GERENTE");
+
+        conferirTitular(primeiro, "COLABORADOR", jwtPrimeiro, Map.of("X-Actor-Id", segundo.toString(),
+                "X-Pessoa-Id", segundo.toString(), "X-Role", "GERENTE"));
+        conferirTitular(segundo, "COLABORADOR", jwtSegundo, Map.of());
+        conferirTitular(gestor, "GERENTE", jwtGestor, Map.of("X-Pessoa-Id", primeiro.toString()));
+
+        request(HttpMethod.GET, MEUS_DADOS + "?id=" + segundo, jwtPrimeiro)
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.codigo").value("VALIDACAO_INVALIDA"));
+        request(HttpMethod.GET, MEUS_DADOS + "?pessoaId=" + segundo, jwtPrimeiro)
+                .andExpect(status().isBadRequest());
+        for (String alvo : List.of(segundo.toString(), UUID.randomUUID().toString())) {
+            request(HttpMethod.GET, COLABORADORES + "/" + alvo, jwtPrimeiro).andExpect(status().isForbidden());
+        }
+        request(HttpMethod.GET, MEUS_DADOS + "/" + segundo, jwtPrimeiro).andExpect(status().isForbidden());
+        request(HttpMethod.PUT, MEUS_DADOS, jwtPrimeiro).andExpect(status().isForbidden());
+        request(HttpMethod.GET, MEUS_DADOS, token(primeiro, "GERENTE")).andExpect(status().isNotFound());
+        request(HttpMethod.GET, MEUS_DADOS, token(UUID.randomUUID(), "COLABORADOR")).andExpect(status().isNotFound());
+        request(HttpMethod.GET, MEUS_DADOS, null).andExpect(status().isUnauthorized());
+        request(HttpMethod.GET, MEUS_DADOS, "invalido").andExpect(status().isUnauthorized());
+
+        sessao(false);
+        request(HttpMethod.GET, MEUS_DADOS, jwtPrimeiro).andExpect(status().isUnauthorized());
+        assertThat(estado()).isEqualTo(antes);
+    }
+
+    @Test
+    void deveNegarTitularInativoMesmoComRespostaRemotaPositiva() throws Exception {
+        String corpo = pessoa("86288366757", "own-inativo@empresa.example.com", "OWN-I", "null")
+                .replace("ATIVO", "INATIVO");
+        UUID inativo = UUID.fromString(id(request(HttpMethod.POST, GERENTES, gerente, corpo,
+                Map.of("Idempotency-Key", UUID.randomUUID().toString())).andExpect(status().isCreated())));
+        request(HttpMethod.GET, MEUS_DADOS, token(inativo, "GERENTE")).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("ACESSO_NEGADO"));
+    }
+
+    @Test
+    void deveNegarConsultaPropriaDiretaSemIdentidadeJwt() {
+        assertThatThrownBy(consultaPropria::consultar).isInstanceOf(AuthenticationCredentialsNotFoundException.class);
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(ATOR.toString(), null, "SCOPE_sessoes:validar"));
+        assertThatThrownBy(consultaPropria::consultar).isInstanceOf(AccessDeniedException.class);
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(ATOR.toString(), null, "ROLE_COLABORADOR"));
+        assertThatThrownBy(consultaPropria::consultar).isInstanceOf(AccessDeniedException.class);
+    }
+
+    private UUID cadastrarTitular(String rota, String cpf, String nome, String setor) throws Exception {
+        return UUID.fromString(id(request(HttpMethod.POST, rota, gerente,
+                pessoa(cpf, nome + "@empresa.example.com", nome.toUpperCase(java.util.Locale.ROOT), setor),
+                Map.of("Idempotency-Key", UUID.randomUUID().toString())).andExpect(status().isCreated())));
+    }
+
+    private void conferirTitular(UUID esperado, String papel, String jwt, Map<String, String> headers) throws Exception {
+        var resultado = request(HttpMethod.GET, MEUS_DADOS, jwt, null, headers)
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(header().string("ETag", "\"v0\""))
+                .andExpect(jsonPath("$.id").value(esperado.toString()))
+                .andExpect(jsonPath("$.papel").value(papel)).andReturn();
+        assertThat(ContratoRest.validarCorpo("MeusDadosResponse", resultado.getResponse().getContentAsString())).isEmpty();
     }
 }

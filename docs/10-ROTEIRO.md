@@ -1281,3 +1281,16 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 - **Revisar:** RequestMatcherDelegatingAuthorizationManager.Builder.AuthorizedUrl, método público denyAll e delegação interna à decisão negativa; falha de compilação em1f244be.
 - **Por quê:** usar a API pública da versão efetiva7.1.3, mantendo a allowlist e a negação padrão.
 - **Onde:** [PoliticaAdministrativa](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/PoliticaAdministrativa.java), [fonte Spring Security7.1.3](https://github.com/spring-projects/spring-security/blob/7.1.3/web/src/main/java/org/springframework/security/web/access/intercept/RequestMatcherDelegatingAuthorizationManager.java), [CI](https://github.com/chmoreira12/portal-colaborador/actions/runs/49869624119). Correção publicada com validação pendente.
+
+
+### 205. Titularidade e consulta própria — 16/12/2026
+
+- **Revisar:** @PreAuthorize, JwtAuthenticationToken, sub validado, role e consulta por identidade/papel, negação de cadastro inativo, DTO de titular sem dados internos.
+- **Por quê:** impedir IDOR sem receber ID do cliente nem permitir que headers escolham outro titular.
+- **Onde:** [ConsultaPropria](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/application/ConsultaPropria.java), [MeusDadosResponse](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/dto/MeusDadosResponse.java), [MeusDadosController](../colaborador-service/src/main/java/br/com/portalcolaborador/http/MeusDadosController.java). CI pendente.
+
+### 206. Contrato e matriz de acesso do titular — 16/12/2026
+
+- **Revisar:** allowlist GET /pessoas/me, no-store/ETag, rejeição de query, contrato OpenAPI gerado e normativo, teste de usuários distintos e revogação.
+- **Por quê:** validar titularidade e segregar consultas administrativas sem expor APIs antes da M05.02.
+- **Onde:** [PoliticaAdministrativa](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/PoliticaAdministrativa.java), [AdministracaoCadastralIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/AdministracaoCadastralIT.java), [OpenAPI](contracts/colaborador-v1.openapi.json), [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md). CI pendente.

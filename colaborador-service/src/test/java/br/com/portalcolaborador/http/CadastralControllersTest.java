@@ -39,7 +39,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(controllers = {SetorController.class, ColaboradorController.class, GerenteController.class}, properties = {
+@WebMvcTest(controllers = {SetorController.class, ColaboradorController.class, GerenteController.class, MeusDadosController.class}, properties = {
         "springdoc.api-docs.enabled=true", "springdoc.api-docs.version=OPENAPI_3_1",
         "springdoc.packages-to-scan=br.com.portalcolaborador.http", "springdoc.override-with-generic-response=false"
 })

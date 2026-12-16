@@ -7,7 +7,7 @@ import org.springframework.security.web.access.intercept.RequestAuthorizationCon
 import org.springframework.security.web.access.intercept.RequestMatcherDelegatingAuthorizationManager;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
-/** Allowlist de métodos administrativos preparados. Ativação dos handlers permanece na M05. */
+/** Allowlist administrativa e de consulta própria. Ativação dos handlers permanece na M05. */
 public final class PoliticaAdministrativa {
     private PoliticaAdministrativa() { }
 
@@ -22,6 +22,8 @@ public final class PoliticaAdministrativa {
         }
         builder.add(paths.matcher(HttpMethod.PUT, "/api/v1/setores/{id}"), AuthorityAuthorizationManager.hasRole("GERENTE"));
         builder.add(paths.matcher(HttpMethod.PATCH, "/api/v1/setores/{id}/situacao"), AuthorityAuthorizationManager.hasRole("GERENTE"));
+        builder.add(paths.matcher(HttpMethod.GET, "/api/v1/pessoas/me"),
+                AuthorityAuthorizationManager.hasAnyRole("GERENTE", "COLABORADOR"));
         builder.anyRequest().denyAll();
         var politica = builder.build();
         return (authentication, context) -> politica.authorize(authentication, context.getRequest());
