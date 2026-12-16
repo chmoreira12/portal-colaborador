@@ -9,5 +9,8 @@ public class ConfiguracaoJwtUsuario {
     @Bean("decoderUsuario") DecoderUsuarioRemoto decoderUsuario(JwtUsuarioProperties config,IdentidadeProperties identidade,org.springframework.core.env.Environment environment) {
         config.validar(identidade,environment);return new DecoderUsuarioRemoto(config,identidade,java.time.Clock.systemUTC());
     }
-    @Bean("authoritiesUsuario") JwtAuthenticationConverter authoritiesUsuario(){return PerfilJwtUsuario.authorities();}
+    @Bean("authoritiesUsuario") JwtAuthenticationConverter authoritiesUsuario(VerificacaoSessaoUsuario verificacao){return AutenticacaoJwtUsuario.converter(verificacao::verificar);}
+    @Bean AutenticacaoJwtUsuario autenticacaoJwtUsuario(@org.springframework.beans.factory.annotation.Qualifier("decoderUsuario") org.springframework.security.oauth2.jwt.JwtDecoder decoder,VerificacaoSessaoUsuario verificacao){
+        return new AutenticacaoJwtUsuario(decoder,verificacao::verificar);
+    }
 }

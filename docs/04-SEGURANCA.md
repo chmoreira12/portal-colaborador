@@ -392,4 +392,12 @@ Decoders específicos e qualificados validam RS256/kid/at+jwt, issuer, audiênci
 
 Identidade usa apenas publicSource local. Cadastro usa JWKS externo validado, sem chave privada, discovery por claims ou redirects, com TLS/CA/hostname padrão e timeouts. Cache contém somente chaves públicas. portal.jwt-usuario.kids-bloqueados impede confiar em kid comprometido; aplicar configuração e reiniciar/substituir todas as réplicas, sem aguardar TTL do cache. Retirar a chave do conjunto local confiado na identidade (dos dois perfis), não apenas do JWKS HTTP, e seguir rotação/invalidação de sessões autorizada. Ver ADR-027 e operação.
 
-A assinatura ainda não autoriza requisições: filtros de sessão obrigatórios, RBAC e titularidade estão pendentes para os próximos incrementos. Nenhuma cadeia geral, endpoint ou política CSRF pública foi criada;12B não iniciado.
+A assinatura ainda não autoriza requisições: a composição autoritativa do12B está implementada, mas sua conexão às cadeias HTTP, RBAC e titularidade dependem dos próximos incrementos. Nenhuma cadeia geral, endpoint ou política CSRF pública foi criada.
+
+### Composição autoritativa da autenticação — Bloco12B
+
+AutenticacaoJwtUsuario usa JwtAuthenticationProvider/ProviderManager e consulta a sessão no JwtAuthenticationConverter, após criptografia e antes de construir o principal autenticado. authoritiesUsuario exige a mesma verificação; não há manager/provider global adicional ou fallback. Sub/sid/jti/papel derivam exclusivamente das claims verificadas. Autoridades de usuário não derivam de scopes; a cadeia de serviço mantém seu converter explícito.
+
+Identidade reutiliza FluxoSessoes no primário e comparação compartilhada do papel com o endpoint interno. Cadastro reutiliza ClienteIdentidade/ValidadorSessaoInterna, token OAuth2 de aplicação e resiliência existentes. Cada autenticação consulta novamente; sem cache positivo, criação/renovação de sessão ou escrita em SecurityContext. Transação já aberta é rejeitada antes de qualquer comunicação JWKS/HTTP. Revogação commitada impede autenticação na consulta posterior, sem promessa de cancelar requisições já autorizadas.
+
+JWT/sessão inválidos usam rejeição genérica InvalidBearerTokenException; indisponibilidade usa AuthenticationServiceException tipada, motivo de baixa cardinalidade e nenhuma causa sensível. Inclui falha criptográfica de infraestrutura, banco, comunicação, aplicação401/403, contrato, timeout, circuito aberto e saturação. O12C deverá configurar explicitamente failure handler/entry point para503 de indisponibilidade e401 de credencial inválida; não converter AuthenticationServiceException em401 ou500 por comportamento padrão.403 continua pertencendo à autorização. Nenhuma rota de usuário foi liberada no12B.

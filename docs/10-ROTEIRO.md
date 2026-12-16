@@ -1170,13 +1170,31 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** JwtAuthenticationProvider decodifica antes do JwtAuthenticationConverter; a consulta precede a construção do principal. ProviderManager privado, sem fallback, cache ou escrita em SecurityContext.
 - **Por quê:** Assinatura válida não comprova sessão válida; evitar publicação global de outro AuthenticationManager e preservar autenticação de credenciais.
-- **Onde:** [AutenticacaoJwtUsuario](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/AutenticacaoJwtUsuario.java), [ConfiguracaoJwtUsuario](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ConfiguracaoJwtUsuario.java), [AutenticacaoJwtUsuarioTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/AutenticacaoJwtUsuarioTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [AutenticacaoJwtUsuario](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/AutenticacaoJwtUsuario.java), [ConfiguracaoJwtUsuario](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ConfiguracaoJwtUsuario.java), [AutenticacaoJwtUsuarioTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/AutenticacaoJwtUsuarioTest.java). Commit `d6c7cf3`; CI integrado pendente.
 
 ### 188. Consulta local compartilhada e revogação confirmada — 15/12/2026
 
 - **Revisar:** ConsultaSessaoUsuario reutiliza FluxoSessoes e compara papel vigente; endpoint interno e autenticação compartilham consulta ao primário. Sessão inválida e persistência indisponível permanecem distintas.
 - **Por quê:** Evitar duplicação das regras de segurança e autorização por resposta positiva anterior, sem renovar sessão durante consulta.
-- **Onde:** [ConsultaSessaoUsuario](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/ConsultaSessaoUsuario.java), [VerificacaoSessaoUsuario](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/VerificacaoSessaoUsuario.java), [ValidacaoSessaoController](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/interno/ValidacaoSessaoController.java), [AutenticacaoSessaoUsuarioIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/AutenticacaoSessaoUsuarioIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [ConsultaSessaoUsuario](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/ConsultaSessaoUsuario.java), [VerificacaoSessaoUsuario](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/VerificacaoSessaoUsuario.java), [ValidacaoSessaoController](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/interno/ValidacaoSessaoController.java), [AutenticacaoSessaoUsuarioIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/AutenticacaoSessaoUsuarioIT.java). Commit `d6c7cf3`; CI integrado pendente.
+
+### 189. Consulta remota autenticada no processo de autenticação — 15/12/2026
+
+- **Revisar:** JWT validado origina sub/sid/jti/papel enviados pelo ValidadorSessaoInterna e ClienteIdentidade existentes; OAuth2/RestClient, reutilização de token, circuito, bulkhead e retry permanecem únicos.
+- **Por quê:** Consultar estado atual sem encaminhar JWT de usuário como credencial de aplicação, cachear autorização ou abrir transação local durante HTTP.
+- **Onde:** [VerificacaoSessaoUsuario](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/VerificacaoSessaoUsuario.java), [AutenticacaoJwtUsuario](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/AutenticacaoJwtUsuario.java), [ConfiguracaoJwtUsuario](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/ConfiguracaoJwtUsuario.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 190. Classificação segura das falhas de autenticação — 15/12/2026
+
+- **Revisar:** InvalidBearerTokenException distingue rejeição de AuthenticationServiceException; motivos enumerados preservam material criptográfico, persistência, comunicação, credencial de serviço, contrato, timeout, circuito e saturação.
+- **Por quê:** Evitar tratar indisponibilidade como401 de usuário ou autorização positiva; não propagar causas com bodies, secrets ou detalhes de infraestrutura.
+- **Onde:** [VerificacaoUsuarioIndisponivelException](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/VerificacaoUsuarioIndisponivelException.java), [ClienteIdentidade](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ClienteIdentidade.java), [ValidadorSessaoInterna](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ValidadorSessaoInterna.java), [IdentidadeIndisponivelException](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/IdentidadeIndisponivelException.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 191. Validação da composição autoritativa e regressões — 15/12/2026
+
+- **Revisar:** RSA/JWKS reais, WireMock com OAuth2 e resiliência, PostgreSQL real e revogação em transação independente; contextos HTTP existentes preservados.
+- **Por quê:** Comprovar ordem criptografia/sessão, ausência de cache positivo e falhas sanitizadas sem expor APIs prematuramente.
+- **Onde:** [AutenticacaoRemotaUsuarioTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/AutenticacaoRemotaUsuarioTest.java), [AutenticacaoJwtUsuarioTest cadastral](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/AutenticacaoJwtUsuarioTest.java), [AutenticacaoSessaoUsuarioIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/AutenticacaoSessaoUsuarioIT.java), [testes](06-TESTES.md), [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 

@@ -4,7 +4,7 @@
 **Última atualização:** 2026-12-15\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `main`  
-**Última aprovação integrada reportada pelo mentor:**57538b2a746a2632c08ae7c874ec1222652fc291, workflow49672820889/job153001200972 SUCCESS:604 testes (245+145 cadastro,74+138 identidade,2 distribuídos), zero falhas/erros/ignorados; Docker Build dos dois serviços, Trivy e Sonar PASSED, S4502 confirmadas. **M04.02 CONCLUÍDA; M04.03 EM ANDAMENTO**,12A local sem liberação de APIs. Histórico anterior preservado abaixo.
+**Última aprovação integrada reportada pelo mentor:**57538b2a746a2632c08ae7c874ec1222652fc291, workflow49672820889/job153001200972 SUCCESS:604 testes (245+145 cadastro,74+138 identidade,2 distribuídos), zero falhas/erros/ignorados; Docker Build dos dois serviços, Trivy e Sonar PASSED, S4502 confirmadas. **M04.02 CONCLUÍDA; M04.03 EM ANDAMENTO**,12A/12B locais sem liberação de APIs. Histórico anterior preservado abaixo.
 
 **Histórico da execução parcial anterior, superado posteriormente por16032bc e pelo encerramento da M03.02:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
@@ -12,19 +12,19 @@
 
 **Execução remota anterior, superada por57538b2, reportada pelo mentor:** `efce412b7068e86c32c26c5cf5b0390e12a70ac6`, run `49544899620`, job `152543465292`:600 testes aprovados, zero falhas/erros/ignorados; Docker Build dos dois serviços e Trivy aprovados; **SonarQube Quality Gate FAILED**. Consulta somente leitura à API pública do Sonar confirmou duas issues `java:S4502`, nas configurações OAuth2. Isso não constitui aprovação integral da M04.02. Correção residual autorizada, sem iniciar M04.03.
 
-**Aprovação integrada atual, reportada pelo mentor:**57538b2/workflow49672820889/job153001200972 SUCCESS;604 testes, Docker Build dos dois serviços, Trivy e Sonar PASSED; S4502 confirmadas. **M04.02 CONCLUÍDA; M04.03 EM ANDAMENTO**. Bloco12A concluído localmente;12B autorizado, composição local validada e composição remota em validação. Limite semanal exato não acessível ao agente.
+**Aprovação integrada atual, reportada pelo mentor:**57538b2/workflow49672820889/job153001200972 SUCCESS;604 testes, Docker Build dos dois serviços, Trivy e Sonar PASSED; S4502 confirmadas. **M04.02 CONCLUÍDA; M04.03 EM ANDAMENTO**. Bloco12A concluído localmente;12B concluído localmente: composição JWT/sessão local e remota validada, sem novas rotas. Limite semanal exato não acessível ao agente.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
 | Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
-| Última tarefa concluída | M04.02,57538b2/workflow49672820889 aprovados pelo mentor;12A concluído localmente |
-| Tarefa desta sessão | Bloco12B: composição JWT + consulta autoritativa; sem novas rotas |
-| Próxima ação | Concluir composição remota e validações focadas do12B;12C depende de nova autorização |
+| Última tarefa concluída | M04.02,57538b2/workflow49672820889 aprovados pelo mentor;12A/12B concluídos localmente |
+| Tarefa desta sessão | Bloco12B CONCLUÍDO localmente: composição JWT + consulta autoritativa; sem novas rotas |
+| Próxima ação | Aguardar autorização do12C para conexão às cadeias HTTP,401/503 e permissões; não liberar APIs só por JWT |
 | Código e infraestrutura | V14/V15 preservadas; emissão/JWKS/validação interna protegidas, cliente HTTP e resiliência implementados |
 | Última evidência remota |57538b2/workflow49672820889/job153001200972:604 testes e todos os gates aprovados; origem mentor |
-| Última validação local própria | Bloco12A:50 testes focados (22+2 cadastro,13+13 identidade), zero falhas/erros/ignorados; suítes completas não executadas nesta rodada |
+| Última validação local própria | Bloco12B:83 testes focados (40+2 cadastro,14+27 identidade), zero falhas/erros/ignorados; harness compilado, execução distribuída/suítes completas não executadas nesta rodada |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -2443,3 +2443,17 @@ Bloco12B autorizado: composição nativa implementada na identidade, sem novas r
 ### 2026-12-15 — Item 188: Consulta local compartilhada e revogação confirmada
 
 Cinco novas integrações compõem RSA/JWT reais e PostgreSQL: sessão/pessoa/papel, inatividade, restrição, quarentena, revisão de credencial, expiração e indisponibilidade real da tabela. Revogação em transação independente, com latches e confirmação por outra conexão, é rejeitada na consulta seguinte. Treze AuthorizationServerIT preservados, sem alteração de cadeias/CSRF. Autenticação não cria sessões nem renova prazos. M04.03 EM ANDAMENTO;12C não autorizado.
+
+### 2026-12-15 — Item 189: Consulta remota autenticada no processo de autenticação
+
+Composição remota implementada com os componentes existentes. Dois requests positivos reutilizam credencial OAuth2, mas consultam sessão duas vezes; mudança posterior para negativa rejeita a terceira autenticação. Claims verificadas são conferidas no HTTP; JWT inválido/expirado/de serviço não solicita token OAuth2 nem consulta sessão. Bean excluído do profile bootstrap; nenhum endpoint novo.
+
+### 2026-12-15 — Item 190: Classificação segura das falhas de autenticação
+
+Teste revelou que OAuth2ErrorResponseErrorHandler7.1.3 encaminha HTTP401 ao handler genérico e o client o encapsula como invalid_token_response. Correção usa códigos OAuth2 e tipos/status na cadeia de causas, descartando causas antes da fronteira de autenticação. Não lê body/mensagem nem altera transporte, retry ou protocolo. Quarenta unitários focados do cadastro aprovados após correção (primeira rodada:39 aprovados/1 falha; reexecução40/40). Mapeamento HTTP definitivo401/503 pertence ao12C.
+
+### 2026-12-15 — Item 191: Validação da composição autoritativa e regressões
+
+Bloco12B concluído localmente:83 testes distintos aprovados (cadastro40 unitários+2 integrações; identidade14 unitários+27 integrações), zero falhas/erros/ignorados nos relatórios finais. Inclui21 novos cenários e regressões; não somar ao baseline integrado604. Compilação produtiva/testes dos dois serviços e test-compile do harness aprovadas. Actionlint, XML/YAML/JSON, shell/workflow, Compose estático, equivalência dos schemas, links/numeração e diff-check aprovados. RAM disponível mínima1754MiB e swap livre mínima5616MiB; nenhum limiar violado. Sem novas dependências, migrations ou rotas. Suítes completas, execução distribuída e cobertura global atualizada não executadas nesta rodada, conforme autorização; obrigatórias no encerramento da M04.03. CI deste incremento pendente.12C não iniciado, sem push.
+
+**Ponto de encerramento12B:** commit local da composição na identidade: `d6c7cf3`; composição remota, classificação e consolidação aguardam hash do commit corrente. Nenhum trabalho pendente de12B. Próximo12C fora da autorização atual. ADR-027 permanece em implementação e M04.03 EM ANDAMENTO, sem aprovação remota deste incremento. Nenhum recurso de teste deve permanecer após encerramento; logs/relatórios locais em /var/tmp/portal-bloco10/jwt12b-* e target/{surefire,failsafe}-reports. Limite de utilização exato não acessível ao agente.

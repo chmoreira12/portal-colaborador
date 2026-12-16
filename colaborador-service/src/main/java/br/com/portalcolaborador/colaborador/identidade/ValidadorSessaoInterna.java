@@ -41,15 +41,22 @@ public class ValidadorSessaoInterna implements AutoCloseable {
     public boolean validar(ValidacaoSessao.Entrada entrada) {
         long deadline=System.nanoTime()+orcamento.toNanos();
         try {return bulkhead.executeSupplier(()->executar(entrada,deadline));}
+        catch(IdentidadeIndisponivelException failure){throw failure;}
+        catch(CallNotPermittedException failure){throw new IdentidadeIndisponivelException(IdentidadeIndisponivelException.Motivo.CIRCUITO_ABERTO);}
+        catch(BulkheadFullException | RejectedExecutionException failure){throw new IdentidadeIndisponivelException(IdentidadeIndisponivelException.Motivo.SATURACAO);}
         catch(RuntimeException failure){throw new IdentidadeIndisponivelException();}
     }
     private boolean executar(ValidacaoSessao.Entrada entrada,long deadline) {
         var context=io.micrometer.context.ContextSnapshotFactory.builder().build().captureAll();
         Future<Boolean> future=workers.submit(context.wrap((Callable<Boolean>)()->retry.executeSupplier(()->circuito.executeSupplier(()->consulta.apply(entrada)))));
         try {return future.get(Math.max(1,deadline-System.nanoTime()),TimeUnit.NANOSECONDS);}
-        catch(TimeoutException timeout){metrics.counter("portal.identidade.timeouts").increment();future.cancel(true);throw new IdentidadeIndisponivelException();}
-        catch(InterruptedException interrupted){future.cancel(true);Thread.currentThread().interrupt();throw new IdentidadeIndisponivelException();}
-        catch(ExecutionException failure){throw new IdentidadeIndisponivelException();}
+        catch(TimeoutException timeout){metrics.counter("portal.identidade.timeouts").increment();future.cancel(true);throw new IdentidadeIndisponivelException(IdentidadeIndisponivelException.Motivo.TIMEOUT);}
+        catch(InterruptedException interrupted){future.cancel(true);Thread.currentThread().interrupt();throw new IdentidadeIndisponivelException(IdentidadeIndisponivelException.Motivo.TIMEOUT);}
+        catch(ExecutionException failure){
+            if(failure.getCause() instanceof IdentidadeIndisponivelException unavailable){throw unavailable;}
+            if(failure.getCause() instanceof CallNotPermittedException){throw new IdentidadeIndisponivelException(IdentidadeIndisponivelException.Motivo.CIRCUITO_ABERTO);}
+            throw new IdentidadeIndisponivelException();
+        }
     }
     CircuitBreaker circuito(){return circuito;}
     @Override public void close(){workers.shutdownNow();try{if(!workers.awaitTermination(3,TimeUnit.SECONDS)){metrics.counter("portal.identidade.encerramento","resultado","incompleto").increment();}}catch(InterruptedException interrupted){Thread.currentThread().interrupt();}}
