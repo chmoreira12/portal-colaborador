@@ -1308,3 +1308,10 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 - **Revisar:** evidências do CI integrado, cobertura compartilhada e ausência de duplicação, critérios 12A–12F e limites de exposição.
 - **Por quê:** confirmar comportamento distribuído antes de abrir o Gateway e preservar rastreabilidade.
 - **Onde:** [CI](https://github.com/chmoreira12/portal-colaborador/actions/runs/49880884056), [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md), [progresso](08-PROGRESSO.md). e88d07677b9661527a2cf476b9b9b7aadcdaeda4, run49880884056/job153715848594 SUCCESS: 664 testes (266+162 cadastro,84+150 identidade,2 harness), zero falhas/erros/ignorados; biblioteca comum, JaCoCo, Docker Build, Trivy e Sonar PASSED; Sonar PR#1:89,6% cobertura e 0% duplicação em código novo.
+
+
+### 209. Fundação do Gateway reativo — 16/12/2026
+
+- **Revisar:** Spring Cloud BOM, starter Gateway Server WebFlux, Reactor Netty, contexto reativo, configuração externa e ausência de discovery/rotas, health sem detalhes.
+- **Por quê:** criar entrada independente sem exposição prematura e sem misturar MVC com WebFlux.
+- **Onde:** [POM](../api-gateway/pom.xml), [aplicação](../api-gateway/src/main/java/br/com/portalcolaborador/gateway/GatewayApplication.java), [configuração](../api-gateway/src/main/resources/application.yml), [testes](../api-gateway/src/test/java/br/com/portalcolaborador/gateway/GatewayApplicationTest.java), [CI](../.github/workflows/colaborador-ci.yml), [Dockerfile](../api-gateway/Dockerfile). CI pendente.

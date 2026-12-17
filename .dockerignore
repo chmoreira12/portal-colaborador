@@ -13,6 +13,10 @@
 !identidade-service/mvnw
 !identidade-service/.mvn/
 !identidade-service/.mvn/**
+!api-gateway/
+!api-gateway/pom.xml
+!api-gateway/src/
+!api-gateway/src/**
 !portal-security-common/
 !portal-security-common/pom.xml
 !portal-security-common/src/

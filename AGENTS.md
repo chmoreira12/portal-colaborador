@@ -246,3 +246,8 @@ A continuidade, a rastreabilidade e a integridade arquitetural permanecem priori
 ### Continuidade de desenvolvimento remoto — M04.03
 
 Quando autorizado pelo usuário, o mentor pode implementar diretamente na branch `develop/m04-03`, PR#1 para `main`, preservando commits lógicos. Não concorrer com Codex local; verificar HEAD e sincronização. A validação depende do CI quando não houver ambiente local disponível; não afirmar execução local inexistente. A main fica preservada até aprovação integral e autorização de merge. A biblioteca técnica `portal-security-common` (ADR-027 revisado) deve ser instalada antes dos builds e incluída na cobertura/qualidade. Não alterar limiares nem suprimir testes para obter aprovação.
+
+
+### Continuidade remota M04.04–M04.06
+
+Usuário autorizou implementação integral restante M04 diretamente pelo GitHub, com commits granulares. Base main 6b36d19 aprovada; branch develop/m04-04. Preservar main até gates integrais; sem deploy ou custos. Não publicar rotas incompletas; revisão de APIs nas versões fixadas; distinguir CI de revisão estática. Atualizar roteiro por responsabilidade e progresso em cada incremento.

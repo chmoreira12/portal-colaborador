@@ -44,7 +44,7 @@ jobs:
             ~/.m2/wrapper/dists
             !~/.m2/**/settings*.xml
             !~/.m2/repository/br/com/portalcolaborador/portal-security-common/
-          key: maven-v2-portal-backend-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-temurin-21-${{ hashFiles('colaborador-service/pom.xml', 'colaborador-service/.mvn/**', 'colaborador-service/mvnw', 'colaborador-service/mvnw.cmd', 'identidade-service/pom.xml', 'identidade-service/.mvn/**', 'identidade-service/mvnw', 'identidade-service/mvnw.cmd', 'integration-tests/pom.xml', 'portal-security-common/pom.xml') }}
+          key: maven-v2-portal-backend-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-temurin-21-${{ hashFiles('colaborador-service/pom.xml', 'colaborador-service/.mvn/**', 'colaborador-service/mvnw', 'colaborador-service/mvnw.cmd', 'identidade-service/pom.xml', 'identidade-service/.mvn/**', 'identidade-service/mvnw', 'identidade-service/mvnw.cmd', 'integration-tests/pom.xml', 'portal-security-common/pom.xml', 'api-gateway/pom.xml') }}
           restore-keys: |
             maven-v2-portal-backend-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-temurin-21-
 
@@ -62,6 +62,10 @@ jobs:
       - name: Build and test identidade-service
         working-directory: identidade-service
         run: ./mvnw -B clean verify
+
+      - name: Build and test api-gateway
+        working-directory: ${{ github.workspace }}
+        run: ./colaborador-service/mvnw -B -f api-gateway/pom.xml clean verify
 
       - name: Measure shared security coverage from both services
         working-directory: ${{ github.workspace }}
@@ -87,6 +91,8 @@ jobs:
             test -s "../$service/target/site/jacoco/jacoco.xml"
           done
           compgen -G '../integration-tests/target/failsafe-reports/TEST-*.xml' > /dev/null
+          compgen -G '../api-gateway/target/surefire-reports/TEST-*.xml' > /dev/null
+          test -s ../api-gateway/target/site/jacoco/jacoco.xml
 
       - name: Install verified Trivy 0.77.0
         working-directory: ${{ runner.temp }}
@@ -146,6 +152,25 @@ jobs:
           cache-from: type=gha,scope=identidade-service-linux-amd64-v1
           cache-to: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 'type=gha,scope=identidade-service-linux-amd64-v1,mode=max,ignore-error=true' || '' }}
 
+      - name: Build api-gateway image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        env:
+          DOCKER_BUILD_SUMMARY: 'false'
+          DOCKER_BUILD_RECORD_UPLOAD: 'false'
+          DOCKER_BUILD_CHECKS_ANNOTATIONS: 'false'
+        with:
+          builder: ${{ steps.buildx.outputs.name }}
+          context: .
+          file: ./api-gateway/Dockerfile
+          platforms: linux/amd64
+          tags: api-gateway:ci
+          load: true
+          push: false
+          provenance: false
+          sbom: false
+          cache-from: type=gha,scope=api-gateway-linux-amd64-v1
+          cache-to: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 'type=gha,scope=api-gateway-linux-amd64-v1,mode=max,ignore-error=true' || '' }}
+
       - name: Scan source and image with Trivy
         working-directory: ${{ github.workspace }}
         env:
@@ -167,7 +192,7 @@ jobs:
           trivy fs --scanners misconfig,secret --parallel 1 --severity HIGH,CRITICAL --exit-code 1 --ignorefile '' \
             --format template --template "$safe_template" \
             --output "$reports/source-security.txt" "$source_dir" || result=1
-          for service in colaborador-service identidade-service; do
+          for service in colaborador-service identidade-service api-gateway; do
             trivy image --image-src docker --scanners vuln --parallel 1 --pkg-types os,library \
               --severity HIGH,CRITICAL --exit-code 1 --ignorefile '' \
               --format table --output "$reports/$service-image-vulnerabilities.txt" "$service:ci" || result=1
@@ -213,6 +238,8 @@ jobs:
             identidade-service/target/site/jacoco/
             integration-tests/target/failsafe-reports/
             portal-security-common/target/site/jacoco/
+            api-gateway/target/surefire-reports/
+            api-gateway/target/site/jacoco/
           retention-days: 14
           if-no-files-found: warn
 

@@ -3,7 +3,7 @@
 **Versão-alvo:** 1.0  
 **Última atualização:** 2026-12-16\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
-**Branch de referência:** `develop/m04-03` (PR #1 para `main`, preservada em57538b2)  
+**Branch de referência:** `develop/m04-04` (base main 6b36d19)  
 **Última aprovação integrada reportada pelo mentor:** e88d07677b9661527a2cf476b9b9b7aadcdaeda4, run49880884056/job153715848594 SUCCESS: 664 testes (266+162 cadastro,84+150 identidade,2 harness), zero falhas/erros/ignorados; biblioteca comum, JaCoCo, Docker Build, Trivy e Sonar PASSED; Sonar PR#1:89,6% cobertura e 0% duplicação em código novo. **M04.03 CONCLUÍDA tecnicamente no PR#1; integração à main pendente.**
 
 **Histórico da execução parcial anterior, superado posteriormente por16032bc e pelo encerramento da M03.02:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
@@ -18,10 +18,10 @@
 
 | Item | Estado |
 |---|---|
-| Marco encerrado | M04.02 — comunicação autenticada de serviço — CONCLUÍDO; M04.03 em andamento |
+| Marco encerrado | M04.03 — segurança de usuário — CONCLUÍDO e integrado |
 | Última tarefa concluída | M04.03/12F aprovada no PR#1,e88d076/run49880884056 |
-| Tarefa desta sessão | Encerramento documental da M04.03; integração à main pendente |
-| Próxima ação | Integrar PR#1 preservando commits após aprovação do estado documental; conferir CI main; iniciar M04.04 em branch própria |
+| Tarefa desta sessão | 13A — fundação reativa do Gateway, CI pendente |
+| Próxima ação | Validar 13A no CI; avançar para 13B (roteamento explícito), sem publicar funções incompletas |
 | Código e infraestrutura | V14/V15 preservadas; emissão/JWKS/validação interna protegidas, cliente HTTP e resiliência implementados |
 | Última evidência remota | e88d07677b9661527a2cf476b9b9b7aadcdaeda4, run49880884056/job153715848594 SUCCESS: 664 testes (266+162 cadastro,84+150 identidade,2 harness), zero falhas/erros/ignorados; biblioteca comum, JaCoCo, Docker Build, Trivy e Sonar PASSED; Sonar PR#1:89,6% cobertura e 0% duplicação em código novo. |
 | Última validação local própria | Bloco12C:168 testes focados (106+11 cadastro,14+37 identidade), zero falhas/erros/ignorados; harness compilado, execução distribuída/suítes completas não executadas nesta rodada |
@@ -2536,3 +2536,8 @@ Critérios revisados: perfil JWT e separação usuário/serviço (12A), consulta
 ### 2026-12-16 — Aprovação integral da M04.03
 
 e88d07677b9661527a2cf476b9b9b7aadcdaeda4, run49880884056/job153715848594 SUCCESS: 664 testes (266+162 cadastro,84+150 identidade,2 harness), zero falhas/erros/ignorados; biblioteca comum, JaCoCo, Docker Build, Trivy e Sonar PASSED; Sonar PR#1:89,6% cobertura e 0% duplicação em código novo. Critérios 12A–12F aprovados; rotas de negócio permanecem fechadas. Revisão remota de escopo e evidências; sem nova execução local. Merge ainda pendente. Usuário autorizou o restante da M04 com commits por responsabilidade, sem flexibilização de gates.
+
+
+### 2026-12-16 — M04.03 integrada e início da M04.04/13A
+
+PR#1 integrado por merge commit 6b36d199df600707de0325dd1d93a913f3049105; CI pós-merge run49938452533 SUCCESS. Histórico individual preservado. Criado api-gateway independente, Java21/Boot4.1.3/Cloud2025.1.5, Gateway WebFlux5.0.5. Sem rotas ou discovery automático; Actuator somente health, loopback por padrão; sem confiar em forwarded headers. Testes de contexto reativo, health e ausência de endpoints, Docker não root e inclusão obrigatória no CI/JaCoCo/Sonar/Trivy. Wrapper existente reutilizado sem duplicação. Sem integração Compose nesta etapa; sem endpoints públicos ou segurança completa. Revisão estática; compilação e gates pendentes. Autorização para todo restante M04 preservada, commits por responsabilidade.
