@@ -1322,3 +1322,10 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 - **Revisar:** SpringBootTest.UseMainMethod.ALWAYS, diferença entre bootstrap de teste padrão e execução do entrypoint, cobertura JaCoCo/Sonar.
 - **Por quê:** exercitar o caminho real de inicialização sem excluir a classe de cobertura nem enfraquecer o gate.
 - **Onde:** [GatewayApplicationTest](../api-gateway/src/test/java/br/com/portalcolaborador/gateway/GatewayApplicationTest.java), [CI reprovado](https://github.com/chmoreira12/portal-colaborador/actions/runs/49942638797). Nova validação pendente.
+
+
+### 211. Catálogo de rotas explícitas e isolamento por marco — 17/12/2026
+
+- **Revisar:** RouteLocatorBuilder, Method predicate, predicado sobre raw path, regex UUID, rotas candidatas separadas e encaminhamento sem reescrita; testes HTTP com Reactor Netty e WebTestClient.
+- **Por quê:** impedir roteamento de caminhos/métodos não contratados, sem publicar funções incompletas nem depender de discovery.
+- **Onde:** [RotasCandidatas](../api-gateway/src/main/java/br/com/portalcolaborador/gateway/RotasCandidatas.java), [RotasCandidatasTest](../api-gateway/src/test/java/br/com/portalcolaborador/gateway/RotasCandidatasTest.java), [contratos](05-CONTRATOS.md). CI pendente.

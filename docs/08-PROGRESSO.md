@@ -1,10 +1,10 @@
 # Portal do Colaborador — Progresso e continuidade
 
 **Versão-alvo:** 1.0  
-**Última atualização:** 2026-12-16\
+**Última atualização:** 2026-12-17\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
 **Branch de referência:** `develop/m04-04` (base main 6b36d19)  
-**Última aprovação integrada reportada pelo mentor:** e88d07677b9661527a2cf476b9b9b7aadcdaeda4, run49880884056/job153715848594 SUCCESS: 664 testes (266+162 cadastro,84+150 identidade,2 harness), zero falhas/erros/ignorados; biblioteca comum, JaCoCo, Docker Build, Trivy e Sonar PASSED; Sonar PR#1:89,6% cobertura e 0% duplicação em código novo. **M04.03 CONCLUÍDA tecnicamente no PR#1; integração à main pendente.**
+**Última aprovação integrada reportada pelo mentor:** 03d7ca3/run49945260226/job153947986643 SUCCESS (reexecução após HTTP429 Maven Central):667 testes, zero falhas/erros/ignorados, Docker/Trivy/JaCoCo/Sonar aprovados; 100% cobertura e 0% duplicação novas; Sonar reportou 13 riscos novos de dependências, sem reprovação do gate, a acompanhar.
 
 **Histórico da execução parcial anterior, superado posteriormente por16032bc e pelo encerramento da M03.02:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
@@ -19,11 +19,11 @@
 | Item | Estado |
 |---|---|
 | Marco encerrado | M04.03 — segurança de usuário — CONCLUÍDO e integrado |
-| Última tarefa concluída | M04.03/12F aprovada no PR#1,e88d076/run49880884056 |
-| Tarefa desta sessão | 13A — fundação reativa do Gateway, CI pendente |
-| Próxima ação | Validar 13A no CI; avançar para 13B (roteamento explícito), sem publicar funções incompletas |
+| Última tarefa concluída | 13A aprovado em 03d7ca3/run49945260226 |
+| Tarefa desta sessão | 13B — catálogo de rotas candidatas, CI pendente |
+| Próxima ação | Validar 13B no CI e implementar 13C; não registrar rotas produtivas até controles completos |
 | Código e infraestrutura | V14/V15 preservadas; emissão/JWKS/validação interna protegidas, cliente HTTP e resiliência implementados |
-| Última evidência remota | e88d07677b9661527a2cf476b9b9b7aadcdaeda4, run49880884056/job153715848594 SUCCESS: 664 testes (266+162 cadastro,84+150 identidade,2 harness), zero falhas/erros/ignorados; biblioteca comum, JaCoCo, Docker Build, Trivy e Sonar PASSED; Sonar PR#1:89,6% cobertura e 0% duplicação em código novo. |
+| Última evidência remota | 03d7ca3/run49945260226/job153947986643 SUCCESS (reexecução após HTTP429 Maven Central):667 testes, zero falhas/erros/ignorados, Docker/Trivy/JaCoCo/Sonar aprovados; 100% cobertura e 0% duplicação novas; Sonar reportou 13 riscos novos de dependências, sem reprovação do gate, a acompanhar. |
 | Última validação local própria | Bloco12C:168 testes focados (106+11 cadastro,14+37 identidade), zero falhas/erros/ignorados; harness compilado, execução distribuída/suítes completas não executadas nesta rodada |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
@@ -2546,3 +2546,10 @@ PR#1 integrado por merge commit 6b36d199df600707de0325dd1d93a913f3049105; CI pó
 ### 2026-12-16 — 13A: correção da cobertura do ponto de entrada
 
 Run49942638797/job153934326228:667 testes (428 cadastro,234 identidade,3 gateway,2 harness), zero falhas/erros/ignorados; Docker das três aplicações, Trivy e relatórios JaCoCo aprovados. Sonar FAILED exclusivamente por 33,3% de cobertura no código novo (mínimo80%). Única classe produtiva nova GatewayApplication: teste de contexto padrão não executa main. Alterado SpringBootTest para useMainMethod=ALWAYS, exercitando o ponto de entrada real durante os mesmos testes HTTP; nenhuma exclusão, redução de gate ou alteração produtiva. Aprovação pendente no novo CI.
+
+
+### 2026-12-17 — 13A aprovado; 13B roteamento candidato
+
+03d7ca3/run49945260226/job153947986643 SUCCESS (reexecução após HTTP429 Maven Central):667 testes, zero falhas/erros/ignorados, Docker/Trivy/JaCoCo/Sonar aprovados; 100% cobertura e 0% duplicação novas; Sonar reportou 13 riscos novos de dependências, sem reprovação do gate, a acompanhar.
+
+13B define catálogo Java DSL com seis rotas agrupando 19 operações contratuais (sete identidade M04.05, doze cadastro M05). Método nativo e regex ancorada por matches() no raw path; UUID canônico sintático, sem wildcard amplo, rewrite, retry, discovery ou destino fornecido pelo cliente. Registro somente em @TestConfiguration, com destinos HTTP efêmeros locais Reactor Netty; verifica encaminhamento, método/path/query/corpo, caminhos internos/futuros/variantes negados sem contato com destinos. Contexto normal permanece sem rotas. Destinos externos validados/TLS e registro efetivo serão tratados antes da publicação; não há flag de bypass. Revisão estática das APIs 5.0.5; execução local indisponível, CI pendente.
