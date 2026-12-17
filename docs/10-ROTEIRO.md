@@ -1329,3 +1329,10 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 - **Revisar:** RouteLocatorBuilder, Method predicate, predicado sobre raw path, regex UUID, rotas candidatas separadas e encaminhamento sem reescrita; testes HTTP com Reactor Netty e WebTestClient.
 - **Por quê:** impedir roteamento de caminhos/métodos não contratados, sem publicar funções incompletas nem depender de discovery.
 - **Onde:** [RotasCandidatas](../api-gateway/src/main/java/br/com/portalcolaborador/gateway/RotasCandidatas.java), [RotasCandidatasTest](../api-gateway/src/test/java/br/com/portalcolaborador/gateway/RotasCandidatasTest.java), [contratos](05-CONTRATOS.md). CI pendente.
+
+
+### 212. Remediação de CVE em imagens de contêiner — 17/12/2026
+
+- **Revisar:** CVE-2026-150246, USN-9867-1, atualização seletiva de login/passwd, comparação de versões Debian por dpkg e gate Trivy em imagens independentes.
+- **Por quê:** tratar risco real do sistema operacional sem ignorar CVE nem alterar código de negócio.
+- **Onde:** [Dockerfile cadastro](../colaborador-service/Dockerfile), [Dockerfile identidade](../identidade-service/Dockerfile), [Dockerfile gateway](../api-gateway/Dockerfile), [USN](https://ubuntu.com/security/notices/USN-9867-1), [CI](https://github.com/chmoreira12/portal-colaborador/actions/runs/50049146570). Nova validação pendente.
