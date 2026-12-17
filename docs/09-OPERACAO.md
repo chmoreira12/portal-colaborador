@@ -613,3 +613,8 @@ Antes de compilar qualquer serviço, executar da raiz `./colaborador-service/mvn
 ### 12F — execução de segurança distribuída
 
 O harness mantém o comando existente `./colaborador-service/mvnw -B -f integration-tests/pom.xml clean verify` após builds dos serviços e geração da classpath do launcher, conforme CI. Usa diretório temporário privado com arquivo access.jwt de permissão0600, jamais artefato publicado, e remove arquivos no encerramento. Cadastro em servlet somente no loopback e porta aleatória, com política produtiva deny-all e sem handlers de negócio. A fixture verifica titularidade em chamada de aplicação sob autenticação real, e HTTP real401/403/503. Não substituir essa verificação por endpoints provisórios nem reutilizar token/chaves de teste em produção.
+
+
+### Remediação temporária CVE-2026-150246 (17/12/2026)
+
+Os três Dockerfiles atualizam login/passwd a partir dos repositórios Ubuntu Noble oficiais e exigem versão >= 1:4.13+dfsg1-4ubuntu3.4 conforme USN-9867-1. Manter fixação de digests e remediação glibc; retirar a atualização temporária somente após adoção de bases corrigidas e confirmação integral no Trivy. Não ignorar CVE nem aceitar pacote antigo quando mirror estiver atrasado.

@@ -61,4 +61,4 @@ Mentor confirmou d7dcda0d9079d63aabbed1abc1a05ecb18ca64ab/run49183866657 tentati
 
 - [ADR-026 — Authorization Server e clientes de serviço](ADR-026-authorization-server-e-clientes-de-servico.md): implementada e validada localmente na M04.02; emissão, invalidação, HTTP interno e resiliência; aprovação integrada remota pendente.
 
-- [ADR-027 — Resource Server e autorização de usuário](ADR-027-resource-server-e-autorizacao-de-usuario.md): em implementação na M04.03;12A–12E aprovados no PR#1,12F consolidação distribuída implementada aguardando CI integral.
+- [ADR-027 — Resource Server e autorização de usuário](ADR-027-resource-server-e-autorizacao-de-usuario.md): M04.03 concluída e integrada em 6b36d19/run49938452533 SUCCESS.
