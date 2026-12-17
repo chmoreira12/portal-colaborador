@@ -2541,3 +2541,8 @@ e88d07677b9661527a2cf476b9b9b7aadcdaeda4, run49880884056/job153715848594 SUCCESS
 ### 2026-12-16 — M04.03 integrada e início da M04.04/13A
 
 PR#1 integrado por merge commit 6b36d199df600707de0325dd1d93a913f3049105; CI pós-merge run49938452533 SUCCESS. Histórico individual preservado. Criado api-gateway independente, Java21/Boot4.1.3/Cloud2025.1.5, Gateway WebFlux5.0.5. Sem rotas ou discovery automático; Actuator somente health, loopback por padrão; sem confiar em forwarded headers. Testes de contexto reativo, health e ausência de endpoints, Docker não root e inclusão obrigatória no CI/JaCoCo/Sonar/Trivy. Wrapper existente reutilizado sem duplicação. Sem integração Compose nesta etapa; sem endpoints públicos ou segurança completa. Revisão estática; compilação e gates pendentes. Autorização para todo restante M04 preservada, commits por responsabilidade.
+
+
+### 2026-12-16 — 13A: correção da cobertura do ponto de entrada
+
+Run49942638797/job153934326228:667 testes (428 cadastro,234 identidade,3 gateway,2 harness), zero falhas/erros/ignorados; Docker das três aplicações, Trivy e relatórios JaCoCo aprovados. Sonar FAILED exclusivamente por 33,3% de cobertura no código novo (mínimo80%). Única classe produtiva nova GatewayApplication: teste de contexto padrão não executa main. Alterado SpringBootTest para useMainMethod=ALWAYS, exercitando o ponto de entrada real durante os mesmos testes HTTP; nenhuma exclusão, redução de gate ou alteração produtiva. Aprovação pendente no novo CI.

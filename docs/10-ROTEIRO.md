@@ -1315,3 +1315,10 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 - **Revisar:** Spring Cloud BOM, starter Gateway Server WebFlux, Reactor Netty, contexto reativo, configuração externa e ausência de discovery/rotas, health sem detalhes.
 - **Por quê:** criar entrada independente sem exposição prematura e sem misturar MVC com WebFlux.
 - **Onde:** [POM](../api-gateway/pom.xml), [aplicação](../api-gateway/src/main/java/br/com/portalcolaborador/gateway/GatewayApplication.java), [configuração](../api-gateway/src/main/resources/application.yml), [testes](../api-gateway/src/test/java/br/com/portalcolaborador/gateway/GatewayApplicationTest.java), [CI](../.github/workflows/colaborador-ci.yml), [Dockerfile](../api-gateway/Dockerfile). CI pendente.
+
+
+### 210. Teste de inicialização pelo método main real — 16/12/2026
+
+- **Revisar:** SpringBootTest.UseMainMethod.ALWAYS, diferença entre bootstrap de teste padrão e execução do entrypoint, cobertura JaCoCo/Sonar.
+- **Por quê:** exercitar o caminho real de inicialização sem excluir a classe de cobertura nem enfraquecer o gate.
+- **Onde:** [GatewayApplicationTest](../api-gateway/src/test/java/br/com/portalcolaborador/gateway/GatewayApplicationTest.java), [CI reprovado](https://github.com/chmoreira12/portal-colaborador/actions/runs/49942638797). Nova validação pendente.
