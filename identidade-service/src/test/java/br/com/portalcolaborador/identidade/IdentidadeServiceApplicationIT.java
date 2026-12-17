@@ -49,7 +49,7 @@ class IdentidadeServiceApplicationIT {
         }
         for(var path:java.util.List.of("/actuator","/actuator/env","/actuator/beans","/actuator/metrics","/actuator/loggers",
                 "/actuator/mappings","/actuator/info","/v3/api-docs","/swagger-ui/index.html","/api/v1/contas")) {
-            mvc.perform(get(path)).andExpect(status().isNotFound());
+            mvc.perform(get(path)).andExpect(status().isUnauthorized());
         }
         assertThat(env.getProperty("management.endpoints.jmx.exposure.exclude")).isEqualTo("*");
     }

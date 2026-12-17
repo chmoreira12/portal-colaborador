@@ -53,6 +53,11 @@ public final class AtivacaoFixture {
             clients.save(client);clients.definirHabilitado(UUID.fromString(client.getId()),true);
             String jti=com.nimbusds.jwt.SignedJWT.parse(session.accessToken()).getJWTClaimsSet().getJWTID();
             java.nio.file.Files.writeString(dir.resolve("request.json"),"{\"pessoaId\":\""+pessoa+"\",\"sid\":\""+session.sessaoId()+"\",\"papel\":\"GERENTE\",\"jti\":\""+jti+"\"}");
+            // Handoff efêmero do access token real, exclusivamente no diretório privado do harness.
+            var arquivoJwt = dir.resolve("access.jwt");
+            java.nio.file.Files.createFile(arquivoJwt, java.nio.file.attribute.PosixFilePermissions.asFileAttribute(
+                    java.nio.file.attribute.PosixFilePermissions.fromString("rw-------")));
+            java.nio.file.Files.writeString(arquivoJwt, session.accessToken());
             sinal(dir,"ready");esperar(dir,"valid");flow.revogar(conta,session.sessaoId(),MotivoRevogacao.LOGOUT);sinal(dir,"revoked");
             esperar(dir,"invalid");clients.definirHabilitado(UUID.fromString(client.getId()),false);sinal(dir,"blocked");
             esperar(dir,"rejected");clients.definirHabilitado(UUID.fromString(client.getId()),true);sinal(dir,"enabled");

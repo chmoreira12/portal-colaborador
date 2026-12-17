@@ -538,3 +538,31 @@ A integração cadastral retorna false somente por resposta200 explícita negati
 POST /oauth2/token exige `X-Portal-Service-Request: 1`, com exatamente uma ocorrência, além de Client Secret Basic e grant_type=client_credentials. O cliente cadastral envia o marcador pelo RestClient de aquisição OAuth2. Ele não é segredo, identidade ou substituto da autenticação. Clientes externos autorizados devem acrescentá-lo; ausência, valor divergente ou múltiplo retornam403/invalid_request na admissão, antes do protocolo OAuth2. Erros de credenciais/grant/scope continuam nos formatos OAuth2 já estabelecidos.
 
 Os dois POSTs de serviço rejeitam Origin (inclusive null), Referer e qualquer Sec-Fetch-* com403; validação interna usa código REQUISICAO_SERVICO_INVALIDA em Problem Details. Não oferecem CORS. OPTIONS nativo pode retornar200 sem Access-Control-Allow-Origin/Headers/Credentials; isso não autoriza preflight nem emite tokens. GET JWKS permanece público. O endpoint interno não exige o marcador adicional, pois sua credencial é exclusivamente Bearer explícito no header Authorization; cookie, URL e formulário não autenticam e sua ausência/invalidade retorna401. Nenhum endpoint adicional foi disponibilizado.
+
+### Classificação e exposição HTTP — Bloco12C
+
+A existência de contratos/controller preparado não significa rota liberada. Estado atual de segurança:
+
+| Categoria | Match/cadeia | Exposição atual |
+|---|---|---|
+| Authorization Server, identidade | Ordem1: POST /oauth2/token e GET /oauth2/jwks | Contratos M04.02 preservados; Basic de cliente somente no token; JWKS público sem chave privada |
+| Validação de aplicação, identidade | Ordem2: POST /internal/v1/sessoes/validacao | Bearer de serviço, scope/cliente/revisão, marcador e origem/transporte do ADR-026 |
+| Descoberta não autorizada, ambos | Ordem3: GET /.well-known/** | Negada antes do filtro de metadados nativo; nenhum endpoint novo de descoberta |
+| Saúde técnica, ambos | Ordem4: GET /actuator/health, /actuator/health/liveness e /actuator/health/readiness | Exclusivamente os healthchecks existentes, sem detalhes; demais Actuator negados |
+| Usuário e fechamento, ambos | Ordem5: qualquer requisição restante | JWT de usuário + sessão autoritativa; autorização deny-all até12D/12E |
+
+Rotas cadastrais§5 continuam fora do scan; consulta própria depende de titularidade. Rotas públicas/futuras de autenticação§6 não estão publicadas. Demais contratos internos§9 não estão habilitados. Não há login/formulário, Basic de usuário, logout automático ou autenticação por cookie. Rotas desconhecidas não chegam à aplicação sem cadeia.401 para ausência/invalidez de Bearer;403 para identidade autenticada sem permissão;503 para impossibilidade de autenticar com segurança. Respostas de usuário são Problem Details sanitizados/no-store, com WWW-Authenticate: Bearer no401; erros de/oauth2/token continuam OAuth2.
+
+A autorização de negócio é explicitamente negativa mesmo para um gerente apto. A cadeia geral não libera handlers por authenticated(). Fixtures que permitem rotas de teste pertencem somente a src/test e não ao artefato produtivo. Estes controles não implementam as futuras políticas CORS/cookies/CSRF das rotas públicas.
+
+
+### 12D — Matriz administrativa preparada
+
+Os métodos GET/POST de setores, colaboradores e gerentes da seção5, GET de detalhe e PUT/PATCH de setor são exclusivos de GERENTE na política candidata. Somente os onze handlers existentes; nenhuma mudança de contrato. COLABORADOR recebe403 com sessão válida, ausência/invalidez401, indisponibilidade503. Controllers permanecem fora do scan produtivo conforme M05.01/M05.02; identidade permanece com negócios deny-all. PUT/PATCH de pessoa, consulta própria e operações de saga continuam negados. Testes de integração registram explicitamente os handlers para validar o contrato antes da ativação.
+
+
+### 12E — titularidade e consulta própria
+
+A consulta própria preparada no12E exige GERENTE ou COLABORADOR, JWT autenticado e sessão vigente; o titular deriva exclusivamente do sub validado. ConsultaPropria não recebe ID e reaproveita busca por UUID/papel. Rejeita cadastro inativo e divergência de papel; não permite selecionar terceiro por URL, query ou headers. Retorna DTO funcional MeusDadosResponse, ETag forte e no-store. GET /api/v1/pessoas/me entra na política candidata, sem registro produtivo até M05.02; alterações de pessoa e operações de saga continuam negadas.
+
+OpenAPI normativo passa a registrar doze operações preparadas. A consulta própria não recebe parâmetros; parâmetros fornecidos resultam400, identidade sem registro/papel correspondente404, cadastro inativo403, autenticação/sessão inválida401 e indisponibilidade503.

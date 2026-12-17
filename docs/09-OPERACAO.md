@@ -595,3 +595,21 @@ Bloqueio/comprometimento: definirHabilitado(false) confirma nova revisão e inva
 Na falha de401/403 o cadastro elimina seu token local sem repetir a chamada; verificar credencial/scopes/estado externamente. Em503, timeout ou circuito aberto, manter fail-closed e recuperar infraestrutura. Não fazer retry de refresh de usuário ou comando mutável de resultado incerto. Rotação RSA segue procedimento anterior: JWKS público pode coexistir com chaves anteriores; chave privada permanece na identidade. Não há dependência de DNS externo para contratos Kafka.
 
 Validação executada somente em ambientes efêmeros locais (PostgreSQL/Kafka/Mailpit e aplicações independentes), sem Docker Build, scans ou provisionamento externo. Gestão produtiva de secrets, TLS/CA, IAM/RBAC, NetworkPolicy/Security Groups, logs PostgreSQL e deployment continuam pendentes; nenhuma implantação produtiva foi validada nesta entrega.
+
+### Fundação12A — JWKS de usuário
+
+No cadastro normal configurar JWT_USUARIO_EMISSOR (HTTPS fixo), JWT_USUARIO_AUDIENCIA (mesma audiência de usuário do emissor) e JWT_USUARIO_JWKS_URI (base autorizada da identidade + /oauth2/jwks). Não derivar de tokens, Host ou outros headers. HTTP somente loopback/dev/test com IDENTIDADE_PERMITIR_HTTP_LOCAL já explícito; prod/staging exigem TLS real e certificados válidos. Conexão/leitura reutilizam portal.identidade.conexao/resposta. Não há contato JWKS ao iniciar nem autenticação OAuth2 para buscar chaves públicas. Profile bootstrap não inicializa o novo decoder.
+
+Em comprometimento: suspender assinatura com a chave, provisionar nova ativa, remover chave comprometida dos conjuntos confiados/publicados, configurar portal.jwt-usuario.kids-bloqueados em cada serviço e substituir/reiniciar todas as réplicas de validação, confirmando configuração aplicada. Atualizar também o conjunto local do decoder de serviço da identidade, que possui política separada. Não esperar apenas a expiração do cache JWKS. Invalidar sessões afetadas por operação autorizada existente. O12A não implementa recarga distribuída, endpoint de chaves ou infraestrutura produtiva.
+
+Falha para obter material necessário gera ChavesPublicasIndisponiveisException, distinta de BadJwtException por token inválido; futura camada12B deve responder fail-closed e distinguir503 de401. Chave pública em cache não representa sessão válida. Integração completa e infraestrutura produtiva permanecem pendentes.
+
+
+### 12C.1 — build da biblioteca técnica
+
+Antes de compilar qualquer serviço, executar da raiz `./colaborador-service/mvnw -B -f portal-security-common/pom.xml clean install` com JDK21. Os builds dos serviços continuam separados, usando o JAR instalado e os wrappers existentes. Para imagens, a partir da raiz, usar `docker build --progress=plain -f colaborador-service/Dockerfile -t colaborador-service:local .` ou `docker build --progress=plain -f identidade-service/Dockerfile -t identidade-service:local .`. Os contextos antigos por diretório registrados historicamente foram substituídos em12C.1. A allowlist `.dockerignore` na raiz exclui segredos, saídas de build e arquivos externos ao código necessário. A imagem final contém somente o JAR da aplicação com sua dependência; UID/GID, digests e remediação glibc preservados. CI instala a biblioteca e mede cobertura comum antes da análise Sonar. Sem deploy autorizado.
+
+
+### 12F — execução de segurança distribuída
+
+O harness mantém o comando existente `./colaborador-service/mvnw -B -f integration-tests/pom.xml clean verify` após builds dos serviços e geração da classpath do launcher, conforme CI. Usa diretório temporário privado com arquivo access.jwt de permissão0600, jamais artefato publicado, e remove arquivos no encerramento. Cadastro em servlet somente no loopback e porta aleatória, com política produtiva deny-all e sem handlers de negócio. A fixture verifica titularidade em chamada de aplicação sob autenticação real, e HTTP real401/403/503. Não substituir essa verificação por endpoints provisórios nem reutilizar token/chaves de teste em produção.

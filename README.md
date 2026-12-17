@@ -4,7 +4,7 @@ Plataforma corporativa educacional e de portfólio. A documentação normativa e
 em [docs/](docs/01-VISAO-GERAL.md) e o estado verificável em
 [08-PROGRESSO.md](docs/08-PROGRESSO.md).
 
-**M03 e M03.05 CONCLUÍDAS (c67d1b5/run49295505656, conforme mentor). M04.01 CONCLUÍDA; M04.02 EM ANDAMENTO — implementada e validada localmente; aprovação integrada remota pendente.**
+**M03 e M03.05 CONCLUÍDAS (c67d1b5/run49295505656, conforme mentor). M04.01 CONCLUÍDA; M04.02 CONCLUÍDA (57538b2/workflow49672820889, conforme mentor); M04.03 CONCLUÍDA tecnicamente no PR#1, integração à main pendente.**
 549 testes aprovados:368 cadastrais,179 identidade,2 distribuídos; zero falhas/erros/ignorados. e8feff8/run49433447509/job152164173100, SUCCESS confirmado pelo mentor; Docker dos dois serviços, Trivy e Quality Gate aprovados.
 M04.01 implementada internamente: autenticação nativa, RSA/RS256/JWKS público interno, sessões persistentes, rotação de refresh, reuse detection, revogação e validação autoritativa. Validação local aprovada:549 testes (368 cadastro,179 identidade,2 distribuídos), zero falhas/erros/ignorados; CI integrado aprovado em e8feff8. Sem endpoints de autenticação ou autorização HTTP produtiva.
 Controllers administrativos do colaborador-service permanecem fora do scan.
@@ -2068,3 +2068,39 @@ POST `/internal/v1/sessoes/validacao` exige token de serviço atual, audiência 
 Validação local final: **600 testes**, zero falhas, erros ou ignorados: cadastro 245 unitários + 145 integrações; identidade 73 unitários + 135 integrações; harness2. Não somados testes focados/repetidos. JaCoCo cadastro 95.79% linhas/78.33% branches; identidade 96.07%/72.46%. RAM disponível mínima 1678MiB; swap livre mínima 7202MiB; nenhuma interrupção por recursos. Confirmação remota do novo estado ainda pendente.
 
 [ADR-026](docs/adr/ADR-026-authorization-server-e-clientes-de-servico.md), [operação](docs/09-OPERACAO.md), [progresso](docs/08-PROGRESSO.md), roteiro161–180. Docker Build, Trivy e SonarQube somente no próximo GitHub Actions. Sem push pelo agente.
+
+### Encerramento integrado da M04.02
+
+Mentor confirmou57538b2/workflow49672820889/job153001200972 SUCCESS:604 testes (245+145 cadastro,74+138 identidade,2 harness), zero falhas/erros/ignorados, Docker Build, Trivy e Sonar PASSED; S4502 corrigidas. M04.02 CONCLUÍDA; M04.03 inicia pela fundação criptográfica, sem liberação de APIs ou autorização de usuário completa. Limites produtivos anteriores preservados.
+
+Bloco12C: autenticação JWT/sessão conectada às cadeias HTTP dos dois serviços, com erros401/403/503 sanitizados, contexto stateless e CSRF nativo. Negócios continuam deny-all; controllers cadastrais fora do scan.15 novos casos HTTP e168 testes focados totais aprovados localmente, sem equivaler a validação integrada. RBAC/titularidade e liberação de APIs seguem pendentes. Sem push ou início do12D.
+
+
+### 12C.1 — biblioteca técnica compartilhada (PR#1, validação pendente)
+
+A decisão anterior de duplicação das classes técnicas foi revisada no ADR-027. A partir deste incremento, instalar o JAR comum antes dos builds independentes:
+
+```bash
+./colaborador-service/mvnw -B -f portal-security-common/pom.xml clean install
+(cd colaborador-service && ./mvnw -B clean verify)
+(cd identidade-service && ./mvnw -B clean verify)
+```
+
+Para builds de imagem, usar a raiz do repositório (substitui as instruções históricas de contexto por serviço):
+
+```bash
+docker build -f colaborador-service/Dockerfile -t colaborador-service:local .
+docker build -f identidade-service/Dockerfile -t identidade-service:local .
+```
+
+CI inclui a cobertura comum via merge JaCoCo. Sem nova aplicação, sem mudança de contrato, sem exclusões Sonar. M04.03 em andamento; 12D/12E/12F pendentes.
+
+
+### M04.03 — consolidação 12F (PR#1)
+
+12A–12E aprovados no CI do commit `fa8ffe8`, com 664 testes, Docker, Trivy e Sonar. O incremento12F amplia o harness real para autenticação JWT de usuário, titularidade, negação HTTP nos dois serviços e revogação; não publica os controllers. Validação integral do novo estado pendente. M04.04 Gateway ainda não iniciada.
+
+
+### Aprovação integral da M04.03 — 16/12/2026
+
+e88d07677b9661527a2cf476b9b9b7aadcdaeda4, run49880884056/job153715848594 SUCCESS: 664 testes (266+162 cadastro,84+150 identidade,2 harness), zero falhas/erros/ignorados; biblioteca comum, JaCoCo, Docker Build, Trivy e Sonar PASSED; Sonar PR#1:89,6% cobertura e 0% duplicação em código novo. Negócios permanecem deny-all até M05. M04.04 próxima; merge e CI da main ainda pendentes.

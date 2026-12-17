@@ -129,7 +129,7 @@ Cada aplicação backend deverá possuir:
 
 O frontend possuirá `package.json`, lockfile, testes, Dockerfile e pipeline próprios. Utilizar npm e `npm ci` no CI.
 
-Inicialmente, não serão criados módulos Maven compartilhados entre as aplicações.
+Inicialmente, não foram criados módulos Maven compartilhados entre as aplicações. A exceção técnica aprovada em12C.1 é `portal-security-common`, conforme ADR-027 revisado.
 
 A infraestrutura deverá ser versionada no próprio repositório.
 
@@ -792,3 +792,28 @@ Componentes nativos RegisteredClientRepository/JDBC, ClientSecretAuthenticationP
 V15 acrescenta revisão monotônica por sequência/trigger; mudança relevante gera novo epoch. O Resource Server interno verifica criptografia/perfil e consulta revisão atual no primário em cada chamada. Uma cadeia cobre somente POST token/GET JWKS; outra, somente POST validação de sessão. Não há cadeia genérica de APIs cadastrais. Cadeias servlet não são criadas nos processos operacionais não web.
 
 No cadastro, Client Credentials usa os gerenciadores oficiais e cache apenas de token de aplicação; @PostExchange/RestClient possuem destino fixo. A entrada pública interna para uso futuro é ValidadorSessaoInterna: distingue false de IdentidadeIndisponivelException e proíbe transação de banco em torno do HTTP. Resilience4j direto limita tentativas e concorrência; executor/fila limitados impõem orçamento ao chamador e propagam contexto de observabilidade. Nenhuma resposta positiva de sessão é armazenada. Ver [ADR-026](adr/ADR-026-authorization-server-e-clientes-de-servico.md).
+
+### M04.03 — Fundação12A de Resource Server
+
+Decoders de usuário específicos usam chaves públicas locais na identidade e JWKS fixo na origem autorizada no cadastro. Perfil e authorities preservam o emissorM04.01; código Java permanece independente por serviço. Beans qualificados isolam usuário/serviço, e o conversor de scopes da cadeia interna é explícito para evitar autoseleção do conversor de roles. Somente bibliotecas Resource Server/JOSE gerenciadas foram adicionadas ao cadastro; nenhum starter ou cadeia geral foi ativado. Contextos focados reais verificaram ausência de login/rotas novas e preservação da M04.02.
+
+Cache JWKS é material público, não autorização. Consulta autoritativa por requisição, RBAC e titularidade continuam para os próximos incrementos; nenhum serviço pode liberar API apenas com o novo decoder. [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md) em implementação. Harness recebeu somente configuração pública necessária e foi compilado; sua jornada completa não foi executada no12A.
+
+### Fronteiras HTTP de usuário —12C
+
+Resource Server oficial utiliza exclusivamente o manager composto JWT/sessão de12B; contexto stateless, sem cache positivo. Identidade consulta o primário local; cadastro mantém ClienteIdentidade/OAuth2 e resiliência existentes. Cadeias ordenadas isolam OAuth2 e serviço, bloqueiam descoberta implícita, preservam health técnico e fecham demais rotas com deny-all. A infraestrutura HTTP está conectada; RBAC/titularidade e liberação dos controllers ainda não. Ver [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md) e classificação em [contratos](05-CONTRATOS.md).
+
+
+### 12C.1 — infraestrutura técnica comum
+
+Decisão revisada em 16/12/2026 (12C.1): a biblioteca Maven `portal-security-common` reúne perfil JWT, composição do provider, cadeias HTTP de usuário e representação técnica de erros. Não é aplicação, não contém segredos, bancos, regras de negócio, consulta de sessão, emissão de token nem acesso HTTP a identidade. A configuração local injeta explicitamente a política de erros e os adaptadores autoritativos existentes; `permissoesUsuario` permanece deny-all. A biblioteca é JAR comum instalado antes dos builds dos serviços; imagens continuam separadas, com contexto Docker na raiz e allowlist de arquivos. Cobertura JaCoCo da biblioteca usa dados de execução das duas suítes; módulo incluído no Sonar sem exclusões. A decisão de duplicar os mecanismos técnicos em 12A–12C fica superada; não se compartilham entidades/domínio/estado. Risco: acoplamento de versão do JAR, mitigado por versão explícita e testes/CI de ambos os consumidores. Sem mudança de contrato ou gates. Validação remota pendente.
+
+
+### 12D — fronteira de aplicação autorizada
+
+12D implementa `@EnableMethodSecurity` e `@PreAuthorize` na fronteira `AdministracaoCadastral`, única entrada usada pelos três controllers administrativos preparados. A fachada exige GERENTE autenticado; os comandos de cadastro conferem ator do contexto idempotente com a identidade do SecurityContext. Serviços transacionais internos, bootstrap e Outbox continuam sem dependência de usuário HTTP. A política candidata `PoliticaAdministrativa` usa matchers de método/path e autorização nativa por role, limitando-se aos onze handlers existentes (cinco de setor, três de colaborador e três de gerente). Não liberar mutações de pessoa, consulta própria ou saga. Em conformidade com M05.01/M05.02, controllers permanecem fora do scan produtivo e a política produtiva continua deny-all. A política candidata e os handlers são exercitados por importação explícita/TestBean exclusivamente em testes, com autenticação real e PostgreSQL; a ativação será controlada na M05. Não há flag produtiva de bypass. AccessDeniedException na fronteira MVC mapeia403 sanitizado. Sem alteração de contrato, dependências, migrations ou gates.
+
+
+### 12E — titularidade e consulta própria
+
+A consulta própria preparada no12E exige GERENTE ou COLABORADOR, JWT autenticado e sessão vigente; o titular deriva exclusivamente do sub validado. ConsultaPropria não recebe ID e reaproveita busca por UUID/papel. Rejeita cadastro inativo e divergência de papel; não permite selecionar terceiro por URL, query ou headers. Retorna DTO funcional MeusDadosResponse, ETag forte e no-store. GET /api/v1/pessoas/me entra na política candidata, sem registro produtivo até M05.02; alterações de pessoa e operações de saga continuam negadas.

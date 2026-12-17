@@ -1,19 +1,21 @@
 package br.com.portalcolaborador.identidade.interno;
+
+import br.com.portalcolaborador.security.common.ProblemasHttpComuns;
 import java.io.IOException;
-import java.net.URI;
-import java.util.*;
-import jakarta.servlet.http.*;
-import org.springframework.http.*;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
+
 public final class ProblemasInternos {
-    private static final tools.jackson.databind.json.JsonMapper JSON=new tools.jackson.databind.json.JsonMapper();
+    private static final String DETALHE = "Não foi possível concluir a solicitação.";
     private ProblemasInternos() { }
+
     public static ProblemDetail criar(HttpStatusCode status,String codigo,String path) {
-        var p=ProblemDetail.forStatusAndDetail(status,"Não foi possível concluir a solicitação.");p.setType(URI.create("about:blank"));p.setTitle(HttpStatus.valueOf(status.value()).getReasonPhrase());p.setInstance(URI.create(path));p.setProperty("codigo",codigo);
-        String trace=org.slf4j.MDC.get("traceId");if(trace!=null && trace.matches("[a-f0-9]{32}") && !trace.equals("0".repeat(32))){p.setProperty("traceId",trace);}return p;
+        return ProblemasHttpComuns.criar(status,codigo,path,DETALHE);
     }
+
     public static void enviar(HttpServletRequest req,HttpServletResponse res,int status,String codigo) throws IOException {
-        var p=criar(HttpStatusCode.valueOf(status),codigo,req.getRequestURI());var body=new LinkedHashMap<String,Object>();
-        body.put("type",p.getType().toString());body.put("title",p.getTitle());body.put("status",status);body.put("detail",p.getDetail());body.put("instance",p.getInstance().toString());body.putAll(p.getProperties());
-        res.setStatus(status);res.setHeader("Cache-Control","no-store");res.setContentType("application/problem+json");res.getWriter().write(JSON.writeValueAsString(body));
+        ProblemasHttpComuns.enviar(req,res,status,codigo,DETALHE);
     }
 }

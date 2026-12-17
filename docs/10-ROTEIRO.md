@@ -1134,8 +1134,177 @@ Referências transversais; os registros individuais continuam na ordem cronológ
 
 - **Revisar:** Exceções redundantes removidas; CsrfFilter mantido pelos configurers7.1.3; marcador não simples, recusa de evidências de navegador e Bearer exclusivo no header;401 sem sessão por guarda nativa de sintaxe.
 - **Por quê:** HTTP Basic pode ser automático no navegador: STATELESS não basta. Impedir CSRF sem desativar proteção, confiar em rede futura ou substituir autenticação por headers.
-- **Onde:** [SegurancaAuthorizationServer](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/SegurancaAuthorizationServer.java), [SegurancaValidacaoInterna](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/SegurancaValidacaoInterna.java), [TransporteServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/TransporteServico.java), [ClienteIdentidade](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ClienteIdentidade.java), [AuthorizationServerIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/AuthorizationServerIT.java), [ADR-026](adr/ADR-026-authorization-server-e-clientes-de-servico.md). Commit a confirmar no próximo incremento; CI integrado pendente.
+- **Onde:** [SegurancaAuthorizationServer](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/SegurancaAuthorizationServer.java), [SegurancaValidacaoInterna](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/SegurancaValidacaoInterna.java), [TransporteServico](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/TransporteServico.java), [ClienteIdentidade](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ClienteIdentidade.java), [AuthorizationServerIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/AuthorizationServerIT.java), [ADR-026](adr/ADR-026-authorization-server-e-clientes-de-servico.md). Commit `57538b2`; CI integrado pendente.
+
+### 182. Encerramento da comunicação autenticada entre serviços — 15/12/2026
+
+- **Revisar:** Aprovação integrada de57538b2, workflow49672820889/job153001200972:604 testes, Docker Build, Trivy e Sonar PASSED; correçõesS4502 confirmadas.
+- **Por quê:** Encerrar M04.02 com evidência integrada, preservando o histórico da reprovação e os limites produtivos.
+- **Onde:** [README](../README.md), [roadmap](07-ROADMAP.md), [progresso](08-PROGRESSO.md), [ADR-026](adr/ADR-026-authorization-server-e-clientes-de-servico.md). Commit `43f4d98`; CI integrado pendente.
+
+### 183. Fundação do Resource Server e configuração JWKS — 15/12/2026
+
+- **Revisar:** Resource Server/JOSE7.1.3 pelo BOM; decoderUsuario local na identidade e JWKS externo fixo no cadastro, sem descoberta, redirects ou chave privada; qualifier de decoderServico.
+- **Por quê:** Preparar criptografia sem expor rotas ou selecionar o decoder errado.
+- **Onde:** [Configuração da identidade](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ConfiguracaoJwtUsuario.java), [configuração cadastral](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/ConfiguracaoJwtUsuario.java), [DecoderUsuarioRemoto](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/DecoderUsuarioRemoto.java), [JwtUsuarioProperties](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/JwtUsuarioProperties.java). Commit `44e54a5`; CI integrado pendente.
+
+### 184. Validação criptográfica e claims de usuário — 15/12/2026
+
+- **Revisar:** NimbusJwtDecoder, JwtTypeValidator/Timestamp/Issuer e perfil obrigatório: sub/sid/jti UUID, iat/exp, nbf opcional, aud exclusiva, RS256/kid/at+jwt e skew30s; duração alinhada ao emissor.
+- **Por quê:** Aceitar exatamente a representação M04.01 e rejeitar perfis/tempos incompatíveis.
+- **Onde:** [Perfil identidade](../portal-security-common/src/main/java/br/com/portalcolaborador/security/common/PerfilJwtUsuario.java), [perfil cadastral](../portal-security-common/src/main/java/br/com/portalcolaborador/security/common/PerfilJwtUsuario.java), [JwtUsuarioTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/JwtUsuarioTest.java). Commit `44e54a5`; CI integrado pendente.
+
+### 185. Roles, authorities e isolamento de tokens — 15/12/2026
+
+- **Revisar:** JwtAuthenticationConverter mapeia exatamente uma role em ROLE_GERENTE/COLABORADOR; claims de serviço são proibidas. Cadeia interna fixa conversor de scopes, evitando seleção automática do bean de usuário.
+- **Por quê:** Compartilhar RSA não permite misturar identidade de aplicação e usuário.
+- **Onde:** [PerfilJwtUsuario.authorities](../portal-security-common/src/main/java/br/com/portalcolaborador/security/common/PerfilJwtUsuario.java), [SegurancaValidacaoInterna](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/oauth2/SegurancaValidacaoInterna.java), [AuthorizationServerIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/AuthorizationServerIT.java). Commit `44e54a5`; CI integrado pendente.
+
+### 186. Validação focada da fundação de segurança — 15/12/2026
+
+- **Revisar:** RSA real descartável e Clock controlável, rotação JWKS/kid antigo e novo, indisponibilidade distinta, timeout, URI/TLS, negação de kid comprometido e contexto sem APIs novas.
+- **Por quê:** Comprovar fail-closed e preservar a M04.02 antes de integrar autorização no12B.
+- **Onde:** [JwtUsuarioJwksTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/JwtUsuarioJwksTest.java), [JwtUsuarioTest cadastral](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/JwtUsuarioTest.java), [ColaboradorServiceApplicationIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/ColaboradorServiceApplicationIT.java), [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md). Commit `44e54a5`; CI integrado pendente.
+
+### 187. Composição da autenticação JWT e sessão autoritativa — 15/12/2026
+
+- **Revisar:** JwtAuthenticationProvider decodifica antes do JwtAuthenticationConverter; a consulta precede a construção do principal. ProviderManager privado, sem fallback, cache ou escrita em SecurityContext.
+- **Por quê:** Assinatura válida não comprova sessão válida; evitar publicação global de outro AuthenticationManager e preservar autenticação de credenciais.
+- **Onde:** [AutenticacaoJwtUsuario](../portal-security-common/src/main/java/br/com/portalcolaborador/security/common/AutenticacaoJwtUsuario.java), [ConfiguracaoJwtUsuario](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/ConfiguracaoJwtUsuario.java), [AutenticacaoJwtUsuarioTest](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/AutenticacaoJwtUsuarioTest.java). Commit `d6c7cf3`; CI integrado pendente.
+
+### 188. Consulta local compartilhada e revogação confirmada — 15/12/2026
+
+- **Revisar:** ConsultaSessaoUsuario reutiliza FluxoSessoes e compara papel vigente; endpoint interno e autenticação compartilham consulta ao primário. Sessão inválida e persistência indisponível permanecem distintas.
+- **Por quê:** Evitar duplicação das regras de segurança e autorização por resposta positiva anterior, sem renovar sessão durante consulta.
+- **Onde:** [ConsultaSessaoUsuario](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/sessao/ConsultaSessaoUsuario.java), [VerificacaoSessaoUsuario](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/VerificacaoSessaoUsuario.java), [ValidacaoSessaoController](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/interno/ValidacaoSessaoController.java), [AutenticacaoSessaoUsuarioIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/AutenticacaoSessaoUsuarioIT.java). Commit `d6c7cf3`; CI integrado pendente.
+
+### 189. Consulta remota autenticada no processo de autenticação — 15/12/2026
+
+- **Revisar:** JWT validado origina sub/sid/jti/papel enviados pelo ValidadorSessaoInterna e ClienteIdentidade existentes; OAuth2/RestClient, reutilização de token, circuito, bulkhead e retry permanecem únicos.
+- **Por quê:** Consultar estado atual sem encaminhar JWT de usuário como credencial de aplicação, cachear autorização ou abrir transação local durante HTTP.
+- **Onde:** [VerificacaoSessaoUsuario](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/VerificacaoSessaoUsuario.java), [AutenticacaoJwtUsuario](../portal-security-common/src/main/java/br/com/portalcolaborador/security/common/AutenticacaoJwtUsuario.java), [ConfiguracaoJwtUsuario](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/ConfiguracaoJwtUsuario.java). Commit `341cccd`; CI integrado pendente.
+
+### 190. Classificação segura das falhas de autenticação — 15/12/2026
+
+- **Revisar:** InvalidBearerTokenException distingue rejeição de AuthenticationServiceException; motivos enumerados preservam material criptográfico, persistência, comunicação, credencial de serviço, contrato, timeout, circuito e saturação.
+- **Por quê:** Evitar tratar indisponibilidade como401 de usuário ou autorização positiva; não propagar causas com bodies, secrets ou detalhes de infraestrutura.
+- **Onde:** [VerificacaoUsuarioIndisponivelException](../portal-security-common/src/main/java/br/com/portalcolaborador/security/common/VerificacaoUsuarioIndisponivelException.java), [ClienteIdentidade](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ClienteIdentidade.java), [ValidadorSessaoInterna](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/ValidadorSessaoInterna.java), [IdentidadeIndisponivelException](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/identidade/IdentidadeIndisponivelException.java). Commit `341cccd`; CI integrado pendente.
+
+### 191. Validação da composição autoritativa e regressões — 15/12/2026
+
+- **Revisar:** RSA/JWKS reais, WireMock com OAuth2 e resiliência, PostgreSQL real e revogação em transação independente; contextos HTTP existentes preservados.
+- **Por quê:** Comprovar ordem criptografia/sessão, ausência de cache positivo e falhas sanitizadas sem expor APIs prematuramente.
+- **Onde:** [AutenticacaoRemotaUsuarioTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/AutenticacaoRemotaUsuarioTest.java), [AutenticacaoJwtUsuarioTest cadastral](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/AutenticacaoJwtUsuarioTest.java), [AutenticacaoSessaoUsuarioIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/AutenticacaoSessaoUsuarioIT.java), [testes](06-TESTES.md), [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md). Commit `341cccd`; CI integrado pendente.
+
+### 192. Inventário das rotas e fechamento das cadeias HTTP — 15/12/2026
+
+- **Revisar:** Cadeias ordenadas e classificação contratual: OAuth2(1), validação interna(2), descoberta bloqueada(3), health técnico GET(4), usuário/catch-all(5).
+- **Por quê:** Nenhuma rota fica sem cadeia; existência de controller não autoriza publicação e authenticated() isolado não libera negócios.
+- **Onde:** [SegurancaUsuarioHttp identidade](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/SegurancaUsuarioHttp.java), [contratos](05-CONTRATOS.md), [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md). Commit `23d1e7d`; CI integrado pendente.
+
+### 193. Resource Server HTTP e autenticação autoritativa na identidade — 15/12/2026
+
+- **Revisar:** AuthenticationManagerResolver seleciona somente a fachada12B; BearerTokenAuthenticationFilter nativo autentica após CSRF nativo. EntryPoint/failure handler distinguem401/503 e AccessDeniedHandler retorna403 em Problem Details existente.
+- **Por quê:** Impedir provider JWT alternativo, persistência de contexto, endpoints implícitos ou autorização por assinatura sem consulta ao primário.
+- **Onde:** [SegurancaUsuarioHttp](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/SegurancaUsuarioHttp.java), [ProblemasInternos](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/interno/ProblemasInternos.java), [SegurancaUsuarioHttpIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/SegurancaUsuarioHttpIT.java), [AuthorizationServerIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/AuthorizationServerIT.java). Commit `23d1e7d`; CI integrado pendente.
+
+### 194. Resource Server HTTP no cadastro e reaproveitamento da integração — 15/12/2026
+
+- **Revisar:** Cadeia Bearer usa exclusivamente a fachada12B e ClienteIdentidade existente, com OAuth2, timeouts e resiliência; negócios permanecem deny-all. Config/web promovidos de test para runtime pelo BOM.
+- **Por quê:** Conectar autenticação a cada requisição sem provider alternativo, cliente HTTP duplicado ou exposição prematura de controllers.
+- **Onde:** [SegurancaUsuarioHttp](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/SegurancaUsuarioHttp.java), [pom](../colaborador-service/pom.xml), [SegurancaUsuarioHttpIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/SegurancaUsuarioHttpIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 195. SecurityContext stateless e isolamento de credenciais — 15/12/2026
+
+- **Revisar:** STATELESS/NullSecurityContextRepository/NullRequestCache; Bearer somente Authorization e rejeição de headers duplicados; guarda sintática nativa antes do CsrfFilter.
+- **Por quê:** Evitar autenticação por cookie/sessão/param/header alternativo, mistura entre requisições e401 indevidamente convertido em403 de CSRF.
+- **Onde:** [Cadeia da identidade](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/SegurancaUsuarioHttp.java), [cadeia cadastral](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/SegurancaUsuarioHttp.java), [teste concorrente local](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/SegurancaUsuarioHttpIT.java), [teste remoto](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/SegurancaUsuarioHttpIT.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 196. Erros de segurança HTTP e representação Problem Details — 15/12/2026
+
+- **Revisar:** EntryPoint/failure handler oficial preserva AuthenticationServiceException como503, inválidos401 com WWW-Authenticate e negação403. Factory de ProblemDetail do cadastro compartilhada entre MVC e filtros.
+- **Por quê:** Não expor causas sensíveis, duplicar DTO de erro ou converter indisponibilidade em credencial inválida; OAuth2 mantém seus erros próprios.
+- **Onde:** [ProblemasHttp](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/ProblemasHttp.java), [GlobalExceptionHandler](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java), [SegurancaUsuarioHttp](../identidade-service/src/main/java/br/com/portalcolaborador/identidade/jwt/SegurancaUsuarioHttp.java), [GlobalExceptionHandlerTest](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandlerTest.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 197. CSRF nativo e testes das fronteiras HTTP — 15/12/2026
+
+- **Revisar:** CsrfFilter preservado; POST Bearer legítimo funciona por exceção nativa, sem csrf.disable/ignoringRequestMatchers manual. OAuth2/serviço mantêm marcador, origem e transporte próprios.
+- **Por quê:** Preservar a correçãoS4502 e separar APIs futuras de navegador dos controles servidor-servidor, sem habilitar logout/metadados por padrão.
+- **Onde:** [SegurancaUsuarioHttpIT identidade](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/jwt/SegurancaUsuarioHttpIT.java), [SegurancaUsuarioHttpIT cadastro](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/SegurancaUsuarioHttpIT.java), [AuthorizationServerIT](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/oauth2/AuthorizationServerIT.java), [CircuitoHttpTeste](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/identidade/CircuitoHttpTeste.java). Commit a confirmar no próximo incremento; CI integrado pendente.
+
+### 198. Consolidação e validação focada do Bloco12C — 15/12/2026
+
+- **Revisar:** Compilação, unitários/slices e integrações HTTP selecionados, harness compilado e verificações estáticas; limites de exposição registrados no ADR-027.
+- **Por quê:** Concluir somente o escopo autorizado com evidência local, sem confundir execução focada com aprovação integrada ou autorização de negócio.
+- **Onde:** [progresso](08-PROGRESSO.md), [testes](06-TESTES.md), [contratos](05-CONTRATOS.md), [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md). Commit a confirmar no próximo incremento; CI integrado pendente.
 
 ---
 
 **Manutenção:** registrar cada implementação individualmente, mesmo em blocos/sessões com várias atividades, seguindo numeração, data e ordem cronológica reais. Preservar Revisar/Por quê/Onde: o que e como foi implementado, conceitos/tecnologias, justificativa e arquivos/classes/métodos reais; confirmar o commit quando disponível e distinguir validação pendente de CI aprovado. Manter registros enxutos para estudo posterior à publicação, sem apostila, código, logs ou resultados detalhados de testes. Não registrar planejamento como entrega nem reescrever registros históricos; novas decisões que substituam anteriores recebem novo item com referência ao histórico.
+
+
+### 199. Fixtures de observabilidade com autenticação real — 16/12/2026
+
+- **Revisar:** regressão do CI em20b67d1, JWT RS256 descartável, JWKS/OAuth2/sessão via WireMock, TestBean restrito às fixtures e preservação de trace/privacidade em HTTP real.
+- **Por quê:** A nova cadeia rejeita credenciais fictícias antes do MVC; testar o tratamento de exceções sem enfraquecer a segurança produtiva.
+- **Onde:** [CorrelatedLoggingIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/exception/CorrelatedLoggingIT.java). Correção implementada na branch do PR#1; CI pendente.
+
+
+### 200. Biblioteca técnica compartilhada de segurança — 16/12/2026
+
+- **Revisar:** extração de perfil JWT, provider composto, cadeias HTTP e Problem Details compartilhados; adaptadores locais e injeção de escritor de erros; revisão ADR-027.
+- **Por quê:** eliminar duplicação real sem compartilhar domínio ou enfraquecer autenticação, consulta autoritativa e fail-closed.
+- **Onde:** [portal-security-common](../portal-security-common/pom.xml), [PerfilJwtUsuario](../portal-security-common/src/main/java/br/com/portalcolaborador/security/common/PerfilJwtUsuario.java), [AutenticacaoJwtUsuario](../portal-security-common/src/main/java/br/com/portalcolaborador/security/common/AutenticacaoJwtUsuario.java), [SegurancaUsuarioHttp](../portal-security-common/src/main/java/br/com/portalcolaborador/security/common/SegurancaUsuarioHttp.java), [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md). CI pendente.
+
+### 201. Builds independentes e cobertura do JAR compartilhado — 16/12/2026
+
+- **Revisar:** Maven install, dependência explícita, contexto Docker raiz com allowlist, merge de execução JaCoCo e inclusão do módulo no Sonar.
+- **Por quê:** manter imagens e serviços independentes, rastrear cobertura do código comum e não excluir duplicações da análise.
+- **Onde:** [pom comum](../portal-security-common/pom.xml), [CI](../.github/workflows/colaborador-ci.yml), [agregador](../pom-sonar.xml), [Dockerfile cadastro](../colaborador-service/Dockerfile), [Dockerfile identidade](../identidade-service/Dockerfile). CI pendente.
+
+
+### 202. RBAC na fronteira de aplicação — 16/12/2026
+
+- **Revisar:** @EnableMethodSecurity, proxy AOP, @PreAuthorize, papel GERENTE, vínculo do ator com SecurityContext, delegação aos serviços transacionais e erro403 sanitizado.
+- **Por quê:** proteger também chamadas diretas da camada de aplicação, sem impor contexto HTTP ao bootstrap ou aos serviços de domínio.
+- **Onde:** [AdministracaoCadastral](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/application/AdministracaoCadastral.java), [ConfiguracaoMethodSecurity](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/ConfiguracaoMethodSecurity.java), [controllers](../colaborador-service/src/main/java/br/com/portalcolaborador/http/SetorController.java), [advice](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/exception/GlobalExceptionHandler.java). CI pendente.
+
+### 203. Matriz HTTP administrativa e teste real de autorização — 16/12/2026
+
+- **Revisar:** RequestMatcherDelegatingAuthorizationManager, allowlist método/path, role nativo, negação padrão, JWT/sessão antes da autorização, TestBean de ativação isolada, teste de persistência e chamadas diretas ao proxy.
+- **Por quê:** validar RBAC sem publicar rotas antes dos marcos M05.01/M05.02; impedir acesso de colaborador, ator forjado e mutações ainda incompletas.
+- **Onde:** [PoliticaAdministrativa](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/PoliticaAdministrativa.java), [AdministracaoCadastralIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/AdministracaoCadastralIT.java), [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md). CI pendente.
+
+
+### 204. API de negação padrão do Spring Security — 16/12/2026
+
+- **Revisar:** RequestMatcherDelegatingAuthorizationManager.Builder.AuthorizedUrl, método público denyAll e delegação interna à decisão negativa; falha de compilação em1f244be.
+- **Por quê:** usar a API pública da versão efetiva7.1.3, mantendo a allowlist e a negação padrão.
+- **Onde:** [PoliticaAdministrativa](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/PoliticaAdministrativa.java), [fonte Spring Security7.1.3](https://github.com/spring-projects/spring-security/blob/7.1.3/web/src/main/java/org/springframework/security/web/access/intercept/RequestMatcherDelegatingAuthorizationManager.java), [CI](https://github.com/chmoreira12/portal-colaborador/actions/runs/49869624119). Correção publicada com validação pendente.
+
+
+### 205. Titularidade e consulta própria — 16/12/2026
+
+- **Revisar:** @PreAuthorize, JwtAuthenticationToken, sub validado, role e consulta por identidade/papel, negação de cadastro inativo, DTO de titular sem dados internos.
+- **Por quê:** impedir IDOR sem receber ID do cliente nem permitir que headers escolham outro titular.
+- **Onde:** [ConsultaPropria](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/application/ConsultaPropria.java), [MeusDadosResponse](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/pessoa/dto/MeusDadosResponse.java), [MeusDadosController](../colaborador-service/src/main/java/br/com/portalcolaborador/http/MeusDadosController.java). CI pendente.
+
+### 206. Contrato e matriz de acesso do titular — 16/12/2026
+
+- **Revisar:** allowlist GET /pessoas/me, no-store/ETag, rejeição de query, contrato OpenAPI gerado e normativo, teste de usuários distintos e revogação.
+- **Por quê:** validar titularidade e segregar consultas administrativas sem expor APIs antes da M05.02.
+- **Onde:** [PoliticaAdministrativa](../colaborador-service/src/main/java/br/com/portalcolaborador/colaborador/jwt/PoliticaAdministrativa.java), [AdministracaoCadastralIT](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/jwt/AdministracaoCadastralIT.java), [OpenAPI](contracts/colaborador-v1.openapi.json), [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md). CI pendente.
+
+
+### 207. JWT real, titularidade e segurança entre aplicações independentes — 16/12/2026
+
+- **Revisar:** handoff de JWT efêmero protegido, Resource Server/JWKS reais, consulta síncrona à identidade, proxy Method Security de ConsultaPropria, HTTP401/403/503 e revogação commitada, preservação do cenário de indisponibilidade e recuperação.
+- **Por quê:** comprovar integração do emissor com os dois validadores sem WireMock ou exposição prematura dos handlers, e impedir autorização positiva com sessão inválida.
+- **Onde:** [AtivacaoFixture](../identidade-service/src/test/java/br/com/portalcolaborador/identidade/integration/AtivacaoFixture.java), [ComunicacaoInternaFixture](../colaborador-service/src/test/java/br/com/portalcolaborador/colaborador/integration/ComunicacaoInternaFixture.java), [ProvisionamentoDistribuidoIT](../integration-tests/src/test/java/br/com/portalcolaborador/integration/ProvisionamentoDistribuidoIT.java). Validação integral pendente.
+
+
+### 208. Aprovação integrada da segurança de usuário — 16/12/2026
+
+- **Revisar:** evidências do CI integrado, cobertura compartilhada e ausência de duplicação, critérios 12A–12F e limites de exposição.
+- **Por quê:** confirmar comportamento distribuído antes de abrir o Gateway e preservar rastreabilidade.
+- **Onde:** [CI](https://github.com/chmoreira12/portal-colaborador/actions/runs/49880884056), [ADR-027](adr/ADR-027-resource-server-e-autorizacao-de-usuario.md), [progresso](08-PROGRESSO.md). e88d07677b9661527a2cf476b9b9b7aadcdaeda4, run49880884056/job153715848594 SUCCESS: 664 testes (266+162 cadastro,84+150 identidade,2 harness), zero falhas/erros/ignorados; biblioteca comum, JaCoCo, Docker Build, Trivy e Sonar PASSED; Sonar PR#1:89,6% cobertura e 0% duplicação em código novo.

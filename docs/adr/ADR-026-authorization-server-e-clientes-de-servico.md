@@ -1,6 +1,6 @@
 # ADR-026 — Authorization Server e clientes de serviço
 
-**Status:** Implementada e validada localmente na M04.02; aprovação integrada no GitHub Actions pendente. Histórico dos incrementos preservado abaixo.
+**Status:** Aceita e validada no CI da M04.02 em57538b2/workflow49672820889/job153001200972, conforme mentor;604 testes e gates aprovados.
 **Data:** 2026-12-14
 
 ## Contexto
@@ -94,3 +94,7 @@ Basic não é imune a CSRF por ser stateless. O transporte comum rejeita evidên
 Resource Server usa BearerTokenAuthenticationConverter e DefaultBearerTokenResolver oficiais; query/form ficam explicitamente false. Cookies são ignorados como credencial e não há contexto/sessão HTTP persistentes. Guarda de presença/sintaxe, anterior ao CsrfFilter, chama o entry point existente para401 e evita que a rejeição padrão de CSRF masque autenticação ausente com403 ou crie sessão. Autenticação criptográfica continua no provider nativo, uma única vez. Nenhuma nova exceção CSRF foi criada na aplicação.
 
 Alternativas rejeitadas: somente apagar as linhas sem analisar Basic, confiar apenas em STATELESS/rede futura, csrf.disable, falso matcher, CORS permissivo, wrappers para esconder a análise ou cookies como credencial de serviço. Impacto: consumidores autorizados de /oauth2/token devem enviar o marcador; o cliente oficial e os testes foram adaptados. OPTIONS200 sem headers de permissão não libera CORS. Não há mudança em JWT, revisões, sessões de usuário, processos não HTTP ou política futura de cookies públicos. Ver segurança e contratos para as respostas de admissão.
+
+### Aprovação integrada — 15/12/2026
+
+Mentor confirmou workflow49672820889/job153001200972 SUCCESS em57538b2:604 testes sem falhas/erros/ignorados, Docker Build dos serviços, Trivy e Sonar PASSED. Histórico deS4502 e correção preservado. M04.02 CONCLUÍDA; limites produtivos e futura segurança de usuário permanecem conforme operação/roadmap.

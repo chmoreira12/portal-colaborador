@@ -101,6 +101,7 @@ class ColaboradorServiceApplicationIT {
     @ServiceConnection
     static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18.7");
 
+    @Autowired private org.springframework.context.ApplicationContext applicationContext;
     @Autowired
     private MockMvc mvc;
 
@@ -145,7 +146,7 @@ class ColaboradorServiceApplicationIT {
     void shouldNotExposeDiscoveryOrOtherActuatorEndpoints() throws Exception {
         for (var path : List.of("/actuator", "/actuator/env", "/actuator/beans", "/actuator/loggers",
                 "/actuator/metrics", "/actuator/mappings", "/actuator/info")) {
-            mvc.perform(get(path)).andExpect(status().isNotFound());
+            mvc.perform(get(path)).andExpect(status().isUnauthorized());
         }
     }
 
@@ -2622,9 +2623,16 @@ class ColaboradorServiceApplicationIT {
     void shouldNotRegisterPreparedAdministrativeControllersOrSwaggerInNormalContext() throws Exception {
         assertThat(applicationHandlerMapping.getHandlerMethods().values()).isNotEmpty().noneSatisfy(handler ->
                 assertThat(handler.getBeanType().getPackageName()).startsWith("br.com.portalcolaborador.http"));
-        for (var path : List.of("/api/v1/setores", "/api/v1/colaboradores", "/api/v1/gerentes", "/v3/api-docs", "/swagger-ui/index.html")) {
-            mvc.perform(get(path)).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isNotFound());
+        for (var path : List.of("/api/v1/setores", "/api/v1/colaboradores", "/api/v1/gerentes", "/api/v1/pessoas/me", "/v3/api-docs", "/swagger-ui/index.html")) {
+            mvc.perform(get(path)).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isUnauthorized());
         }
+    }
+
+    @Test
+    void shouldPrepareUserDecoderAndClosedUserChainWithoutLogin() throws Exception {
+        assertThat(applicationContext.getBean("decoderUsuario",org.springframework.security.oauth2.jwt.JwtDecoder.class)).isInstanceOf(br.com.portalcolaborador.colaborador.jwt.DecoderUsuarioRemoto.class);
+        assertThat(applicationContext.getBeansOfType(org.springframework.security.web.SecurityFilterChain.class)).containsOnlyKeys("descobertaBloqueada","healthTecnico","usuariosHttp");
+        for(String path:List.of("/login","/oauth2/token","/.well-known/openid-configuration")){mvc.perform(get(path)).andExpect(status().isUnauthorized());}
     }
 
     @Autowired

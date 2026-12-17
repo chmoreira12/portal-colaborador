@@ -14,11 +14,14 @@ RUN set -eu; \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /workspace
-COPY .mvn/ .mvn/
-COPY mvnw pom.xml ./
+COPY colaborador-service/.mvn/ .mvn/
+COPY colaborador-service/mvnw colaborador-service/pom.xml ./
+COPY portal-security-common/pom.xml /security-common/pom.xml
+COPY portal-security-common/src/ /security-common/src/
+RUN ./mvnw -B -f /security-common/pom.xml -DskipTests install
 RUN ./mvnw -B dependency:go-offline
 
-COPY src/ src/
+COPY colaborador-service/src/ src/
 RUN ./mvnw -B -DskipTests package
 
 FROM eclipse-temurin:21.0.13.1_2-jre-noble@sha256:d8c4be3c3bfbb003cf84ce7ad32dd73533cee8f21bd8a0a1f9a38eaddcdfd443 AS runtime

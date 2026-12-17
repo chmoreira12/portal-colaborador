@@ -4,6 +4,10 @@ spring:
     enabled: true
 
 portal:
+  jwt-usuario:
+    emissor: https://identity.example.com
+    audiencia: portal-api
+    jwks-uri: http://127.0.0.1:19999/oauth2/jwks
   identidade:
     base-url: http://127.0.0.1:19999
     token-url: http://127.0.0.1:19999/oauth2/token

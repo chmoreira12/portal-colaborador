@@ -73,7 +73,8 @@ class ProvisionamentoDistribuidoIT {
             env.put("PORTAL_AUTENTICACAO_KIDATIVO","e2e");env.put("PORTAL_AUTENTICACAO_ARQUIVOCHAVES",jwtKeys.toString());
         }
         env.put("SERVER_ADDRESS","127.0.0.1");env.put("SERVER_PORT",db==identidade?Integer.toString(identityPort):"0");
-        env.put("IDENTIDADE_BASE_URL","http://127.0.0.1:"+identityPort);env.put("IDENTIDADE_TOKEN_URL","http://127.0.0.1:"+identityPort+"/oauth2/token");env.put("IDENTIDADE_CLIENT_ID","colaborador-service");env.put("IDENTIDADE_CLIENT_SECRET",oauthSecret);env.put("IDENTIDADE_PERMITIR_HTTP_LOCAL","true");env.put("SPRING_PROFILES_ACTIVE","dev");
+        env.put("IDENTIDADE_BASE_URL","http://127.0.0.1:"+identityPort);env.put("IDENTIDADE_TOKEN_URL","http://127.0.0.1:"+identityPort+"/oauth2/token");env.put("IDENTIDADE_CLIENT_ID","colaborador-service");env.put("IDENTIDADE_CLIENT_SECRET",oauthSecret);env.put("IDENTIDADE_PERMITIR_HTTP_LOCAL","true");
+        env.put("JWT_USUARIO_EMISSOR","https://identity.example.com");env.put("JWT_USUARIO_AUDIENCIA","portal-api");env.put("JWT_USUARIO_JWKS_URI","http://127.0.0.1:"+identityPort+"/oauth2/jwks");env.put("SPRING_PROFILES_ACTIVE","dev");
         env.putAll(overrides);
         return builder.start();
     }
@@ -256,7 +257,7 @@ class ProvisionamentoDistribuidoIT {
                 assertThat(body.statusCode()).isEqualTo(200);var match=Pattern.compile("#token=([A-Za-z0-9_-]{43})").matcher(json.readTree(body.body()).path("Text").asString());assertThat(match.find()).isTrue();activationToken=match.group(1);
             }
             var fixture="br/com/portalcolaborador/identidade/integration/AtivacaoFixture.class";var fixtureDir=temp.resolve("activation-fixture");var fixtureClass=fixtureDir.resolve(fixture);Files.createDirectories(fixtureClass.getParent());Files.copy(ROOT.resolve("identidade-service/target/test-classes").resolve(fixture),fixtureClass);
-            var journey=temp.resolve("comunicacao");Files.createDirectory(journey);
+            var journey=temp.resolve("comunicacao");Files.createDirectory(journey,java.nio.file.attribute.PosixFilePermissions.asFileAttribute(java.nio.file.attribute.PosixFilePermissions.fromString("rwx------")));
             overrides=Map.of("SPRING_DATASOURCE_URL",idUrl,"PORTAL_TEST_COMUNICACAO_DIR",journey.toString());
             activation=start(List.of(java(),"-Dloader.main=br.com.portalcolaborador.identidade.integration.AtivacaoFixture","-Dloader.path="+fixtureDir.toUri(),"-cp",idJar.toString(),"org.springframework.boot.loader.launch.PropertiesLauncher"),identidade,activationLog);
             var activeFixture=activation;
@@ -271,7 +272,7 @@ class ProvisionamentoDistribuidoIT {
             await().atMost(Duration.ofSeconds(20)).untilAsserted(()->{assertThat(communicating.isAlive()).isTrue();assertThat(Files.exists(journey.resolve("unavailable"))).isTrue();});
             overrides=Map.of("SPRING_DATASOURCE_URL",idUrl);var restartedLog=temp.resolve("identity-restarted.log");identityProcess=start(List.of(java(),"-jar",idJar.toString()),identidade,restartedLog);var restarted=identityProcess;
             await().atMost(Duration.ofSeconds(75)).untilAsserted(()->{assertThat(restarted.isAlive()).isTrue();assertThat(Files.readString(restartedLog)).contains("Started IdentidadeServiceApplication");});Files.writeString(journey.resolve("online"),"ok");
-            assertThat(communication.waitFor(30,TimeUnit.SECONDS)).isTrue();assertThat(communication.exitValue()).isZero();assertThat(Files.readString(communicationLog)).contains("CLIENT_CREDENTIALS_SESSAO_FAIL_CLOSED_TESTE=true");
+            assertThat(communication.waitFor(30,TimeUnit.SECONDS)).isTrue();assertThat(communication.exitValue()).isZero();assertThat(Files.readString(communicationLog)).contains("CLIENT_CREDENTIALS_SESSAO_FAIL_CLOSED_TESTE=true","RESOURCE_SERVER_TITULARIDADE_DISTRIBUIDA_TESTE=true");
             assertThat(activation.waitFor(30,TimeUnit.SECONDS)).isTrue();assertThat(activation.exitValue()).as("etapa sanitizada: %s",diagnostico(activationLog)).isZero();assertThat(Files.readString(activationLog)).contains("GERENTE_APTO_TESTE=true","AUTENTICACAO_SESSAO_REFRESH_TESTE=true","COMUNICACAO_OAUTH2_TESTE=true");
             overrides=bootstrapEnvironment;
             runner=start(List.of(java(),"-jar",cadJar.toString()),cadastro,runnerLog);
@@ -283,8 +284,13 @@ class ProvisionamentoDistribuidoIT {
             assertThat(scalar(identidade,idUrl,"SELECT count(*) FROM refresh_tokens WHERE revogado_em IS NULL")).isZero();
             assertThat(scalar(identidade,idUrl,"SELECT count(*) FROM eventos_inbox")).isEqualTo(1);
             assertThat(scalar(identidade,idUrl,"SELECT count(*) FROM tokens_ativacao")).isEqualTo(1);
+            var jwtFile = journey.resolve("access.jwt");
+            assertThat(Files.getPosixFilePermissions(jwtFile)).containsExactlyInAnyOrder(
+                    java.nio.file.attribute.PosixFilePermission.OWNER_READ, java.nio.file.attribute.PosixFilePermission.OWNER_WRITE);
+            String accessJwt = Files.readString(jwtFile);
+            assertThat(accessJwt.isBlank()).isFalse();
             for(var log:List.of(runnerLog,workerLog,identityLog,activationLog,communicationLog,restartedLog)) {
-                var output=Files.readString(log);assertThat(output.contains(activationToken)).isFalse();assertThat(output.contains(activationPassword)).isFalse();assertThat(output.contains(oauthSecret)).isFalse();
+                var output=Files.readString(log);assertThat(output.contains(activationToken)).isFalse();assertThat(output.contains(activationPassword)).isFalse();assertThat(output.contains(oauthSecret)).isFalse();assertThat(output.contains(accessJwt)).isFalse();
                 assertThat(output).doesNotContain("52998224725","bootstrap@empresa.example.com","BOOT_E2E",MAIL_KEY,cadastro.getPassword(),identidade.getPassword());
             }
         } finally {

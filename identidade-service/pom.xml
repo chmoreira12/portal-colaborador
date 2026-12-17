@@ -40,6 +40,11 @@
     </dependencyManagement>
     <dependencies>
         <dependency>
+            <groupId>br.com.portalcolaborador</groupId>
+            <artifactId>portal-security-common</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
             <groupId>org.springframework.security</groupId><artifactId>spring-security-config</artifactId>
         </dependency>
         <!-- SAS excludes Commons Logging from its nearest spring-core path; retain the Spring 7 API, BOM managed. -->

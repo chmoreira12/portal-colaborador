@@ -39,7 +39,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(controllers = {SetorController.class, ColaboradorController.class, GerenteController.class}, properties = {
+@WebMvcTest(controllers = {SetorController.class, ColaboradorController.class, GerenteController.class, MeusDadosController.class}, properties = {
         "springdoc.api-docs.enabled=true", "springdoc.api-docs.version=OPENAPI_3_1",
         "springdoc.packages-to-scan=br.com.portalcolaborador.http", "springdoc.override-with-generic-response=false"
 })
@@ -299,7 +299,8 @@ class CadastralControllersTest {
         return schema.has("$ref") ? document.at(schema.path("$ref").asText().substring(1)) : schema;
     }
     static Stream<Arguments> domainErrors() {
-        return Stream.of(Arguments.of(new br.com.portalcolaborador.colaborador.outbox.EmailIncompativelException(),400,"VALIDACAO_INVALIDA"),
+        return Stream.of(Arguments.of(new org.springframework.security.access.AccessDeniedException("MOTIVO_PRIVADO_FICTICIO"),403,"ACESSO_NEGADO"),
+                Arguments.of(new br.com.portalcolaborador.colaborador.outbox.EmailIncompativelException(),400,"VALIDACAO_INVALIDA"),
                 Arguments.of(new br.com.portalcolaborador.colaborador.outbox.EventoInvalidoException(),500,"ERRO_INTERNO"),
                 Arguments.of(new SetorNaoEncontradoException(),404,"RECURSO_NAO_ENCONTRADO"),
                 Arguments.of(new PessoaNaoEncontradaException(),404,"RECURSO_NAO_ENCONTRADO"),

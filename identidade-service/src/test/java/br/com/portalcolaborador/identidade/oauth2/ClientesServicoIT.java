@@ -52,7 +52,7 @@ class ClientesServicoIT {
         assertThat(context.getBeansOfType(RegisteredClientRepository.class)).containsOnlyKeys("clientesServico");
         assertThat(context.getBeansOfType(SecurityFilterChain.class)).containsKey("servidorOAuth");
         for(var path:List.of("/oauth2/token","/.well-known/oauth-authorization-server","/.well-known/openid-configuration","/login")) {
-            mvc.perform(get(path)).andExpect(status().isNotFound());
+            mvc.perform(get(path)).andExpect(status().isUnauthorized());
         }
         mvc.perform(get("/oauth2/jwks")).andExpect(status().isOk());
         mvc.perform(post("/oauth2/token").header("X-Portal-Service-Request","1").param("grant_type","client_credentials")).andExpect(status().isUnauthorized());

@@ -1,6 +1,5 @@
 package br.com.portalcolaborador.colaborador.exception;
 
-import java.net.URI;
 import br.com.portalcolaborador.colaborador.common.http.*;
 import br.com.portalcolaborador.colaborador.idempotencia.ChaveIdempotenciaConflitanteException;
 import br.com.portalcolaborador.colaborador.pessoa.exception.*;
@@ -15,7 +14,6 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
-import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -41,6 +39,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             return handleExceptionInternal(ex, null, error.getHeaders(), error.getStatusCode(), request);
         }
         var status = switch (ex) {
+            case org.springframework.security.access.AccessDeniedException ignored -> HttpStatus.FORBIDDEN;
             case SetorNaoEncontradoException ignored -> HttpStatus.NOT_FOUND;
             case PessoaNaoEncontradaException ignored -> HttpStatus.NOT_FOUND;
             case SiglaDuplicadaException ignored -> HttpStatus.CONFLICT;
@@ -73,8 +72,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         // Never copy exception messages or bodies into the public response.
         var detail = status.value() == 400
                 ? "Revise os campos informados." : "Não foi possível processar a requisição.";
-        var problem = ProblemDetail.forStatusAndDetail(status, detail);
-        problem.setType(URI.create("about:blank"));
+        var path = request instanceof ServletWebRequest servlet ? servlet.getRequest().getRequestURI() : "/";
+        var problem = ProblemasHttp.criarDetalhado(status, detail, path);
         var codigo = switch (ex) {
             case SiglaDuplicadaException ignored -> "SIGLA_DUPLICADA";
             case DadosPessoaDuplicadosException duplicated -> codigoDuplicidade(duplicated);

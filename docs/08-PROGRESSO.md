@@ -1,28 +1,30 @@
 # Portal do Colaborador — Progresso e continuidade
 
 **Versão-alvo:** 1.0  
-**Última atualização:** 2026-12-15\
+**Última atualização:** 2026-12-16\
 **Repositório:** https://github.com/chmoreira12/portal-colaborador  
-**Branch de referência:** `main`  
-**Última aprovação integrada reportada pelo mentor:** e8feff8f3e1eb8188acc2d4a6953e1f9fa315be4, workflow49433447509/job152164173100, SUCCESS:549 testes (223 unitários+145 integrações cadastrais,68 unitários+111 integrações identidade,2 distribuídos), zero falhas/erros/ignorados. Docker Build dos dois serviços, Trivy e SonarQube Quality Gate PASSED; S2119 corrigido remotamente. **M04.01 CONCLUÍDA; M04.02 EM ANDAMENTO**, Blocos11A/11B.1 locais preservados; implementação restante da M04.02 concluída e validada localmente; aprovação remota pendente. Endpoints específicos OAuth2/JWKS e validação interna implementados localmente; segurança geral das APIs continua pendente. Aprovação do estado integrado, não execução individual dos commits anteriores.
+**Branch de referência:** `develop/m04-03` (PR #1 para `main`, preservada em57538b2)  
+**Última aprovação integrada reportada pelo mentor:** e88d07677b9661527a2cf476b9b9b7aadcdaeda4, run49880884056/job153715848594 SUCCESS: 664 testes (266+162 cadastro,84+150 identidade,2 harness), zero falhas/erros/ignorados; biblioteca comum, JaCoCo, Docker Build, Trivy e Sonar PASSED; Sonar PR#1:89,6% cobertura e 0% duplicação em código novo. **M04.03 CONCLUÍDA tecnicamente no PR#1; integração à main pendente.**
 
 **Histórico da execução parcial anterior, superado posteriormente por16032bc e pelo encerramento da M03.02:** `6bec67b`, run `49147972158`: 349 testes do colaborador-service aprovados; 10 testes unitários e 10 testes de integração do identidade-service aprovados, com 1 erro de integração (AdminClient com default.api.timeout.ms inferior a request.timeout.ms). Total de 369 testes aprovados. Sem aprovação integrada do Bloco06; M03.02 EM ANDAMENTO.
 
 **Histórico remoto superado pela aprovação de d7dcda0:** `ea5042e`, run `49181561630`, tentativa1:410 testes aprovados, zero falhas/erros/ignorados; Docker Build dos dois serviços e Trivy aprovados; **SonarQube Quality Gate FAILED**. Não equivale à aprovação integrada da M03.03. Correção documentada no item111; reanálise posteriormente aprovada emd7dcda0/run49183866657.
 
-**Execução remota mais recente, reportada pelo mentor:** `efce412b7068e86c32c26c5cf5b0390e12a70ac6`, run `49544899620`, job `152543465292`:600 testes aprovados, zero falhas/erros/ignorados; Docker Build dos dois serviços e Trivy aprovados; **SonarQube Quality Gate FAILED**. Consulta somente leitura à API pública do Sonar confirmou duas issues `java:S4502`, nas configurações OAuth2. Isso não constitui aprovação integral da M04.02. Correção residual autorizada, sem iniciar M04.03.
+**Execução remota anterior, superada por57538b2, reportada pelo mentor:** `efce412b7068e86c32c26c5cf5b0390e12a70ac6`, run `49544899620`, job `152543465292`:600 testes aprovados, zero falhas/erros/ignorados; Docker Build dos dois serviços e Trivy aprovados; **SonarQube Quality Gate FAILED**. Consulta somente leitura à API pública do Sonar confirmou duas issues `java:S4502`, nas configurações OAuth2. Isso não constitui aprovação integral da M04.02. Correção residual autorizada, sem iniciar M04.03.
+
+**Aprovação integrada atual, reportada pelo mentor:**57538b2/workflow49672820889/job153001200972 SUCCESS;604 testes, Docker Build dos dois serviços, Trivy e Sonar PASSED; S4502 confirmadas. **M04.02 CONCLUÍDA; M04.03 EM ANDAMENTO**. Bloco12A concluído localmente;12B concluído localmente: composição JWT/sessão local e remota validada, sem novas rotas. Limite semanal exato não acessível ao agente.
 
 ## 1. Estado atual e próxima ação
 
 | Item | Estado |
 |---|---|
-| Marco encerrado | M01 — Fundação técnica e CI inicial — CONCLUÍDO |
-| Última tarefa concluída | M04.01, e8feff8/run49433447509/job152164173100 aprovados pelo mentor |
-| Tarefa desta sessão | Correção residual CSRF da M04.02 validada localmente; aguardando novo push exclusivo do usuário e CI |
-| Próxima ação | Usuário pode realizar push; mentor deverá conferir CI integral. M04.03 não autorizada nesta sessão |
+| Marco encerrado | M04.02 — comunicação autenticada de serviço — CONCLUÍDO; M04.03 em andamento |
+| Última tarefa concluída | M04.03/12F aprovada no PR#1,e88d076/run49880884056 |
+| Tarefa desta sessão | Encerramento documental da M04.03; integração à main pendente |
+| Próxima ação | Integrar PR#1 preservando commits após aprovação do estado documental; conferir CI main; iniciar M04.04 em branch própria |
 | Código e infraestrutura | V14/V15 preservadas; emissão/JWKS/validação interna protegidas, cliente HTTP e resiliência implementados |
-| Última evidência remota | efce412/run49544899620/job152543465292:600 testes e Docker/Trivy aprovados, Sonar FAILED; origem mentor |
-| Última validação local própria | Bloco11B.1:71 unitários+36 integrações da identidade, zero falhas/erros/ignorados. Baseline remoto549 preservado; não reexecutado integralmente nesta rodada |
+| Última evidência remota | e88d07677b9661527a2cf476b9b9b7aadcdaeda4, run49880884056/job153715848594 SUCCESS: 664 testes (266+162 cadastro,84+150 identidade,2 harness), zero falhas/erros/ignorados; biblioteca comum, JaCoCo, Docker Build, Trivy e Sonar PASSED; Sonar PR#1:89,6% cobertura e 0% duplicação em código novo. |
+| Última validação local própria | Bloco12C:168 testes focados (106+11 cadastro,14+37 identidade), zero falhas/erros/ignorados; harness compilado, execução distribuída/suítes completas não executadas nesta rodada |
 | Sonar — baseline M01 | A/A/A, 563 ncloc, 89,8% cobertura, 0% duplicação, zero problemas/hotspots; 4 riscos de dependências/B; não medido novamente nesta sessão |
 | Encerramento M02.01 | Critérios de modelagem/persistência conferidos; evidências remotas aprovadas pelo mentor; sem aceite funcional de serviços/APIs |
 
@@ -2398,3 +2400,139 @@ Executados ./mvnw -B test-compile, ./mvnw -B test e ./mvnw -B clean verify seque
 Actionlint, XML/YAML/JSON, bash -n/sh -n, Compose --no-interpolate, equivalência byte a byte dos schemas, links e sequência1–181 do roteiro e git diff --check aprovados. Sem alterações de dependências, migrations ou quality gates. Testes sob JDK21, JVMs limitadas, CPU2 e temporários em disco, com limiares650MiB RAM/450MiB swap. Recursos próprios encerrados, dados/processos de desenvolvimento preservados. Logs/evidências locais: /var/tmp/portal-bloco10/csrf-*.
 
 PRONTO PARA PUSH após validação local. Nova análise Sonar, Docker Build, Trivy e aprovação remota ainda pendentes; não executados localmente. M04.02 EM ANDAMENTO, M04.03 não iniciada, nenhum push. Commit será informado no relatório final; confirmação do próprio hash no roteiro fica para o próximo incremento.
+
+### 2026-12-15 — Item 182: Encerramento da comunicação autenticada entre serviços
+
+Mentor confirmou604 testes:245+145 cadastro,74+138 identidade,2 distribuídos, zero falhas/erros/ignorados. M04.02 CONCLUÍDA; M04.03 EM ANDAMENTO, autorização restrita ao12A. Não equivale a execução individual dos commits anteriores. Persistem TLS, secrets, IAM/RBAC, rede, logs PostgreSQL, deployment e segurança geral das APIs. Sem push ou12B.
+
+### 2026-12-15 — Item 183: Fundação do Resource Server e configuração JWKS
+
+Implementado no12A; sem SecurityFilterChain de negócio, consulta de sessão nos filtros ou novas rotas. Validação focada no item186; CI deste incremento pendente.
+
+### 2026-12-15 — Item 184: Validação criptográfica e claims de usuário
+
+Implementado no12A; sem SecurityFilterChain de negócio, consulta de sessão nos filtros ou novas rotas. Validação focada no item186; CI deste incremento pendente.
+
+### 2026-12-15 — Item 185: Roles, authorities e isolamento de tokens
+
+Implementado no12A; sem SecurityFilterChain de negócio, consulta de sessão nos filtros ou novas rotas. Validação focada no item186; CI deste incremento pendente.
+
+### 2026-12-15 — Item 186: Validação focada da fundação de segurança
+
+Validação focada própria:50 testes distintos aprovados, zero falhas/erros/ignorados. Cadastro22 unitários (5 perfil JWT,4 JWKS,13 clienteHTTP) e2 integrações de contexto/ausência de rotas; identidade13 unitários (5 perfil,4 chaves,4 emissor) e13 integrações HTTP do Authorization Server. RAM disponível mínima2075MiB; swap livre mínima6900MiB. Compilação produtiva/testes dos dois serviços e compilação do harness aprovadas. Não executadas suítes completas nem harness distribuído, conforme limite do12A; obrigatórios ao encerrar M04.03.
+
+### Bloco12A — ponto final e retomada
+
+BLOCO12A CONCLUÍDO localmente. M04.03 EM ANDAMENTO. Próximo incremento planejado12B: integrar consulta autoritativa antes de disponibilizar qualquer API; não autorizado nesta execução. Nenhum push. A aprovação remota57538b2/604 testes refere-se ao baseline, não ao código novo.
+
+No cadastro foram necessárias dependências diretas spring-security-oauth2-resource-server e spring-security-oauth2-jose7.1.3 gerenciadas pelo BOM; JOSE/Nimbus antes apareciam somente no classpath de teste/opcional, confirmado pela compilação. Nimbus efetivo10.9.1. Identidade já possuía dependências necessárias; sem atualização geral, starters de segurança HTTP ou biblioteca paralela.
+
+Revisão detectou seleção automática de JwtAuthenticationConverter por tipo no configurer7.1.3: cadeia de serviço passou a fixar seu conversor de scopes, e o decoder recebe Qualifier explícito. Testes HTTP reais preservaram token/JWKS/validação interna, CSRF/marcador, scopes e invalidação; user JWT emitido realmente validou no novo bean e foi rejeitado pelo decoder de serviço, e vice-versa.
+
+JWKS usa RestOperations/RestTemplate somente porque é a API exposta pelo Nimbus builder7.1.3; HTTP de aplicação continua RestClient/@HttpExchange. URI externa validada na mesma origem autorizada, TLS produtivo, conexão/leitura limitadas, redirects NEVER, nenhuma descoberta por claims. Código diagnóstico temporário foi removido. Uma falha inicial do teste de kid desconhecido foi confirmada como HttpTimeoutException na primeira resposta do WireMock (300ms): fixture usa margem2s e teste separado continua comprovando timeout200ms. Não houve ampliação de validade dos tokens ou timeouts produtivos.
+
+Variáveis públicas JWT_USUARIO_EMISSOR/AUDIENCIA/JWKS_URI são obrigatórias no cadastro normal; profile bootstrap exclui configuração. application-test tem fixtures públicas; harness recebeu apenas as mesmas configurações públicas e foi compilado, sem execução distribuída. Após12B, conferir a jornada completa no encerramento da M04.03. Nenhuma configuração da chave privada foi transferida ao cadastro.
+
+Relatórios/evidências próprias em /var/tmp/portal-bloco10/jwt12a-*. Comandos focados: test-compile test -Dtest=JwtUsuarioTest,JwtUsuarioJwksTest,ClienteIdentidadeTest no cadastro; test-compile test -Dtest=JwtUsuarioTest,ChavesAssinaturaTest,EmissorAccessTokenTest na identidade; test-compile failsafe:integration-test failsafe:verify -Dit.test=AuthorizationServerIT na identidade; duas seleções de métodos do ColaboradorServiceApplicationIT para contexto/rotas; test-compile do harness. Sem execução de suíte completa, Docker Build, Trivy ou Sonar locais.
+Validação focada própria:50 testes distintos aprovados, zero falhas/erros/ignorados. Cadastro22 unitários (5 perfil JWT,4 JWKS,13 clienteHTTP) e2 integrações de contexto/ausência de rotas; identidade13 unitários (5 perfil,4 chaves,4 emissor) e13 integrações HTTP do Authorization Server. RAM disponível mínima2075MiB; swap livre mínima6900MiB. Compilação produtiva/testes dos dois serviços e compilação do harness aprovadas. Não executadas suítes completas nem harness distribuído, conforme limite do12A; obrigatórios ao encerrar M04.03.
+
+### 2026-12-15 — Item 187: Composição da autenticação JWT e sessão autoritativa
+
+Bloco12B autorizado: composição nativa implementada na identidade, sem novas rotas. Manager privado não participa da descoberta global de providers. Converter authoritiesUsuario também exige consulta. Testes próprios: test-compile e14 unitários focados aprovados; PostgreSQL real e HTTP OAuth2 existente:18 integrações aprovadas. Sem suíte completa nesta rodada; CI pendente. Limites de commits: composição local; composição remota e classificação após validação. Nenhuma dependência ou migration adicionada.
+
+### 2026-12-15 — Item 188: Consulta local compartilhada e revogação confirmada
+
+Cinco novas integrações compõem RSA/JWT reais e PostgreSQL: sessão/pessoa/papel, inatividade, restrição, quarentena, revisão de credencial, expiração e indisponibilidade real da tabela. Revogação em transação independente, com latches e confirmação por outra conexão, é rejeitada na consulta seguinte. Treze AuthorizationServerIT preservados, sem alteração de cadeias/CSRF. Autenticação não cria sessões nem renova prazos. M04.03 EM ANDAMENTO;12C não autorizado.
+
+### 2026-12-15 — Item 189: Consulta remota autenticada no processo de autenticação
+
+Composição remota implementada com os componentes existentes. Dois requests positivos reutilizam credencial OAuth2, mas consultam sessão duas vezes; mudança posterior para negativa rejeita a terceira autenticação. Claims verificadas são conferidas no HTTP; JWT inválido/expirado/de serviço não solicita token OAuth2 nem consulta sessão. Bean excluído do profile bootstrap; nenhum endpoint novo.
+
+### 2026-12-15 — Item 190: Classificação segura das falhas de autenticação
+
+Teste revelou que OAuth2ErrorResponseErrorHandler7.1.3 encaminha HTTP401 ao handler genérico e o client o encapsula como invalid_token_response. Correção usa códigos OAuth2 e tipos/status na cadeia de causas, descartando causas antes da fronteira de autenticação. Não lê body/mensagem nem altera transporte, retry ou protocolo. Quarenta unitários focados do cadastro aprovados após correção (primeira rodada:39 aprovados/1 falha; reexecução40/40). Mapeamento HTTP definitivo401/503 pertence ao12C.
+
+### 2026-12-15 — Item 191: Validação da composição autoritativa e regressões
+
+Bloco12B concluído localmente:83 testes distintos aprovados (cadastro40 unitários+2 integrações; identidade14 unitários+27 integrações), zero falhas/erros/ignorados nos relatórios finais. Inclui21 novos cenários e regressões; não somar ao baseline integrado604. Compilação produtiva/testes dos dois serviços e test-compile do harness aprovadas. Actionlint, XML/YAML/JSON, shell/workflow, Compose estático, equivalência dos schemas, links/numeração e diff-check aprovados. RAM disponível mínima1754MiB e swap livre mínima5616MiB; nenhum limiar violado. Sem novas dependências, migrations ou rotas. Suítes completas, execução distribuída e cobertura global atualizada não executadas nesta rodada, conforme autorização; obrigatórias no encerramento da M04.03. CI deste incremento pendente.12C não iniciado, sem push.
+
+**Ponto de encerramento12B:** commit local da composição na identidade: `d6c7cf3`; `341cccd` — composição remota, classificação e consolidação. Nenhum trabalho pendente de12B. Próximo12C fora da autorização atual. ADR-027 permanece em implementação e M04.03 EM ANDAMENTO, sem aprovação remota deste incremento. Nenhum recurso de teste deve permanecer após encerramento; logs/relatórios locais em /var/tmp/portal-bloco10/jwt12b-* e target/{surefire,failsafe}-reports. Limite de utilização exato não acessível ao agente.
+
+### 2026-12-15 — Item 192: Inventário das rotas e fechamento das cadeias HTTP
+
+Bloco12C autorizado, limitado às cadeias HTTP, erros e validações focadas. Git inicial limpo em341cccd, quatro commits anteriores preservados. Inventário: somente POST/oauth2/token, GET/oauth2/jwks e POST/internal/v1/sessoes/validacao são rotas funcionais da identidade; health/probes GET existentes preservados nos dois serviços. Controllers cadastrais seguem fora do scan; autenticação pública, consulta própria e operações administrativas não habilitadas. Limites de commits: identidade; cadastro com Problem Details compartilhado; consolidação após validação.12D não autorizado.
+
+### 2026-12-15 — Item 193: Resource Server HTTP e autenticação autoritativa na identidade
+
+Cadeias da identidade implementadas com NullSecurityContextRepository/NullRequestCache/STATELESS; permissoesUsuario nega todos os negócios. Fixture@TestBean/TestComponent exclusivamente em testes permite exercitar o filtro real sem publicar controllers. Revisão detectou LogoutFilter e metadados protegidos nativos: login/Basic/logout desabilitados nas novas cadeias; GET/.well-known/** bloqueado antes do Resource Server. Testes iniciais:6 novos HTTP aprovados; duas expectativas históricas de AuthorizationServerIT (quantidade de cadeias e preflight) foram reforçadas para o novo fechamento. Revalidação ampliada em execução; resultado final será registrado no fechamento. Compilação inicial de fixture foi corrigida (imports/overload), sem alterar requisitos.
+
+**Validação da identidade12C concluída:**14 unitários e37 integrações distintas aprovados (7 novos HTTP,13 Authorization Server,5 composição,9 credenciais e3 verificações de fundação/clientes), zero falhas/erros/ignorados no estado final. Uma seleção inicial usou nome inexistente de método; o cenário correto foi executado separadamente e aprovado, sem contabilizar teste não executado. Cadastro em validação.
+
+### 2026-12-15 — Item 194: Resource Server HTTP no cadastro e reaproveitamento da integração
+
+Cadastro validado com8 novas integrações HTTP e3 verificações de contexto. Apenas spring-security-config/web existentes foram promovidos de test para compilação/runtime, versões7.1.3 pelo BOM4.1.3; nenhuma biblioteca paralela ou migration. Sem novos endpoints produtivos; consulta própria e operações administrativas continuam bloqueadas. Erros de compilação de fixture (imports get/post de WireMock versus MockMvc) corrigidos antes da validação.
+
+### 2026-12-15 — Item 195: SecurityContext stateless e isolamento de credenciais
+
+Requisições concorrentes com identidades distintas não se misturam; chamadas consecutivas consultam novamente e rejeitam após revogação confirmada. Principal/roles não são sobrescritos por headers. Não há persistência em HttpSession ou criação indevida de cookies; sessão HTTP forjada não autentica. Garantia não cancela retroativamente operações já autorizadas.
+
+### 2026-12-15 — Item 196: Erros de segurança HTTP e representação Problem Details
+
+Problem Details com type/title/status/detail/instance/codigo e trace válido quando disponível; no-store e mensagens genéricas sem JWT, secrets, SQL ou detalhes de bloqueio.503 comprovado com falha real da tabela local, erros HTTP internos, contrato malformado, timeout, obtenção de token e circuito real aberto.46 slices cadastrais,18 testes do advice e2 de infraestrutura MVC preservados.
+
+### 2026-12-15 — Item 197: CSRF nativo e testes das fronteiras HTTP
+
+Quinze novos casos HTTP (7 identidade,8 cadastro), com RSA real, PostgreSQL/Testcontainers e WireMock para integração remota. Nova cadeia fecha endpoints desconhecidos com401/403 em lugar do404 anterior; expectativas históricas foram reforçadas sem remover cenários. Primeiro teste remoto revelou circuito aberto por falhas de método anterior: fixture reinicia estado real entre métodos, mantendo parâmetros produtivos. Caso dedicado comprova circuito aberto retornando503 sem chamada remota; nenhum limiar de segurança/resiliência foi reduzido.
+
+### 2026-12-15 — Item 198: Consolidação e validação focada do Bloco12C
+
+Bloco12C CONCLUÍDO localmente.168 testes distintos aprovados, zero falhas/erros/ignorados: cadastro106 unitários/slices+11 integrações; identidade14 unitários+37 integrações. Não somar focados/repetidos ao baseline integrado604. Compilação dos dois serviços e do harness aprovadas. RAM disponível mínima1312MiB, swap livre mínima5356MiB, sem violação dos limiares. Actionlint, XML/YAML/JSON, shell, Compose estático, schemas Kafka, links/numeração e diff-check aprovados. Suítes completas/harness distribuído não executados nesta rodada, conforme autorização; obrigatórios no encerramento da M04.03. Nenhum Docker Build/Trivy/Sonar local, push ou avanço para12D.
+
+**Encerramento12C:** identidade em23d1e7d, cadastro/erros/documentação no commit do incremento corrente (hash a confirmar no próximo). Zero pendência técnica identificada dentro do12C; nenhum processo/container de teste remanescente na conferência final. Limite de utilização exato não acessível. M04.03 EM ANDAMENTO, ADR-027 em implementação, CI destes commits pendente. Não executar12D sem nova autorização e não realizar push.
+
+
+### 2026-12-16 — Item 199: correção residual de correlação HTTP após Resource Server
+
+PR#1, branch develop/m04-03 sincronizada com20b67d1 (seis commits acima de main). Run49804136347/job153443656435:265 unitários e154 integrações executados,416 aprovados e3 falhas na CorrelatedLoggingIT;401 em vez de500 porque o Bearer fictício era barrado antes das fixtures MVC. Identidade, harness, Docker, Trivy e Sonar não executados. Corrigida somente a fixture em src/test: JWT RS256 descartável, JWKS e contrato OAuth2/sessão via WireMock e política de autorização de teste restrita às rotas/métodos das fixtures, exigindo JwtAuthenticationToken autenticado. Preservadas as assertions originais de trace, W3C, erros e resposta comprometida; ampliada privacidade para credenciais efetivas e acrescentado cenário401/403 de isolamento. Sem alterações produtivas, dependências, migrations ou gates. Implementação remota autorizada; compilação e execução dependem do CI, não executadas localmente. M04.03 em andamento; não fazer merge antes de12D/12E/12F e validação integral.
+
+
+### 2026-12-16 — Itens 200–201: refatoração 12C.1 e builds
+
+CI do commit ca7a567 confirmou a correção do item199:656 testes, zero falhas/erros/ignorados; CorrelatedLoggingIT4/4. Run49810145824 tentativa1 falhou no download do Maven em Docker; reexecução sem mudanças passou ambas as imagens e Trivy, mas Sonar FAILED (job153475584986, SCM ca7a567). Usuário apresentou medida17,0% de duplicação nova,228 linhas,11 blocos. Autorizou correção arquitetural. Biblioteca `portal-security-common` centraliza classes técnicas, adaptadores e contratos de erro locais mantidos. Builds Maven, Docker, agregador e cobertura ajustados. Sem novo serviço, mudança de banco, remoção de testes, alteração do gate ou liberação de negócios. Revisão estática remota; compilação/CI da refatoração pendentes. Merge bloqueado até critérios M04.03; 12D/12E/12F pendentes. Ver ADR-027 revisado.
+
+
+### 2026-12-16 — Aprovação 12C.1 e implementação 12D
+
+413699b5e02226d9f2131a94f86b7c3686ee3197/run49821197051/job153503737611:656 testes (265+155 cadastro,84+150 identidade,2 distribuídos), zero falhas/erros/ignorados; biblioteca comum compilada, JaCoCo consolidou nove classes, Docker dos dois serviços, Trivy e Sonar Quality Gate PASSED. Evidência conferida diretamente pelo mentor nos logs. Percentual exato de duplicação após refatoração não consultado.
+
+12D implementa `@EnableMethodSecurity` e `@PreAuthorize` na fronteira `AdministracaoCadastral`, única entrada usada pelos três controllers administrativos preparados. A fachada exige GERENTE autenticado; os comandos de cadastro conferem ator do contexto idempotente com a identidade do SecurityContext. Serviços transacionais internos, bootstrap e Outbox continuam sem dependência de usuário HTTP. A política candidata `PoliticaAdministrativa` usa matchers de método/path e autorização nativa por role, limitando-se aos onze handlers existentes (cinco de setor, três de colaborador e três de gerente). Não liberar mutações de pessoa, consulta própria ou saga. Em conformidade com M05.01/M05.02, controllers permanecem fora do scan produtivo e a política produtiva continua deny-all. A política candidata e os handlers são exercitados por importação explícita/TestBean exclusivamente em testes, com autenticação real e PostgreSQL; a ativação será controlada na M05. Não há flag produtiva de bypass. AccessDeniedException na fronteira MVC mapeia403 sanitizado. Sem alteração de contrato, dependências, migrations ou gates.
+
+Novos quatro métodos de integração em AdministracaoCadastralIT, incluindo matriz completa, persistência/idempotência/Outbox, segregação de papel, revogação sem mutação e chamada direta ao proxy. Acrescentado caso403 ao teste de erros MVC. Testes existentes preservados. Autorização remota do usuário recebida; commit lógico com código, testes e docs. Revisão de fonte realizada; Maven/CI do novo estado não executados pelo mentor localmente. M04.03 permanece EM ANDAMENTO;12E/12F pendentes. Sem merge.
+
+
+### 2026-12-16 — Item 204: correção de compilação 12D
+
+Run49869624119/job153676020067 do commit1f244be: biblioteca comum e schemas aprovados; compilação do colaborador interrompida em PoliticaAdministrativa.java:26 por acesso privado a Builder.AuthorizedUrl.access. Testes do novo commit e gates seguintes não executados. Conferido o fonte oficial da versão efetiva Spring Security7.1.3 (https://github.com/spring-projects/spring-security/blob/7.1.3/web/src/main/java/org/springframework/security/web/access/intercept/RequestMatcherDelegatingAuthorizationManager.java): denyAll() é público e delega à mesma decisão negativa. Corrigida chamada para builder.anyRequest().denyAll() e removido import não utilizado. Sem alteração de política, testes, dependências ou gates. Revisão estática realizada; compilação prévia local indisponível (Maven/dependências ausentes e sem acesso ao Maven Central neste ambiente). Validação integral pendente no novo CI.
+
+
+### 2026-12-16 — Aprovação 12D e implementação 12E
+
+0535c9b5aecf5dd59f2292dfa894035b085fd96c/run49871522096/job153682718783:661 testes (266 unitários+159 integrações cadastro,84+150 identidade,2 distribuídos), zero falhas/erros/ignorados; quatro casos AdministracaoCadastralIT aprovados; biblioteca comum, JaCoCo consolidado, ambos Docker, Trivy e Sonar Quality Gate PASSED. Logs conferidos pelo mentor.
+
+12E prepara GET /api/v1/pessoas/me exclusivamente para os papéis GERENTE e COLABORADOR. ConsultaPropria.consultar() não recebe identificador e exige JWT Authentication no SecurityContext via Method Security; usa sub canônico validado pelo provider e authority de papel, com busca existente por UUID e papel. Ausência ou divergência de papel local404; cadastro local inativo403 mesmo se resposta remota positiva. A consulta não muda estado nem guarda cache; Bearer inválido/sessão negativa401, indisponibilidade503 pela cadeia existente. MeusDadosResponse contém somente os campos funcionais de PessoaResponse, sem entidade/credenciais. Controller rejeita parâmetros, ignora headers de ator/papel, retorna no-store e ETag forte. Allowlist candidata inclui somente GET exato, mantém denyAll para operações futuras. Controller e política candidata continuam ativados apenas nos testes, sem publicação produtiva até M05.02. OpenAPI normativo e geração independente agora verificam doze operações, sem parâmetros na consulta própria. Sem mudanças de dependências, banco, CI ou gates.
+
+Três novos métodos em AdministracaoCadastralIT: dois colaboradores distintos e um gerente, spoof de headers e query, acesso alheio/existente ou inexistente, token ausente/inválido, papel divergente, sessão revogada, cadastro inativo e chamada direta sem JWT. Mantidos testes anteriores; regressão de /me do12D evolui de403 para404 na política candidata quando o titular não existe. Contexto normal continua negando e não registra handlers. Revisão estática e assinatura pública hasAnyRole conferidas na fonte7.1.3; não houve compilação local. CI pendente, M04.03 EM ANDAMENTO, 12F pendente, sem merge.
+
+
+### 2026-12-16 — Aprovação 12E e implementação 12F
+
+fa8ffe8104113614d11e0fd33778855ca97941f6/run49875682756/job153697535801:664 testes (266 unitários+162 integrações cadastro,84+150 identidade,2 distribuídos), zero falhas/erros/ignorados; biblioteca comum, JaCoCo consolidado, Docker dos dois serviços, Trivy e Sonar Quality Gate PASSED. Logs conferidos diretamente pelo mentor.
+
+12F amplia a jornada distribuída de bootstrap existente, preservando as duas execuções do harness e todas as assertions anteriores. AtivacaoFixture entrega access JWT emitido pelo núcleo real após ativação, autenticação e registro do cliente OAuth2, por arquivo efêmero 0600 em diretório 0700 do harness, sem imprimir token. ComunicacaoInternaFixture inicializa o cadastro em modo servlet, loopback e porta aleatória, sem registrar handlers de negócio; usa o provider real com JWKS da identidade, Client Credentials e sessão PostgreSQL autoritativa. Confere principal e titularidade pelo proxy real ConsultaPropria sob contexto de segurança de teste explicitamente limpo. Requisições HTTP reais nos dois serviços comprovam401 para Bearer ausente/inválido,403 para JWT válido enquanto negócios estão fechados e401 para o mesmo JWT após revogação commitada. Cadastro retorna503 quando cliente de serviço está bloqueado; verificações diretas existentes de indisponibilidade, reinício e recuperação permanecem. O harness confere marcador de sucesso, permissões do arquivo e ausência do JWT nos logs, e remove diretório temporário no finally. Sem novos endpoints, dependências, migrations, mudanças de gates ou aumento de processos concorrentes. A jornada HTTP completa de APIs publicadas permanece para M04.05/M04.06/M05. A compilação e execução deste incremento ainda dependem do CI; não houve compilação local.
+
+Critérios revisados: perfil JWT e separação usuário/serviço (12A), consulta autoritativa local/remota (12B), cadeias stateless e erros fail closed (12C), biblioteca e cobertura (12C.1), RBAC e Method Security (12D), titularidade e OpenAPI de doze operações preparadas (12E); todos aprovados no baseline acima. A nova jornada12F deve passar no CI integral antes de declarar M04.03 concluída. PR#1 continua draft, main preservada; autorização de merge registrada na conversa. Não iniciar Gateway ainda.
+
+
+### 2026-12-16 — Aprovação integral da M04.03
+
+e88d07677b9661527a2cf476b9b9b7aadcdaeda4, run49880884056/job153715848594 SUCCESS: 664 testes (266+162 cadastro,84+150 identidade,2 harness), zero falhas/erros/ignorados; biblioteca comum, JaCoCo, Docker Build, Trivy e Sonar PASSED; Sonar PR#1:89,6% cobertura e 0% duplicação em código novo. Critérios 12A–12F aprovados; rotas de negócio permanecem fechadas. Revisão remota de escopo e evidências; sem nova execução local. Merge ainda pendente. Usuário autorizou o restante da M04 com commits por responsabilidade, sem flexibilização de gates.
